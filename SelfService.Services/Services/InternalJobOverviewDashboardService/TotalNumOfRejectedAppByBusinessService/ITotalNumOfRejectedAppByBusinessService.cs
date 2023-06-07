@@ -1,5 +1,4 @@
-﻿using SelfService.Domain.DTO.OverviewDashboardDto;
-using SelfService.Services.Services.InternalJobOverviewDashboardService.ApplicantsAverageTimeOfServiceInZatcaService.Dto;
+﻿using SelfService.Services.Services.InternalJobOverviewDashboardService.ApplicantsAverageTimeOfServiceInZatcaService.Dto;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNumOfRejectedAppByBusinessService.Dto;
 using System;
 using System.Collections.Generic;
@@ -13,6 +12,5 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Appl
     {
         Task<ServiceOutput> GetTotalNumOfRejectedAppByBusiness(GetFilterTotalNumOfRejectedAppByBusinessRequest filter);
         Task<ServiceOutput> ExportTotalNumOfRejectedAppByBusiness(ExcelTotalNumOfRejectedAppByBusinessRequest filter);
-        Task<ServiceOutput> CustumExportNumOfRejectedAppByBusiness(CustomExcelNumOfRejectedAppByBusinessRequest model);
     }
 }

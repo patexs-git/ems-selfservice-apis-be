@@ -1,6 +1,5 @@
 ﻿using SelfService.Domain.DTO.AppsInHandoverRequestDto;
 using SelfService.Domain.DTO.JobApplication;
-using SelfService.Domain.DTO.OverviewDashboardDto;
 using SelfService.Entities.Entities;
 using System;
 using System.Collections.Generic;
@@ -19,20 +18,6 @@ namespace SelfService.Domain.Abstraction
         Task<JobApplication> GetInterviewAndAssessmentResults(Guid id);
         Task<List<JobApplication>> GetjobVacancyApplicationsOrderByNewRank(string jobVacancyRequestOrder);
         Task<JobApplication> GetFirstJobApplication(string jobVacancyRequestOrder);
-        Task<List<JobApplication>> GetjobVacancyApplicationsForExportation(string jobVacancyRequestOrder);
-        #region Custom Export
         Task<List<dynamic>> CustomHandoveExpor(CustomExcelReportAppsInHandoverRequest customeExportHandoveRequest);
-        Task<List<dynamic>> CustomAppNumberExport(CustomExcelNumberOfApplicationsRequest customeExportAppNumberRequest);
-        Task<List<dynamic>> CustomAppAvgInZatcaExport(CustomExcelAppAvgTimeOfServiceInZatcaRequest customeExportAppAvgTimeOfServiceInZatcaRequest);
-        Task<List<dynamic>> CustomAppAvgYearsOfExperienceExport(CustomExcelAppAvgYearsOfExperienceRequest customeExportAppAvgYearsOfExperienceRequest);
-        Task<List<dynamic>> CustomAverageTimeOfClosingPositionsExport(CustomExcelAverageTimeOfClosingPositionsRequest customeExportAvgTimeOfClosingPositionsRequest);
-        Task<List<dynamic>> CustomExportAllNumberOfPositionsFilledUsingJobPosting(CustomExcelNumberOfPositionsFilledUsingJobPostingRequest customExcelNumOfPosFilledJobPostingRequest);
-        Task<List<dynamic>> CustumExportAllTotalNumberOfAppPerCurrentSector(CustomExcelNumOfApplPerCurrentSectorRequest customExcelNumOfApplPerCurrentSectorRequest);
-        Task<List<dynamic>> CustumExportAllTotalNumberOfAppPerCurrentLocation(CustomExcelNumOfApplPerCurrentLocationRequest customExcelNumOfApplPerCurrentLocationRequest);
-        Task<List<dynamic>> CustumExportAllTotalNumberOfAppPerFutureSector(CustomExcelNumOfApplPerFutureSectorRequest customExcelNumOfApplPerFutureSectorRequest);
-        Task<List<dynamic>> CustumExportAllTotalNumberOfAppPerFutureLocation(CustomExcelNumOfApplPerFutureLocationRequest customExcelNumOfApplPerFutureLocationRequest);
-        Task<List<dynamic>> CustumExportNumOfAppRejectedByCurrentManager(CustomExcelNumOfAppRejectedByCurrentManagerRequest customExcelNumOfAppRejectedByCurrentManagerRequest);
-        Task<List<dynamic>> CustumExportNumOfRejectedAppByBusiness(CustomExcelNumOfRejectedAppByBusinessRequest customExcelNumOfRejectedAppByBusinessRequest);
-        #endregion
     }
 }

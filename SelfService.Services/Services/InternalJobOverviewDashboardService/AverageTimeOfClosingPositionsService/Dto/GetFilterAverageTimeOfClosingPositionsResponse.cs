@@ -10,9 +10,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
         [JsonProperty("id")]
         public Guid id { get; set; }
 
-        [JsonProperty("vacId")]
-        public Guid VacancyId { get; set; }
-
         [JsonProperty("codVac")]
         public string Code { get; set; }
 

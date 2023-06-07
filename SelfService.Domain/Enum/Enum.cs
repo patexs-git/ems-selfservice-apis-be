@@ -57,8 +57,6 @@ namespace SelfService.Domain.Enum
         public static string LowRisk = "LOWRISK";
         public static string NeedMoreInfo = "NEED_MORE_INFO";
         public static string FillData = "FILL_DATA";
-        public static string Clear = "CLEAR";
-        public static string NotClear = "NOT_CLEAR";
     }
 
     public static class StatusCode
@@ -98,7 +96,6 @@ namespace SelfService.Domain.Enum
         public static string ZatcaAcademy = "ZatcaAcademy";
         public static string Recruiter = "Recruiter";
         public static string HiringManager = "HiringManager";
-        public static string SecurityUnit = "SecurityUnit";
 
     }
     [JsonConverter(typeof(JsonStringEnumConverter))]

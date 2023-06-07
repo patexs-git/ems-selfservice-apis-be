@@ -8,9 +8,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
     public class ExcelNumberOfApplicationsResponse
     {
 
-        [JsonProperty("codVac")]
-        public string Code { get; set; }
-
         [JsonProperty("posAr")]
         public string JobTitleAR { get; set; }
 
@@ -32,8 +29,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
         [JsonProperty("jobVacLocEn")]
         public string LocationEN { get; set; }
 
-        [JsonProperty("empId")]
-        public string EmployeeCode { get; set; }
 
         [JsonProperty("empNameAr")]
         public string EmployeeNameAr { get; set; }

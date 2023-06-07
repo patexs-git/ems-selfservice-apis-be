@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
-using SelfService.Domain.DTO.CompensationJobVacancyApplications;
 using SelfService.Domain.DTO.JobInternal;
+using SelfService.Domain.DTO.JobVacancy;
 using SelfService.Services.Services.JobInternal;
-using System;
 using System.Threading.Tasks;
 using Youxel;
+using Youxel.Responses;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -100,40 +100,19 @@ namespace SelfService.Api.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Get Job Vacancy Details By Id (For Dashboard)
-        /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
-        [HttpGet("get-job-vacancy-details/{Id}")]
-        public async Task<ActionResult> GetJobVacancyDetailsById(Guid id)
+        [AllowAnonymous]
+        [HttpPost("add-or-edit-job-vacancy")]
+        public async Task<IActionResult> AddOrEditJobVacancy(JobVacancyAddOrUpdateDto jobVacancAddOrUpdateDto)
         {
-            var result = await _internalJobService.GetJobVacancyById(id);
-            return Ok(result);
+            var result = await _internalJobService.AddOrEditJobVacancy(jobVacancAddOrUpdateDto);
+            return Ok(new ApiResponse(result));
         }
-        [HttpGet("get-job-app-for-compansation/{requestOrder}")]
-        public async Task<ActionResult> GetJobVacancyApplicationsForCompansation(string requestOrder)
+        [AllowAnonymous]
+        [HttpDelete("delete-job-vacancy/{jobCode}")]
+        public async Task<IActionResult> DeleteJobVacancy(string jobCode)
         {
-            var result = await _internalJobService.GetJobVacancyApplicationsForCompansation(requestOrder);
-            return Ok(result);
+            var result = await _internalJobService.DeleteJobVacancy(jobCode);
+            return Ok(new ApiResponse(result));
         }
-        //[HttpGet("get-compansation-for-manager/{jobAppId}")]
-        //public async Task<ActionResult> GetJobVacancyApplicationsCompansationForManagerOrAfterManagerSendBack(Guid jobAppId)
-        //{
-        //    var result = await _internalJobService.GetJobVacancyApplicationsCompansationForManagerOrAfterManagerSendBack(jobAppId);
-        //    return Ok(result);
-        //}
-        //[HttpPost("save-compansation")]
-        //public async Task<ActionResult> AddCompensationJobVacancyApplications(CompensationJobVacancyApplicationsSubmitRequest compensationJobVacancyApplications)
-        //{
-        //    var result = await _internalJobService.AddCompensationJobVacancyApplications(compensationJobVacancyApplications);
-        //    return Ok(result);
-        //}
-        //[HttpPost("edite-compansation")]
-        //public async Task<ActionResult> UpdateCompensationJobVacancyApplications(CompensationJobVacancyApplicationsUpdateRequest compensationJobVacancyApplications)
-        //{
-        //    var result = await _internalJobService.UpdateCompensationJobVacancyApplications(compensationJobVacancyApplications);
-        //    return Ok(result);
-        //}
     }
 }

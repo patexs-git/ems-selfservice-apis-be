@@ -11,11 +11,11 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
         public int Take { get; set; }
 
         [JsonProperty("position")]
-        public List<int?> Position { get; set; }
+        public List<string> Position { get; set; }
         [JsonProperty("location")]
-        public List<int?> Location { get; set; }
+        public List<string> Location { get; set; }
         [JsonProperty("sector")]
-        public List<int?> Sector { get; set; }
+        public List<string> Sector { get; set; }
         [JsonProperty("createdDateFrom")]
         public DateTime? CreatedDateFrom { get; set; }
         [JsonProperty("createdDateTo")]

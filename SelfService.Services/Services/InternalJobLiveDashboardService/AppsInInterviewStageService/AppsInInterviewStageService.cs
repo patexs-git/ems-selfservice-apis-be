@@ -54,7 +54,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
                 var AppsInInterviewStageRequest = (from item in data
                                                    select new ExcelReportAppsInInterviewStageResponse
                                                    {
-                                                       Position = item.JobVacancy.JobTitleId != null ?
+                                                       Position = item.JobVacancy.JobTitleCode != null ?
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
                                                        : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
@@ -143,11 +143,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
                 var AppsInInterviewStageList = (from item in data
                                                 select new GetFilterAppsInInterviewStageResponse
                                                 {
-                                                    Id = item.Id,
-                                                    VacancyId = item.JobVacancy.Id,
-                                                    Code = item.JobVacancy.Code,
-
-                                                    Position = item.JobVacancy.JobTitleId != null ?
+                                                    Position = item.JobVacancy.JobTitleCode != null ?
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
                                                        : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
@@ -252,10 +248,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
                 return predicate;
 
             if (filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleId.Value));
+                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleCode));
 
             if (filter.Location.Any())
-                predicate = predicate.And(item => filter.Location.Contains(item.JobVacancy.LocationId.Value));
+                predicate = predicate.And(item => filter.Location.Contains(item.JobVacancy.LocationCode));
 
             //if (filter.DateOfInitaitingProcessFrom.HasValue) ???
             //    predicate = predicate.And(item => item.Request.Tasks.CreatedDate.Value.Date >= filter.DateOfInitaitingProcessFrom.Value.Date);
@@ -264,7 +260,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
             //    predicate = predicate.And(item => itemRequest.Tasks.CreatedDate.Value.Date <= filter.DateOfInitaitingProcessTo.Value.Date);
 
             if (filter.Sector.Any())
-                predicate = predicate.And(item => filter.Sector.Contains(item.JobVacancy.SectorId));
+                predicate = predicate.And(item => filter.Sector.Contains(item.JobVacancy.SectorCode));
 
             //if (filter.RecruiterName.Any()) ??
             //    predicate = predicate.And(item => filter.RecruiterName.Contains(item.RecruiterNameEn)
@@ -274,7 +270,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
             if (filter.RecruiterName.Any())
                 predicate = predicate.And(item => filter.RecruiterName.Contains(item.JobVacancy.Recruiter));
 
-            if (filter.SLAStatus != "0")
+            if (filter.SLAStatus.Any())
                 predicate = predicate.And(item => filter.SLAStatus.Contains(item.SlaStatusId.ToString()));
 
             //if (filter.InterviewStatus.Any()) ??

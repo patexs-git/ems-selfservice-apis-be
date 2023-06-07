@@ -7,9 +7,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
 {
     public class ExcelTotalNumOfRejectedAppByCurrentManagerResponse
     {
-        [JsonProperty("codVac")]
-        public string Code { get; set; }
-
         [JsonProperty("posAr")]
         public string JobTitleAR { get; set; }
 

@@ -7,8 +7,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 {
     public class ExcelNumberOfJobsPostedResponse
     {
-        [JsonProperty("codVac")]
-        public string Code { get; set; }
 
         [JsonProperty("posAr")]
         public string JobTitleAR { get; set; }

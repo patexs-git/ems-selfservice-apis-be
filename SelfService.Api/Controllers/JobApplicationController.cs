@@ -332,16 +332,5 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
-        /// <summary>
-        /// Export Job Applications (Shortlisted)
-        /// </summary>
-        /// <param name="jobVacancyRequestOrder"></param>
-        /// <returns></returns>
-        [HttpGet("export-job-applications/{jobVacancyRequestOrder}")]
-        public async Task<ActionResult> ExportJobApplications(string jobVacancyRequestOrder)
-        {
-            var result = await _jobApplicationService.ExportJobApplicantsShortlisted(jobVacancyRequestOrder);
-            return Ok(new ApiResponse(result));
-        }
     }
 }

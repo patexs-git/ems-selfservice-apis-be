@@ -38,26 +38,10 @@ namespace SelfService.Integration.Repositories.LeaveRepository
 
         public async Task<AddEmployeeLeaveResponseDto> AddEmployeeLeave(AddEmployeeLeaveSapRequestDto employeeLeavesPostRequestDto, string employeeId)
         {
-            var Environment = _configuration["EnvironmentSS:Environment"];
-            if (Environment == "NonProduction" && employeeLeavesPostRequestDto.leaveType == "0650")
-            {
-                var employeeSickLeavesPostRequestDto = new AddEmployeeSickLeaveRequestDto();
-                employeeSickLeavesPostRequestDto.startDate = DateTime.Parse(employeeLeavesPostRequestDto.startDate).ToString("yyyy-MM-dd");
-                employeeSickLeavesPostRequestDto.endDate = DateTime.Parse(employeeLeavesPostRequestDto.endDate).ToString("yyyy-MM-dd");
-                employeeSickLeavesPostRequestDto.attachment = employeeLeavesPostRequestDto.attachment;
-                var url = _configuration["LeavesUrls:EmployeeSickLeavesPost"].Replace("{employee}", employeeId);
-                var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.POST,
-                                    employeeSickLeavesPostRequestDto, headers: GetZatcaHeaders());
-                return employeeLeaveResponse;
-            }
-            else
-            {
-                var url = _configuration["LeavesUrls:EmployeeLeaves"].Replace("{employee}", employeeId);
-                var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.POST,
-                    employeeLeavesPostRequestDto, headers: GetIBMHeaders());
-                return employeeLeaveResponse;
-            }
-
+            var url = _configuration["LeavesUrls:EmployeeLeaves"].Replace("{employee}", employeeId);
+            var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.POST,
+                employeeLeavesPostRequestDto, headers: GetIBMHeaders());
+            return employeeLeaveResponse;
         }
 
         public async Task<AddEmployeeLeaveResponseDto> EditEmployeeLeavePut(EditEmployeeLeaveRequestDto employeeLeavesPostRequestDto, string leaveId, string employeeId) 

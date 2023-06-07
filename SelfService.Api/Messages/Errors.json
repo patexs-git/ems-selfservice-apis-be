@@ -258,5 +258,15 @@
     "Message_ID": "ERR_EMS_52",
     "Message_Description_EN": "Colum is not select",
     "Message_Description_AR": "لم يتم اختيار حقول"
+  },
+  {
+    "Message_ID": "ERR_EMS_53",
+    "Message_Description_EN": "No data found For add or edit",
+    "Message_Description_AR": "لا يوجد بيانات لاضافة او لتعديل"
+  },
+  {
+    "Message_ID": "ERR_EMS_54",
+    "Message_Description_EN": "No data found For deleted",
+    "Message_Description_AR": "لا يوجد بيانات لحذفها"
   }
 ]

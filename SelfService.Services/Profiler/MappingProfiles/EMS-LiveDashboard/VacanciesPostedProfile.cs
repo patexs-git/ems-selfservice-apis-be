@@ -4,6 +4,8 @@ using SelfService.Services.Services.InternalJobLiveDashboardService.VacanciesReq
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading;
+using Youxel.Dtos;
 
 namespace SelfService.Services.Profiler.MappingProfiles
 {
@@ -12,8 +14,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
         public void MapVacanciesPostedProfile()
         {
             CreateMap<JobVacancy, GetFilterVacanciesPostedRequest>()
-                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobTitleId))
-                .ForMember(dest => dest.Sector, opt => opt.MapFrom(src => src.SectorId))
+                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobTitleCode))
+                .ForMember(dest => dest.Sector, opt => opt.MapFrom(src => src.SectorCode))
                 .ForMember(dest => dest.DateOfPostingFrom, opt => opt.MapFrom(src => src.StartDatePosting))
                 .ForMember(dest => dest.DateOfPostingTo, opt => opt.MapFrom(src => src.StartDatePosting))
                 .ForMember(dest => dest.DateOfCloseFrom, opt => opt.MapFrom(src => src.EndDatePosting))
@@ -22,8 +24,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ReverseMap();
 
             CreateMap<JobVacancy, ExcelReportVacanciesPostedRequest>()
-                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.Title))
-                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.LocationId))
+                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.JobTitleEN : src.JobTitleAR))
+                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.LocationCode))
                 .ForMember(dest => dest.DateOfPostingFrom, opt => opt.MapFrom(src => src.StartDatePosting))
                 .ForMember(dest => dest.DateOfPostingTo, opt => opt.MapFrom(src => src.StartDatePosting))
                 .ForMember(dest => dest.DateOfCloseFrom, opt => opt.MapFrom(src => src.EndDatePosting))

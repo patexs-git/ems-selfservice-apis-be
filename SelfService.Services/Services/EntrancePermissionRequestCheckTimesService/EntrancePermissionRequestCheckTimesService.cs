@@ -103,7 +103,7 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
             var rowIndex = 0;
             var colIndex = 5;
             var Height = 100;
-            var Width = 400;
+            var Width = 200;
             using (var webClient = new WebClient())
             {
                 var data = webClient.DownloadData(_microServicesUrls.DownloadFile + "/" + _configuration["NewGaztLogo"]);
@@ -164,33 +164,33 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
                 workSheet.Cells[2, 3].Value = "اسم الزائر";
                 workSheet.Cells[2, 4].Value = "رقم الجوال";
                 workSheet.Cells[2, 5].Value = "المؤسسه";
-                workSheet.Cells[2, 6].Value = "مقدم الطلب";
+                workSheet.Cells[2, 6].Value = "اسم الموظف";
                 workSheet.Cells[2, 7].Value = "الموقع";
                 workSheet.Cells[2, 8].Value = "رقم المبنى";
                 workSheet.Cells[2, 9].Value = "رقم الطابق";
                 workSheet.Cells[2, 10].Value = "رقم البطاقة";
                 workSheet.Cells[2, 11].Value = "وقت الدخول";
-                workSheet.Cells[2, 12].Value = "اسم الموظف";
+                workSheet.Cells[2, 12].Value = " اسم الموظف  ";
                 workSheet.Cells[2, 13].Value = "وقت الخروج";
-                workSheet.Cells[2, 14].Value = "اسم الموظف";
+                workSheet.Cells[2, 14].Value = " اسم الموظف ";
                 foreach (var sheet in excel.Workbook.Worksheets) sheet.View.RightToLeft = true;
             }
             else
             {
-                workSheet.Cells["A1:E1"].Value = "Statement of ZATCA Visitors" + " " + englishDay;
+                workSheet.Cells["A1:E1"].Value = "Statement of GAZT Visitors" + " " + englishDay;
                 workSheet.Cells["H1:l1"].Value = checkInOutDate?.ToString("dd/MM/yyyy");
                 workSheet.Cells[2, 1].Value = "RequestId";
                 workSheet.Cells[2, 2].Value = "NationalIdIqamaId";
                 workSheet.Cells[2, 3].Value = "VisitorName";
                 workSheet.Cells[2, 4].Value = "MobileNumber";
                 workSheet.Cells[2, 5].Value = "CompanyName";
-                workSheet.Cells[2, 6].Value = "RequesterName";
+                workSheet.Cells[2, 6].Value = "EmployeeName";
                 workSheet.Cells[2, 7].Value = "Location";
                 workSheet.Cells[2, 8].Value = "BuildingNumber";
                 workSheet.Cells[2, 9].Value = "FloorNumber";
                 workSheet.Cells[2, 10].Value = "CardNumber";
                 workSheet.Cells[2, 11].Value = "CheckInTime";
-                workSheet.Cells[2, 12].Value = "Employee Name";
+                workSheet.Cells[2, 12].Value = "Employee Name ";
 
                 workSheet.Cells[2, 13].Value = "CheckOutTime";
                 workSheet.Cells[2, 14].Value = "Employee Name ";

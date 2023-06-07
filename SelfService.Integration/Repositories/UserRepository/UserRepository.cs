@@ -117,5 +117,21 @@ namespace SelfService.Integration.Repositories.UserRepository
 
             return result;
         }
+
+        public async Task<EmployeeInfoDto> ProfileDetails(string username, Language lang)
+        {
+            var url = _microServicesUrls.GetUserProfileDetails + $"/{username}?domain={ "gazt"}";
+
+            var headers = new Dictionary<string, string>()
+            {
+                {"languageCode",lang.ToString()},
+                {"platForm","Web"}
+            };
+
+            var result = await _restSharpContainer.SendBasicRequest<GenericGlobalResponse<EmployeeInfoDto>>(url, Method.GET, null, headers);
+
+            return result?.Result?.Data;
+        }
+
     }
 }

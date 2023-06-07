@@ -1,5 +1,4 @@
-﻿using SelfService.Domain.DTO.OverviewDashboardDto;
-using SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfApplicationsService.Dto;
+﻿using SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfApplicationsService.Dto;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfJobsPostedService.Dto;
 using System;
 using System.Collections.Generic;
@@ -13,6 +12,5 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
     {
         Task<ServiceOutput> GetNumberOfPostedJobs(GetFilterNumberOfJobsPostedRequest filter);
         Task<ServiceOutput> ExportAllNumberOfPostedJobs(ExcelNumberOfJobsPostedRequest filter);
-        Task<ServiceOutput> CustomExportAllNumberOfPostedJobs(CustomExcelNumberOfPostedJobsRequest model);
     }
 }

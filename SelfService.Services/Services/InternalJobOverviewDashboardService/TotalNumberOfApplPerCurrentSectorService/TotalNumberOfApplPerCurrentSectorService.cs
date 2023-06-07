@@ -13,8 +13,6 @@ using Youxel.Dtos;
 using Youxel.BaseServices;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNumberOfApplPerCurrentSectorService.Dto;
 using Microsoft.EntityFrameworkCore;
-using SelfService.Domain.DTO.OverviewDashboardDto;
-using SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard;
 
 namespace SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNumberOfApplPerCurrentSectorService
 {
@@ -44,12 +42,9 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
 
                 var MyJob = await _jobApplicationRepository.FindPagedAsync(x => (filter.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= filter.ApplicationDateFrom.Value.Date)) &&
                     (filter.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= filter.ApplicationDateTo.Value.Date)) &&
-                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleId)) &&
-                    (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.JobVacancy.SectorId)) &&
-                    (x.SectorId == x.JobVacancy.SectorId.ToString())&&
-                    (filter.IsOpen == null || !(bool)filter.IsOpen && (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed) || (bool)filter.IsOpen && (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)) &&
-                    (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                    (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleCode)) &&
+                    (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.JobVacancy.SectorCode)) &&
+                    (x.SectorId == x.JobVacancy.SectorCode)&&
                     (string.IsNullOrEmpty(filter.Search) || x.JobVacancy.JobTitleEN.Contains(filter.Search)
                      || x.JobVacancy.JobTitleAR.Contains(filter.Search)
                      || x.JobVacancy.Code.Contains(filter.Search)
@@ -97,9 +92,9 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
 
                 var MyJob = await _jobApplicationRepository.FindAllAsync(x => (filter.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= filter.ApplicationDateFrom.Value.Date)) &&
                    (filter.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= filter.ApplicationDateTo.Value.Date)) &&
-                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationId.Value))&&
-                   (x.SectorId == x.JobVacancy.SectorId.ToString()),
+                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.JobTitleCode)) &&
+                   (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationCode))&&
+                   (x.SectorId == x.JobVacancy.SectorCode),
                    include:
                 src => src.Include(ta => ta.Request)
                 .Include(ta => ta.RequestStatus)
@@ -127,38 +122,5 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
                 return GetPaginatedResponse(null, 0, 0);
             }
         }
-
-        public async Task<ServiceOutput> CustumExportAllTotalNumberOfAppPerCurrentSector(CustomExcelNumOfApplPerCurrentSectorRequest model)
-        {
-            try
-            {
-                if (model.NumColom.Count == 0)
-                    return GetResponse(null, "ERR_EMS_52", false);
-                var dBDictionaryValue = OverviewDashboardCustomData.GetTotalNumOfAppPerCurrentSectorCustomExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
-
-                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
-
-                var data = await _jobApplicationRepository.CustumExportAllTotalNumberOfAppPerCurrentSector(model);
-                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
-
-                List<string> header = _language == Language.En ?
-                    OverviewDashboardCustomData.GetTotalNumOfAppPerCurrentSectorCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
-                    OverviewDashboardCustomData.GetTotalNumOfAppPerCurrentSectorCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
-
-                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "NumberOfAppPerCurrentSector", header.ToArray(), colNamesLst.ToArray());
-                if (requestsExcelSheet != null)
-                {
-                    return GetResponse(requestsExcelSheet);
-                }
-
-                return GetResponse(null, "ERR_EMS_50", false);
-            }
-
-            catch (Exception)
-            {
-                return GetResponse(null, "ERR_EMS_51", false);
-            }
-        }
-
     }
 }

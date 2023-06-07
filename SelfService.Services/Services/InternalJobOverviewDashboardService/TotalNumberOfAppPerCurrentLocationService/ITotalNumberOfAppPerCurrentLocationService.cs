@@ -1,5 +1,4 @@
-﻿using SelfService.Domain.DTO.OverviewDashboardDto;
-using SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNumberOfAppPerCurrentLocationService.Dto;
+﻿using SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNumberOfAppPerCurrentLocationService.Dto;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,6 +11,5 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
     {
         Task<ServiceOutput> GetAllTotalNumberOfApplicationsPerCurrentLocation(GetFilterNumOfAppPerCurrentLocationRequest filter);
         Task<ServiceOutput> ExportAllTotalNumberOfApplicationsPerCurrentLocation(ExcelNumOfAppPerCurrentLocationRequest filter);
-        Task<ServiceOutput> CustumExportAllTotalNumberOfAppPerCurrentLocation(CustomExcelNumOfApplPerCurrentLocationRequest model);
     }
 }

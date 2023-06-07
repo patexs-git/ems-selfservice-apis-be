@@ -103,8 +103,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForPath(dest => dest.TaskOnUserDepartmentName,
                     opt => opt.MapFrom(src =>  src.RequestPendingOn.NameEn ))
                 .ForPath(dest => dest.TaskOnUserJobTitle,
-                            opt => opt.MapFrom(src =>   !string.IsNullOrEmpty(src.TaskOnUserJobTitleEn) ?
-                            src.TaskOnUserJobTitleEn : src.TaskOnUserJobTitleAr  ))
+                            opt => opt.MapFrom(src =>   !string.IsNullOrEmpty(src.TaskOnUserJobTitleEn) ? src.TaskOnUserJobTitleEn : src.TaskOnUserJobTitleAr  ))
                
                 .ForPath(dest => dest.TaskOnUserName,
                                     opt => opt.MapFrom(src => src.TaskOnUserNameEn ))

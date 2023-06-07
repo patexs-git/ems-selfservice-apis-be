@@ -48,7 +48,5 @@ namespace SelfService.Services.Services.JobApplication.Dto
         public int? NewRank { get; set; }
         [JsonProperty("reasonForChangingRank")]
         public string ReasonForChangingRank { get; set; }
-        public bool? IsClear { get; set; }
-        public bool IsWithdrawal { get; set; }
     }
 }

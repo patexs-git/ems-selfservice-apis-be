@@ -8,10 +8,10 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
     public class ExcelNumberOfJobsPostedRequest
     {
         [JsonProperty("positnLst")]
-        public List<int> PositionList { get; set; }
+        public List<string> PositionList { get; set; }
 
         [JsonProperty("locationLst")]
-        public List<int> LocationList { get; set; }
+        public List<string> LocationList { get; set; }
 
 
         [JsonProperty("strtDtePstToDate")]

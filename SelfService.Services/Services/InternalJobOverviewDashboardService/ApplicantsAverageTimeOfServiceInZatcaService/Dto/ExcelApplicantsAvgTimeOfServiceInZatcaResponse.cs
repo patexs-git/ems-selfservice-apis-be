@@ -7,9 +7,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Appl
 {
     public class ExcelApplicantsAvgTimeOfServiceInZatcaResponse
     {
-
-        [JsonProperty("empCode")]
-        public string EmployeeCode { get; set; }
+      
 
         [JsonProperty("empNameAr")]
         public string EmployeeNameAr { get; set; }
@@ -38,8 +36,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Appl
         [JsonProperty("timeOfSerInZatca")]
         public int TimeOfServiceInZatca { get; set; }
 
-        [JsonProperty("codVac")]
-        public string Code { get; set; }
 
         [JsonProperty("posAr")]
         public string JobTitleAR { get; set; }

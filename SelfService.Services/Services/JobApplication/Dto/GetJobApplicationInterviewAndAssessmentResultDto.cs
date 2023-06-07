@@ -15,7 +15,7 @@ namespace SelfService.Services.Services.JobApplication.Dto
         [JsonProperty("assessmentResult")]
         public double? AssessmentResult { get; set; }
         [JsonProperty("assessmentAttachments")]
-        public List<AttachmentDto> AssessmentAttachments { get; set; }
+        public List<AttachmentDto> AssessmentAttachments { get; set; } = new List<AttachmentDto>();
         [JsonProperty("interviewResult")]
         public double? InterviewResult { get; set; }
         [JsonProperty("interviewQuestions")]

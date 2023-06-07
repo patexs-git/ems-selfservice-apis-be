@@ -120,7 +120,7 @@ namespace SelfService.Services.Services.EntrancePermissionService
             var rowIndex = 0;
             var colIndex = 5;
             var Height = 100;
-            var Width = 400;
+            var Width = 200;
             using (var webClient = new WebClient())
             {
                 var data = webClient.DownloadData(_microServicesUrls.DownloadFile + "/" + _configuration["NewGaztLogo"]);
@@ -197,7 +197,7 @@ namespace SelfService.Services.Services.EntrancePermissionService
             }
             else
             {
-                workSheet.Cells["A1:E1"].Value = "Statement of ZATCA Visitors";
+                workSheet.Cells["A1:E1"].Value = "Statement of GAZT Visitors";
                 workSheet.Cells["H1:K1"].Value = "From" + "  " + from?.ToString("dd/MM/yyyy") + "  " + "To" +"  "+ to?.ToString("dd/MM/yyyy");
                 workSheet.Cells[2, 1].Value = "RequestId";
                 workSheet.Cells[2, 2].Value = "VisitorName";

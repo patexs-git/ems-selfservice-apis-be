@@ -7,15 +7,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
 {
     public class GetFilterAppsInCurrentManagerResponse
     {
-        [JsonProperty("id")]
-        public Guid Id { get; set; }
-
-        [JsonProperty("vacId")]
-        public Guid VacancyId { get; set; }
-
-        [JsonProperty("codVac")]
-        public string Code { get; set; }
-
         [JsonProperty("codePosition")]
         public string Position { get; set; }
         //[JsonProperty("code")]

@@ -16,7 +16,6 @@
 
     public class MoreInformation
     {
-        public string ProviderErrorMessage { get; set; }
         public ProviderErrorDetails ProviderErrorDetails { get; set; }
         public object Errors { get; set; }
     }

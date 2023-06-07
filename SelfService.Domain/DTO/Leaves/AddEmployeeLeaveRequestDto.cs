@@ -24,12 +24,6 @@ namespace SelfService.Domain.DTO.Leaves
         public string businessPermissionPurpose { get; set; }
         public string examDate { get; set; }
     }
-    public class AddEmployeeSickLeaveRequestDto
-    {
-        public string startDate { get; set; }
-        public string endDate { get; set; }
-        public LeaveRequestAttachment attachment { get; set; }
-    }
 
     public class UpdateEmployeeLeaveSapRequestDto
     {
@@ -85,8 +79,6 @@ namespace SelfService.Domain.DTO.Leaves
         public string ExamDate { get; set; }
         [JsonProperty("commentUnexceptional")]
         public string commentUnexceptional { get; set; }
-        [JsonProperty("leaveStatus")]
-        public string? leaveStatus { get; set; }
     }
 
     public class LeaveAttachmentControl

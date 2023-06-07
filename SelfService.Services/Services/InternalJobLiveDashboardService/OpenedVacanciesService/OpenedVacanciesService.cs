@@ -160,10 +160,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
                 var openedVacanciesResponseList = (from item in data
                 select new GetFilterOpenedVacanciesResponse
                 {
-                    Id = item.Id,
-                    Code = item.Code,
-
-                    Position = item.JobTitleId != null ?
+                    Position = item.JobTitleCode != null ?
                     Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                     ? item.Code + " - " + item.JobTitleEN
                     : item.Code + " - " + item.JobTitleAR
@@ -182,8 +179,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
 
                     StartDate =
                     Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                    ? item.StartDate.ToString("dd MMM yyyy") :
-                    item.StartDate.ToString("dd MMM yyyy", new CultureInfo("ar-AE")),
+                    ? item.StartDate.Value.ToString("dd MMM yyyy") :
+                    item.StartDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE")),
 
                     Location = 
                     Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
@@ -210,7 +207,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
                 var OpenedVacanciesResponse = (from item in data
                                               select new ExcelReportOpenedVacanciesResponse
                                               {
-                                                  Position = item.JobTitleId != null ?
+                                                  Position = item.JobTitleCode != null ?
                                                   Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                   ? item.Code + " - " + item.JobTitleEN
                                                   : item.Code + " - " + item.JobTitleAR
@@ -227,7 +224,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
 
                                                   StartDate =
                                                   Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                  ? item.StartDate.ToString("dd MMM yyyy") : item.StartDate.ToString("dd MMM yyyy", new CultureInfo("ar-AE")), 
+                                                  ? item.StartDate.Value.ToString("dd MMM yyyy") : item.StartDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE")), 
 
                                                   Location = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                            ? item.LocationEN : item.LocationAR
@@ -265,24 +262,24 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
                 return predicate;
 
             if (filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleId.Value));
+                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleCode));
 
             if (filter.Location.Any())
-                predicate = predicate.And(item => filter.Location.Contains(item.LocationId.Value));
+                predicate = predicate.And(item => filter.Location.Contains(item.LocationCode));
 
             if (filter.Sector.Any())
-                predicate = predicate.And(item => filter.Sector.Contains(item.SectorId.Value));
+                predicate = predicate.And(item => filter.Sector.Contains(item.SectorCode));
 
             if (filter.CreatedDateFrom.HasValue)
-                predicate = predicate.And(item => item.StartDate.Date >= filter.CreatedDateFrom.Value);
+                predicate = predicate.And(item => item.StartDate.Value.Date >= filter.CreatedDateFrom.Value);
 
             if (filter.CreatedDateTo.HasValue)
-                    predicate = predicate.And(item => item.StartDate.Date <= filter.CreatedDateTo.Value);
+                    predicate = predicate.And(item => item.StartDate.Value.Date <= filter.CreatedDateTo.Value);
             // search actions
             if (!string.IsNullOrWhiteSpace(filter.Search))
-                predicate = predicate.And(item => item.Title.Contains(filter.Search) 
-                || item.JobTitleEN.Contains(filter.Search) 
-                || item.JobTitleAR.Contains(filter.Search)
+                predicate = predicate.And(item => item.Title.Contains(filter.Search)
+               || item.JobTitleEN.Contains(filter.Search)
+               || item.JobTitleAR.Contains(filter.Search)
                 || item.Code.Contains(filter.Search)
                 || item.LocationAR.Contains(filter.Search)
                 || item.LocationEN.Contains(filter.Search) 

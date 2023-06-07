@@ -45,7 +45,7 @@ namespace SelfService.Integration.Repositories.HousingRepository
         {
             var url = _configuration["HousingUrls:EmployeeDisciplinarySanctionsInformation"].Replace("{employee}", employeeId);
             var Data = await _restSharp.SendRequest<GetEmployeeDisciplinarySanctionsInformation>(url, Method.GET,
-                null, headers: GetSmallZatcaHeaders());
+                null, headers: GetIBMHeaders());
                 return Data;
              
         }
@@ -53,28 +53,17 @@ namespace SelfService.Integration.Repositories.HousingRepository
         {
             var url = _configuration["HousingUrls:EmployeeDisciplinarySanctionsInformation"].Replace("{employee}", employeeId);
             var Data = await _restSharp.SendRequest<GetEmployeeDisciplinarySanctionsInformation>(url, Method.GET,
-                null, headers: GetSmallZatcaHeaders());
+                null, headers: GetIBMHeaders());
                 return Data;
              
         }
         #region Private Methods
-        private Dictionary<string, string> GetZATCAHeaders()
+        private Dictionary<string, string> GetIBMHeaders()
         {
             return new Dictionary<string, string>()
             {
                 {_configuration["GAZTERPHeaders:X-ZATCA-Client-Id-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Id"]},
                 {_configuration["GAZTERPHeaders:X-ZATCA-Client-Secret-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Secret"]},
-                { "Request-ID", Guid.NewGuid().ToString()}
-            };
-
-        }
-
-        private Dictionary<string, string> GetSmallZatcaHeaders()
-        {
-            return new Dictionary<string, string>()
-            {
-                {_configuration["GAZTERPHeaders:X-Fury-Client-Id-Header"], _configuration["GAZTERPHeaders:X-IBM-Client-Id"]},
-                {_configuration["GAZTERPHeaders:X-Fury-Client-Secret-Header"], _configuration["GAZTERPHeaders:X-IBM-Client-Secret"]},
                 { "Request-ID", Guid.NewGuid().ToString()}
             };
 

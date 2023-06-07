@@ -674,13 +674,6 @@
             <param name="requestOrder"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.InternalJobController.GetJobVacancyDetailsById(System.Guid)">
-            <summary>
-            Get Job Vacancy Details By Id (For Dashboard)
-            </summary>
-            <param name="id"></param>
-            <returns></returns>
-        </member>
         <member name="M:SelfService.Api.Controllers.InterviewAssessmentWeightageConfigController.#ctor(SelfService.Services.Services.InterviewAssessmentWeightageConfigurationservice.IInterviewAssessmentWeightageConfigurationService)">
             <summary>
             Constructor
@@ -856,13 +849,6 @@
         <member name="M:SelfService.Api.Controllers.JobApplicationController.GetSecurityForm(System.String)">
             <summary>
             Get Security Form To Security Team
-            </summary>
-            <param name="jobVacancyRequestOrder"></param>
-            <returns></returns>
-        </member>
-        <member name="M:SelfService.Api.Controllers.JobApplicationController.ExportJobApplications(System.String)">
-            <summary>
-            Export Job Applications (Shortlisted)
             </summary>
             <param name="jobVacancyRequestOrder"></param>
             <returns></returns>

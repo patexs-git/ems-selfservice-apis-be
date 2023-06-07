@@ -384,15 +384,7 @@ namespace SelfService.Api.Controllers
 
         }
 
-        [HttpPost("CompleteTaskForSlaValidations")]
-        [Authorize(AuthenticationSchemes = "BasicAuthentication")]
-        [ProducesResponseType(typeof(GenericGlobalResponse<object>), 200)]
-
-        public async Task<IActionResult> CompleteTaskForSlaValidations([FromBody] ChangeStatusForSlaValidationsDto dto)
-        {
-            return Success(await _tasksService.CompleteTaskForSlaValidations(dto));
-        }
-
+        
 
         ///// <summary>
         ///// Pending my actions

@@ -1,16 +1,17 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MoreLinq;
+using Newtonsoft.Json;
 using SelfService.DAL.DataContext;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.AppsInHandoverRequestDto;
 using SelfService.Domain.DTO.JobApplication;
-using SelfService.Domain.DTO.OverviewDashboardDto;
 using SelfService.Domain.Enum;
 using SelfService.Entities.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
+using System.Reflection;
 using System.Threading.Tasks;
 using Youxel.EntityFramework;
 using Youxel.Helpers.Regex;
@@ -78,7 +79,7 @@ namespace SelfService.DAL.Repository
         public async Task<(int, List<JobApplication>)> GetEmployeeApplicationJobVacanciesForRecruiterScreening(JobVacancyApplicationsForRecruiterScreeningFilterDto filterEntity)
         {
             var query = _selfServiceDbContext.JobApplication.Where(a => a.JobVacancyRequestOrder == filterEntity.JobVacancyRequestOrder
-                 && a.IsRecruiterSelected != true && !a.IsWithdrawal && a.RequestStatusId != (int)Status.Rejected && a.IsClear != false)
+                 && a.IsRecruiterSelected != true && !a.IsWithdrawal && a.RequestStatusId != (int)Status.Rejected)        
                 .AsQueryable().AsNoTracking();
 
             switch (filterEntity.TotalScoresSortType)
@@ -106,7 +107,7 @@ namespace SelfService.DAL.Repository
         public async Task<List<JobApplication>> GetEmployeeApplicationJobVacanciesForRecruiterSettingInterview(JobVacancyApplicationsForRecruiterSettingInterviewFilterDto filter)
         {
             var query = _selfServiceDbContext.JobApplication.Where(a => a.JobVacancyRequestOrder == filter.JobVacancyRequestOrder
-                && a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Status.Rejected && a.IsClear != false)
+                && a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Status.Rejected)
                .AsQueryable().AsNoTracking();
 
             switch (filter.TotalScoresSortType)
@@ -133,7 +134,7 @@ namespace SelfService.DAL.Repository
         {
             var query = _selfServiceDbContext.JobApplication.Where(a => a.JobVacancyRequestOrder == jobVacancyRequestOrder
                && a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Status.Rejected)
-              .OrderBy(a => a.NewRank).AsQueryable().AsNoTracking();
+              .OrderByDescending(a => a.NewRank).AsQueryable().AsNoTracking();
 
             query = query.Include(a => a.JobVacancy).ThenInclude(jv => jv.EmployeesJobVacancies);
             return await query.ToListAsync();
@@ -142,42 +143,31 @@ namespace SelfService.DAL.Repository
         public async Task<JobApplication> GetFirstJobApplication(string jobVacancyRequestOrder)
         {
             var query = _selfServiceDbContext.JobApplication.Where(a => a.JobVacancyRequestOrder == jobVacancyRequestOrder
-               && a.IsRecruiterSelected == true && a.RequestStatusId != (int)Status.Rejected)
-              .OrderBy(a => a.NewRank).AsQueryable();
+               && a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Status.Rejected)
+              .OrderByDescending(a => a.NewRank).AsQueryable();
 
             return await query.FirstOrDefaultAsync();
         }
-
-        public async Task<List<JobApplication>> GetjobVacancyApplicationsForExportation(string jobVacancyRequestOrder)
-        {
-            var query = _selfServiceDbContext.JobApplication.Where(a => a.JobVacancyRequestOrder == jobVacancyRequestOrder
-               && a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Status.Rejected)
-              .OrderBy(a => a.NewRank).AsQueryable().AsNoTracking();
-
-            query = query.Include(a => a.EmployeeProfile).ThenInclude(jv => jv.EmployeesJobVacancies);
-            return await query.ToListAsync();
-        }
-
-        #region Custom Export
+        
         public async Task<List<dynamic>> CustomHandoveExpor(CustomExcelReportAppsInHandoverRequest customeExportHandoveRequest)
         {
-            //string quertString = "new {";
-            //int i = 0;
-            //foreach (var item in customeExportHandoveRequest.dataCustomeLst)
-            //{
-            //    i += 1;
-            //    if (i < customeExportHandoveRequest.dataCustomeLst.Count())
-            //    {
-            //        quertString += item + ",";
-            //    }
-            //    else quertString += item;
-            //}
-            //quertString += "}";
-            string quertString = "new {" + string.Join(",", customeExportHandoveRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
-           ((!customeExportHandoveRequest.Position.Any() || (customeExportHandoveRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customeExportHandoveRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-            (!customeExportHandoveRequest.Location.Any() || (customeExportHandoveRequest.Location.Contains(x.JobVacancy.LocationEN) || customeExportHandoveRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-            (!customeExportHandoveRequest.SectorDeputyShip.Any() || (customeExportHandoveRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customeExportHandoveRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR))))
+            string quertString = "new {";
+            int i = 0;
+            foreach (var item in customeExportHandoveRequest.dataCustomeLst)
+            {
+                i += 1;
+                if (i < customeExportHandoveRequest.dataCustomeLst.Count())
+                {
+                    quertString += item + ",";
+                }
+                else quertString += item;
+            }
+            quertString += "}";
+
+            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x=>
+           ( (!customeExportHandoveRequest.Position.Any() || ( customeExportHandoveRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customeExportHandoveRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
+            (!customeExportHandoveRequest.Location.Any() ||(customeExportHandoveRequest.Location.Contains(x.JobVacancy.LocationEN) || customeExportHandoveRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
+            (!customeExportHandoveRequest.SectorDeputyShip.Any()||(customeExportHandoveRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customeExportHandoveRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR))))
             && x.IsApplicationAccepted == true &&
             (!customeExportHandoveRequest.DateOfHandoverFrom.HasValue || x.HandoverDate.Value.Date >= customeExportHandoveRequest.DateOfHandoverFrom.Value.Date) &&
             (!customeExportHandoveRequest.DateOfHandoverTo.HasValue || x.HandoverDate.Value.Date <= customeExportHandoveRequest.DateOfHandoverTo.Value.Date)
@@ -198,166 +188,5 @@ namespace SelfService.DAL.Repository
             return JobAppCustomList;
         }
 
-        public async Task<List<dynamic>> CustomAppNumberExport(CustomExcelNumberOfApplicationsRequest customeExportAppNumberRequest)
-        {
-            string quertString = "new {" + string.Join(",", customeExportAppNumberRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
-                    (customeExportAppNumberRequest.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= customeExportAppNumberRequest.ApplicationDateFrom.Value.Date)) &&
-                    (customeExportAppNumberRequest.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= customeExportAppNumberRequest.ApplicationDateTo.Value.Date)) &&
-                    (customeExportAppNumberRequest.PositionList == null || !customeExportAppNumberRequest.PositionList.Any() || customeExportAppNumberRequest.PositionList.Contains(x.JobVacancy.JobTitleId)) &&
-                    (customeExportAppNumberRequest.LocationList == null || !customeExportAppNumberRequest.LocationList.Any() || customeExportAppNumberRequest.LocationList.Contains(x.JobVacancy.SectorId))
-
-
-            ).Select(quertString).ToDynamicList();
-
-
-
-
-            return JobAppCustomList;
-        }
-
-        public async Task<List<dynamic>> CustomAppAvgInZatcaExport(CustomExcelAppAvgTimeOfServiceInZatcaRequest customeExportAppAvgTimeOfServiceInZatcaRequest)
-        {
-            string quertString = "new {" + string.Join(",", customeExportAppAvgTimeOfServiceInZatcaRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (customeExportAppAvgTimeOfServiceInZatcaRequest.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= customeExportAppAvgTimeOfServiceInZatcaRequest.ApplicationDateFrom.Value.Date)) &&
-                   (customeExportAppAvgTimeOfServiceInZatcaRequest.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= customeExportAppAvgTimeOfServiceInZatcaRequest.ApplicationDateTo.Value.Date)) &&
-                   (customeExportAppAvgTimeOfServiceInZatcaRequest.PositionList == null || !customeExportAppAvgTimeOfServiceInZatcaRequest.PositionList.Any() || customeExportAppAvgTimeOfServiceInZatcaRequest.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (customeExportAppAvgTimeOfServiceInZatcaRequest.LocationList == null || !customeExportAppAvgTimeOfServiceInZatcaRequest.LocationList.Any() || customeExportAppAvgTimeOfServiceInZatcaRequest.LocationList.Contains(x.JobVacancy.LocationId.Value))
-
-            ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-
-        }
-
-        public async Task<List<dynamic>> CustomAppAvgYearsOfExperienceExport(CustomExcelAppAvgYearsOfExperienceRequest customeExportAppAvgYearsOfExperienceRequest)
-        {
-            string quertString = "new {" + string.Join(",", customeExportAppAvgYearsOfExperienceRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (customeExportAppAvgYearsOfExperienceRequest.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= customeExportAppAvgYearsOfExperienceRequest.ApplicationDateFrom.Value.Date)) &&
-                   (customeExportAppAvgYearsOfExperienceRequest.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= customeExportAppAvgYearsOfExperienceRequest.ApplicationDateTo.Value.Date)) &&
-                   (customeExportAppAvgYearsOfExperienceRequest.PositionList == null || !customeExportAppAvgYearsOfExperienceRequest.PositionList.Any() || customeExportAppAvgYearsOfExperienceRequest.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (customeExportAppAvgYearsOfExperienceRequest.LocationList == null || !customeExportAppAvgYearsOfExperienceRequest.LocationList.Any() || customeExportAppAvgYearsOfExperienceRequest.LocationList.Contains(x.JobVacancy.LocationId.Value))
-
-            ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-
-        }
-
-        public async Task<List<dynamic>> CustomAverageTimeOfClosingPositionsExport(CustomExcelAverageTimeOfClosingPositionsRequest customExportAvgTimeOfClosingPositionsRequest)
-        {
-            string quertString = "new {" + string.Join(",", customExportAvgTimeOfClosingPositionsRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (customExportAvgTimeOfClosingPositionsRequest.ClosingDateFrom == null || (x.JobVacancy.ClosingDate.Date >= customExportAvgTimeOfClosingPositionsRequest.ClosingDateFrom.Value.Date)) &&
-                   (customExportAvgTimeOfClosingPositionsRequest.ClosingDateTo == null || (x.JobVacancy.ClosingDate.Date <= customExportAvgTimeOfClosingPositionsRequest.ClosingDateTo.Value.Date)) &&
-                   (customExportAvgTimeOfClosingPositionsRequest.PositionList == null || !customExportAvgTimeOfClosingPositionsRequest.PositionList.Any() || customExportAvgTimeOfClosingPositionsRequest.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (customExportAvgTimeOfClosingPositionsRequest.LocationList == null || !customExportAvgTimeOfClosingPositionsRequest.LocationList.Any() || customExportAvgTimeOfClosingPositionsRequest.LocationList.Contains(x.JobVacancy.LocationId.Value)) &&
-                   (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed || x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Completed)
-
-            ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-
-        }
-
-        public async Task<List<dynamic>> CustomExportAllNumberOfPositionsFilledUsingJobPosting(CustomExcelNumberOfPositionsFilledUsingJobPostingRequest customExcelNumOfPosFilledJobPostingRequest)
-        {
-            string quertString = "new {" + string.Join(",", customExcelNumOfPosFilledJobPostingRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (customExcelNumOfPosFilledJobPostingRequest.EffectiveDateFrom == null || (x.CreatedDate.Value.Date >= customExcelNumOfPosFilledJobPostingRequest.EffectiveDateFrom.Value.Date)) &&
-                   (customExcelNumOfPosFilledJobPostingRequest.EffectiveDateTo == null || (x.CreatedDate.Value.Date <= customExcelNumOfPosFilledJobPostingRequest.EffectiveDateTo.Value.Date)) &&//change effctive date to close date
-                   (customExcelNumOfPosFilledJobPostingRequest.PositionList == null || !customExcelNumOfPosFilledJobPostingRequest.PositionList.Any() || customExcelNumOfPosFilledJobPostingRequest.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (customExcelNumOfPosFilledJobPostingRequest.LocationList == null || !customExcelNumOfPosFilledJobPostingRequest.LocationList.Any() || customExcelNumOfPosFilledJobPostingRequest.LocationList.Contains(x.JobVacancy.LocationId.Value)) &&
-                   (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Completed)
-            ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-
-        }
-
-        public async Task<List<dynamic>> CustumExportAllTotalNumberOfAppPerCurrentSector(CustomExcelNumOfApplPerCurrentSectorRequest customExcelNumOfApplPerCurrentSectorRequest)
-        {
-            string quertString = "new {" + string.Join(",", customExcelNumOfApplPerCurrentSectorRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (customExcelNumOfApplPerCurrentSectorRequest.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= customExcelNumOfApplPerCurrentSectorRequest.ApplicationDateFrom.Value.Date)) &&
-                    (customExcelNumOfApplPerCurrentSectorRequest.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= customExcelNumOfApplPerCurrentSectorRequest.ApplicationDateTo.Value.Date)) &&
-                    (customExcelNumOfApplPerCurrentSectorRequest.PositionList == null || !customExcelNumOfApplPerCurrentSectorRequest.PositionList.Any() || customExcelNumOfApplPerCurrentSectorRequest.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (customExcelNumOfApplPerCurrentSectorRequest.LocationList == null || !customExcelNumOfApplPerCurrentSectorRequest.LocationList.Any() || customExcelNumOfApplPerCurrentSectorRequest.LocationList.Contains(x.JobVacancy.LocationId.Value)) &&
-                   (x.SectorId == x.JobVacancy.SectorId.ToString())
-            ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-
-        }
-
-        public async Task<List<dynamic>> CustumExportAllTotalNumberOfAppPerCurrentLocation(CustomExcelNumOfApplPerCurrentLocationRequest customExcelNumOfApplPerCurrentLocationRequest)
-        {
-            string quertString = "new {" + string.Join(",", customExcelNumOfApplPerCurrentLocationRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (customExcelNumOfApplPerCurrentLocationRequest.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= customExcelNumOfApplPerCurrentLocationRequest.ApplicationDateFrom.Value.Date)) &&
-                   (customExcelNumOfApplPerCurrentLocationRequest.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= customExcelNumOfApplPerCurrentLocationRequest.ApplicationDateTo.Value.Date)) &&
-                   (customExcelNumOfApplPerCurrentLocationRequest.PositionList == null || !customExcelNumOfApplPerCurrentLocationRequest.PositionList.Any() || customExcelNumOfApplPerCurrentLocationRequest.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (customExcelNumOfApplPerCurrentLocationRequest.LocationList == null || !customExcelNumOfApplPerCurrentLocationRequest.LocationList.Any() || customExcelNumOfApplPerCurrentLocationRequest.LocationList.Contains(x.JobVacancy.LocationId.Value)) &&
-                   (x.LocationId == x.JobVacancy.LocationId.ToString())
-                   ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-
-        }
-
-        public async Task<List<dynamic>> CustumExportAllTotalNumberOfAppPerFutureSector(CustomExcelNumOfApplPerFutureSectorRequest customExcelNumOfApplPerFutureSectorRequest)
-        {
-            string quertString = "new {" + string.Join(",", customExcelNumOfApplPerFutureSectorRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (customExcelNumOfApplPerFutureSectorRequest.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= customExcelNumOfApplPerFutureSectorRequest.ApplicationDateFrom.Value.Date)) &&
-                   (customExcelNumOfApplPerFutureSectorRequest.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= customExcelNumOfApplPerFutureSectorRequest.ApplicationDateTo.Value.Date)) &&
-                   (customExcelNumOfApplPerFutureSectorRequest.PositionList == null || !customExcelNumOfApplPerFutureSectorRequest.PositionList.Any() || customExcelNumOfApplPerFutureSectorRequest.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (customExcelNumOfApplPerFutureSectorRequest.LocationList == null || !customExcelNumOfApplPerFutureSectorRequest.LocationList.Any() || customExcelNumOfApplPerFutureSectorRequest.LocationList.Contains(x.JobVacancy.LocationId.Value)) &&
-                   (x.SectorId != x.JobVacancy.SectorId.ToString())
-            ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-
-        }
-
-        public async Task<List<dynamic>> CustumExportAllTotalNumberOfAppPerFutureLocation(CustomExcelNumOfApplPerFutureLocationRequest customExcelNumOfApplPerFutureLocationRequest)
-        {
-            string quertString = "new {" + string.Join(",", customExcelNumOfApplPerFutureLocationRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (customExcelNumOfApplPerFutureLocationRequest.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= customExcelNumOfApplPerFutureLocationRequest.ApplicationDateFrom.Value.Date)) &&
-                   (customExcelNumOfApplPerFutureLocationRequest.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= customExcelNumOfApplPerFutureLocationRequest.ApplicationDateTo.Value.Date)) &&
-                   (customExcelNumOfApplPerFutureLocationRequest.PositionList == null || !customExcelNumOfApplPerFutureLocationRequest.PositionList.Any() || customExcelNumOfApplPerFutureLocationRequest.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (customExcelNumOfApplPerFutureLocationRequest.LocationList == null || !customExcelNumOfApplPerFutureLocationRequest.LocationList.Any() || customExcelNumOfApplPerFutureLocationRequest.LocationList.Contains(x.JobVacancy.LocationId.Value)) &&
-                   (x.LocationId != x.JobVacancy.LocationId.ToString())
-            ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-
-        }
-
-        public async Task<List<dynamic>> CustumExportNumOfAppRejectedByCurrentManager(CustomExcelNumOfAppRejectedByCurrentManagerRequest customExcelNumOfAppRejectedByCurrentManagerRequest)
-        {
-            string quertString = "new {" + string.Join(",", customExcelNumOfAppRejectedByCurrentManagerRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (customExcelNumOfAppRejectedByCurrentManagerRequest.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= customExcelNumOfAppRejectedByCurrentManagerRequest.ApplicationDateFrom.Value.Date)) &&
-                   (customExcelNumOfAppRejectedByCurrentManagerRequest.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= customExcelNumOfAppRejectedByCurrentManagerRequest.ApplicationDateTo.Value.Date)) &&
-                   (customExcelNumOfAppRejectedByCurrentManagerRequest.PositionList == null || !customExcelNumOfAppRejectedByCurrentManagerRequest.PositionList.Any() || customExcelNumOfAppRejectedByCurrentManagerRequest.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (customExcelNumOfAppRejectedByCurrentManagerRequest.LocationList == null || !customExcelNumOfAppRejectedByCurrentManagerRequest.LocationList.Any() || customExcelNumOfAppRejectedByCurrentManagerRequest.LocationList.Contains(x.JobVacancy.LocationId.Value)) &&
-                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Rejected && x.RequestPendingOn.PendingOnCode == SelfService.Domain.Enum.PendingOn.DIRECTMANAGER)
-
-            ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-
-        }
-
-        public async Task<List<dynamic>> CustumExportNumOfRejectedAppByBusiness(CustomExcelNumOfRejectedAppByBusinessRequest customExcelNumOfRejectedAppByBusinessRequest)
-        {
-            string quertString = "new {" + string.Join(",", customExcelNumOfRejectedAppByBusinessRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (customExcelNumOfRejectedAppByBusinessRequest.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= customExcelNumOfRejectedAppByBusinessRequest.ApplicationDateFrom.Value.Date)) &&
-                   (customExcelNumOfRejectedAppByBusinessRequest.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= customExcelNumOfRejectedAppByBusinessRequest.ApplicationDateTo.Value.Date)) &&
-                   (customExcelNumOfRejectedAppByBusinessRequest.PositionList == null || !customExcelNumOfRejectedAppByBusinessRequest.PositionList.Any() || customExcelNumOfRejectedAppByBusinessRequest.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (customExcelNumOfRejectedAppByBusinessRequest.LocationList == null || !customExcelNumOfRejectedAppByBusinessRequest.LocationList.Any() || customExcelNumOfRejectedAppByBusinessRequest.LocationList.Contains(x.JobVacancy.LocationId.Value)) &&
-                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Rejected && x.RequestPendingOn.PendingOnCode == SelfService.Domain.Enum.PendingOn.HiringManager)
-
-            ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-
-        }
-        #endregion
     }
 }

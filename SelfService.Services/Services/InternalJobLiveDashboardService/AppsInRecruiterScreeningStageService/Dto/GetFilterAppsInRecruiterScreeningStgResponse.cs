@@ -7,13 +7,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
 {
     public class GetFilterAppsInRecruiterScreeningStgResponse
     {
-
-        [JsonProperty("id")]
-        public Guid Id { get; set; }
-
-        [JsonProperty("codVac")]
-        public string Code { get; set; }
-
         [JsonProperty("positionTitle")]
         public string Position { get; set; }
 

@@ -53,7 +53,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                 var VacanciesReqForHiringResponse = (from item in data
                                               select new ExcelReportVacanciesReqForHiringResponse
                                               {
-                                                  Position = item.JobTitleId != null ?
+                                                  Position = item.JobTitleCode!= null ?
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.Code + " - " + item.JobTitleEN
                                                        : item.Code + " - " + item.JobTitleAR
@@ -121,10 +121,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                 var VacanciesRequestedForHiringList = (from item in data
                                                        select new GetFilterVacanciesReqForHiringResponse
                                                        {
-                                                           Id = item.Id,
-                                                           Code = item.Code,
-
-                                                           Position = item.JobTitleId != null ?
+                                                           Position = item.JobTitleCode != null ?
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.Code + " - " + item.JobTitleEN
                                                        : item.Code + " - " + item.JobTitleAR
@@ -175,10 +172,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                 return predicate;
 
             if (filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleId.Value));
+                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleCode));
 
             if (filter.Sector.Any())
-                predicate = predicate.And(item => filter.Sector.Contains(item.SectorId.Value));
+                predicate = predicate.And(item => filter.Sector.Contains(item.SectorCode));
 
             if (filter.DateRequestFrom.HasValue)
                 predicate = predicate.And(item => item.CreatedDate.Value.Date >= filter.DateRequestFrom.Value.Date);

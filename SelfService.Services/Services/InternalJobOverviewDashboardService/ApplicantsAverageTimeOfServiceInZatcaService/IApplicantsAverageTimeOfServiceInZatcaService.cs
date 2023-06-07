@@ -1,6 +1,4 @@
-﻿using SelfService.Domain.DTO.AppsInHandoverRequestDto;
-using SelfService.Domain.DTO.OverviewDashboardDto;
-using SelfService.Services.Services.InternalJobOverviewDashboardService.ApplicantsAverageTimeOfServiceInZatcaService.Dto;
+﻿using SelfService.Services.Services.InternalJobOverviewDashboardService.ApplicantsAverageTimeOfServiceInZatcaService.Dto;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -13,6 +11,5 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Appl
     {
         Task<ServiceOutput> GetAllApplicantsAverageTimeOfServiceInZatca(GetFilterApplicantsAvgTimeOfServiceInZatcaRequest filter);
         Task<ServiceOutput> ExportAllApplicantsAverageTimeOfServiceInZatca(ExcelApplicantsAvgTimeOfServiceInZatcaRequest filter);
-        Task<ServiceOutput> CustomExportAllApplicantsAverageTimeOfServiceInZatca(CustomExcelAppAvgTimeOfServiceInZatcaRequest model);
     }
 }

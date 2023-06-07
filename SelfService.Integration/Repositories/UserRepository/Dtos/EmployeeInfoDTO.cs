@@ -18,7 +18,6 @@ namespace SelfService.Integration.Repositories.UserRepository.Dtos
         public string JobTitle { get; set; }
         public string Mail { get; set; }
         public string DepartmentName { get; set; }
-        public string? BusinessUnit { get; set; }
         public string Phone { get; set; }
         public string Photo { get; set; }
         public bool IsActive { get; set; }

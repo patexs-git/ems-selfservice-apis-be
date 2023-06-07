@@ -44,7 +44,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
                 var JobApplicationsRequest = (from item in data
                                               select new ExcelReportJobApplicationsResponse
                                               {
-                                                  Position = item.JobVacancy.JobTitleId != null ?
+                                                  Position = item.JobVacancy.JobTitleCode != null ?
                                                   Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
                                                       : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
@@ -122,10 +122,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
                 var jobApplicationResponseList = (from item in data
                                                   select new GetFilterJobApplicationsResponse
                                                   {
-                                                      Id = item.Id,
-                                                      VacancyId = item.JobVacancy.Id,
-                                                      Code = item.JobVacancy.Code,
-
                                                       Position =
                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
@@ -190,10 +186,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
                 return predicate;
 
             if (filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleId.Value));
+                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleCode));
 
             if (filter.Sector.Any())
-                predicate = predicate.And(item => filter.Sector.Contains(item.JobVacancy.SectorId.Value));
+                predicate = predicate.And(item => filter.Sector.Contains(item.JobVacancy.SectorCode));
 
             if (filter.DateOfApplicationFrom.HasValue)
                 predicate = predicate.And(item => item.CreatedDate.Value.Date >= filter.DateOfApplicationFrom.Value.Date);
@@ -210,8 +206,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
             //search actions
             if (!string.IsNullOrWhiteSpace(filter.Search))
                 predicate = predicate.And(item => item.JobVacancy.Title.Contains(filter.Search)
-                || item.JobVacancy.JobTitleEN.Contains(filter.Search)
-                || item.JobVacancy.JobTitleAR.Contains(filter.Search)
+               || item.JobVacancy.JobTitleEN.Contains(filter.Search)
+               || item.JobVacancy.JobTitleAR.Contains(filter.Search)
                 || item.JobVacancy.Code.Contains(filter.Search)
                 #region levels in vacancy
                 || item.JobVacancy.SectorEN.Contains(filter.Search)

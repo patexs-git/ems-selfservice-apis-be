@@ -1,5 +1,4 @@
-﻿using SelfService.Domain.DTO.OverviewDashboardDto;
-using SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNumOfAppRejectedByCurrentManagerService.Dto;
+﻿using SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNumOfAppRejectedByCurrentManagerService.Dto;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,6 +11,5 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
     {
         Task<ServiceOutput> GetTotalNumOfAppRejectedByCurrentManager(GetFilterTotalNumOfRejectedAppByCurrentManagerRequest filter);
         Task<ServiceOutput> ExportTotalNumOfAppRejectedByCurrentManager(ExcelTotalNumOfRejectedAppByCurrentManagerRequest filter);
-        Task<ServiceOutput> CustumExportNumOfAppRejectedByCurrentManagerService(CustomExcelNumOfAppRejectedByCurrentManagerRequest model);
     }
 }

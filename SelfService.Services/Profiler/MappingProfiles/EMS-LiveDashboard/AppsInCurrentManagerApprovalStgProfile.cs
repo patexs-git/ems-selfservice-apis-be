@@ -13,8 +13,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
         {
 
             CreateMap<JobApplication, GetFilterAppsInCurrentManagerRequest>()
-                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleId))
-                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.JobVacancy.LocationId))
+                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleCode))
+                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.JobVacancy.LocationCode))
                 .ForMember(dest => dest.DateOfApplicationFrom, opt => opt.MapFrom(src => src.CreatedDate))
                 .ForMember(dest => dest.DateOfApplicationTo, opt => opt.MapFrom(src => src.CreatedDate))
                 .ForMember(dest => dest.Sector, opt => opt.MapFrom(src => src.SectorId))
@@ -26,8 +26,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ReverseMap();
 
             CreateMap<JobApplication, ExcelReportAppsInCurrentManagerRequest>()
-                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleId))
-                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.JobVacancy.LocationId))
+                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleCode))
+                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.JobVacancy.LocationCode))
                 .ForMember(dest => dest.DateOfApplicationFrom, opt => opt.MapFrom(src => src.CreatedDate))
                 .ForMember(dest => dest.DateOfApplicationTo, opt => opt.MapFrom(src => src.CreatedDate))
                 .ReverseMap();

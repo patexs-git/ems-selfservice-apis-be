@@ -44,15 +44,11 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                 var AppsInHandoverList = (from item in data
                                                         select new AppsInHandoverResponse
                                                         {
-                                                            Id = item.Id,
-                                                            VacancyId = item.JobVacancy.Id,
-                                                            Code = item.JobVacancy.Code,
-
                                                             EmployeeWithCod = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                               ? item.EmployeeCode + "-" + item.EmployeeNameEn
                                                               : item.EmployeeCode + "-" + item.EmployeeNameAr,
 
-                                                            CurrentPosition = item.JobVacancy.JobTitleId != null ?
+                                                            CurrentPosition = item.JobVacancy.JobTitleCode != null ?
                                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                                ? item.JobCode + " - " + item.JobTitleEn
                                                                : item.JobCode + " - " + item.JobTitleAr
@@ -73,7 +69,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                                                               ? item.LocationEn
                                                               : item.LocationAr,
 
-                                                            FuturePosition = item.JobVacancy.JobTitleId != null ?
+                                                            FuturePosition = item.JobVacancy.JobTitleCode != null ?
                                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                                ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
                                                                : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
@@ -128,7 +124,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                                                               ? item.EmployeeCode + "-" + item.EmployeeNameEn
                                                               : item.EmployeeCode + "-" + item.EmployeeNameAr,
 
-                                                               CurrentPosition = item.JobVacancy.JobTitleId != null ?
+                                                               CurrentPosition = item.JobVacancy.JobTitleCode != null ?
                                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                                ? item.JobCode + " - " + item.JobTitleEn
                                                                : item.JobCode + " - " + item.JobTitleAr
@@ -149,7 +145,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                                                               ? item.LocationEn
                                                               : item.LocationAr,
 
-                                                               FuturePosition = item.JobVacancy.JobTitleId != null ?
+                                                               FuturePosition = item.JobVacancy.JobTitleCode != null ?
                                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                                ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
                                                                : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
@@ -203,12 +199,11 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
             {
                 if(model.NumColom.Count==0)
                     return GetResponse(null, "ERR_EMS_52", false);
-                var dBDictionaryValue = LiveDashboardCustomData.GetHandoverCustomExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
-                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
-               // model.dataCustomeLst = LiveDashboardCustomData.GetHandoverCustomExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value.QueryName).ToList();
+
+                model.dataCustomeLst = LiveDashboardCustomData.GetHandoverCustomExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value.QueryName).ToList();
                 var data = await _jobApplicationRepository.CustomHandoveExpor(model);
-                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
-                //LiveDashboardCustomData.GetHandoverCustomExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value.ColumName).ToList();
+
+                List<string> colNamesLst = LiveDashboardCustomData.GetHandoverCustomExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value.ColumName).ToList();
 
                 List<string> header = _language == Language.En ?
                     LiveDashboardCustomData.GetHandoverCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
@@ -241,14 +236,14 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
             if (filter == null)
                 return predicate;
             if (filter.Position !=null && filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleId.Value));
+                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleCode));
 
 
             if (filter.SectorDeputyShip.Any())
-                predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.JobVacancy.SectorId));
+                predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.JobVacancy.SectorCode));
 
             if (filter.Location.Any())
-                predicate = predicate.And(item => filter.Location.Contains(item.JobVacancy.LocationId.Value));
+                predicate = predicate.And(item => filter.Location.Contains(item.JobVacancy.LocationCode));
 
             if (filter.DateOfHandoverFrom.HasValue) 
                 predicate = predicate.And(item => item.HandoverDate.Value.Date >= filter.DateOfHandoverFrom.Value.Date);

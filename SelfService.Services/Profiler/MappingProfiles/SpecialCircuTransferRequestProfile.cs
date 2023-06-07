@@ -11,6 +11,6 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ReverseMap();
             CreateMap<SpecialCircuTransferRequest, AddSpecialCircuTransferRequestDto>()
                 .ReverseMap();
-        }
+        }//EmployeeProfileProfile
     }
 }

@@ -8,11 +8,11 @@ namespace SelfService.Domain.DTO.AppsInHandoverRequestDto
   public class AppsInHandoverRequest
     {
         [JsonProperty("position")]
-        public List<int?> Position { get; set; }
+        public List<string> Position { get; set; }
         [JsonProperty("sector")]
-        public List<int?> SectorDeputyShip { get; set; }
+        public List<string> SectorDeputyShip { get; set; }
         [JsonProperty("location")]
-        public List<int?> Location { get; set; }
+        public List<string> Location { get; set; }
         [JsonProperty("approverNm")]
         public List<string> ApproverName { get; set; }
         [JsonProperty("dateOfHandoverFrom")]

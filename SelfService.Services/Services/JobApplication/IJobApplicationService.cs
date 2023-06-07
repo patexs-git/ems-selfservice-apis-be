@@ -36,6 +36,5 @@ namespace SelfService.Services.Services.JobApplication
         Task<ServiceOutput> AddJobApplicationAssessmentResult(AddAssessmentResultDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> GetJobApplicationInterviewAndAssessmentResults(Guid id);
         #endregion
-        Task<ServiceOutput> ExportJobApplicantsShortlisted(string jobVacancyRequestOrder);
     }
 }

@@ -43,6 +43,7 @@ using SelfService.Services.Services.TieBreakCriteriaConfig;
 using SelfService.Services.Services.UserServices;
 using ServiceStack;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Json;
 using System.Linq;
@@ -595,6 +596,7 @@ namespace SelfService.Services.Services.TasksService
             }
             else
             {
+                
 
                 await AddTaskAttachment(dto.Attachments, task.Id);
 
@@ -760,30 +762,30 @@ namespace SelfService.Services.Services.TasksService
                 }
 
 
-                //if (task.Request.FormCode == "ResignationForm" || task.Request.FormCode == "WithdrawalFromCompetencyProgramForm" || task.Request.FormCode == "NonRenewalOfAContractForm")
-                //{
-                //    var root = new UpdateRequestStatusDto
-                //    {
-                //        Comment = TaskOnUserId_For_Report + "eee"
-                //    };
+                if (task.Request.FormCode == "ResignationForm" || task.Request.FormCode == "WithdrawalFromCompetencyProgramForm" || task.Request.FormCode == "NonRenewalOfAContractForm")
+                {
+                    var root = new UpdateRequestStatusDto
+                    {
+                        Comment = TaskOnUserId_For_Report
+                    };
 
-                //    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "EndOfService";
+                    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "EndOfService";
 
-                //    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
-                //}
+                    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+                }
 
-                //if (task.Request.ServiceId == new Guid("1df0f7dc-aa65-4e73-bfef-157fd97efbb5") && action.ActionCode == "APPROVE")
-                //{
-                //    var root = new UpdateRequestStatusDto
-                //    {
-                //        Comment = TaskOnUserId_For_Report + "eee"
-                //    };
+                if (task.Request.ServiceId == new Guid("1df0f7dc-aa65-4e73-bfef-157fd97efbb5") && action.ActionCode == "APPROVE")
+                {
+                    var root = new UpdateRequestStatusDto
+                    {
+                        Comment = TaskOnUserId_For_Report
+                    };
 
-                //    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "ClearanceRequest";
+                    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "ClearanceRequest";
 
-                //    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+                    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
 
-                //}
+                }
 
             }
 
@@ -977,8 +979,7 @@ namespace SelfService.Services.Services.TasksService
                     throw new Exception("Request Id Not Exist In Database");
                 //IF NOT HOUSING TASK AND DEVICE
                 if (requestEntity.ServiceId != new Guid("E472F2E6-2B99-44DA-B0BF-6041D45BF6B0") 
-                    && requestEntity.ServiceId != new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b") 
-                    && requestEntity.ServiceId != new Guid("f1813554-29e8-4af6-8a68-c76cb1639238"))
+                    && requestEntity.ServiceId != new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b"))
                 {
                     var taskIdExist = await _taskRepository.GetAsync(task => task.BpmTaskId == dto.TaskId);
                     if (taskIdExist != null)
@@ -1192,8 +1193,7 @@ namespace SelfService.Services.Services.TasksService
 
                         else if (requestEntity.FormCode == "ClearanceRequestForm")
                         {
-                            if (!String.IsNullOrEmpty(dto.previousApprover))
-                                 root.Comment = dto.previousApprover;
+                            root.Comment = root.CurrentApprover;
                             url = _microServicesUrls.UpdateRequest + "?reportType=ClearanceRequest";
                         }
 
@@ -1224,10 +1224,9 @@ namespace SelfService.Services.Services.TasksService
                         else if (requestEntity.FormCode == "ContinueEducationForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=ContinueEducationRequest";
 
-                        else if ((requestEntity.FormCode == "ResignationForm" || requestEntity.FormCode == "WithdrawalFromCompetencyProgramForm" || requestEntity.FormCode == "NonRenewalOfAContractForm"))
+                        else if (requestEntity.FormCode == "ResignationForm" || requestEntity.FormCode == "WithdrawalFromCompetencyProgramForm" || requestEntity.FormCode == "NonRenewalOfAContractForm")
                         {
-                            if (!String.IsNullOrEmpty(dto.previousApprover))
-                                 root.Comment = dto.previousApprover;
+                           root.Comment = root.CurrentApprover;
                            url = _microServicesUrls.UpdateRequest + "?reportType=EndOfService";
                         }
 
@@ -1680,36 +1679,6 @@ namespace SelfService.Services.Services.TasksService
 
             return GetResponse(true);
         }
-
-
-
-
-        /// <summary>
-        ///    CompleteTaskForSlaValidations
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        public async Task<ServiceOutput> CompleteTaskForSlaValidations(ChangeStatusForSlaValidationsDto dto)
-        {
-            try
-            {
-                var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.TaskId &&a.RequestId==dto.Requestid);
-                task.IsCompleted = true;
-                await _taskRepository.UpdateAsync(task);
-
-                var affectedRows = await _uow.CommitAsync();
-                if (affectedRows == 0)
-                    return GetResponse(null, "ERR_Internal_23", false);
-
-                return GetResponse(true);
-            }
-            catch (Exception e)
-            {
-                _logger.LogError("Error when update System Task", JsonConvert.SerializeObject(e.Message));
-                throw;
-            }
-        }
-
         #endregion
 
         #region Private Methods
@@ -2394,8 +2363,7 @@ namespace SelfService.Services.Services.TasksService
         //get log actions for End Service Report
         public async System.Threading.Tasks.Task<ServiceOutput> GetPreviousActionsForEndServiceRequest(string FormCode, string From,string To, string Language)
         {
-             var completedTasks = await _taskRepository.FindAllAsync(x => (x.Request.FormCode == "ResignationForm"
-             || x.Request.FormCode == "WithdrawalFromCompetencyProgramForm" || x.Request.FormCode == "NonRenewalOfAContractForm")
+             var completedTasks = await _taskRepository.FindAllAsync(x => x.Request.FormCode == FormCode
            && (!string.IsNullOrWhiteSpace(From) ? x.Request.CreatedDate.Date >= Convert.ToDateTime(From).Date : true)
            && (!string.IsNullOrWhiteSpace(To) ? x.Request.CreatedDate.Date <= Convert.ToDateTime(To).Date : true)
            ,
@@ -2819,15 +2787,6 @@ namespace SelfService.Services.Services.TasksService
                 {
                     await UpdateJobApplicationsRank(job.RequestOrder);
                 }
-                if ((action.ActionCode == Domain.Enum.Action.Clear || action.ActionCode == Domain.Enum.Action.NotClear) && task.RequestPendingOn?.PendingOnCode == PendingOn.SecurityUnit)
-                {
-                    var firstCandidate = await _jobApplicationRepository.GetFirstJobApplication(task.Request.RequestOrder);
-                    if (firstCandidate != null)
-                    {
-                        firstCandidate.IsClear = action.ActionCode == Domain.Enum.Action.Clear;
-                        await _jobApplicationRepository.UpdateAsync(firstCandidate);
-                    }
-                }
                 await _uow.CommitAsync();
 
                 return GetResponse(true);
@@ -3120,24 +3079,18 @@ namespace SelfService.Services.Services.TasksService
 
         private async System.Threading.Tasks.Task UpdateJobApplicationsRank(string jobVacancyRequestOrder)
         {
-            var jobApps = await _jobApplicationRepository.FindAllAsync(a => a.JobVacancyRequestOrder == jobVacancyRequestOrder);
+            var jobApps = await _jobApplicationRepository.FindAllAsync(a => a.JobVacancyRequestOrder == jobVacancyRequestOrder
+             && a.IsRecruiterSelected != true && !a.IsWithdrawal && a.RequestStatusId != (int)Status.Rejected);
             if (!jobApps.Any())
                 return;
 
-            jobApps.ForEach(a => a.Rank = a.NewRank = null);
-
-            jobApps = jobApps.Where(a => a.IsRecruiterSelected == true && !a.IsWithdrawal
-                && a.RequestStatusId != (int)Status.Rejected && a.IsClear != false);
-            if (!jobApps.Any())
-                return;
-
-            int initRank = 1, initNewRank = 1;
+            int initRank = 1;
             jobApps.OrderByDescending(a => a.InternalJobScoring + a.SpecialCaseScoring +
-                a.InterviewResult ?? 0 + a.AssessmentResult ?? 0).ThenByDescending(a => a.TieBreakScoring)
+                a.InterviewResult + a.AssessmentResult).ThenByDescending(a => a.TieBreakScoring)
                 .ForEach(a =>
                 {
                     a.Rank = initRank++;
-                    a.NewRank = initNewRank++;
+                    a.NewRank = initRank++;
                 });
             _jobApplicationRepository.UpdateRange(jobApps);
         }
