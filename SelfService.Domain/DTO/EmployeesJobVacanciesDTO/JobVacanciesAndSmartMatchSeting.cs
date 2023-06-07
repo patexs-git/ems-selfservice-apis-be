@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using SelfService.Domain.Lookup.EMS;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -15,7 +17,7 @@ namespace SelfService.Domain.DTO.EmployeesJobVacanciesDTO
         public string JobfamilyEN { get; set; }
         public string JobfamilyAR { get; set; }
         public int Yearsofexperience { get; set; }
-        public int EducationLevelId { get; set; }
+        public string Educations { get; set; }
         public string EducationNameAR { get; set; }
         public string EducationNameEN { get; set; }
         public string Incumbent { get; set; }
@@ -50,6 +52,7 @@ namespace SelfService.Domain.DTO.EmployeesJobVacanciesDTO
         public bool IsCompetency { get; set; }
         public float CompetencyMatchPercentage { get; set; }
         public int NumOfCompetencyForMatching { get; set; }
-
+      //  public string Educations { get; set; } 
+       // public Educations EducationObject { get { return JsonConvert.DeserializeObject<Educations>(Educations); } set { EducationObject = JsonConvert.DeserializeObject<Educations>(Educations); } }
     }
 }

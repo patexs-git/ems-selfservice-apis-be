@@ -113,6 +113,7 @@ using SelfService.Services.Services.TrainingBudgetService;
 using SelfService.Services.Services.EducationExpectionService;
 using SelfService.Integration.Repositories.BitrixIntegrationRepository;
 using SelfService.Services.Services.BitrixIntegrationService;
+using SelfService.Services.Services.EmployeesJobVacancies;
 
 namespace SelfService.Api.Extensions
 {
@@ -372,6 +373,7 @@ namespace SelfService.Api.Extensions
             services.AddTransient<IEmployeeProfileService, EmployeeProfileService>();
             services.AddTransient<IEducationExpectionService, EducationExpectionService>();
             services.AddTransient<IBitrixIntegrationService, BitrixIntegrationService>();
+            services.AddTransient<IEmployeesJobVacanciesService, EmployeesJobVacanciesService>();
 
             // services.AddTransient<IHangFireService, HangFireService > ();
 

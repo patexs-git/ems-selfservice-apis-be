@@ -10,5 +10,6 @@ namespace SelfService.Domain.Abstraction
         List<JobVacanciesAndSmartMatchSetingDto> GetJobVacancies(int requestOrder);
         System.Threading.Tasks.Task UpdateRequestFromBPM(Request request);
         System.Threading.Tasks.Task UpdateRequestStatusFromBPM(Request request);
+        JobVacanciesAndSmartMatchSetingDto GetJobVacancy(int requestOrder, string jobCode);
     }
 }

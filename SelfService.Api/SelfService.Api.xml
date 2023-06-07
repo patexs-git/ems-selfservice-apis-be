@@ -357,32 +357,6 @@
             <param name="id">PK</param>
             <returns></returns>
         </member>
-        <member name="T:SelfService.Api.Controllers.ConsultationController">
-            <summary>
-            Consultation Controller
-            </summary>
-        </member>
-        <member name="M:SelfService.Api.Controllers.ConsultationController.AddAsync(SelfService.Services.Services.ConsultationService.Dto.AddConsultationDto)">
-            <summary>
-            Add Consultation
-            </summary>
-            <param name="dto"></param>
-            <returns></returns>
-        </member>
-        <member name="M:SelfService.Api.Controllers.ConsultationController.UpdateAsync(SelfService.Services.Services.ConsultationService.Dto.UpdateConsultationDto)">
-            <summary>
-            Update Consultation
-            </summary>
-            <param name="dto"></param>
-            <returns></returns>
-        </member>
-        <member name="M:SelfService.Api.Controllers.ConsultationController.GetAsync(System.Guid)">
-            <summary>
-            Get Consultations
-            </summary>
-            <param name="requestId"></param>
-            <returns></returns>
-        </member>
         <member name="M:SelfService.Api.Controllers.CronJobController.#ctor(SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching.IEmployeeJobVacanciesMatching)">
             <inheritdoc />
         </member>
