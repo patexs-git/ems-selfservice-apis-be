@@ -7,6 +7,12 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
 {
     public class GetFilterVacanciesPostedResponse
     {
+        [JsonProperty("id")]
+        public Guid Id { get; set; }
+
+        [JsonProperty("codVac")]
+        public string Code { get; set; }
+
         [JsonProperty("codePositionTitle")]
         public string Position { get; set; }
         [JsonProperty("sector")]
@@ -28,5 +34,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
         public string EndingPostingDate { get; set; }
         [JsonProperty("slaStatus")]
         public string SLAStatus { get; set; }
+        [JsonProperty("coStatus")]
+        public string StatusCode { get; set; }
     }
 }

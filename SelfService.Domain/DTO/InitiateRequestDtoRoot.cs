@@ -22,6 +22,7 @@ namespace SelfService.Domain.DTO
         public bool? UpdateBpm { get; set; }
 
         public string CreatedForUsername { get; set; }
+        public string? isWithdrawal { get; set; } = "FALSE";
 
         public List<string> ControllersNamesAr { get; set; }
         public List<string> ControllersNamesEn { get; set; }

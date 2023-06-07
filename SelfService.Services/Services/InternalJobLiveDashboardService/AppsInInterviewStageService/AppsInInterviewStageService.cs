@@ -14,6 +14,10 @@ using Youxel.Dtos;
 using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
 using ServiceStack;
+using SelfService.Services.Services.EMS.Dto;
+using AutoMapper;
+using MoreLinq;
+
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInInterviewStageService
 {
@@ -23,13 +27,18 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
     {
         private readonly IJobApplicationRepository _jobApplicationRepository;
         private readonly Language _language;
+        private readonly IJobVacancyRepository _jobVacancyRepository;
+        private readonly IMapper _mapper;
 
-        public AppsInInterviewStageService(IJobApplicationRepository jobApplicationRepository)
+        public AppsInInterviewStageService(IJobApplicationRepository jobApplicationRepository, IJobVacancyRepository jobVacancyRepository, IMapper mapper)
         {
             _jobApplicationRepository = jobApplicationRepository;
+            _jobVacancyRepository = jobVacancyRepository;
             _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
                 ? Language.En
                 : Language.Ar;
+            _mapper = mapper;
+
         }
 
         public async Task<ServiceOutput> ExportAllAppsInInterviewStageList(ExcelReportAppsInInterviewStageRequest model)
@@ -114,7 +123,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
 
             catch (Exception)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
 
@@ -134,6 +143,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
                 var AppsInInterviewStageList = (from item in data
                                                 select new GetFilterAppsInInterviewStageResponse
                                                 {
+                                                    Id = item.Id,
+                                                    VacancyId = item.JobVacancy.Id,
+                                                    Code = item.JobVacancy.Code,
+
                                                     Position = item.JobVacancy.JobTitleId != null ?
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
@@ -210,35 +223,21 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
             }
             catch (Exception ex)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
 
+
         public async Task<ServiceOutput> GetAllRecruitersNameAppsInInterviewStageList()
         {
-            try
-            {
-                var data = _jobApplicationRepository.GetAll();
+            var recruiterLst = _jobVacancyRepository.GetAll().Where(x => x.Recruiter != null).DistinctBy(x => x.Recruiter).ToList();
 
-                var RecruiterNmAppsInInterviewStageList = (from item in data
-                                                           select new RecruitersNameListResponse
-                                                           {
-                                                               //RecruiterNameEn = item.RecruiterNameEn,
-                                                               //RecruiterNameAr = item.RecruiterNameAr,
-                                                               //RecruiterId = item.RecruiterId, ??
-                                                               RecruiterNameEn = item.JobVacancy.Recruiter,
-                                                               RecruiterNameAr = item.JobVacancy.Recruiter,
-                                                               RecruiterId = item.JobVacancy.Recruiter
-                                                           }).ToList();
-                                                         //.DistinctBy(el => el.ManagerNameAr).DistinctBy(el => el.RecruiterNameEn);
+            var data = _mapper.Map<List<JobVacancy>, List<RecruitersNameListResponse>>(recruiterLst);
 
-                return GetResponse(RecruiterNmAppsInInterviewStageList);
-            }
-            catch (Exception ex)
-            {
-                return GetResponse(null);
-            }
+            if (recruiterLst == null)
+                return GetResponse(null, null, false);
 
+            return GetResponse(data);
         }
 
         #region predicate
@@ -275,7 +274,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
             if (filter.RecruiterName.Any())
                 predicate = predicate.And(item => filter.RecruiterName.Contains(item.JobVacancy.Recruiter));
 
-            if (filter.SLAStatus.Any())
+            if (filter.SLAStatus != "0")
                 predicate = predicate.And(item => filter.SLAStatus.Contains(item.SlaStatusId.ToString()));
 
             //if (filter.InterviewStatus.Any()) ??

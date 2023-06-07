@@ -288,7 +288,32 @@ namespace SelfService.Services.Services.DelegationsService
             }
             return GetResponse(true);
         }
+
+
+        /// <summary>
+        /// Check If User Assign Before
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <param name="domain"></param>
+        /// <param name="assignFromUsername"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> CheckIfUserAssignBefore(DelegateTaskDto dto, string domain, string assignFromUsername, string userEmail)
+        {
+            var task = await _taskRepository.FirstOrDefaultAsync(x => x.BpmTaskId == dto.TaskId);
+            var requestIdFromTaskTbl = task.RequestId;
+
+            var taskRelatedToSameUser = await _taskRepository.FirstOrDefaultAsync(x => x.IsCompleted == true && x.AdditionalDataEditableLevel == "2" && x.RequestId == requestIdFromTaskTbl && x.TaskOnUserId == assignFromUsername);
+
+            if (taskRelatedToSameUser != null)
+            {
+                return GetResponse(true);
+            }
+
+            return GetResponse(false);
+        }
+
         #endregion Public Methods
+
         #region Private Methods
 
         private Expression<Func<Delegations, bool>> PredicateBuilderFunction(AddDelegationDto delegationDto)

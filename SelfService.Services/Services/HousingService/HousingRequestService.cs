@@ -60,6 +60,47 @@ namespace SelfService.Services.Services.HousingRequestService
 
         #region Public Methods
 
+        public async Task<ServiceOutput> GetHousingEmployeePerformanceEvaluationInformation(string employeeId, string userName)
+        {
+            if (userName.ToLower().Contains("diwandemo"))
+            {
+                return GetResponse(true);
+
+            }
+            else
+            {
+
+                var employeeHousingUpdate = await _HousingIntegrationRepository.GetEmployeePerformanceEvaluationInformation(employeeId);
+
+                var currentYear = DateTime.Now.Year;
+                var lastYear = DateTime.Now.Year - 1;
+                var latestYear = currentYear;
+
+                if (employeeHousingUpdate == null)
+                {
+                    return GetResponse(false);
+                }
+                if (employeeHousingUpdate.Data.FirstOrDefault(a => a.startDate.Contains(currentYear.ToString())) == null)
+                {
+                    latestYear = lastYear;
+                }
+                var FinalData = employeeHousingUpdate.Data.Where(a => decimal.Parse(a.rating) >= 0 && a.startDate.Contains(latestYear.ToString())).ToList();
+
+                if (FinalData.Count() == 0)
+                {
+                    return GetResponse(false);
+                }
+                if (FinalData.Where(a => decimal.Parse(a.rating) < 2).Count() > 0)
+                {
+                    return GetResponse(false);
+                }
+                else
+                {
+                    return GetResponse(true);
+                }
+            }
+
+        }
         public async Task<ServiceOutput> GetEmployeePerformanceEvaluationInformation( string employeeId, string userName)
         {
             if (userName.ToLower().Contains("diwandemoa"))
@@ -71,19 +112,16 @@ namespace SelfService.Services.Services.HousingRequestService
             {
 
             var employeeHousingUpdate =  await _HousingIntegrationRepository.GetEmployeePerformanceEvaluationInformation(employeeId);
-            var currentYear = DateTime.Now.Year;
-            var lastYear = DateTime.Now.Year -1;
-            var latestYear = currentYear;
+             
 
             if (employeeHousingUpdate == null)
             {
                 return GetResponse(false);
             }
-            if (employeeHousingUpdate.Data.FirstOrDefault(a => a.startDate.Contains(currentYear.ToString()))== null)
-            {
-                latestYear = lastYear;
-            } 
-            var FinalData=employeeHousingUpdate.Data.Where(a => decimal.Parse(a.rating) >=0&& a.startDate.Contains(latestYear.ToString()) ).ToList();
+
+             var maxDate=   employeeHousingUpdate.Data.OrderByDescending(i => Convert.ToDateTime(i.startDate)).FirstOrDefault()?.startDate;
+                var LastestYear = Convert.ToDateTime(maxDate).Year;
+            var FinalData=employeeHousingUpdate.Data.Where(a => decimal.Parse(a.rating) >=0 && a.startDate.Contains(LastestYear.ToString()) ).ToList();
 
             if (FinalData.Count() == 0)
             {

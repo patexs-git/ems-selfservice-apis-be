@@ -190,7 +190,7 @@ namespace SelfService.Services.Validation.SelfService
             /* For Admin Access Request service if user department not IT return false */
             if (service.Id.ToString().ToLower() == "a737e434-b92a-40a2-a0ea-08c2e2ab8eaa".ToLower())
             {
-                if (createdUserDetails?.DepartmentName?.Trim() != "IT")
+                if (createdUserDetails?.BusinessUnit?.Trim() != "IT")
                     return false;
             }
 

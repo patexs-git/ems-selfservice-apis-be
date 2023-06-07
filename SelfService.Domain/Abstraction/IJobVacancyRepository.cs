@@ -1,6 +1,8 @@
 ﻿using SelfService.Domain.DTO.EmployeesJobVacanciesDTO;
+using SelfService.Domain.DTO.OverviewDashboardDto;
 using SelfService.Entities.Entities;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Youxel.EntityFramework;
 
 namespace SelfService.Domain.Abstraction
@@ -10,5 +12,7 @@ namespace SelfService.Domain.Abstraction
         List<JobVacanciesAndSmartMatchSetingDto> GetJobVacancies(int requestOrder);
         System.Threading.Tasks.Task UpdateRequestFromBPM(Request request);
         System.Threading.Tasks.Task UpdateRequestStatusFromBPM(Request request);
+        Task<List<dynamic>> CustomNumberOfPostedJobsExport(CustomExcelNumberOfPostedJobsRequest customeExportNumberOfPostedJobsRequest);
+        Task<List<dynamic>> CustomNumberOfPositionsClosedExport(CustomNumberOfPositionsClosedRequest customeExportNumberOfPositionsClosedRequest);
     }
 }

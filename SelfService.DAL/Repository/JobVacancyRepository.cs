@@ -2,12 +2,15 @@
 using SelfService.DAL.DataContext;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.EmployeesJobVacanciesDTO;
+using SelfService.Domain.DTO.OverviewDashboardDto;
 using SelfService.Entities.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using Youxel.EntityFramework;
+using System.Linq.Dynamic.Core;
 
 namespace SelfService.DAL.Repository
 {
@@ -108,6 +111,38 @@ namespace SelfService.DAL.Repository
             jobVacancyRequest.ModifiedDate = DateTime.Now;
 
             _context.Set<JobVacancy>().Update(jobVacancyRequest);
+        }
+
+        public async Task<List<dynamic>> CustomNumberOfPostedJobsExport(CustomExcelNumberOfPostedJobsRequest customeExportNumberOfPostedJobsRequest)
+        {
+            string quertString = "new {" + string.Join(",", customeExportNumberOfPostedJobsRequest.dataCustomeLst) + "}";
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => (customeExportNumberOfPostedJobsRequest.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= customeExportNumberOfPostedJobsRequest.StartDatePostingFrom.Value.Date)) &&
+                    (customeExportNumberOfPostedJobsRequest.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= customeExportNumberOfPostedJobsRequest.StartDatePostingTo.Value.Date)) &&
+                    (customeExportNumberOfPostedJobsRequest.EndDatePostingFrom == null || (x.EndDatePosting.Value.Date >= customeExportNumberOfPostedJobsRequest.EndDatePostingFrom.Value.Date)) &&
+                    (customeExportNumberOfPostedJobsRequest.EndDatePostingTo == null || (x.EndDatePosting.Value.Date <= customeExportNumberOfPostedJobsRequest.EndDatePostingTo.Value.Date)) &&
+
+                    (customeExportNumberOfPostedJobsRequest.PositionList == null || !customeExportNumberOfPostedJobsRequest.PositionList.Any() || customeExportNumberOfPostedJobsRequest.PositionList.Contains(x.JobTitleId.Value)) &&
+                    (customeExportNumberOfPostedJobsRequest.LocationList == null || !customeExportNumberOfPostedJobsRequest.LocationList.Any() || customeExportNumberOfPostedJobsRequest.LocationList.Contains(x.LocationId.Value)) &&
+                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)
+                
+
+            ).Select(quertString).ToDynamicList();
+
+            return JobAppCustomList;
+        }
+
+        public async Task<List<dynamic>> CustomNumberOfPositionsClosedExport(CustomNumberOfPositionsClosedRequest customeExportNumberOfPositionsClosedRequest)
+        {
+            string quertString = "new {" + string.Join(",", customeExportNumberOfPositionsClosedRequest.dataCustomeLst) + "}";
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => (customeExportNumberOfPositionsClosedRequest.ClosingDateFrom == null || (x.ClosingDate.Date >= customeExportNumberOfPositionsClosedRequest.ClosingDateFrom.Value.Date)) &&
+                   (customeExportNumberOfPositionsClosedRequest.ClosingDateTo == null || (x.ClosingDate.Date <= customeExportNumberOfPositionsClosedRequest.ClosingDateTo.Value.Date)) &&//change created date to close date
+                   (customeExportNumberOfPositionsClosedRequest.PositionList == null || !customeExportNumberOfPositionsClosedRequest.PositionList.Any() || customeExportNumberOfPositionsClosedRequest.PositionList.Contains(x.JobTitleId.Value)) &&
+                   (customeExportNumberOfPositionsClosedRequest.LocationList == null || !customeExportNumberOfPositionsClosedRequest.LocationList.Any() || customeExportNumberOfPositionsClosedRequest.LocationList.Contains(x.LocationId.Value)) &&
+                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed)
+                 
+            ).Select(quertString).ToDynamicList();
+
+            return JobAppCustomList;
         }
 
     }

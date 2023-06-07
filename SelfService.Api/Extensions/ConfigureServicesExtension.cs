@@ -113,6 +113,7 @@ using SelfService.Services.Services.TrainingBudgetService;
 using SelfService.Services.Services.EducationExpectionService;
 using SelfService.Integration.Repositories.BitrixIntegrationRepository;
 using SelfService.Services.Services.BitrixIntegrationService;
+using SelfService.Services.Services.ConsultationService;
 
 namespace SelfService.Api.Extensions
 {
@@ -309,6 +310,16 @@ namespace SelfService.Api.Extensions
             services.AddScoped<ISmartMatchDailyNotificationRepository, SmartMatchDailyNotificationRepository>();
             services.AddScoped <ISmartMatchNotificationHistoryRepository, SmartMatchNotificationHistoryRepository> ();
             services.AddScoped <IBitrixIntegrationRepository, BitrixIntegrationRepository> ();
+            services.AddScoped <IConsultationRepository, ConsultationRepository> ();
+
+
+            services.AddScoped<IK9ConfigurationsRepository, K9ConfigurationsRepository>();
+            services.AddScoped <IRelocationConfigurationsRepository,RelocationConfigurationsRepository> ();
+            services.AddScoped <ITransportationConfigurationsRepository, TransportationConfigurationsRepository> ();
+            services.AddScoped <IHousingConfigurationsRepository, HousingConfigurationsRepository> ();
+            services.AddScoped <IFieldPortAllowanceConfigurationsRepository, FieldPortAllowanceConfigurationsRepository> ();
+            services.AddScoped <IDistantLocationConfigurationsRepository, DistantLocationConfigurationsRepository> ();
+            services.AddScoped<IJobApplicationCompensationDataRepository, JobApplicationCompensationDataRepository>();
 
         }
 
@@ -372,6 +383,7 @@ namespace SelfService.Api.Extensions
             services.AddTransient<IEmployeeProfileService, EmployeeProfileService>();
             services.AddTransient<IEducationExpectionService, EducationExpectionService>();
             services.AddTransient<IBitrixIntegrationService, BitrixIntegrationService>();
+            services.AddTransient<IConsultationService, ConsultationService>();
 
             // services.AddTransient<IHangFireService, HangFireService > ();
 

@@ -75,6 +75,21 @@ namespace SelfService.Services.Services.LeaveRequestService
             else
             {
                 var sapDto = await MapToAddSapObject(dto);
+
+                if (sapDto.leaveType == "7001") // Study Exam Leave type
+                {
+                    var isValidStudyExamLeaveResponse = await _leaveIntegrationRepository.IsValidStudyExamLeave(employee.PersonId, sapDto.startDate, sapDto.endDate);
+                    if (isValidStudyExamLeaveResponse?.Result?.IsValid != true)
+                        return GetResponse(new MoreInformation
+                        {
+                            ProviderErrorDetails = new ProviderErrorDetails
+                            {
+                                Message = isValidStudyExamLeaveResponse?.Result?.ErrorMessage,
+                                Status = "ERROR"
+                            }
+                        }, GetGeneralInitErrorCode(null), false);
+                }
+
                 employeeLeave =
                     await _leaveIntegrationRepository.AddEmployeeLeave(sapDto, employee.PersonId);
             }
@@ -97,33 +112,69 @@ namespace SelfService.Services.Services.LeaveRequestService
         public async Task<ServiceOutput> EditLeaveRequestAsync(EmployeeLeaveRequestDto dto, string userEmail,
             Language languageCode,string platform)
         {
+            string Status = "";
+            if (!String.IsNullOrEmpty(dto.leaveStatus))
+            {
+                Status = dto.leaveStatus;
+            }
+
             dto.ActionType = "EDIT";
-            return await EditOrCancelLeaveRequestAsync(dto, userEmail, languageCode, EditSap,platform);
+
+            if (Status != "" && Status == "PENDING")
+            {
+                return await EditOrCancelLeaveRequestAsync(dto, userEmail, languageCode, EditSap, platform);
+                //************************************************************************************************************************************************
+                //*********************************************************Private local Methods******************************************************************
+                //************************************************************************************************************************************************
+                async Task<ServiceOutput> EditSap()
+                {
+                    var employee = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+                    if (employee == null) return GetResponse(false, "ERR_INT_25", false);
+                    var sapDto = await MapToEditSapObject(dto, employee.PersonId);
+                    AddEmployeeLeaveResponseDto employeeLeave;
+                    if (dto.AttachmentId is null && !dto.Attachments.Value.Any())
+                    {
+                        employeeLeave = await _leaveIntegrationRepository.EditEmployeeLeavePatch(sapDto, employee.PersonId);
+                    }
+                    else
+                    {
+                        employeeLeave = await _leaveIntegrationRepository.EditEmployeeLeavePut(sapDto, sapDto.externalCode, employee.PersonId);
+                    }
+
+                    return employeeLeave.Header.Status.Code switch
+                    {
+                        GaztStatusCode.Success => null,
+                        _ => GetResponse(employeeLeave.Header.MoreInformation, GetGeneralInitErrorCode(employeeLeave.Header.MoreInformation), false)
+                    };
+                }
+            }
+
+            return await EditOrCancelLeaveRequestAsync(dto, userEmail, languageCode, /*EditSap,*/ platform);
 
             //************************************************************************************************************************************************
             //*********************************************************Private local Methods******************************************************************
             //************************************************************************************************************************************************
-            async Task<ServiceOutput> EditSap()
-            {
-                var employee = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
-                if (employee == null) return GetResponse(false, "ERR_INT_25", false);
-                var sapDto = await MapToEditSapObject(dto, employee.PersonId);
-                AddEmployeeLeaveResponseDto employeeLeave;
-                if (dto.AttachmentId is null && !dto.Attachments.Value.Any())
-                {
-                    employeeLeave = await _leaveIntegrationRepository.EditEmployeeLeavePatch(sapDto, employee.PersonId);
-                }
-                else
-                {
-                    employeeLeave = await _leaveIntegrationRepository.EditEmployeeLeavePut(sapDto, sapDto.externalCode, employee.PersonId);
-                }
+            //async Task<ServiceOutput> EditSap()
+            //{
+            //    var employee = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+            //    if (employee == null) return GetResponse(false, "ERR_INT_25", false);
+            //    var sapDto = await MapToEditSapObject(dto, employee.PersonId);
+            //    AddEmployeeLeaveResponseDto employeeLeave;
+            //    if (dto.AttachmentId is null && !dto.Attachments.Value.Any())
+            //    {
+            //        employeeLeave = await _leaveIntegrationRepository.EditEmployeeLeavePatch(sapDto, employee.PersonId);
+            //    }
+            //    else
+            //    {
+            //        employeeLeave = await _leaveIntegrationRepository.EditEmployeeLeavePut(sapDto, sapDto.externalCode, employee.PersonId);
+            //    }
 
-                return employeeLeave.Header.Status.Code switch
-                {
-                    GaztStatusCode.Success => null,
-                    _ => GetResponse(employeeLeave.Header.MoreInformation, GetGeneralInitErrorCode(employeeLeave.Header.MoreInformation), false)
-                };
-            }
+            //    return employeeLeave.Header.Status.Code switch
+            //    {
+            //        GaztStatusCode.Success => null,
+            //        _ => GetResponse(employeeLeave.Header.MoreInformation, GetGeneralInitErrorCode(employeeLeave.Header.MoreInformation), false)
+            //    };
+            //}
         }
 
         public async Task<ServiceOutput> CancelLeaveRequestAsync(EmployeeLeaveRequestDto dto, string userEmail,string platform,
@@ -167,6 +218,25 @@ namespace SelfService.Services.Services.LeaveRequestService
                     t.LeaveRequestId.ToLower() == dto.ExternalCode.ToLower(), include: t => t.Include(x => x.Service));
             if (request is null || request.StatusId == (int)StatusParent.Approved)
                 return await CallInitiateRequest(dto, userEmail, languageCode, dto.ExternalCode,platform);
+            return await CallResubmitRequest(dto, userEmail, request);
+        }
+
+        private async Task<ServiceOutput> EditOrCancelLeaveRequestAsync(EmployeeLeaveRequestDto dto, string userEmail,
+            Language languageCode,  string platform)
+        {
+
+
+            var delegation = await _delegationsService.GetByCodeAsync(dto.ExternalCode);
+            if (delegation != null)
+            {
+                dto.DelegationId = delegation?.Id?.ToString();
+            }
+
+            var request =
+                await _requestRepository.FirstOrDefaultAsync(t =>
+                    t.LeaveRequestId.ToLower() == dto.ExternalCode.ToLower(), include: t => t.Include(x => x.Service));
+            if (request is null || request.StatusId == (int)StatusParent.Approved)
+                return await CallInitiateRequest(dto, userEmail, languageCode, dto.ExternalCode, platform);
             return await CallResubmitRequest(dto, userEmail, request);
         }
 

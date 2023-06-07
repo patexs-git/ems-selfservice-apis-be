@@ -12,5 +12,6 @@ namespace SelfService.Services.Validation.SelfService
         Task<List<Service>> ValidateServicesVisibility(string email , Language language, Service[] services);
         Task<List<Service>> ValidateServicesVisibility(EmployeeInfoDto user, IEnumerable<Service> services);
         Task<bool> SurveyValidation(Guid surveyId, Guid requestId);
+        bool ValidateService(Service service, EmployeeInfoDto createdUserDetails, List<ServiceVisibilityManagement> visibilityKeys);
     }
 }

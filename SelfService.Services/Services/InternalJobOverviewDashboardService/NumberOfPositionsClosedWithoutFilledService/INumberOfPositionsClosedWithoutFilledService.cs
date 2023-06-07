@@ -1,4 +1,5 @@
-﻿using SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfPositionsClosedWithoutFilledService.Dto;
+﻿using SelfService.Domain.DTO.OverviewDashboardDto;
+using SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfPositionsClosedWithoutFilledService.Dto;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,5 +12,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
     {
         Task<ServiceOutput> GetNumberOfPositionsClosed(GetFilterNumberOfPositionsClosedRequest filter);
         Task<ServiceOutput> ExportAllNumberOfPositionsClosed(ExcelNumberOfPositionsClosedRequest filter);
+        Task<ServiceOutput> CustomExportAllNumberOfPositionsClosed(CustomNumberOfPositionsClosedRequest model);
     }
 }

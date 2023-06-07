@@ -13,6 +13,9 @@ using SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOf
 using SelfService.Entities.Entities;
 using Youxel.BaseServices;
 using Microsoft.EntityFrameworkCore;
+using SelfService.Domain.DTO.OverviewDashboardDto;
+using SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard;
+using ServiceStack;
 
 namespace SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfPositionsClosedWithoutFilledService
 {
@@ -45,7 +48,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                     (filter.ClosingDateTo == null || (x.ClosingDate.Date <= filter.ClosingDateTo.Value.Date)) &&
                     (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobTitleId)) &&
                     (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.SectorId)) &&
-                    (!(bool)filter.IsOpen && x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed)&&
+                    (filter.IsOpen == null || (!(bool)filter.IsOpen && x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed)) &&
+                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed)&&
                     (filter.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
                     (filter.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date))&&
                     (string.IsNullOrEmpty(filter.Search) || x.JobTitleEN.Contains(filter.Search)
@@ -119,6 +123,37 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
             }
         }
 
+        public async Task<ServiceOutput> CustomExportAllNumberOfPositionsClosed(CustomNumberOfPositionsClosedRequest model)
+        {
+            try
+            {
+                if (model.NumColom.Count == 0)
+                    return GetResponse(null, "ERR_EMS_52", false);
+                var dBDictionaryValue = OverviewDashboardCustomData.GetNumberOfPositionsClosedExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
+
+                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
+
+                var data = await _jobVacancyRepository.CustomNumberOfPositionsClosedExport(model);
+                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+
+                List<string> header = _language == Language.En ?
+                    OverviewDashboardCustomData.GetNumberOfPositionsClosedExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
+                    OverviewDashboardCustomData.GetNumberOfPositionsClosedExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "NumberOfPositionsClosed", header.ToArray(), colNamesLst.ToArray());
+                if (requestsExcelSheet != null)
+                {
+                    return GetResponse(requestsExcelSheet);
+                }
+
+                return GetResponse(null, "ERR_EMS_50", false);
+            }
+
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
+        }
 
     }
 }

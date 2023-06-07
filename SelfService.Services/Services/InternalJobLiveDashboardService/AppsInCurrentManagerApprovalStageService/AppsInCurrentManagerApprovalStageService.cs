@@ -112,7 +112,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
 
             catch (Exception)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
         public async Task<ServiceOutput> GetFilterAppsInCurrentManagerApprovalStageList(GetFilterAppsInCurrentManagerRequest model)
@@ -128,6 +128,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
                 var AppsInCurrentManagerList = (from item in data
                                                 select new GetFilterAppsInCurrentManagerResponse
                                                 {
+                                                    Id = item.Id,
+                                                    VacancyId = item.JobVacancy.Id,
+                                                    Code = item.JobVacancy.Code,
+
                                                     Position = item.JobVacancy.JobTitleId != null ?
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
@@ -180,7 +184,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
             }
             catch (Exception ex)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
 
@@ -197,9 +201,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
                                                              ManagerNameAr = item.ManagerNameAr,
                                                              ManagerEmail = item.ManagerEmail,
                                                          }).ToList().DistinctBy(el => el.ManagerNameAr).DistinctBy(el => el.ManagerNameEn);
+               
+                ManagerNmAppsInCurrentManagerList = ManagerNmAppsInCurrentManagerList == null ? new List<ManagersNameListResponse>() : ManagerNmAppsInCurrentManagerList;
 
                 return GetResponse(ManagerNmAppsInCurrentManagerList);
-                return GetResponse(new List<ManagersNameListResponse>());
             }
             catch (Exception ex)
             {
@@ -222,8 +227,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
                                                          EmployeeNameId = item.EmployeeCode,
                                                      }).ToList().DistinctBy(el => el.EmployeeNameAr).DistinctBy(el => el.EmployeeNameEn);
 
+                EmpNmAppsInCurrentManagerList = EmpNmAppsInCurrentManagerList == null ? new List<EmployeesNameListResponse>() : EmpNmAppsInCurrentManagerList;
+
                 return GetResponse(EmpNmAppsInCurrentManagerList);
-                return GetResponse(new List<EmployeesNameListResponse>());
             }
             catch (Exception ex)
             {
@@ -267,7 +273,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
                 || filter.EmployeeName.Contains(item.EmployeeNameAr));
 
 
-            if (filter.SLAStatus.Any())
+            if (filter.SLAStatus != "0")
                 predicate = predicate.And(item => filter.SLAStatus.Contains(item.SlaStatusId.ToString()));
 
             //search actions

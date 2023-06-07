@@ -42,10 +42,6 @@ namespace SelfService.Integration.Repositories.BpmRepository.Dtos.Dashboard
         public string? ParentCategoryId { get; set; }
         [JsonProperty("ServiceId")]
         public string? ServiceId { get; set; }
-        [JsonProperty("pendingDays")]
-        public string PendingOnId { get; set; }
-        [JsonProperty("employeeId")]
-        public string EmployeeId { get; set; }
         [JsonProperty("StatusId")]
         public string? StatusId { get; set; }
         [JsonProperty("dateFrom")]

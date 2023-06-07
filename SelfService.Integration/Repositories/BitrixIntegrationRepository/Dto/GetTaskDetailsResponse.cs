@@ -72,18 +72,20 @@ namespace SelfService.Integration.Repositories.BitrixIntegrationRepository.Dto
     {
         public string taskID { get; set; }
         public string createdBy { get; set; }
-        public DateTime createdOn { get; set; }
+        public DateTime? createdOn { get; set; }
         public string taskDetails { get; set; }
         public string taskName { get; set; }
         public string description { get; set; }
         public string responsiblePerson { get; set; }
         public string status { get; set; }
-        public DateTime startDate { get; set; }
-        public DateTime endDate { get; set; }
+        public string project { get; set; }
+        public string workGroup { get; set; }
+        public DateTime? startDate { get; set; }
+        public DateTime? endDate { get; set; }
         public string priority { get; set; }
         public Actions actions { get; set; }
-        public List<string> observers { get; set; }
-        public string participants { get; set; }
+        public List<EmployeeWithPosition> observers { get; set; }
+        public List<EmployeeWithPosition> participants { get; set; }
         public List<History> history { get; set; }
     }
 
@@ -92,5 +94,9 @@ namespace SelfService.Integration.Repositories.BitrixIntegrationRepository.Dto
         public Result result { get; set; }
     }
 
-
+    public class EmployeeWithPosition
+    {
+        public string name { get; set; }
+        public string WorkPosition { get; set; }
+    }
 }

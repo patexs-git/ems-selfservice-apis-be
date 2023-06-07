@@ -31,7 +31,7 @@ namespace SelfService.Domain.DTO.JobInternal
         public DateTime? DateRelaseTo { get; set; }
 
         [JsonProperty("mtchSts")]
-        public bool MatchStatus { get; set; }=true;
+        public bool? MatchStatus { get; set; }
         public int? Skip { get; set; }
         public int? Take { get; set; }
     }

@@ -10,6 +10,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Appl
         [JsonProperty("id")]
         public Guid id { get; set; }
 
+        [JsonProperty("vacId")]
+        public Guid VacancyId { get; set; }
 
         [JsonProperty("empCode")]
         public string EmployeeCode { get; set; }

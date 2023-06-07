@@ -103,10 +103,10 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
             var rowIndex = 0;
             var colIndex = 5;
             var Height = 100;
-            var Width = 200;
+            var Width = 400;
             using (var webClient = new WebClient())
             {
-                var data = webClient.DownloadData(_microServicesUrls.DownloadFile +"/"+ _configuration["GaztLogo"]);
+                var data = webClient.DownloadData(_microServicesUrls.DownloadFile + "/" + _configuration["NewGaztLogo"]);
 
                 using (var mem = new MemoryStream(data))
                 {
@@ -124,7 +124,7 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
 
             //set sheet Borders 
             var modelRows = checkTimes.Count() + 1;
-            var modelRange = "A2:l2" + modelRows;
+            var modelRange = "A2:N2" + modelRows;
             var modelTable = workSheet.Cells[modelRange];
 
             // Assign borders
@@ -136,18 +136,18 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
 
             // Sheet Main Header
             workSheet.Cells["A1:E1"].Merge = true;
-            workSheet.Cells["H1:l1"].Merge = true;
+            workSheet.Cells["H1:N1"].Merge = true;
 
             workSheet.Row(1).Height = 80;
             workSheet.Row(1).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
             workSheet.Row(1).Style.VerticalAlignment = ExcelVerticalAlignment.Center;
             workSheet.Row(1).Style.Font.Bold = true;
-            workSheet.Cells["A1:l1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+            workSheet.Cells["A1:N1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
             var colFromHex = ColorTranslator.FromHtml("#0A3E1E");
-            workSheet.Cells["A1:l1"].Style.Fill.BackgroundColor.SetColor(colFromHex);
-            workSheet.Cells["A1:l1"].Style.Font.Color.SetColor(Color.Orange);
-            workSheet.Cells["A1:l1"].Style.Font.Size = 22;
-            workSheet.Cells["A1:l1"].AutoFitColumns();
+            workSheet.Cells["A1:N1"].Style.Fill.BackgroundColor.SetColor(colFromHex);
+            workSheet.Cells["A1:N1"].Style.Font.Color.SetColor(Color.Orange);
+            workSheet.Cells["A1:N1"].Style.Font.Size = 22;
+            workSheet.Cells["A1:N1"].AutoFitColumns();
 
 
             //Header of table
@@ -164,34 +164,39 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
                 workSheet.Cells[2, 3].Value = "اسم الزائر";
                 workSheet.Cells[2, 4].Value = "رقم الجوال";
                 workSheet.Cells[2, 5].Value = "المؤسسه";
-                workSheet.Cells[2, 6].Value = "اسم الموظف";
+                workSheet.Cells[2, 6].Value = "مقدم الطلب";
                 workSheet.Cells[2, 7].Value = "الموقع";
                 workSheet.Cells[2, 8].Value = "رقم المبنى";
                 workSheet.Cells[2, 9].Value = "رقم الطابق";
                 workSheet.Cells[2, 10].Value = "رقم البطاقة";
                 workSheet.Cells[2, 11].Value = "وقت الدخول";
-                workSheet.Cells[2, 12].Value = "وقت الخروج";
+                workSheet.Cells[2, 12].Value = "اسم الموظف";
+                workSheet.Cells[2, 13].Value = "وقت الخروج";
+                workSheet.Cells[2, 14].Value = "اسم الموظف";
                 foreach (var sheet in excel.Workbook.Worksheets) sheet.View.RightToLeft = true;
             }
             else
             {
-                workSheet.Cells["A1:E1"].Value = "Statement of GAZT Visitors" + " " + englishDay;
+                workSheet.Cells["A1:E1"].Value = "Statement of ZATCA Visitors" + " " + englishDay;
                 workSheet.Cells["H1:l1"].Value = checkInOutDate?.ToString("dd/MM/yyyy");
                 workSheet.Cells[2, 1].Value = "RequestId";
                 workSheet.Cells[2, 2].Value = "NationalIdIqamaId";
                 workSheet.Cells[2, 3].Value = "VisitorName";
                 workSheet.Cells[2, 4].Value = "MobileNumber";
                 workSheet.Cells[2, 5].Value = "CompanyName";
-                workSheet.Cells[2, 6].Value = "EmployeeName";
+                workSheet.Cells[2, 6].Value = "RequesterName";
                 workSheet.Cells[2, 7].Value = "Location";
                 workSheet.Cells[2, 8].Value = "BuildingNumber";
                 workSheet.Cells[2, 9].Value = "FloorNumber";
                 workSheet.Cells[2, 10].Value = "CardNumber";
                 workSheet.Cells[2, 11].Value = "CheckInTime";
-                workSheet.Cells[2, 12].Value = "CheckOutTime";
+                workSheet.Cells[2, 12].Value = "Employee Name";
+
+                workSheet.Cells[2, 13].Value = "CheckOutTime";
+                workSheet.Cells[2, 14].Value = "Employee Name ";
             }
 
-            for (var i = 1; i < 13; i++)
+            for (var i = 1; i < 15; i++)
             {
                 workSheet.Cells[2, i].Style.Fill.PatternType = ExcelFillStyle.Solid;
                 workSheet.Cells[2, i].Style.Fill.BackgroundColor.SetColor(Color.Orange);
@@ -217,8 +222,14 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
                 workSheet.Cells[recordIndex, 10].Value = visit.CardNumber;
                 if (visit.CheckInTime != null)
                     workSheet.Cells[recordIndex, 11].Value = visit.CheckInTime.Value.ToShortTimeString();
+                workSheet.Cells[recordIndex, 12].Value = visit.CreatedByName;
+
                 if (visit.CheckOutTime != null)
-                    workSheet.Cells[recordIndex, 12].Value = visit.CheckOutTime.Value.ToShortTimeString();
+                    workSheet.Cells[recordIndex, 13].Value = visit.CheckOutTime.Value.ToShortTimeString();
+
+                workSheet.Cells[recordIndex, 14].Value = visit.ModifiedByName;
+
+
                 workSheet.Row(recordIndex).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                 recordIndex++;
             }
@@ -235,6 +246,8 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
             workSheet.Column(10).AutoFit();
             workSheet.Column(11).AutoFit();
             workSheet.Column(12).AutoFit();
+            workSheet.Column(13).AutoFit();
+            workSheet.Column(14).AutoFit();
    
 
             fileContent.AddRange(excel.GetAsByteArray());

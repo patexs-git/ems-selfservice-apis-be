@@ -91,7 +91,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
             }
             catch (Exception)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
 
@@ -121,6 +121,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                 var VacanciesRequestedForHiringList = (from item in data
                                                        select new GetFilterVacanciesReqForHiringResponse
                                                        {
+                                                           Id = item.Id,
+                                                           Code = item.Code,
+
                                                            Position = item.JobTitleId != null ?
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.Code + " - " + item.JobTitleEN
@@ -155,7 +158,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
             }
             catch (Exception)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
 
         }

@@ -101,7 +101,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
 
             catch (Exception)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
 
@@ -118,6 +118,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                 var VacanciesPostedResponseList = (from item in data
                                                    select new GetFilterVacanciesPostedResponse
                                                    {
+                                                       Id = item.Id,
+                                                       Code = item.Code,
+
+                                                       StatusCode = "IN_PROGRESS",
                                                        Position = item.JobTitleId != null ?
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.Code + " - " + item.JobTitleEN
@@ -154,6 +158,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
 
                                                        SLAStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                ? item.SlaStatusEN : item.SlaStatusAR,
+                                              
+                                                       
+                                                       //item.SlaStatusId==,
                                                    }).ToList();
 
 
@@ -161,7 +168,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
             }
             catch (Exception)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
 
@@ -202,7 +209,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
             //if (filter.DateOfCloseTo.HasValue)
             //    predicate = predicate.Or(item => item.EndDatePosting.Value.Date <= filter.DateOfCloseTo.Value.Date);
 
-            if (filter.PostingStatus.Any())
+            if (filter.PostingStatus != "0")
                 predicate = predicate.And(item => filter.PostingStatus.Contains(item.PostingStatusId.ToString()));
 
             //if (string.IsNullOrWhiteSpace(filter.PostingStatus))

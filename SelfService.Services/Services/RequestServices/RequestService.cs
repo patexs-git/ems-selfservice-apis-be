@@ -41,6 +41,7 @@ using SelfService.Services.Services.TasksService;
 using SelfService.Services.Services.TasksService.Dto;
 using SelfService.Services.Services.TrainingBudgetService;
 using SelfService.Services.Services.UserServices;
+using SelfService.Services.Validation.SelfService;
 using ServiceStack;
 using System;
 using System.Collections.Generic;
@@ -54,6 +55,7 @@ using Youxel.BaseServices.Models;
 using Youxel.BusinessMessages;
 using Youxel.Dtos;
 using Youxel.Dtos.RequestAndResponse;
+using Youxel.Entities;
 using Youxel.EntityFramework;
 using Youxel.Exceptions;
 using Youxel.Helpers.Regex;
@@ -73,7 +75,7 @@ namespace SelfService.Services.Services.RequestServices
             , ITrainingBudgetService trainingBudgetService, IOracleRepository oracleRepository
             , ISpecialCircuTransferRequestInternalServices specialCircuTransferRequestInternalServices,
             IAdminDashboardRequestRepository adminDashboardRequestRepository, IJobApplicationRepository jobApplicationRepository, IEMSRepository emsRepository,
-            IGeneralSettingsConfigRepository generalSettingsConfigRepository, IDomainEventManager domainEventManager)
+            IGeneralSettingsConfigRepository generalSettingsConfigRepository, IDomainEventManager domainEventManager, ISelfServiceValidation selfServiceValidation)
         {
             _uow = unitOfWork;
             _mapper = mapper;
@@ -81,6 +83,7 @@ namespace SelfService.Services.Services.RequestServices
             _logger = logger;
             _configuration = configuration;
             _domainEventManager = domainEventManager;
+            this.selfServiceValidation = selfServiceValidation;
             _serviceRepository = _uow.GetRepository<IServiceRepository>();
             _requestRepository = _uow.GetRepository<IIRequestRepository>();
             _requestMonitorRepository = _uow.GetRepository<IRequestMonitorRepository>();
@@ -121,6 +124,7 @@ namespace SelfService.Services.Services.RequestServices
         private readonly IUserCacheService _userCacheService;
         private readonly IUnitOfWork _uow;
         private readonly IDomainEventManager _domainEventManager;
+        private readonly ISelfServiceValidation selfServiceValidation;
         private readonly IConfiguration _configuration;
         private readonly IBpmRepository _bpmRepository;
         private readonly IFormRepository _formRepository;
@@ -477,7 +481,7 @@ namespace SelfService.Services.Services.RequestServices
         {
             try
             {
-                var service = await _serviceRepository.GetAsync(a => a.Id == serviceId);
+                var service = await _serviceRepository.GetAsync(a => a.Id == serviceId, x => x.VisibilityManagements);
                 var validate = await _serviceValidator.Validate(service);
                 string requestedBy = string.Empty;
                 if (!validate.Item1)
@@ -489,7 +493,24 @@ namespace SelfService.Services.Services.RequestServices
                     Payload = payload.Payload
                 };
 
+
+
+
+
                 var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+
+                if (service.Id.ToString() == "33e4ec3a-a114-4009-a3d0-34b163274e45")
+                {
+                    var visibilityKeys = service?.VisibilityManagements?.ToList();
+                    var isValid = selfServiceValidation.ValidateService(service, createdUserDetails, visibilityKeys);
+                    if (!isValid)
+                    {
+                        var message = languageCode == 0 ? "You are not Authorize to resubmit this service" : "ليس لديك الصلاحية لإعادة طلب هذة الخدمة";
+                        throw new YouxelException(message);
+                    }
+                }
+
+
                 _logger.LogError("requester data At initiating Request" + JsonConvert.SerializeObject(createdUserDetails));
                 if (createdUserDetails == null)
                 {
@@ -536,6 +557,7 @@ namespace SelfService.Services.Services.RequestServices
                 request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
                 request.Platform = platform;
                 request.RequestedBy = requestedBy;
+                request.IsWithdrawal = payload.isWithdrawal == "TRUE";
                 var entity = await _requestRepository.AddAsync(request);
 
                 var affectedRows = await _uow.CommitAsync();
@@ -605,6 +627,10 @@ namespace SelfService.Services.Services.RequestServices
                 }
 
                 return GetResponse(request.RequestOrder);
+            }
+            catch (YouxelException message)
+            {
+                throw new YouxelException(message.Message);
             }
             catch (Exception e)
             {
@@ -843,6 +869,8 @@ namespace SelfService.Services.Services.RequestServices
                 if (affectedRows <= 0) throw new YouxelException("Error Adding Request");
                 if (entity == null) throw new Exception("Request Not Added To Database");
 
+                //_logger.LogError("request committed to selfservice db  " + entity.RequestOrder);
+
                 var fileIds = await AddRequestSubmittedAttachment(entity.Id, payload, employeeData);
                 //string values = Convert.ToString(payload.Payload[1].value[0]);
                 //var res = values.Replace("$#nextApproval#$", nextApproval);
@@ -872,9 +900,12 @@ namespace SelfService.Services.Services.RequestServices
                                 JsonConvert.SerializeObject(bpmAttachments));
                     }
 
+                //_logger.LogError("Before send bpm request " + entity.RequestOrder);
+
                 var bpmResult = await _bpmRepository.InitiateEmsBpmRequest(service, userProfileDetails, languageCode, p,
                     entity.RequestOrder, false, requestedBy);
 
+                //_logger.LogError("after receive bpm response " + entity.RequestOrder );
                 //if (bpmResult)
                 //{
                 //    //request.SubmittedProvisionServiceJson = bpmResult.Item2;
@@ -1566,8 +1597,11 @@ namespace SelfService.Services.Services.RequestServices
         /// <returns></returns>
         public async Task<ServiceOutput> ReopenRequest(ReopenRequestDto dto, string userEmail)
         {
-            var entity = await _requestRepository.GetAsync(x => x.RequestOrder == dto.RequestId);
+            var entity = await _requestRepository.FirstOrDefaultAsync(x => x.RequestOrder == dto.RequestId 
+            ,include: src => src.Include(c => c.Service).ThenInclude(c => c.Category.Parent) );
             if (entity == null) throw new EntityNotFoundException(dto.RequestId);
+            if ((entity.Service.CategoryId==new Guid("2a5e474f-b319-4f00-8908-6ea092668778") || entity.Service.Category.ParentId == new Guid("2a5e474f-b319-4f00-8908-6ea092668778")) 
+                &&(DateTime.Now-entity.CreatedDate  ).TotalDays >3) throw new YouxelException((_language == Language.En) ? "Cann't reopen this request after 3 days from creation date ": "لا يمكن فتح هذا الطلب بعد 3 أيام من تاريخ الإنشاء");
             var employee = await GetEmployeeData(userEmail);
             await AddRequestComment(entity, dto.Comment, employee);
             entity.IsReopenAllowed = false;
@@ -1584,13 +1618,13 @@ namespace SelfService.Services.Services.RequestServices
             };
 
             var bpmResult = await _bpmRepository.ReopenRequest(reopenBodyDto, entity.RequestOrder);
-            if (!bpmResult)
             {
                 entity.IsReopenAllowed = true;
                 await _requestRepository.UpdateAsync(entity);
                 await _uow.CommitAsync();
                 throw new YouxelException("Bpm-Error : Error Opening Request In Bpm");
-            }
+            }  if (!bpmResult)
+          
             // for mobile to hide reopen section
 
             await AddSystemTask(entity, employee, dto.Comment, Action.Reopen);
@@ -1608,13 +1642,26 @@ namespace SelfService.Services.Services.RequestServices
         public async Task<ServiceOutput> ResubmitRequest(string userEmail,
             InitiateRequestDtoRoot payload, Request entity = null)
         {
-
+            var service = await _serviceRepository.GetAsync(a => a.FormCode == payload.FormCode);
+            if (service == null)
+                throw new Exception("Service Not Found!");
+            var validate = await _serviceValidator.Validate(service);
             if (entity is null)
             {
                 entity = await _requestRepository.GetAsync(x => x.RequestOrder == payload.RequestId, sr => sr.Service);
                 if (entity == null) throw new EntityNotFoundException(payload.RequestId);
             }
             var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, _language);
+            if (service.Id.ToString() == "33e4ec3a-a114-4009-a3d0-34b163274e45")
+            {
+                var visibilityKeys = service?.VisibilityManagements?.ToList();
+                var isValid = selfServiceValidation.ValidateService(service, createdUserDetails, visibilityKeys);
+                if (!isValid)
+                {
+                    var message = "You are not Authorize to resubmit this service";
+                    throw new YouxelException(message);
+                }
+            }
             var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
             var employee = GetEmployeeData(createdUserDetails);
 
@@ -1947,6 +1994,16 @@ namespace SelfService.Services.Services.RequestServices
 
                 var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, deserilized).Result;
             }
+            if (request.FormCode == "EducationalAllowanceForm")
+            {
+                var res = JsonConvert.DeserializeObject<InitiateRequestDto[]>(requestSubmittedForm.SubmittedRowDataJson);
+                var deserilized = PrepareForm(JsonConvert.DeserializeObject<InitiateRequestDto[]>(JsonConvert.SerializeObject(res[1].value)), userEmail);
+
+
+                var url = _microServicesUrls.SetAdditionalFormData + "/" + "EducationalAllowance" + "/" + payload.RequestId;
+
+                var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, deserilized).Result;
+            }
             if (request.FormCode == "TransferRequestForSpecialCircumstancesForm")
             {
                 var res = JsonConvert.DeserializeObject<InitiateRequestDto[]>(requestSubmittedForm.SubmittedRowDataJson);
@@ -2003,7 +2060,15 @@ namespace SelfService.Services.Services.RequestServices
 
 
             }
+            if (request.AdditionalFormCode == "TransferRequestHRFormAdditionalForm")
+            {
+                var res = JsonConvert.DeserializeObject<InitiateRequestDto[]>(requestSubmittedForm.SubmittedRowDataJson);
+                var deserilized = PrepareForm(JsonConvert.DeserializeObject<InitiateRequestDto[]>(JsonConvert.SerializeObject(res[1].value)));
 
+                var url = _microServicesUrls.SetAdditionalFormData + "/" + "TransferRequest" + "/" + payload.RequestId;
+
+                var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, deserilized).Result;
+            }
 
 
             return affectedRows > 0 ? GetResponse(true, "SUCCESS_07") : GetResponse(false, "ERR_Internal_23");
@@ -2622,19 +2687,87 @@ namespace SelfService.Services.Services.RequestServices
         #region GetPreviousRequest
         public async Task<ServiceOutput> GetPreviousRequestsForEducationAllowance(string RequestID, string UserId)
         {
-            var entities = await _requestRepository.GetAllAsync(x => x.RequestOrder != RequestID&&x.ServiceId==new Guid("5bb23530-e291-4206-a3e7-72541f343451") 
-            && x.CreatedByNameEn == UserId);
-            if (entities.Count() == 0) throw new BusinessException("ERR_Internal_031");
+            var entities = await _requestRepository.GetAllAsync(x => x.RequestOrder != RequestID && x.ServiceId == new Guid("5bb23530-e291-4206-a3e7-72541f343451")
+            && x.CreatedByNameEn == UserId && x.IsCompleted == true && x.StatusId == 4);
+            if (entities.Count() == 0) return new ServiceOutput();
 
             var list = new List<EducationAllowanceDto>();
             foreach (var item in entities)
             {
                 var dependentNumber = 1;
+                int? totalAmount = 0;
                 var row = JsonConvert.DeserializeObject<List<SubmittedRowDataJsonDto>>(item.SubmittedRowDataJson.ToString());
                 if (row[1].Value.FirstNonDefault().DependentName2 != null)
                     dependentNumber = 2;
                 if (row[1].Value.FirstNonDefault().DependentName3 != null)
                     dependentNumber = 3;
+                var RequestSubmittedForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
+                    .GetAsync(a => a.RequestId == item.Id);
+                if (RequestSubmittedForm != null)
+                {
+                    var additonalData = JsonConvert.DeserializeObject<List<SubmittedAdditonalDataJsonDto>>(RequestSubmittedForm.SubmittedRowDataJson.ToString());
+
+
+                    if (additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount2").Value.Count() == 0)
+                    {
+                        additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount2").Value.Add(0);
+                    }
+
+                    if (additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount3").Value.Count() == 0)
+                    {
+                        additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount3").Value.Add(0);
+                    }
+
+                    totalAmount = additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount1").Value[0]
+                        + additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount2").Value[0]
+                        + additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount3").Value[0];
+                }
+                else
+                {
+                    var amount1 = 0;
+                    var amount2 = 0;
+                    var amount3 = 0;
+                    //if (row[1].Value.FirstNonDefault().Amount[0] != null)
+                    //{
+                    //    amount1 = int.Parse(row[1].Value.FirstNonDefault().Amount[0]);
+                    //}
+                    //else
+                    //{
+                    //    amount1 = int.Parse(row[1].Value.FirstNonDefault().Amount);
+                    //}
+
+                    // if (row[1].Value.FirstNonDefault().Amount2[0] != null)
+                    // {
+                    //     row[1].Value.FirstNonDefault().Amount2 = row[1].Value.FirstNonDefault().Amount2[0];
+                    // }
+
+                    if (row[1].Value.FirstNonDefault().Amount2 == null)
+                    {
+                        row[1].Value.FirstNonDefault().Amount2 = 0;
+                    }
+                    // else
+                    // {
+                    //     row[1].Value.FirstNonDefault().Amount2 = int.Parse(row[1].Value.FirstNonDefault().Amount2);
+                    // }
+
+
+                    //if (row[1].Value.FirstNonDefault().Amount3[0] != null)
+                    //{
+                    //    row[1].Value.FirstNonDefault().Amount3 = row[1].Value.FirstNonDefault().Amount3[0];
+                    //}
+
+                    if (row[1].Value.FirstNonDefault().Amount3 == null)
+                    {
+                        row[1].Value.FirstNonDefault().Amount3 = 0;
+                    }
+                    //else
+                    //{
+                    //    row[1].Value.FirstNonDefault().Amount3 =int.Parse( row[1].Value.FirstNonDefault().Amount3);
+                    //}
+                    totalAmount = row[1].Value.FirstNonDefault().Amount + row[1].Value.FirstNonDefault().Amount2 + row[1].Value.FirstNonDefault().Amount3;
+
+                }
+
 
                 list.Add(new EducationAllowanceDto
                 {
@@ -2643,7 +2776,7 @@ namespace SelfService.Services.Services.RequestServices
                     AcademicTerm = row[1].Value.FirstNonDefault().AcademicTerm?.Text,
                     AcademicYear = row[1].Value.FirstNonDefault().AcademicYear?.Text,
                     DependentNumber = dependentNumber,
-                    TotalAmount = row[1].Value.FirstNonDefault().Amount + row[1].Value.FirstNonDefault().Amount2 + row[1].Value.FirstNonDefault().Amount3
+                    TotalAmount = totalAmount.ToString()
 
                 });
             }
@@ -2700,7 +2833,7 @@ namespace SelfService.Services.Services.RequestServices
         private async Task<IEnumerable<Task>> GetUserPreviousActions(string userEmail)
         {
             var userTasks = await _taskRepository.FindAllAsync(
-                x => x.IsCompleted && x.TaskOnUserId == Regex.GetUserId(userEmail) &&
+                x => x.IsCompleted && x.TaskOnUserId == Regex.GetUserId(userEmail) && !x.IsHidden &&
                      x.TakenAction.ActionCode != Action.Reopen && x.TakenAction.ActionCode != Action.Updated && x.TakenAction.ActionCode != Action.Withdraw, include: src => src.Include(ta => ta.TakenAction));
             return userTasks;
         }
@@ -2850,6 +2983,8 @@ namespace SelfService.Services.Services.RequestServices
                     if (isValid) SetTaskOnDepartment(task);
                 }
 
+                if (task.TaskSubmittedRowDataJson != null)
+                    task.TaskSubmittedRowDataJsonValue = JsonConvert.DeserializeObject<TaskSubmittedRowDataJsonDto>(task.TaskSubmittedRowDataJson);
 
                 if (task.Attachments.Count > 0) await GetAttachmentTokens(task.Attachments);
             }

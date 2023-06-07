@@ -94,6 +94,13 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<EmployeesJobVacancies> EmployeesJobVacancies { get; set; }
         public virtual DbSet<SmartMatchDailyNotification> SmartMatchDailyNotification { get; set; }
         public virtual DbSet<SmartMatchNotificationHistory> SmartMatchNotificationHistory { get; set; }
+        public virtual DbSet<K9Configurations> K9Configurations { get; set; }
+        public virtual DbSet<RelocationConfigurations> RelocationConfigurations { get; set; }
+        public virtual DbSet<DistantLocationConfigurations> DistantLocationConfigurations { get; set; }
+        public virtual DbSet<TransportationConfigurations> TransportationConfigurations { get; set; }
+        public virtual DbSet<HousingConfigurations> HousingConfigurations { get; set; }
+        public virtual DbSet<FieldPortAllowanceConfigurations> FieldPortAllowanceConfigurations { get; set; }
+        public virtual DbSet<Consultation> Consultations { get; set; }
 
         //#region Internal Job live dashboard
         //public virtual DbSet<OpenedVacanciesList> OpenedVacancies { get; set; }
@@ -149,6 +156,7 @@ namespace SelfService.DAL.DataContext
             modelBuilder.ApplyConfiguration(new OnboardingChecklistConfig());
             modelBuilder.ApplyConfiguration(new HandoverChecklistConfig());
             modelBuilder.ApplyConfiguration(new AdminDashboardConfig());
+            modelBuilder.ApplyConfiguration(new ConsultationConfig());
             //#region //live dashboard
             //modelBuilder.ApplyConfiguration(new OpenedVacanciesConfig());
             //modelBuilder.ApplyConfiguration(new VacanciesRequestedForHiringConfig());

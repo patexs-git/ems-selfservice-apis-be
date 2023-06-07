@@ -99,22 +99,24 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForPath(dest => dest.TaskOnUserName,
                                     opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.TaskOnUserNameEn : src.TaskOnUserNameAr))
                 .ReverseMap();
-             CreateMap<Task, DeviceLogReportDto>()
+             CreateMap<Task,  LogReportDto>()
                 .ForPath(dest => dest.TaskOnUserDepartmentName,
                     opt => opt.MapFrom(src =>  src.RequestPendingOn.NameEn ))
                 .ForPath(dest => dest.TaskOnUserJobTitle,
-                            opt => opt.MapFrom(src =>   !string.IsNullOrEmpty(src.TaskOnUserJobTitleEn) ? src.TaskOnUserJobTitleEn : src.TaskOnUserJobTitleAr  ))
+                            opt => opt.MapFrom(src =>   !string.IsNullOrEmpty(src.TaskOnUserJobTitleEn) ?
+                            src.TaskOnUserJobTitleEn : src.TaskOnUserJobTitleAr  ))
                
                 .ForPath(dest => dest.TaskOnUserName,
                                     opt => opt.MapFrom(src => src.TaskOnUserNameEn ))
                  .ForPath(dest => dest.RequestId,opt => opt.MapFrom(src =>src.Request.RequestOrder))
+                 .ForPath(dest => dest.RequesterName,opt => opt.MapFrom(src =>src.Request.CreatedByNameEn))
                  .ForPath(dest => dest.NationalId,opt => opt.MapFrom(src =>src.TaskOnUserEmpId))
                  .ForPath(dest => dest.TaskOnEmployeeName,opt => opt.MapFrom(src =>  src.TaskOnUserNameEn  ))
                  //.ForPath(dest => dest.ti, opt => opt.Ignore())
                  //.ForPath(dest => dest.LocalTime, opt => opt.Ignore())
                  .ReverseMap();
             
-             CreateMap<Task, DeviceLogReportArDto>()
+             CreateMap<Task, LogReportArDto>()
                 .ForPath(dest => dest.TaskOnUserDepartmentName,
                     opt => opt.MapFrom(src =>    src.RequestPendingOn.NameAr))
                 .ForPath(dest => dest.TaskOnUserJobTitle,
@@ -124,6 +126,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForPath(dest => dest.TaskOnUserName,
                                     opt => opt.MapFrom(src =>   src.TaskOnUserNameAr))
                  .ForPath(dest => dest.RequestId,opt => opt.MapFrom(src =>src.Request.RequestOrder))
+                 .ForPath(dest => dest.RequesterName, opt => opt.MapFrom(src => src.Request.CreatedByNameAr))
                  .ForPath(dest => dest.NationalId,opt => opt.MapFrom(src =>src.TaskOnUserEmpId))
                  .ForPath(dest => dest.TaskOnEmployeeName,opt => opt.MapFrom(src =>   src.TaskOnUserNameAr))
                  .ReverseMap();

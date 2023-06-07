@@ -31,7 +31,7 @@ namespace SelfService.Integration.Repositories.SalaryDemociliationRepository
 
         }
         public async Task<GetBankAccountListDto> getBankAccountList()
-        {
+        { 
 
             var headers = new Dictionary<string, string>()
             {

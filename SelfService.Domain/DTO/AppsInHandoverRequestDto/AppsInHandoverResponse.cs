@@ -7,6 +7,15 @@ namespace SelfService.Domain.DTO.AppsInHandoverRequestDto
 {
    public class AppsInHandoverResponse
     {
+        [JsonProperty("id")]
+        public Guid Id { get; set; }
+
+        [JsonProperty("vacId")]
+        public Guid VacancyId { get; set; }
+
+        [JsonProperty("codVac")]
+        public string Code { get; set; }
+
         [JsonProperty("empNameWithCod")]
         public string EmployeeWithCod { get; set; }
         [JsonProperty("currentPosition")]

@@ -13,6 +13,8 @@ using Youxel.BaseServices.Models;
 using Youxel.Dtos;
 using Microsoft.EntityFrameworkCore;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNumberOfAppPerFutureLocationService.Dto;
+using SelfService.Domain.DTO.OverviewDashboardDto;
+using SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard;
 
 namespace SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNumberOfAppPerFutureLocationService
 {
@@ -45,6 +47,9 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
                     (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleId)) &&
                     (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.JobVacancy.SectorId)) &&
                     (x.LocationId != x.JobVacancy.LocationId.ToString()) &&
+                    (filter.IsOpen == null || !(bool)filter.IsOpen && (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed) || (bool)filter.IsOpen && (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)) &&
+                    (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                    (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
                     (string.IsNullOrEmpty(filter.Search) || x.JobVacancy.JobTitleEN.Contains(filter.Search)
                      || x.JobVacancy.JobTitleAR.Contains(filter.Search)
                      || x.JobVacancy.Code.Contains(filter.Search)
@@ -122,5 +127,38 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
                 return GetPaginatedResponse(null, 0, 0);
             }
         }
+
+        public async Task<ServiceOutput> CustumExportAllTotalNumberOfAppPerFutureLocation(CustomExcelNumOfApplPerFutureLocationRequest model)
+        {
+            try
+            {
+                if (model.NumColom.Count == 0)
+                    return GetResponse(null, "ERR_EMS_52", false);
+                var dBDictionaryValue = OverviewDashboardCustomData.GetApplicationPerFuturelocationCustomExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
+
+                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
+
+                var data = await _jobApplicationRepository.CustumExportAllTotalNumberOfAppPerFutureLocation(model);
+                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+
+                List<string> header = _language == Language.En ?
+                    OverviewDashboardCustomData.GetApplicationPerFuturelocationCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
+                    OverviewDashboardCustomData.GetApplicationPerFuturelocationCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "NumberOfAppPerFutureLocation", header.ToArray(), colNamesLst.ToArray());
+                if (requestsExcelSheet != null)
+                {
+                    return GetResponse(requestsExcelSheet);
+                }
+
+                return GetResponse(null, "ERR_EMS_50", false);
+            }
+
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
+        }
+
     }
 }

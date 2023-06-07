@@ -106,7 +106,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
 
             catch (Exception)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
 
@@ -124,6 +124,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
                 var AppsInCompensationStageList = (from item in data
                                                         select new GetFilterAppsInCompensationStageResponse
                                                         {
+                                                            Id = item.Id,
+                                                            VacancyId = item.JobVacancy.Id,
+                                                            Code = item.JobVacancy.Code,
+
                                                             Position = item.JobVacancy.JobTitleId != null ?
                                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                                ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
@@ -177,7 +181,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
             }
             catch (Exception ex)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
 
@@ -206,7 +210,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
             if (filter.SectorDeputyShip.Any())
                 predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.JobVacancy.SectorId));
 
-            if (filter.SLAStatus.Any())
+            if (filter.SLAStatus != "0")
                 predicate = predicate.And(item => filter.SLAStatus.Contains(item.SlaStatusId.ToString()));
 
             //search actions

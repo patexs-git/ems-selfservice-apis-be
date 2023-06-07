@@ -35,5 +35,8 @@ namespace SelfService.Services.Services.TasksService
         Task<ServiceOutput> ExecuteActionOnSpecialCircumstancesTransferRequest(ExecuteActionDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> ExecuteActionJobInternal(ExecuteActionDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> ExecuteActionOnJobApplicationRequest(ExecuteActionDto dto, string userEmail, Language languageCode);
+        Task<ServiceOutput> GetPreviousActionsForEndServiceRequest(string FormCode, string From, string To, string Language);
+        Task<ServiceOutput> CompleteTaskForSlaValidations(ChangeStatusForSlaValidationsDto dto);
+
     }
 }

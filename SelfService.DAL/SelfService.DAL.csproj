@@ -113,6 +113,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SelfService.Domain\SelfService.Domain.csproj" />
+    <ProjectReference Include="..\SelfService.Services\SelfService.Services.csproj" />
   </ItemGroup>
 
   <ItemGroup>

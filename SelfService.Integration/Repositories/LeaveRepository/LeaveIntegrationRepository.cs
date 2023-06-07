@@ -8,6 +8,8 @@ using SelfService.Domain.Dto.Leaves;
 using SelfService.Domain.DTO.Leaves;
 using SelfService.Integration.Helpers.RestSharp;
 using Youxel.Helpers.HttpClientHelper.ExternalHelper;
+using System.IdentityModel.Tokens.Jwt;
+using Youxel.Dtos.RequestAndResponse;
 
 namespace SelfService.Integration.Repositories.LeaveRepository
 {
@@ -36,10 +38,26 @@ namespace SelfService.Integration.Repositories.LeaveRepository
 
         public async Task<AddEmployeeLeaveResponseDto> AddEmployeeLeave(AddEmployeeLeaveSapRequestDto employeeLeavesPostRequestDto, string employeeId)
         {
-            var url = _configuration["LeavesUrls:EmployeeLeaves"].Replace("{employee}", employeeId);
-            var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.POST,
-                employeeLeavesPostRequestDto, headers: GetIBMHeaders());
-            return employeeLeaveResponse;
+            var Environment = _configuration["EnvironmentSS:Environment"];
+            if (Environment == "NonProduction" && employeeLeavesPostRequestDto.leaveType == "0650")
+            {
+                var employeeSickLeavesPostRequestDto = new AddEmployeeSickLeaveRequestDto();
+                employeeSickLeavesPostRequestDto.startDate = DateTime.Parse(employeeLeavesPostRequestDto.startDate).ToString("yyyy-MM-dd");
+                employeeSickLeavesPostRequestDto.endDate = DateTime.Parse(employeeLeavesPostRequestDto.endDate).ToString("yyyy-MM-dd");
+                employeeSickLeavesPostRequestDto.attachment = employeeLeavesPostRequestDto.attachment;
+                var url = _configuration["LeavesUrls:EmployeeSickLeavesPost"].Replace("{employee}", employeeId);
+                var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.POST,
+                                    employeeSickLeavesPostRequestDto, headers: GetZatcaHeaders());
+                return employeeLeaveResponse;
+            }
+            else
+            {
+                var url = _configuration["LeavesUrls:EmployeeLeaves"].Replace("{employee}", employeeId);
+                var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.POST,
+                    employeeLeavesPostRequestDto, headers: GetIBMHeaders());
+                return employeeLeaveResponse;
+            }
+
         }
 
         public async Task<AddEmployeeLeaveResponseDto> EditEmployeeLeavePut(EditEmployeeLeaveRequestDto employeeLeavesPostRequestDto, string leaveId, string employeeId) 
@@ -86,6 +104,21 @@ namespace SelfService.Integration.Repositories.LeaveRepository
             };
             var response = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.PATCH,
                 payload, headers: GetIBMHeaders());
+            return response;
+        }
+
+
+        public async Task<ContinueEducationCheckResponseDto> IsValidStudyExamLeave(string employeeId, string startDate, string endDate)
+        {
+            var url = _configuration["MicroServicesBaseUrls:BusinessService"] + _configuration["MicroServicesEndPoints:BusinessService:ContinueEducationCheck"];
+            var payload = new ContinueEducationCheckRequestDto()
+            {
+                employeeId = employeeId,
+                startDate = startDate,
+                endDate = endDate
+            };
+            
+            var response = await _restSharp.SendBasicRequest<ContinueEducationCheckResponseDto>(url, Method.POST, payload);
             return response;
         }
 

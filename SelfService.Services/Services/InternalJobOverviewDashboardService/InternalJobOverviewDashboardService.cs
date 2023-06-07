@@ -71,6 +71,37 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService
                .Include(e => e.RequestPendingOn)
               );
 
+            var countApplicantsAverageYearsOfExperience = await _jobApplicationRepository.FindAllAsync(
+                include:
+               src => src.Include(ta => ta.Request)
+                .Include(e => e.EmployeeProfile));
+
+            var sumApplicantsAverageYearsOfExperience = countApplicantsAverageYearsOfExperience.Sum(e => e.EmployeeProfile.Yearsofexperience);
+
+            var totalNumberOfApplicationPerCurrentSector = await _jobApplicationRepository.FindAllAsync(x => x.SectorId == x.JobVacancy.SectorId.ToString(),
+               include:
+               src => src.Include(ta => ta.JobVacancy)
+                .ThenInclude(v => v.Request)
+               );
+
+            var totalNumberOfApplicationPerCurrentLocation = await _jobApplicationRepository.FindAllAsync(x => x.LocationId == x.JobVacancy.LocationId.ToString(),
+               include:
+               src => src.Include(ta => ta.JobVacancy)
+                .ThenInclude(v => v.Request)
+               );
+
+            var totalNumberOfApplicationPerFutureSector = await _jobApplicationRepository.FindAllAsync(x => x.SectorId != x.JobVacancy.SectorId.ToString(),
+               include:
+               src => src.Include(ta => ta.JobVacancy)
+                .ThenInclude(v => v.Request)
+               );
+
+            var totalNumberOfApplicationPerFutureLocation = await _jobApplicationRepository.FindAllAsync(x => x.LocationId != x.JobVacancy.LocationId.ToString(),
+               include:
+               src => src.Include(ta => ta.JobVacancy)
+                .ThenInclude(v => v.Request)
+               );
+
             var result = new InternalJobOverviewDashboardListCounts()
             {
 
@@ -85,8 +116,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService
 
                 AverageTimeOfClosingPosition = sumTimeOClosePos / countPos,
 
-                ApplicantsAverageYearsOfExperience = 
-                _jobApplicationRepository.GetAll().Sum(e=>e.EmployeeProfile.Yearsofexperience)/ _jobApplicationRepository.GetAll().Count(),
+                ApplicantsAverageYearsOfExperience = sumApplicantsAverageYearsOfExperience / _jobApplicationRepository.GetAll().Count(),
                 
                 TimeOfServiceInZatcaCount = sumTimeInZatca / countInZatca,
 
@@ -94,13 +124,13 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService
 
                 TotalNumberOfApplicationsRejectedByCurrentManagerCount= totalNumberOfApplicationsRejectedByCurrentManager.Count(),
 
-                TotalNumberOfApplicationPerCurrentSectorCount= _jobApplicationRepository.GetAll().Where(x=> x.SectorId == x.JobVacancy.SectorId.ToString()).Count(),
+                TotalNumberOfApplicationPerCurrentSectorCount= totalNumberOfApplicationPerCurrentSector.Count(),
 
-                TotalNumberOfApplicationPerCurrentLocationCount= _jobApplicationRepository.FindAllQuery().Where(x => x.LocationId == x.JobVacancy.LocationId.ToString()).Count(),
+                TotalNumberOfApplicationPerCurrentLocationCount= totalNumberOfApplicationPerCurrentLocation.Count(),
                
-                TotalNumberOfApplicationPerFutureSectorCount = _jobApplicationRepository.FindAllQuery().Where(x => x.SectorId != x.JobVacancy.SectorId.ToString()).Count(),
+                TotalNumberOfApplicationPerFutureSectorCount = totalNumberOfApplicationPerFutureSector.Count(),
 
-                TotalNumberOfApplicationPerFutureLocationCount = _jobApplicationRepository.FindAllQuery().Where(x => x.LocationId != x.JobVacancy.LocationId.ToString()).Count(),
+                TotalNumberOfApplicationPerFutureLocationCount = totalNumberOfApplicationPerFutureLocation.Count(),
 
             };
 

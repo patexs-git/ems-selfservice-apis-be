@@ -129,7 +129,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAs
 
             catch (Exception)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
 
@@ -147,6 +147,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAs
                 var AppsInAssessmentStageList = (from item in data
                                                 select new GetFilterAppsInAssessmentStageResponse
                                                 {
+                                                    Id = item.Id,
+                                                    VacancyId = item.JobVacancy.Id,
+                                                    Code = item.JobVacancy.Code,
+
                                                     Position = item.JobVacancy.JobTitleId != null ?
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
@@ -221,7 +225,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAs
             }
             catch (Exception ex)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
 
@@ -255,12 +259,12 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAs
             //    predicate = predicate.And(item => filter.RecruiterName.Contains(item.RecruiterNameEn)
             //    || filter.RecruiterName.Contains(item.RecruiterNameAr));
 
-            if (filter.SLAStatus.Any())
+            if (filter.SLAStatus != "0")
                 predicate = predicate.And(item => filter.SLAStatus.Contains(item.SlaStatusId.ToString()));
 
-            if (filter.AssessmentStatus.ToString().Any()) 
-            //predicate = predicate.And(item => filter.AssessmentStatus.Contains(Convert.ToString(item.IsAssessmentDone)));
-            predicate = predicate.And(item => filter.AssessmentStatus == item.IsAssessmentDone);
+            //if (filter.AssessmentStatus.ToString() != "0") 
+            ////predicate = predicate.And(item => filter.AssessmentStatus.Contains(Convert.ToString(item.IsAssessmentDone)));
+            //predicate = predicate.And(item => filter.AssessmentStatus == item.IsAssessmentDone);
 
             //search action
             if (!string.IsNullOrWhiteSpace(filter.Search))

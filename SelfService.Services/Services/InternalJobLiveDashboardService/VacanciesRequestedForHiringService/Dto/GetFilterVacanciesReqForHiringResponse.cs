@@ -7,6 +7,13 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
 {
     public class GetFilterVacanciesReqForHiringResponse
     {
+        [JsonProperty("id")]
+        public Guid Id { get; set; }
+
+        [JsonProperty("codVac")]
+        public string Code { get; set; }
+
+
         [JsonProperty("codePositionTitle")]
         public string Position { get; set; }
         [JsonProperty("sector")]

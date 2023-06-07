@@ -20,6 +20,15 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
         [JsonProperty("appDateFromDate")]
         public DateTime? ApplicationDateFrom { get; set; }
 
+        [JsonProperty("strtDtePstToDate")]
+        public DateTime? StartDatePostingTo { get; set; }
+
+        [JsonProperty("strtDtePstFromDate")]
+        public DateTime? StartDatePostingFrom { get; set; }
+
+        [JsonProperty("isOpen")]
+        public bool? IsOpen { get; set; }
+
         // search fileds 
         [JsonProperty("search")]
         public string Search { get; set; }

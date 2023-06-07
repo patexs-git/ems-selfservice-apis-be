@@ -81,7 +81,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
                                                       item.CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
                                                       : null,
 
-                                                  EndingPostingDate = item.CreatedDate.HasValue ?
+                                                  EndingPostingDate = item.JobVacancy.CreatedDate.HasValue ?
                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.CreatedDate.Value.ToString("dd MMM yyyy", null) :
                                                       item.JobVacancy.CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
@@ -105,7 +105,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
 
             catch (Exception)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
 
@@ -122,6 +122,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
                 var jobApplicationResponseList = (from item in data
                                                   select new GetFilterJobApplicationsResponse
                                                   {
+                                                      Id = item.Id,
+                                                      VacancyId = item.JobVacancy.Id,
+                                                      Code = item.JobVacancy.Code,
+
                                                       Position =
                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
@@ -172,7 +176,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
             }
             catch (Exception ex)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
 

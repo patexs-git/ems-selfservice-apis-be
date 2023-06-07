@@ -22,5 +22,6 @@ namespace SelfService.Services.Services.DelegationsService
        Task<List<GetDelegatedTasksBody>> GetUsersDelegateUSerAsync(string userMail);
        Task<ServiceOutput> DelegateTask(DelegateTaskDto dto, string domain, string assignFromUsername,string userEmail);
        Task<ServiceOutput> DelegateTasks(DelegateEmployeeTasksDto dto, string domain, string assignFromUsername);
+       Task<ServiceOutput> CheckIfUserAssignBefore(DelegateTaskDto dto, string domain, string assignFromUsername,string userEmail);
    }
 }

@@ -24,6 +24,7 @@ namespace SelfService.Entities.Entities
         public string Details { get; set; }
         //public string ProjectCode { get; set; }
         public virtual RfpDetail Rfp { get; set; }
+        public DateTime CreationDate { get; set; } = DateTime.UtcNow;
     }
 
     public class PoDetail : Entity 
@@ -35,5 +36,6 @@ namespace SelfService.Entities.Entities
         public string Details { get; set; }
         //public string ProjectCode { get; set; }
         public virtual RfpDetail Rfp { get; set; }
+        public DateTime CreationDate { get; set; } = DateTime.UtcNow;
     }
 }

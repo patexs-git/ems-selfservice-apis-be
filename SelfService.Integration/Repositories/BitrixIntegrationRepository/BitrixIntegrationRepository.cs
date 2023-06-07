@@ -30,10 +30,10 @@ namespace SelfService.Integration.Repositories.BitrixIntegrationRepository
             _restSharp = restSharp;
 
         }
-        public async Task<GetTasksListResponse> GetTasksList(string userEmail, string Language)
+        public async Task<GetTasksListResponse> GetTasksList(string userEmail, string Language, string start, string limit, string keyword)
         {
             var url = _configuration["BitrixIntegration:BaseURL"] + _configuration["BitrixIntegration:GetTasksList"]
-            .Replace("{locale}", Language).Replace("{identifier}", userEmail);
+            .Replace("{locale}", Language).Replace("{identifier}", userEmail).Replace("{start}", start).Replace("{limit}", limit).Replace("{keyword}", keyword);
             var headers = new Dictionary<string, string>()
             {
                 {"Content-Type", "application/json"}

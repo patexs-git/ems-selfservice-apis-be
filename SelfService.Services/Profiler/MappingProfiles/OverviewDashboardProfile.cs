@@ -34,6 +34,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
 
+                     .ForMember(dest => dest.VacancyId, opt => opt.MapFrom(src => src.JobVacancy.Id))
+                     
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleEN))
 
@@ -90,6 +92,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<JobVacancy, GetFilterNumberOfJobsPostedResponse>()
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
+                           
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.Code + "-" + src.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.Code + "-" + src.JobTitleEN))
 
@@ -155,6 +158,9 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<JobApplication, GetFilterPositionsFilledUsingJobPostingResponse>()
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
+
+                      .ForMember(dest => dest.VacancyId, opt => opt.MapFrom(src => src.JobVacancy.Id))
+
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleEN))
 
@@ -231,7 +237,6 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
 
-                    .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.Code + "-" + src.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.Code + "-" + src.JobTitleEN))
 
@@ -283,6 +288,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<JobApplication, GetFilterAverageTimeOfClosingPositionsResponse>()
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
+
+                      .ForMember(dest => dest.VacancyId, opt => opt.MapFrom(src => src.JobVacancy.Id))
 
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleEN))
@@ -336,6 +343,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<JobApplication, GetFilterApplicantsAvgYearsOfExpResponse>()
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
+
+                     .ForMember(dest => dest.VacancyId, opt => opt.MapFrom(src => src.JobVacancy.Id))
 
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src=> src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src=> src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleEN))
@@ -396,6 +405,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
 
+                     .ForMember(dest => dest.VacancyId, opt => opt.MapFrom(src => src.JobVacancy.Id))
+
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleEN))
 
@@ -455,6 +466,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<JobApplication, GetFilterTotalNumOfRejectedAppByBusinessResponse>()
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
+
+                     .ForMember(dest => dest.VacancyId, opt => opt.MapFrom(src => src.JobVacancy.Id))
 
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleEN))
@@ -517,6 +530,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
 
+                     .ForMember(dest => dest.VacancyId, opt => opt.MapFrom(src => src.JobVacancy.Id))
+
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleEN))
 
@@ -578,6 +593,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
 
+                     .ForMember(dest => dest.VacancyId, opt => opt.MapFrom(src => src.JobVacancy.Id))
+
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleEN))
 
@@ -635,6 +652,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<JobApplication, GetFilterNumOfAppPerCurrentLocationResponse>()
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
+                     .ForMember(dest => dest.VacancyId, opt => opt.MapFrom(src => src.JobVacancy.Id))
 
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleEN))
@@ -693,6 +711,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<JobApplication, GetFilterNumOfAppPerFutureSectorResponse>()
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
+                     .ForMember(dest => dest.VacancyId, opt => opt.MapFrom(src => src.JobVacancy.Id))
 
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleEN))
@@ -751,6 +770,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<JobApplication, GetFilterNumOfAppPerFutureLocationResponse>()
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
+
+                     .ForMember(dest => dest.VacancyId, opt => opt.MapFrom(src => src.JobVacancy.Id))
 
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.JobVacancy.Code + "-" + src.JobVacancy.JobTitleEN))

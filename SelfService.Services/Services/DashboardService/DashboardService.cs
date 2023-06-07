@@ -473,8 +473,8 @@ namespace SelfService.Services.Services.DashboardService
             {
                 predicate = predicate.And(x => x.RequestPendingOn.PendingOnCode == input.PendingOnId);
             }
-            predicate.And(x => x.CreatedDate >= input.FromDate);
-            predicate.And(x => x.CreatedDate <= input.ToDate);
+            predicate.And(x => x.CreatedDate.Date >= input.FromDate.Date);
+            predicate.And(x => x.CreatedDate.Date <= input.ToDate.Date);
             return predicate;
         }
 

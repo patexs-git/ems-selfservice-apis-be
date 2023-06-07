@@ -6,6 +6,7 @@ using SelfService.Services.Services.JobApplication.Dto;
 using SelfService.Services.Services.JobApplication.Dto.Interview;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using Youxel.Dtos;
 
@@ -96,7 +97,14 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<JobApplication, GetOtherJobApplicationsDto>()
                .ReverseMap();
 
-
+            CreateMap<JobApplication, GetJobApplicationForExportationDto>()
+                .ForMember(dest => dest.Phone, opt => opt.MapFrom(src => src.EmployeeProfile == null ? null : src.EmployeeProfile.Phone))
+                .ForMember(dest => dest.EmployeeEmail, opt => opt.MapFrom(src => src.EmployeeProfile == null ? null : src.EmployeeProfile.EmployeeEmail))
+                .ForMember(dest => dest.Yearsofexperience, opt => opt.MapFrom(src => src.EmployeeProfile == null ? null : (int?)src.EmployeeProfile.Yearsofexperience))
+                .ForMember(dest => dest.IsMatch, opt => opt.MapFrom(src => (src.EmployeeProfile == null || src.EmployeeProfile.EmployeesJobVacancies == null || src.EmployeeProfile.EmployeesJobVacancies.Count == 0 ||
+                    src.EmployeeProfile.EmployeesJobVacancies.FirstOrDefault(ev => ev.JobVacancyId == src.JobVacancyId) == null) ? null : src.EmployeeProfile.EmployeesJobVacancies.FirstOrDefault(ev => ev.JobVacancyId == src.JobVacancyId).IsMatching))
+                .ForMember(dest => dest.HasRelatives, opt => opt.MapFrom(src => src.HasRelatives ? (Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? "Yes" : "نعم") : (Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? "No" : "لا")))
+              .ReverseMap();
         }
     }
 }

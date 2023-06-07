@@ -10,6 +10,7 @@ using SelfService.Domain.IntegrationUrls;
 using SelfService.Entities.Entities;
 using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
+using SelfService.Integration.Repositories.FileRepository;
 using SelfService.Services.Common.Dtos;
 using SelfService.Services.InternalServices.TasksInternalService;
 using SelfService.Services.Services.JobApplication.Dto;
@@ -50,10 +51,11 @@ namespace SelfService.Services.Services.JobApplication
         private readonly IMapper _mapper;
         private readonly Language _language;
         private readonly IEmployeesJobVacanciesRepository _employeesJobVacanciesRepository;
+        private readonly IFileRepository _fileRepository;
 
         public JobApplicationService(IUserCacheService userCacheService, IEMSRepository emsRepository, MicroServicesUrls microServicesUrls, ITaskRepository taskRepository, IJobApplicationAssessmentResultRepository jobApplicationAssessmentResultRepository,
             IJobApplicationRepository jobApplicationRepository, ITasksInternalService tasksInternalService, IJobApplicationInterviewQuestionsResultRepository jobApplicationInterviewQuestionsResultRepository,
-            IGeneralSettingsConfigRepository generalSettingsConfigRepository, IUnitOfWork unitOfWork, IMapper mapper, IEmployeesJobVacanciesRepository employeesJobVacanciesRepository,
+            IGeneralSettingsConfigRepository generalSettingsConfigRepository, IUnitOfWork unitOfWork, IMapper mapper, IEmployeesJobVacanciesRepository employeesJobVacanciesRepository, IFileRepository fileRepository,
             IEmployeeProfileRepository employeeProfileRepository, IJobApplicationInterviewRepository jobApplicationInterviewRepository, IJobVacancyRepository jobVacancyRepository)
         {
             _userCacheService = userCacheService;
@@ -74,6 +76,7 @@ namespace SelfService.Services.Services.JobApplication
              ? Language.En
              : Language.Ar;
             _employeesJobVacanciesRepository = employeesJobVacanciesRepository;
+            _fileRepository = fileRepository;
         }
 
         /// <summary>
@@ -146,9 +149,9 @@ namespace SelfService.Services.Services.JobApplication
 
             if (Application == null) throw new YouxelException("Job Application  Not Found!");
 
-            Application.TieBreakScoring = Dto.tieBreakScore;
-            Application.SpecialCaseScoring = Dto.specialCaseScore;
-            Application.InternalJobScoring = Dto.internalJobScore;
+            Application.TieBreakScoring = Dto.tieBreakScore ?? 0;
+            Application.SpecialCaseScoring = Dto.specialCaseScore ?? 0;
+            Application.InternalJobScoring = Dto.internalJobScore ?? 0;
             //Application.InterviewResult = Dto.interviewScore;
             //Application.AssessmentResult = Dto.assessmentScore;
 
@@ -245,7 +248,7 @@ namespace SelfService.Services.Services.JobApplication
                 return GetResponse(null, null, false);
 
             var jobApplications = await _jobApplicationRepository.FindAllAsync(c => c.JobVacancyRequestOrder == selectedApplications.JobVacancyRequestOrder
-                && c.IsRecruiterSelected != true && !c.IsWithdrawal && c.RequestStatusId != (int)SelfService.Domain.Enum.Status.Rejected);
+                && c.IsRecruiterSelected != true && !c.IsWithdrawal && c.RequestStatusId != (int)Domain.Enum.Status.Rejected && c.IsClear != false);
             if (!jobApplications.Any())
                 return GetResponse(null, null, false);
 
@@ -298,6 +301,7 @@ namespace SelfService.Services.Services.JobApplication
 
             var data = _mapper.Map<GetJobApplicationDto>(application);
             data.Photo = _microServicesUrls.GetUserImageByMail + "/?userMail=" + data.Email;
+            await GetAttachmentTokens(data.Attachments);
             return GetResponse(data);
         }
 
@@ -348,15 +352,15 @@ namespace SelfService.Services.Services.JobApplication
         }
         public async Task<ServiceOutput> UpdateJobApplicationRank(UpdateJobApplicationRankDto dto)
         {
-            var jobApplication = await _jobApplicationRepository.FindAsync(dto.Id);
+            var jobApplication = await _jobApplicationRepository.GetAsync(a => a.Id == dto.Id);
             if (jobApplication == null)
                 return GetResponse(null, "ERR_Internal_23", false);
 
             if (jobApplication.NewRank == dto.NewRank)
                 return GetResponse(null, "ERR_Internal_23", false);
 
-            var jobApps = await _jobApplicationRepository.FindAllAsync(a => a.JobVacancyRequestOrder == jobApplication.JobVacancyRequestOrder
-                    && a.IsRecruiterSelected != true && !a.IsWithdrawal && a.RequestStatusId != (int)Domain.Enum.Status.Rejected);
+            var jobApps = await _jobApplicationRepository.GetAllAsync(a => a.JobVacancyRequestOrder == jobApplication.JobVacancyRequestOrder
+                    && a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Domain.Enum.Status.Rejected && a.IsClear != false);
 
             jobApps.OrderByDescending(a => a.NewRank);
 
@@ -388,7 +392,7 @@ namespace SelfService.Services.Services.JobApplication
         }
         public async Task<ServiceOutput> RejectJobApplication(RejectJobApplicationDto dto)
         {
-            var jobApplication = await _jobApplicationRepository.FindAsync(dto.Id);
+            var jobApplication = await _jobApplicationRepository.GetAsync(a => a.Id == dto.Id);
             if (jobApplication == null)
                 return GetResponse(null, "ERR_Internal_23", false);
 
@@ -404,6 +408,21 @@ namespace SelfService.Services.Services.JobApplication
 
             jobApplication.RequestStatusId = (int)Domain.Enum.Status.Rejected;
             jobApplication.RejectionReason = dto.RejectionReason;
+
+            // update rank 
+            var jobApps = await _jobApplicationRepository.GetAllAsync(a => a.JobVacancyRequestOrder == jobApplication.JobVacancyRequestOrder
+                    && a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Domain.Enum.Status.Rejected && a.IsClear != false
+                    && a.NewRank < jobApplication.NewRank);
+            jobApps.OrderByDescending(a => a.NewRank);
+            jobApps.ForEach(a =>
+            {
+                a.Rank = ++a.Rank;
+                a.NewRank = ++a.NewRank;
+            });
+            _jobApplicationRepository.UpdateRange(jobApps);
+
+            jobApplication.Rank = null;
+            jobApplication.NewRank = null;
 
             await _jobApplicationRepository.UpdateAsync(jobApplication);
             var affectedRows = await _unitOfWork.CommitAsync();
@@ -423,7 +442,7 @@ namespace SelfService.Services.Services.JobApplication
             return GetResponse(data);
         }
         /// <summary>
-        /// Get First Candidates
+        /// Get First Candidate
         /// </summary>
         /// <param name="jobVacancyRequestOrder"></param>
         /// <returns></returns>
@@ -460,10 +479,11 @@ namespace SelfService.Services.Services.JobApplication
         public async Task<ServiceOutput> AddSecurityForm(AddSecurityFormDto dto)
         {
             var jobApplication = await _jobApplicationRepository.GetFirstJobApplication(dto.JobVacancyRequestOrder);
-            if(jobApplication == null)
+            if (jobApplication == null)
                 throw new YouxelException("Job Application Not Found!");
 
             jobApplication.SecurityForm = dto.SecurityForm;
+            await _jobApplicationRepository.UpdateAsync(jobApplication);
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)
                 return GetResponse(null, "ERR_Internal_23", false);
@@ -478,6 +498,7 @@ namespace SelfService.Services.Services.JobApplication
 
             return GetResponse(jobApplication.SecurityForm);
         }
+
         #region JobApplicationInterview
         public async Task<ServiceOutput> AddJobApplicationInterview(AddJobApplicationInterviewDto dto)
         {
@@ -500,6 +521,7 @@ namespace SelfService.Services.Services.JobApplication
                 return GetResponse(null, "ERR_Internal_23", false);
 
             var data = _mapper.Map<JobApplicationInterview>(dto);
+            data.Id = jobApplicationInterview.Id;
             await _jobApplicationInterviewRepository.UpdateAsync(data);
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)
@@ -575,11 +597,17 @@ namespace SelfService.Services.Services.JobApplication
             {
                 var assessmentsAttachments = application.JobApplicationAssessmentResults.Select(a => a.Attachments);
                 if (assessmentsAttachments.Any())
+                {
+                    data.AssessmentAttachments = new List<AttachmentDto>();
                     foreach (var attchments in assessmentsAttachments)
                     {
                         if (!string.IsNullOrEmpty(attchments))
+                        {
                             data.AssessmentAttachments.AddRange(JsonConvert.DeserializeObject<List<AttachmentDto>>(attchments));
+                            await GetAttachmentTokens(data.AssessmentAttachments);
+                        }
                     }
+                }
             }
             if (application.JobApplicationInterviewResults.Any())
             {
@@ -605,6 +633,21 @@ namespace SelfService.Services.Services.JobApplication
             return GetResponse(data);
         }
         #endregion
+        /// <summary>
+        /// Export Job Applications (Shortlisted)
+        /// There were selected by recruiter
+        /// </summary>
+        /// <param name="jobVacancyRequestOrder"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> ExportJobApplicantsShortlisted(string jobVacancyRequestOrder)
+        {
+            var jobApplications = await _jobApplicationRepository.GetjobVacancyApplicationsForExportation(jobVacancyRequestOrder);
+            if (!jobApplications.Any())
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+            var data = _mapper.Map<List<GetJobApplicationForExportationDto>>(jobApplications);
+            return GetResponse(data);
+        }
 
         #region Helper
         private async Task<List<Task>> GetUserTasksPerApplications(string userEmail, List<Entities.Entities.JobApplication> applications)
@@ -646,8 +689,10 @@ namespace SelfService.Services.Services.JobApplication
             if (jobApplication.JobVacancy.Assessment != true)
                 jobApplication.InterviewResult = totalPoints;
             else
-                jobApplication.InterviewResult = totalPoints * jobApplication.JobVacancy.InterviewAssessmentWeightageConfigurations.PersonalInterviews;
+                jobApplication.InterviewResult = totalPoints * (jobApplication.JobVacancy.InterviewAssessmentWeightageConfigurations.PersonalInterviews / 100);
 
+            jobApplication.InterviewResult = Math.Round((double)jobApplication.InterviewResult, 2);
+            await _jobApplicationRepository.UpdateAsync(jobApplication);
             await _unitOfWork.CommitAsync();
         }
         private async System.Threading.Tasks.Task UpdateAssessmentResult(Guid jobApplicationId)
@@ -671,12 +716,28 @@ namespace SelfService.Services.Services.JobApplication
             if (jobApplication.JobVacancy.Interview != true)
                 jobApplication.AssessmentResult = totalPoints;
             else
-                jobApplication.AssessmentResult = totalPoints * jobApplication.JobVacancy.InterviewAssessmentWeightageConfigurations.EvaluationsTechnicalAndBehavioral;
+                jobApplication.AssessmentResult = totalPoints * (jobApplication.JobVacancy.InterviewAssessmentWeightageConfigurations.EvaluationsTechnicalAndBehavioral / 100);
 
             jobApplication.IsAssessmentDone = true;
+            jobApplication.AssessmentResult = Math.Round((double)jobApplication.AssessmentResult, 2);
+            await _jobApplicationRepository.UpdateAsync(jobApplication);
             await _unitOfWork.CommitAsync();
+        }
+        private async System.Threading.Tasks.Task GetAttachmentTokens(List<AttachmentDto> attachments)
+        {
+            if (!attachments.Any())
+                return;
+            var ids = attachments.Select(x => x.FileId ?? Guid.Empty).ToList();
+            var tokens = await _fileRepository.GetTokens(ids);
+            attachments.ForEach(e =>
+            {
+                var token = tokens.First(x => x.Id == e.FileId);
+                e.Url = _microServicesUrls.DownloadFile + "/" + e.FileId + "?token=" + token.Token;
+            });
         }
 
         #endregion
+
+
     }
 }

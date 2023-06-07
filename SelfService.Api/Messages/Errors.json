@@ -243,5 +243,20 @@
     "Message_ID": "ERR_EMS_Internal_49",
     "Message_Description_EN": "This job code is used in another transfer request",
     "Message_Description_AR": "الرقم الوظيفي مستخدم في طلب نقل اخر"
+  },
+  {
+    "Message_ID": "ERR_EMS_50",
+    "Message_Description_EN": "No data found",
+    "Message_Description_AR": "لا يوجد بيانات"
+  },
+  {
+    "Message_ID": "ERR_EMS_51",
+    "Message_Description_EN": "Unexpected Error",
+    "Message_Description_AR": "حدث خطأ فى النظام"
+  },
+  {
+    "Message_ID": "ERR_EMS_52",
+    "Message_Description_EN": "Colum is not select",
+    "Message_Description_AR": "لم يتم اختيار حقول"
   }
 ]

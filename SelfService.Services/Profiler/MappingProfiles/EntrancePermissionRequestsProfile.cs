@@ -39,6 +39,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForPath(dest => dest.NationalIdIqamaId, opt => opt.MapFrom(src => src.Request.NationalIdIqamaId))
                 .ForPath(dest => dest.VisitorName, opt => opt.MapFrom(src => src.Request.VisitorName))
                 .ForPath(dest => dest.CardNumber, opt => opt.MapFrom(src => src.CardNumber))
+                .ForPath(dest => dest.Location, opt => opt.MapFrom(src => src.Request.Location))
                 .ReverseMap();
 
 

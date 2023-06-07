@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using SelfService.Domain.Enum;
 
 namespace SelfService.Domain.DTO.JobApplication
 {
@@ -6,7 +7,8 @@ namespace SelfService.Domain.DTO.JobApplication
     {
         [JsonProperty("jobVacReqOrder")]
         public string JobVacancyRequestOrder { get; set; }
-        public int Skip { get; set; }
+        [JsonProperty("totalScoresSortType")]
+        public SortType TotalScoresSortType { get; set; } = SortType.DESC; public int Skip { get; set; }
         public int Take { get; set; }
     }
 }

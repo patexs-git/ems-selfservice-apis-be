@@ -57,12 +57,11 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 VacanciesRequestedForHiringCount = _jobVacancyRepository.GetAll().Where(el =>
                 el.RequestStatusId == (int)Status.Requested).Count(),
 
-                VacanciesPostedCount = _jobVacancyRepository.FindAllQuery(el =>
+                VacanciesPostedCount = _jobVacancyRepository.GetAll(el =>
                 el.StartDatePosting.HasValue && el.EndDatePosting.HasValue && el.RequestStatusId == (int)Status.InProgress).Count(),
 
                 JobApplicationsCount = _jobApplicationRepository.GetAll().Count(),
-                AppsInCurrentManagerApprovalStageCount = _jobApplicationRepository.FindAllQuery(el => el.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER).Count(),
-                //.Where(el => el.RequestPendingOn!=null && el.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER).Count(),
+                AppsInCurrentManagerApprovalStageCount = _jobApplicationRepository.GetAll(el => el.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER).Count(),
 
                 AppsInRecruiterScreeningStageCount = _jobVacancyRepository.GetAll()
                 .Where(el => el.ToBeRecruited == true).Count(),

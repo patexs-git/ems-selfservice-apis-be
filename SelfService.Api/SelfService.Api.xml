@@ -260,7 +260,7 @@
             <param name="bitrixIntegrationService"></param>
             <param name="configuration"></param>
         </member>
-        <member name="M:SelfService.Api.Controllers.BitrixIntegrationController.GetTasksList">
+        <member name="M:SelfService.Api.Controllers.BitrixIntegrationController.GetTasksList(System.String,System.String,System.String)">
             <summary>
             Get Tasks List (Portal JWT)
             </summary>
@@ -357,6 +357,32 @@
             <param name="id">PK</param>
             <returns></returns>
         </member>
+        <member name="T:SelfService.Api.Controllers.ConsultationController">
+            <summary>
+            Consultation Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.ConsultationController.AddAsync(SelfService.Services.Services.ConsultationService.Dto.AddConsultationDto)">
+            <summary>
+            Add Consultation
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.ConsultationController.UpdateAsync(SelfService.Services.Services.ConsultationService.Dto.UpdateConsultationDto)">
+            <summary>
+            Update Consultation
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.ConsultationController.GetAsync(System.Guid)">
+            <summary>
+            Get Consultations
+            </summary>
+            <param name="requestId"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.CronJobController.#ctor(SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching.IEmployeeJobVacanciesMatching)">
             <inheritdoc />
         </member>
@@ -408,6 +434,13 @@
         <member name="M:SelfService.Api.Controllers.DelegationsController.DelegateTasks(SelfService.Services.Services.TasksService.Dto.DelegateEmployeeTasksDto)">
             <summary> 
             Delegate Tasks On Operation Control (Portal JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.DelegationsController.CheckIfUserAssignBefore(SelfService.Services.Services.TasksService.Dto.DelegateTaskDto)">
+            <summary> 
+            Check If User Assign Before (Portal JWT)
             </summary>
             <param name="dto"></param>
             <returns></returns>
@@ -641,6 +674,13 @@
             <param name="requestOrder"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.InternalJobController.GetJobVacancyDetailsById(System.Guid)">
+            <summary>
+            Get Job Vacancy Details By Id (For Dashboard)
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.InterviewAssessmentWeightageConfigController.#ctor(SelfService.Services.Services.InterviewAssessmentWeightageConfigurationservice.IInterviewAssessmentWeightageConfigurationService)">
             <summary>
             Constructor
@@ -816,6 +856,13 @@
         <member name="M:SelfService.Api.Controllers.JobApplicationController.GetSecurityForm(System.String)">
             <summary>
             Get Security Form To Security Team
+            </summary>
+            <param name="jobVacancyRequestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.ExportJobApplications(System.String)">
+            <summary>
+            Export Job Applications (Shortlisted)
             </summary>
             <param name="jobVacancyRequestOrder"></param>
             <returns></returns>
@@ -1548,6 +1595,13 @@
             Used By BPM to Notify self-service backend that a human task is Queued (Basic Authorization)
             </summary>
             <param name="RequestId"></param>
+            <returns></returns> 
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetPreviousActionsForEndOfServiceRequest(System.String,System.String,System.String,System.String)">
+            <summary>
+            Used By BPM to Notify self-service backend that a human task is Queued (Basic Authorization)
+            </summary>
+            <param name="FromCode"></param>
             <returns></returns> 
         </member>
         <member name="M:SelfService.Api.Controllers.TasksController.GetLastAction(System.String)">

@@ -90,7 +90,6 @@ namespace SelfService.Api.Controllers
         [HttpGet("GetTaskOwner/{bpmTaskId}")]
         public async Task<IActionResult> GetTaskOwnerAsync(string bpmTaskId, bool isAssignUser)
         {
-         
             var result = await _tasksService.GetTaskAssigneePortal(bpmTaskId, isAssignUser,string.Empty);
             return Ok(new ApiResponse(result));
         }
@@ -169,6 +168,18 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> GetPreviousActionsForDeviceRequest(string From, string To,string Lang)
         {
             return Success(await _tasksService.GetPreviousActionsForDeviceRequest(From, To, Lang));
+        }
+        /// <summary>
+        /// Used By BPM to Notify self-service backend that a human task is Queued (Basic Authorization)
+        /// </summary>
+        /// <param name="FromCode"></param>
+        /// <returns></returns> 
+        [HttpGet("GetPreviousActionsForEndOfServiceRequest")]
+        [Authorize(AuthenticationSchemes = "BasicAuthentication")]
+        [ProducesResponseType(typeof(GenericGlobalResponse<object>), 200)]
+        public async Task<IActionResult> GetPreviousActionsForEndOfServiceRequest(string FromCode, string From, string To,string Lang)
+        {
+            return Success(await _tasksService.GetPreviousActionsForEndServiceRequest(FromCode,From, To, Lang));
         }
         /// <summary>
         /// Used By BPM to Notify self-service backend that a human task is Queued (Basic Authorization)
@@ -373,7 +384,15 @@ namespace SelfService.Api.Controllers
 
         }
 
-        
+        [HttpPost("CompleteTaskForSlaValidations")]
+        [Authorize(AuthenticationSchemes = "BasicAuthentication")]
+        [ProducesResponseType(typeof(GenericGlobalResponse<object>), 200)]
+
+        public async Task<IActionResult> CompleteTaskForSlaValidations([FromBody] ChangeStatusForSlaValidationsDto dto)
+        {
+            return Success(await _tasksService.CompleteTaskForSlaValidations(dto));
+        }
+
 
         ///// <summary>
         ///// Pending my actions

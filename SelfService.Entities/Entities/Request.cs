@@ -80,5 +80,8 @@ namespace SelfService.Entities.Entities
 
         public virtual JobVacancy JobVacancy { get; set; }
         public virtual JobApplication JobApplication { get; set; }
+
+        public virtual ICollection<Consultation> Consultations { get; set; }
+
     }
 }

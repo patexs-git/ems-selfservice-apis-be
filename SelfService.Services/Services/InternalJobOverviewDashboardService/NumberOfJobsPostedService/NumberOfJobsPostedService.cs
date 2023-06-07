@@ -15,6 +15,8 @@ using Youxel.Dtos;
 using Youxel.EntityFramework;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using SelfService.Entities.Entities;
+using SelfService.Domain.DTO.OverviewDashboardDto;
+using SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard;
 
 namespace SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfJobsPostedService
 {
@@ -51,7 +53,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
                     (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobTitleId)) &&
                     (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.SectorId)) &&
-                    ((bool)filter.IsOpen && x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress) &&
+                    (filter.IsOpen == null || (bool)filter.IsOpen && x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress) &&
+                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress) &&
                     (string.IsNullOrEmpty(filter.Search) || x.JobTitleEN.Contains(filter.Search)
                      || x.JobTitleAR.Contains(filter.Search)
                      || x.SectorAR.Contains(filter.Search)
@@ -129,6 +132,40 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                 return GetPaginatedResponse(null, 0, 0);
             }
         }
+
+        public async Task<ServiceOutput> CustomExportAllNumberOfPostedJobs(CustomExcelNumberOfPostedJobsRequest model)
+        {
+            try
+            {
+                if (model.NumColom.Count == 0)
+                    return GetResponse(null, "ERR_EMS_52", false);
+                var dBDictionaryValue = OverviewDashboardCustomData.GetNumberOfPostedJobsCustomExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
+
+                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
+
+                var data = await _jobVacancyRepository.CustomNumberOfPostedJobsExport(model);
+                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+
+                List<string> header = _language == Language.En ?
+                    OverviewDashboardCustomData.GetNumberOfPostedJobsCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
+                    OverviewDashboardCustomData.GetNumberOfPostedJobsCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "NumberOfPostedJobs", header.ToArray(), colNamesLst.ToArray());
+                if (requestsExcelSheet != null)
+                {
+                    return GetResponse(requestsExcelSheet);
+                }
+
+                return GetResponse(null, "ERR_EMS_50", false);
+            }
+
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
+        }
+
+
 
     }
 }

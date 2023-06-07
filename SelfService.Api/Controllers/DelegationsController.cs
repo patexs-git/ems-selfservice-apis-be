@@ -133,5 +133,24 @@ namespace SelfService.Api.Controllers
 
             return Ok(new ApiResponse(result));
         }
+
+        /// <summary> 
+        /// Check If User Assign Before (Portal JWT)
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost("CheckIfUserAssignBefore")]
+        [ProducesResponseType(typeof(GenericGlobalResponse<bool>), 200)]
+        public async Task<IActionResult> CheckIfUserAssignBefore([FromBody] DelegateTaskDto dto)
+        {
+            var assignFromUsername = GetUserClaimByValue("user");
+            var userEmail = assignFromUsername + _configuration["MailDomainName"]; ;
+
+            var domain = GetUserClaimByValue("userdomain");
+            var result = await _delegationsService.CheckIfUserAssignBefore(dto, domain, assignFromUsername, userEmail);
+
+            return Ok(new ApiResponse(result));
+        }
+
     }
 }

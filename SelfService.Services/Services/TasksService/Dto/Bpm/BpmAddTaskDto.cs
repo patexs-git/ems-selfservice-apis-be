@@ -35,7 +35,8 @@ namespace SelfService.Services.Services.TasksService.Dto.Bpm
         public string NextApprover { get; set; }
         public string CurrentApprover { get; set; }
         public string CustomAction { get; set; }
-
+        public string? previousApprover {get; set;}
+        public string? previousPendingOn { get; set; }
         public DateTime? DueDate { get; set; }
         public int? NumberOfDays { get; set; }
         public string Action { get; set; }

@@ -18,6 +18,7 @@ using Youxel.BaseServices.Models;
 using Youxel.EntityFramework;
 using Youxel.Exceptions;
 using ServiceStack;
+using System.Collections;
 
 namespace SelfService.Integration.Repositories.SAPRepository
 {
@@ -74,8 +75,20 @@ namespace SelfService.Integration.Repositories.SAPRepository
         {
             var url = _configuration["SAPUrls:RFPPurchase"];
             var result = await _restSharpContainer.SendRequest<PurchaseLookupDto>(url, Method.GET, null, null, GetZatcaHeaders());
+            var resultReturned = new ArrayList();
             if (result?.Data != null)
-                return GetResponse(result.Data);
+            {
+                for (int i=0;i< result?.Data.Count; i++)
+                {
+                    if (result?.Data[i].Group.ToLower() == "sf1")
+                    {
+                        resultReturned.Add(result?.Data[i]);
+                    }
+                }
+
+                return GetResponse(resultReturned);
+            }
+            
             return GetResponse(null);
         }
         public async Task<ServiceOutput> GetPurchaseOrderDetails(string Id)
@@ -192,7 +205,8 @@ namespace SelfService.Integration.Repositories.SAPRepository
                     PrNumber = dto.PRNumber,
                     PrRequestNumber = dto.PRRequestNumber,
                     //ProjectCode = dto.ProjectCode,
-                    RfpId = rfp.Id
+                    RfpId = rfp.Id,
+                    CreationDate = DateTime.UtcNow
                 });
                 await _uow.CommitAsync();
 
@@ -209,7 +223,8 @@ namespace SelfService.Integration.Repositories.SAPRepository
                     PoNumber = dto.PONumber,
                     PoRequestNumber = dto.PORequestNumber,
                     //ProjectCode = dto.ProjectCode,
-                    RfpId = rfp.Id
+                    RfpId = rfp.Id,
+                    CreationDate = DateTime.UtcNow
                 });
 
                 var request = await _requestRepository.GetAsync(x => x.RequestOrder == dto.RFPNumber);
@@ -354,17 +369,18 @@ namespace SelfService.Integration.Repositories.SAPRepository
         {
             if (getPRPORequestNumber.RequestOrderType.ToLower() == "pr")
             {
-                var purchaseRequisition = await _prDetailRepository.GetAsync(x => x.PrNumber == getPRPORequestNumber.PRPONumber);
-                if (purchaseRequisition != null)
-                    return GetResponse(purchaseRequisition.PrRequestNumber);
-                return GetResponse(null);
+                var purchaseRequisition = await _prDetailRepository.GetAllAsync(x => x.PrNumber == getPRPORequestNumber.PRPONumber);
+                if (!purchaseRequisition.Any())
+                    return GetResponse(null);
+                return GetResponse(purchaseRequisition.OrderBy(c => c.CreationDate).LastOrDefault().PrRequestNumber);
+                
             }
             else if (getPRPORequestNumber.RequestOrderType.ToLower() == "po")
             {
-                var purchaseOrder = await _poDetailRepository.GetAsync(x => x.PoNumber == getPRPORequestNumber.PRPONumber);
-                if (purchaseOrder != null)
-                    return GetResponse(purchaseOrder.PoRequestNumber);
-                return GetResponse(null);
+                var purchaseOrder = await _poDetailRepository.GetAllAsync(x => x.PoNumber == getPRPORequestNumber.PRPONumber);
+                if (!purchaseOrder.Any())
+                    return GetResponse(null);
+                return GetResponse(purchaseOrder.OrderBy(c => c.CreationDate).LastOrDefault().PoRequestNumber);
             }
             return GetResponse(null);
         }

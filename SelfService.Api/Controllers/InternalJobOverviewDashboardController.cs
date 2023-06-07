@@ -4,8 +4,8 @@ using System.Threading.Tasks;
 using Youxel.Responses;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfApplicationsService.Dto;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfApplicationsService;
- using System.Net;
- using SelfService.Services.Services.InternalJobOverviewDashboardService;
+using System.Net;
+using SelfService.Services.Services.InternalJobOverviewDashboardService;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.InternalJobOverviewDashboardDto;
 using Youxel;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfJobsPostedService.Dto;
@@ -31,6 +31,7 @@ using SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNum
 using SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNumberOfAppPerFutureSectorService;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNumberOfAppPerFutureLocationService.Dto;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNumberOfAppPerFutureLocationService;
+using SelfService.Domain.DTO.OverviewDashboardDto;
 
 namespace SelfService.Api.Controllers
 {
@@ -114,7 +115,17 @@ namespace SelfService.Api.Controllers
 
             return Ok(new ApiResponse(result));
         }
-        #endregion
+
+        [AllowAnonymous]
+        [HttpPost("custom-export-number-of-applications")]
+        public async Task<IActionResult> CustomExportAllNumberOfApplications([FromBody] CustomExcelNumberOfApplicationsRequest filter)
+
+        {
+            var result = await _numberOfApplicationsService.CustomExportAllNumberOfApplications(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+        #endregion//
 
         #region total number of posted jobs
 
@@ -132,6 +143,16 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExportAllNumberOfPostedJobs([FromBody] ExcelNumberOfJobsPostedRequest filter)
         {
             var result = await _numberOfJobsPostedService.ExportAllNumberOfPostedJobs(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("custom-export-number-of-posted-jobs")]
+        public async Task<IActionResult> CustomExportAllNumberOfPostedJobs([FromBody] CustomExcelNumberOfPostedJobsRequest filter)
+
+        {
+            var result = await _numberOfJobsPostedService.CustomExportAllNumberOfPostedJobs(filter);
 
             return Ok(new ApiResponse(result));
         }
@@ -159,6 +180,16 @@ namespace SelfService.Api.Controllers
 
             return Ok(new ApiResponse(result));
         }
+
+        [AllowAnonymous]
+        [HttpPost("custom-export-number-of-positions-closed")]
+        public async Task<IActionResult> CustomExportAllNumberOfPositionsClosed([FromBody] CustomNumberOfPositionsClosedRequest filter)
+
+        {
+            var result = await _numberOfPositionsClosedWithoutFilledService.CustomExportAllNumberOfPositionsClosed(filter);
+
+            return Ok(new ApiResponse(result));
+        }
         #endregion
 
         #region NumberOfPositionsFilledUsingJobPostingService
@@ -177,6 +208,16 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExportAllNumberOfPositionsFilledUsingJobPosting([FromBody] ExcelPositionsFilledUsingJobPostingRequest filter)
         {
             var result = await _numberOfPositionsFilledUsingJobPostingService.ExportAllNumberOfPositionsFilledUsingJobPosting(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("custom-export-number-of-positions-filled-using-job-posting")]
+        public async Task<IActionResult> CustomExportAllNumberOfPositionsFilledUsingJobPosting([FromBody] CustomExcelNumberOfPositionsFilledUsingJobPostingRequest filter)
+
+        {
+            var result = await _numberOfPositionsFilledUsingJobPostingService.CustomExportAllNumberOfPositionsFilledUsingJobPosting(filter);
 
             return Ok(new ApiResponse(result));
         }
@@ -204,6 +245,16 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
+        [AllowAnonymous]
+        [HttpPost("custom-export-average-time-of-closing-positions")]
+        public async Task<IActionResult> CustomExportAverageTimeOfClosingPositions([FromBody] CustomExcelAverageTimeOfClosingPositionsRequest filter)
+
+        {
+            var result = await _averageTimeOfClosingPositionsService.CustomExportAverageTimeOfClosingPositions(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
         #endregion
 
         #region ApplicantsAverageYearsOfExperienceService
@@ -222,6 +273,16 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExportAllApplicantsAverageYearsOfExperience([FromBody] ExcelApplicantsAvgYearsOfExpRequest filter)
         {
             var result = await _applicantsAverageYearsOfExperienceService.ExportAllApplicantsAverageYearsOfExperience(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("custom-export-applicants-average-years-of-experience")]
+        public async Task<IActionResult> CustomExportApplicantsAverageYearsOfExperience([FromBody] CustomExcelAppAvgYearsOfExperienceRequest filter)
+
+        {
+            var result = await _applicantsAverageYearsOfExperienceService.CustomExportApplicantsAverageYearsOfExperience(filter);
 
             return Ok(new ApiResponse(result));
         }
@@ -248,6 +309,16 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
+        [AllowAnonymous]
+        [HttpPost("custom-export-Applicants-Average-time-of-service-in-zatca")]
+        public async Task<IActionResult> CustomExportAllApplicantsAverageTimeOfServiceInZatca([FromBody] CustomExcelAppAvgTimeOfServiceInZatcaRequest filter)
+
+        {
+            var result = await _applicantsAverageTimeOfServiceInZatcaService.CustomExportAllApplicantsAverageTimeOfServiceInZatca(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
         #endregion
 
         #region TotalNumberOfApplicationsRejectedByTheBusiness
@@ -269,6 +340,17 @@ namespace SelfService.Api.Controllers
 
             return Ok(new ApiResponse(result));
         }
+        
+        [AllowAnonymous]
+        [HttpPost("custom-export-num-of-rejected-app-by-business")]
+        public async Task<IActionResult> CustumExportNumOfRejectedAppByBusiness([FromBody] CustomExcelNumOfRejectedAppByBusinessRequest filter)
+
+        {
+            var result = await _totalNumOfRejectedAppByBusinessService.CustumExportNumOfRejectedAppByBusiness(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
 
         #endregion
 
@@ -283,7 +365,7 @@ namespace SelfService.Api.Controllers
             var result = await _totalNumOfAppRejectedByCurrentManagerService.GetTotalNumOfAppRejectedByCurrentManager(filter);
             return Ok(new ApiResponse(result));
         }
-
+        
         [AllowAnonymous]
         [HttpPost("export-total-num-of-rejected-app-by-current-manager")]
         public async Task<IActionResult> ExportTotalNumOfAppRejectedByCurrentManager([FromBody] ExcelTotalNumOfRejectedAppByCurrentManagerRequest filter)
@@ -293,6 +375,15 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
+        [AllowAnonymous]
+        [HttpPost("custom-export-num-of-rejected-app-by-current-manager")]
+        public async Task<IActionResult> CustumExportNumOfAppRejectedByCurrentManagerService([FromBody] CustomExcelNumOfAppRejectedByCurrentManagerRequest filter)
+
+        {
+            var result = await _totalNumOfAppRejectedByCurrentManagerService.CustumExportNumOfAppRejectedByCurrentManagerService(filter);
+
+            return Ok(new ApiResponse(result));
+        }
         #endregion
 
         #region TotalNumberOfApplicationPerCurrentSector
@@ -311,6 +402,15 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExportAllTotalNumberOfAppPerCurrentSector([FromBody] ExcelNumOfApplPerCurrentSectorRequest filter)
         {
             var result = await _totalNumberOfApplPerCurrentSectorService.ExportAllTotalNumberOfAppPerCurrentSector(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("custom-export-all-total-number-of-app-per-current-sector")]
+        public async Task<IActionResult> CustumExportAllTotalNumberOfAppPerCurrentSector([FromBody] CustomExcelNumOfApplPerCurrentSectorRequest filter)
+        {
+            var result = await _totalNumberOfApplPerCurrentSectorService.CustumExportAllTotalNumberOfAppPerCurrentSector(filter);
 
             return Ok(new ApiResponse(result));
         }
@@ -337,6 +437,15 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
+        [AllowAnonymous]
+        [HttpPost("custom-export-all-total-number-of-app-per-current-location")]
+        public async Task<IActionResult> CustomExportAllTotalNumberOfApplicationsPerCurrentLocation([FromBody] CustomExcelNumOfApplPerCurrentLocationRequest filter)
+        {
+            var result = await _totalNumberOfAppPerCurrentLocationService.CustumExportAllTotalNumberOfAppPerCurrentLocation(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
         #endregion
 
         #region TotalNumberOfApplicationPerFutureSector
@@ -359,6 +468,15 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
+        [AllowAnonymous]
+        [HttpPost("custom-export-all-total-number-of-app-per-future-sector")]
+        public async Task<IActionResult> CustomExportAllTotalNumberOfAppPerFutureSector([FromBody] CustomExcelNumOfApplPerFutureSectorRequest filter)
+        {
+            var result = await _totalNumberOfAppPerFutureSectorService.CustumExportAllTotalNumberOfAppPerFutureSector(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
         #endregion
 
         #region TotalNumberOfApplicationPerFuturelocation
@@ -377,6 +495,15 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExportAllTotalNumberOfApplicationsPerFutureLocation([FromBody] ExcelNumOfAppPerFutureLocationRequest filter)
         {
             var result = await _totalNumberOfAppPerFutureLocationService.ExportAllTotalNumberOfApplicationsPerFutureLocation(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("custom-export-all-total-number-of-app-per-future-location")]
+        public async Task<IActionResult> CustumExportAllTotalNumberOfAppPerFutureLocation([FromBody] CustomExcelNumOfApplPerFutureLocationRequest filter)
+        {
+            var result = await _totalNumberOfAppPerFutureLocationService.CustumExportAllTotalNumberOfAppPerFutureLocation(filter);
 
             return Ok(new ApiResponse(result));
         }

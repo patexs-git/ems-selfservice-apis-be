@@ -410,7 +410,16 @@ namespace SelfService.Api.Controllers
 
             return Ok(new ApiResponse(result));
         }
-   
+        [AllowAnonymous]
+        [HttpPost("custom-export-apps-in-handover")]
+        public async Task<IActionResult> CustomExportAllAppsInHandoverRequest([FromBody] CustomExcelReportAppsInHandoverRequest filter)
+
+        {
+            var result = await _appsInHandoverRequestService.CustomExportAllAppsInHandoverRequestList(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
         #endregion
     }
 }

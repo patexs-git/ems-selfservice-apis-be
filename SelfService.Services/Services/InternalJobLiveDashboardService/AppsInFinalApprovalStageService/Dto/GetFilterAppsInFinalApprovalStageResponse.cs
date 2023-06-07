@@ -7,6 +7,15 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
 {
     public class GetFilterAppsInFinalApprovalStageResponse
     {
+        [JsonProperty("id")]
+        public Guid Id { get; set; }
+
+        [JsonProperty("vacId")]
+        public Guid VacancyId { get; set; }
+
+        [JsonProperty("codVac")]
+        public string Code { get; set; }
+
         [JsonProperty("position")]
         public string Position { get; set; }
 

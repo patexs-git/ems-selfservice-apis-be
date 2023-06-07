@@ -28,7 +28,7 @@ namespace SelfService.Api.Controllers
         {
             var user  = GetUserClaimByValue("user");
 
-            var result = await IHousingRequestService.GetEmployeePerformanceEvaluationInformation(EmployeeId, user);
+            var result = await IHousingRequestService.GetHousingEmployeePerformanceEvaluationInformation(EmployeeId, user);
             return Ok(new ApiResponse(result));
         }
         [HttpGet("GetEmployeeDisciplinarySanctionsInformation/{EmployeeId}")]

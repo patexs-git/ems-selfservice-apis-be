@@ -85,6 +85,13 @@ namespace SelfService.Services.Profiler.MappingProfiles
               .ForMember(dest => dest.JobStatusEn, opt => opt.MapFrom(src => src.JobStatus.NameEn))
               .ReverseMap();
 
+            CreateMap<JobVacancy, GetJobVacancyDetailsDto>()
+             .ForMember(dest => dest.JobStatusAr, opt => opt.MapFrom(src => src.JobStatus == null ? null : src.JobStatus.NameAr))
+             .ForMember(dest => dest.JobStatusEn, opt => opt.MapFrom(src => src.JobStatus == null ? null : src.JobStatus.NameEn))
+             .ForMember(dest => dest.PendingOnCode, opt => opt.MapFrom(src => src.RequestPendingOn == null ? null : src.RequestPendingOn.PendingOnCode))
+             .ForMember(dest => dest.NumberOfDays, opt => opt.MapFrom(src => (src.ClosingDate - src.StartDate).TotalDays))
+             .ReverseMap();
+
         }
     }
 }

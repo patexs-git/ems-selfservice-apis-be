@@ -11,5 +11,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
     {
         Task<ServiceOutput> GetFilterAppsInHandoverRequestList(AppsInHandoverRequest model);
         Task<ServiceOutput> ExportAllAppsInHandoverRequestList(ExcelReportAppsInHandoverRequest model);
+        Task<ServiceOutput> CustomExportAllAppsInHandoverRequestList(CustomExcelReportAppsInHandoverRequest model);
     }
 }

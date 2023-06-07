@@ -46,11 +46,11 @@ namespace SelfService.Api.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("GetTasksList")]
-        public async Task<IActionResult> GetTasksList()
+        public async Task<IActionResult> GetTasksList(string start,string limit,string keyword)
         {
             var userId = GetUserClaimByValue("user");
             var userEmail = userId + _configuration["MailDomainName"];
-            var result = await _bitrixIntegrationService.GetTasksList(userEmail, Language.ToString());
+            var result = await _bitrixIntegrationService.GetTasksList(userEmail, Language.ToString(), start, limit, keyword);
             return Ok(new ApiResponse(result));
         }
 

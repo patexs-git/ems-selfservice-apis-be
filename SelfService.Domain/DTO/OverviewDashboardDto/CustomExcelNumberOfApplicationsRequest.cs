@@ -1,0 +1,29 @@
+﻿using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace SelfService.Domain.DTO.OverviewDashboardDto
+{
+    public class CustomExcelNumberOfApplicationsRequest
+    {
+        [JsonProperty("positnLst")]
+        public List<int?> PositionList { get; set; }
+
+        [JsonProperty("locationLst")]
+        public List<int?> LocationList { get; set; }
+
+        [JsonProperty("appDateToDate")]
+        public DateTime? ApplicationDateTo { get; set; }
+
+        [JsonProperty("appDateFromDate")]
+        public DateTime? ApplicationDateFrom { get; set; }
+
+        [JsonProperty("numColom")]
+        public List<int> NumColom { get; set; }
+
+        [JsonIgnore]
+        public List<string> dataCustomeLst { get; set; }
+
+    }
+}

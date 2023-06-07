@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
+using System.Linq;
 using System.Reflection;
-using System.Text;
 using OfficeOpenXml;
+using ServiceStack;
 using Youxel.Dtos;
 
 namespace SelfService.Domain.Helpers
@@ -103,6 +105,7 @@ namespace SelfService.Domain.Helpers
                 //Setting column names as Property names  
                 dataTable.Columns.Add(prop.Name);
             }
+           // dataTable.Columns.Add("JobCode");
             foreach (T item in items)
             {
                 var values = new object[Props.Length];
@@ -113,6 +116,51 @@ namespace SelfService.Domain.Helpers
                 dataTable.Rows.Add(values);
             }
             return dataTable;
+        }
+
+        public static byte[] WriteToExcel<T>(List<T> rows, string sheetName, string[] headers = null, string[] colNames=null, Func<T, object[]> formatterFunc = null)
+        {
+            using (var ms = new MemoryStream())
+            {
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                using (var p = new ExcelPackage(ms))
+                {
+                    var row = 1;
+                    var col = 1;
+                    var ws = p.Workbook.Worksheets.Add(sheetName);
+                    string localHeader = string.Empty;
+
+                    var pis = typeof(T).GetProperties();
+
+                    foreach (var head in headers ?? pis.Where(pi => !Attribute.IsDefined(pi, typeof(System.ComponentModel.BrowsableAttribute))).Select(pi => pi.Name).ToArray())
+                    {
+
+                        ws.Cells[row, col++].Value = head;
+                    }
+
+                    System.Drawing.Image img = null;
+                    foreach (var o in rows)
+                    {
+                        row++;
+                        col = 1;
+                        foreach(var colName in colNames)
+                        {
+                            var val = o.GetType().GetProperty(colName).GetValue(o, null);
+                            if (val is DateTime)
+                            {
+                                DateTime dd = (DateTime)val;
+                                ws.Cells[row, col++].Value = dd.Day + "/" + dd.Month + "/" + dd.Year;
+                            }
+                            else
+                            {
+                                ws.Cells[row, col++].Value = val;
+                            }
+                        }
+                    }
+                    ws.Cells.AutoFitColumns();
+                    return p.GetAsByteArray();
+                }
+            }
         }
     }
 }

@@ -9,7 +9,7 @@ namespace SelfService.Integration.Repositories.BitrixIntegrationRepository
 {
     public interface IBitrixIntegrationRepository
     {
-        Task<GetTasksListResponse> GetTasksList(string userEmail, string Language);
+        Task<GetTasksListResponse> GetTasksList(string userEmail, string Language, string start, string limit, string keyword);
         Task<GetTaskDetailsResponse> GetTaskDetails(string taskId, string Language);
     }
 }

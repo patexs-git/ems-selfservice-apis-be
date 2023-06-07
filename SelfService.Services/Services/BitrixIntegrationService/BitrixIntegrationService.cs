@@ -45,9 +45,9 @@ namespace SelfService.Services.Services.BitrixIntegrationService
 
         #region Public Methods
 
-        public async Task<ServiceOutput> GetTasksList(string userEmail, string Language)
+        public async Task<ServiceOutput> GetTasksList(string userEmail, string Language, string start, string limit, string keyword)
         {
-            var tasksList = await _bitrixIntegrationRepository.GetTasksList(userEmail, Language);
+            var tasksList = await _bitrixIntegrationRepository.GetTasksList(userEmail, Language, start, limit, keyword);
             return GetResponse(tasksList);
         }
         public async Task<ServiceOutput> GetTaskDetails(string taskId, string Language)

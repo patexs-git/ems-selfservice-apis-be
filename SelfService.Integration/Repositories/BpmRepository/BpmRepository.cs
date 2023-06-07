@@ -778,11 +778,9 @@ namespace SelfService.Integration.Repositories.BpmRepository
                 CatId = input.SubCategoryId.HasValue ? input.SubCategoryId.ToString() : null,
                 ParentCategoryId = input.MainCategoryId.HasValue ? input.MainCategoryId.ToString() : null,
                 ServiceId = input.ServiceId.HasValue ? input.ServiceId.ToString() : null,
-                PendingOnId = String.IsNullOrEmpty(input.PendingOnId) ? null : input.PendingOnId,
-                EmployeeId = String.IsNullOrEmpty(input.EmployeeId) ? null : input.EmployeeId,
                 StatusId = input.StatusId.HasValue ? input.StatusId.ToString() : null,
                 FromDate = input.FromDate.ToString("yyyy-MM-dd"),
-                ToDate = input.ToDate.ToString("yyyy-MM-dd"),
+                ToDate = input.ToDate.AddDays(1).ToString("yyyy-MM-dd"),
             };
 
             if (!String.IsNullOrEmpty(inputToBpm.ServiceId))
@@ -810,11 +808,9 @@ namespace SelfService.Integration.Repositories.BpmRepository
                 CatId = input.SubCategoryId.HasValue? input.SubCategoryId.ToString() : null,
                 ParentCategoryId = input.MainCategoryId.HasValue ? input.MainCategoryId.ToString(): null,
                 ServiceId = input.ServiceId.HasValue? input.ServiceId.ToString():null,
-                PendingOnId = String.IsNullOrEmpty(input.PendingOnId) ? null : input.PendingOnId,
-                EmployeeId = String.IsNullOrEmpty(input.EmployeeId) ? null : input.EmployeeId,
                 StatusId = input.StatusId.HasValue ? input.StatusId.ToString() : null,
                 FromDate = input.FromDate.ToString("yyyy-MM-dd"),
-                ToDate = input.ToDate.ToString("yyyy-MM-dd"),
+                ToDate = input.ToDate.AddDays(1).Date.ToString("yyyy-MM-dd"),
             };
             if (!String.IsNullOrEmpty(inputToBpm.ServiceId))
             {
@@ -840,7 +836,7 @@ namespace SelfService.Integration.Repositories.BpmRepository
             {
                 MainCategoryId = input.MainCategoryId.ToString(),
                 FromDate = input.FromDate.ToString("yyyy-MM-dd"),
-                ToDate = input.ToDate.ToString("yyyy-MM-dd"),
+                ToDate = input.ToDate.AddDays(1).ToString("yyyy-MM-dd"),
             };
             var result =
                 await _restSharpContainer.SendBasicRequest<VPDashboardRequestsStatusesCountsResponse>(

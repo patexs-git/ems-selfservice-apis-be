@@ -7,6 +7,12 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
 {
     public class GetFilterOpenedVacanciesResponse
     {
+        [JsonProperty("id")]
+        public Guid Id { get; set; }
+
+        [JsonProperty("codVac")]
+        public string Code { get; set; }
+
         [JsonProperty("codePosition")]
         public string Position { get; set; }
         [JsonProperty("sector")]

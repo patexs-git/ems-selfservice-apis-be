@@ -43,7 +43,6 @@ using SelfService.Services.Services.TieBreakCriteriaConfig;
 using SelfService.Services.Services.UserServices;
 using ServiceStack;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Json;
 using System.Linq;
@@ -66,6 +65,8 @@ using System.Dynamic;
 using System.Globalization;
 using static SelfService.Integration.Repositories.FormRepository.Dtos.FormView.TaskSubmittedRowDataJsonDto;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
+using DocumentFormat.OpenXml.Wordprocessing;
+using System.Security.Policy;
 
 namespace SelfService.Services.Services.TasksService
 {
@@ -511,11 +512,15 @@ namespace SelfService.Services.Services.TasksService
               .GetAsync(x => x.RequestId == task.RequestId) ?? new RequestSubmittedForms();
                     requestSubmittedForm.RequestId = task.RequestId;
                     var values = new List<ViewValue>();
+                    if (dto.Payload.Payload[1].name.Contains("holdReasonText"))
+                    {
+                        dto.Payload.Payload[0].value[0] = dto.Payload.Payload[0].value[0] + "-" + dto.Payload.Payload[1].value[0];
+                    }
                     values.Add(new ViewValue()
                     {
                         Type = "textbox",
                         Name = "HoldReason",
-                        Value = dto.Payload.Payload[0].value,
+                        Value = dto.Payload.Payload[0].value ,
                     });
                     values.Add(new ViewValue()
                     {
@@ -643,6 +648,7 @@ namespace SelfService.Services.Services.TasksService
                 task.IsCompleted = true;
                 task.CompletionDate = DateTime.UtcNow;
                 await _taskRepository.UpdateAsync(task);
+                var TaskOnUserId_For_Report = Regex.GetUserId(employeeData.CreatedByEmail);
                 await _uow.CommitAsync();
                 //requested by tamer
                 if (action.IsCommentRequired.HasValue && action.IsCommentRequired.Value)
@@ -675,7 +681,7 @@ namespace SelfService.Services.Services.TasksService
 
                     var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
                 }
-                if (task.Request?.ServiceId.ToString() == "9d5039cb-a466-4370-b0f1-74dfff4c6f10")//Travel Request Service
+                if (task?.Request?.ServiceId.ToString() == "9d5039cb-a466-4370-b0f1-74dfff4c6f10")//Travel Request Service
                 {
                     var root = new UpdateRequestStatusDto
                     {
@@ -687,7 +693,100 @@ namespace SelfService.Services.Services.TasksService
 
                     var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
                 }
+
+                if (task?.Request?.ServiceId.ToString() == "9541e233-62df-400c-8a1f-2a5e3e5c1d64")//transfer Request Service
+                {
+                    var root = new UpdateRequestStatusDto
+                    {
+                        RequestOrder = task.Request.RequestOrder,
+                        CurrentApprover = employeeData.CreatedByNameEn,
+                        NextApprover = dto.NextApproval,
+                        Comment = task.CompletionDate.ToString()
+                    };
+
+                    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "TransferRequest";
+
+                    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+                }
+
+
+                //save approval date for education allowane in report
+                if (task?.Request?.ServiceId == new Guid("5bb23530-e291-4206-a3e7-72541f343451") && action.ActionCode == "APPROVE")
+                {
+                    var requestSubmittedForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
+              .GetAsync(x => x.RequestId == task.RequestId) ?? new RequestSubmittedForms();
+                    requestSubmittedForm.RequestId = task.RequestId;
+                    var values = new List<ViewValue>();
+
+
+                    values.Add(new ViewValue()
+                    {
+                        Type = "textbox",
+                        Name = "ApprovedDate",
+                        Value = new List<object>() { DateTime.Now.ToString("MM/dd/yyyy h:mm tt") },
+                    });
+                    var payload = new List<AdditionalJsonDto>();
+                    payload.Add(new AdditionalJsonDto()
+                    {
+                        Id = "oldDataView",
+                        Type = "customComponent",
+                        Name = "oldEducationalAllowanceAditional",
+                        Value = null,
+                        Label = null,
+                        MultipleValue = null,
+                        SubmitUser = null
+                    });
+                    payload.Add(new AdditionalJsonDto()
+                    {
+                        Id = "updatedDataView",
+                        Type = "customComponent",
+                        Name = "newEducationalAllowanceAditional",
+                        Value = values,
+                        Label = null,
+                        MultipleValue = null,
+                        SubmitUser = null
+                    });
+
+
+                    requestSubmittedForm.SubmittedRowDataJson = JsonConvert.SerializeObject(payload);
+
+                    var res = JsonConvert.DeserializeObject<InitiateRequestDto[]>(requestSubmittedForm.SubmittedRowDataJson);
+                    var deserilized = PrepareForm(JsonConvert.DeserializeObject<InitiateRequestDto[]>(JsonConvert.SerializeObject(res[1].value)), userEmail);
+
+
+                    var url = _microServicesUrls.SetAdditionalFormData + "/" + "EducationalAllowance" + "/" + task.Request.RequestOrder;
+
+                    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, deserilized).Result;
+                }
+
+
+                //if (task.Request.FormCode == "ResignationForm" || task.Request.FormCode == "WithdrawalFromCompetencyProgramForm" || task.Request.FormCode == "NonRenewalOfAContractForm")
+                //{
+                //    var root = new UpdateRequestStatusDto
+                //    {
+                //        Comment = TaskOnUserId_For_Report + "eee"
+                //    };
+
+                //    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "EndOfService";
+
+                //    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+                //}
+
+                //if (task.Request.ServiceId == new Guid("1df0f7dc-aa65-4e73-bfef-157fd97efbb5") && action.ActionCode == "APPROVE")
+                //{
+                //    var root = new UpdateRequestStatusDto
+                //    {
+                //        Comment = TaskOnUserId_For_Report + "eee"
+                //    };
+
+                //    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "ClearanceRequest";
+
+                //    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+
+                //}
+
             }
+
             return GetResponse(true);
         }
 
@@ -871,12 +970,15 @@ namespace SelfService.Services.Services.TasksService
             {
                 _logger.LogInformation($"-----Bpm Add Task Request Body -------- : {JsonConvert.SerializeObject(dto)}");
 
+                var LastApprover = "";
+
                 var requestEntity = await _requestRepository.GetAsync(request => request.RequestOrder == dto.RequestId);
                 if (requestEntity == null)
                     throw new Exception("Request Id Not Exist In Database");
                 //IF NOT HOUSING TASK AND DEVICE
                 if (requestEntity.ServiceId != new Guid("E472F2E6-2B99-44DA-B0BF-6041D45BF6B0") 
-                    && requestEntity.ServiceId != new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b"))
+                    && requestEntity.ServiceId != new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b") 
+                    && requestEntity.ServiceId != new Guid("f1813554-29e8-4af6-8a68-c76cb1639238"))
                 {
                     var taskIdExist = await _taskRepository.GetAsync(task => task.BpmTaskId == dto.TaskId);
                     if (taskIdExist != null)
@@ -887,10 +989,12 @@ namespace SelfService.Services.Services.TasksService
                     var taskIdExist = await _taskRepository.GetAsync(task => task.BpmTaskId == dto.TaskId);
                     if (taskIdExist != null)
                     {
+                        LastApprover = taskIdExist.TaskOnUserId;
+
                         taskIdExist.BpmTaskId = null;
                         taskIdExist.BpmProcessId = null;
                         taskIdExist.IsCompleted = true;
-                        taskIdExist.CompletionDate = DateTime.Now;
+                        taskIdExist.CompletionDate = DateTime.UtcNow;
                         await _taskRepository.UpdateAsync(taskIdExist);
                         await _uow.CommitAsync();
                     }
@@ -989,7 +1093,8 @@ namespace SelfService.Services.Services.TasksService
                     || requestEntity.FormCode == "FacilityMaintenanceRequestForm" || requestEntity.FormCode == "OfficersAndInformantsRewardsForm" || requestEntity.FormCode == "TravelRequestForm"
                     || requestEntity.FormCode == "ClearanceRequestForm" || requestEntity.FormCode == "TrainingRequestForm" || requestEntity.FormCode == "JobOfferAcceptanceForm"
                     || requestEntity.FormCode == "RequestCarForm" || requestEntity.FormCode == "LegalEnforcementWorkshopForm" || requestEntity.FormCode == "ScholarshipFormRequest"
-                    || requestEntity.FormCode == "TransferRequestHRForm" || requestEntity.FormCode == "ContinueEducationForm")
+                    || requestEntity.FormCode == "TransferRequestHRForm" || requestEntity.FormCode == "ContinueEducationForm"
+                    || requestEntity.FormCode == "ResignationForm" || requestEntity.FormCode == "WithdrawalFromCompetencyProgramForm" || requestEntity.FormCode == "NonRenewalOfAContractForm")
                 {
 
                     var root = new UpdateRequestStatusDto
@@ -1002,7 +1107,7 @@ namespace SelfService.Services.Services.TasksService
                         PendingOn = dto?.PendingOn,
                         RequesterName = requestEntity.UserId,
                         RequesterRoleEn = requestEntity.CreatedByJobTitleEn,
-                        RequesterRoleAr = requestEntity.CreatedByJobTitleAr
+                        RequesterRoleAr = requestEntity.CreatedByJobTitleAr,
                     };
 
                     if (dto.NextApprover != null && dto.CurrentApprover != null)
@@ -1086,7 +1191,11 @@ namespace SelfService.Services.Services.TasksService
                             url = _microServicesUrls.UpdateRequest + "?reportType=OfficersAndInformantsRewards";
 
                         else if (requestEntity.FormCode == "ClearanceRequestForm")
+                        {
+                            if (!String.IsNullOrEmpty(dto.previousApprover))
+                                 root.Comment = dto.previousApprover;
                             url = _microServicesUrls.UpdateRequest + "?reportType=ClearanceRequest";
+                        }
 
                         else if (requestEntity.FormCode == "TrainingRequestForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=TrainingRequest";
@@ -1104,10 +1213,23 @@ namespace SelfService.Services.Services.TasksService
                             url = _microServicesUrls.UpdateRequest + "?reportType=ScholarshipRequest";
 
                         else if (requestEntity.FormCode == "TransferRequestHRForm")
+                        {
+                            if (root.PendingOn != "HRBPTeam" || root.PendingOn != "HRBP Team" || root.PendingOn != "HRBP")
+                            {
+                                root.Comment = DateTime.Now.ToString();
+                            }
                             url = _microServicesUrls.UpdateRequest + "?reportType=TransferRequest";
+                        }
 
                         else if (requestEntity.FormCode == "ContinueEducationForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=ContinueEducationRequest";
+
+                        else if ((requestEntity.FormCode == "ResignationForm" || requestEntity.FormCode == "WithdrawalFromCompetencyProgramForm" || requestEntity.FormCode == "NonRenewalOfAContractForm"))
+                        {
+                            if (!String.IsNullOrEmpty(dto.previousApprover))
+                                 root.Comment = dto.previousApprover;
+                           url = _microServicesUrls.UpdateRequest + "?reportType=EndOfService";
+                        }
 
                         if (!string.IsNullOrEmpty(url))
                             _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
@@ -1220,7 +1342,7 @@ namespace SelfService.Services.Services.TasksService
                         PendingOn = dto?.PendingOn,
                         RequesterName = requestEntity.UserId,
                         RequesterRoleEn = requestEntity.CreatedByJobTitleEn,
-                        RequesterRoleAr = requestEntity.CreatedByJobTitleAr
+                        RequesterRoleAr = requestEntity.CreatedByJobTitleAr,
                     };
 
 
@@ -1388,7 +1510,6 @@ namespace SelfService.Services.Services.TasksService
             //TODo get task form from formBuilder
 
             await GetPreviousActions(requestDto, userEmail);
-            requestDto.PreviousActions= requestDto.PreviousActions.OrderBy(a => a.CompletionDate).ToList();
             return GetResponse(requestDto);
         }
 
@@ -1559,6 +1680,36 @@ namespace SelfService.Services.Services.TasksService
 
             return GetResponse(true);
         }
+
+
+
+
+        /// <summary>
+        ///    CompleteTaskForSlaValidations
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> CompleteTaskForSlaValidations(ChangeStatusForSlaValidationsDto dto)
+        {
+            try
+            {
+                var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.TaskId &&a.RequestId==dto.Requestid);
+                task.IsCompleted = true;
+                await _taskRepository.UpdateAsync(task);
+
+                var affectedRows = await _uow.CommitAsync();
+                if (affectedRows == 0)
+                    return GetResponse(null, "ERR_Internal_23", false);
+
+                return GetResponse(true);
+            }
+            catch (Exception e)
+            {
+                _logger.LogError("Error when update System Task", JsonConvert.SerializeObject(e.Message));
+                throw;
+            }
+        }
+
         #endregion
 
         #region Private Methods
@@ -1804,6 +1955,8 @@ namespace SelfService.Services.Services.TasksService
             //    task.Request.StatusId = (int) Status.SentBack;
             //    task.Request.IsEditable = true;
             //}
+
+
 
             await _taskRepository.UpdateAsync(task);
 
@@ -2170,14 +2323,14 @@ namespace SelfService.Services.Services.TasksService
                     .Include(P => P.Request));
             if (  Language.ToLower()=="en")
             {
-                var taskDtos = _mapper.Map<IEnumerable<Task>, IEnumerable<DeviceLogReportDto>>(completedTasks).ToList();
+                var taskDtos = _mapper.Map<IEnumerable<Task>, IEnumerable<LogReportDto>>(completedTasks).ToList();
                 foreach (var item in taskDtos)
                 {
                     if (item.TakenAction != null && item.TakenAction.ActionTakenLabel == "Suspend")
                         item.TakenAction.ActionTakenLabel = "Hold";
 
                     if(item.CreatedDate!=null)
-                    item.CreatedDate = item.CreatedDate.ToLocalTime().AddHours(1);
+                    item.CreatedDate = item.CreatedDate.ToLocalTime() ;
 
                     if (item.CompletionDate != null)
                     {
@@ -2187,7 +2340,7 @@ namespace SelfService.Services.Services.TasksService
                         }
                         else
                         {
-                            item.CompletionDate = item.CompletionDate.Value.ToLocalTime().AddHours(1);
+                            item.CompletionDate = item.CompletionDate.Value.ToLocalTime() ;
 
                         }
                     }
@@ -2202,12 +2355,17 @@ namespace SelfService.Services.Services.TasksService
             }
             else
             {
-                var taskDtos = _mapper.Map<IEnumerable<Task>, IEnumerable<DeviceLogReportArDto>>(completedTasks).ToList();
+                var taskDtos = _mapper.Map<IEnumerable<Task>, IEnumerable<LogReportArDto>>(completedTasks).ToList();
                 foreach (var item in taskDtos)
-                { 
+                {
+                    if (item.TakenAction != null && item.TakenAction.ActionTakenLabel == "Suspend")
+                        item.TakenAction.ActionTakenLabel = "تعليق";
+                   else if (item.TakenAction != null && item.TakenAction.ActionTakenLabel?.ToLower() == "resume")
+                        item.TakenAction.ActionTakenLabel = "استكمال";
+
 
                     if (item.CreatedDate != null)
-                        item.CreatedDate = item.CreatedDate.ToLocalTime().AddHours(1);
+                        item.CreatedDate = item.CreatedDate.ToLocalTime() ;
 
                     if (item.CompletionDate != null)
                     {
@@ -2217,7 +2375,83 @@ namespace SelfService.Services.Services.TasksService
                         }
                         else
                         {
-                            item.CompletionDate = item.CompletionDate.Value.ToLocalTime().AddHours(1);
+                            item.CompletionDate = item.CompletionDate.Value.ToLocalTime();
+
+                        }
+                    }
+                    if (item.TakenAction == null)
+                    {
+                        item.TakenAction = new ActionDto() { ActionTakenLabel = "قيد التنفيذ" };
+                    }
+                }
+                return GetResponse(taskDtos.OrderBy(x => x.CompletionDate).ToList());
+
+            }
+
+
+        }
+        
+        //get log actions for End Service Report
+        public async System.Threading.Tasks.Task<ServiceOutput> GetPreviousActionsForEndServiceRequest(string FormCode, string From,string To, string Language)
+        {
+             var completedTasks = await _taskRepository.FindAllAsync(x => (x.Request.FormCode == "ResignationForm"
+             || x.Request.FormCode == "WithdrawalFromCompetencyProgramForm" || x.Request.FormCode == "NonRenewalOfAContractForm")
+           && (!string.IsNullOrWhiteSpace(From) ? x.Request.CreatedDate.Date >= Convert.ToDateTime(From).Date : true)
+           && (!string.IsNullOrWhiteSpace(To) ? x.Request.CreatedDate.Date <= Convert.ToDateTime(To).Date : true)
+           ,
+                include:
+                src => src.Include(ta => ta.Attachments)
+                    .Include(ta => ta.TakenAction)
+                    .Include(p => p.RequestPendingOn)
+                    .Include(P => P.Request));
+            if (  Language.ToLower()=="en")
+            {
+                var taskDtos = _mapper.Map<IEnumerable<Task>, IEnumerable<LogReportDto>>(completedTasks).ToList();
+                foreach (var item in taskDtos)
+                { 
+                    if(item.CreatedDate!=null)
+                    item.CreatedDate = item.CreatedDate.ToLocalTime() ;
+
+                    if (item.CompletionDate != null)
+                    {
+                        if (item.CompletionDate.ToString().Contains("1/1/0001"))
+                        {
+                            item.CompletionDate = null;
+                        }
+                        else
+                        {
+                            item.CompletionDate = item.CompletionDate.Value.ToLocalTime() ;
+
+                        }
+                    }
+
+                    if (item.TakenAction == null)
+                    {
+                        item.TakenAction = new ActionDto() { ActionTakenLabel= "InProgress" };
+                    }
+                }
+                return GetResponse(taskDtos.OrderBy(x => x.CompletionDate).ToList());
+
+            }
+            else
+            {
+                var taskDtos = _mapper.Map<IEnumerable<Task>, IEnumerable<LogReportArDto>>(completedTasks).ToList();
+                foreach (var item in taskDtos)
+                {
+                    
+
+                    if (item.CreatedDate != null)
+                        item.CreatedDate = item.CreatedDate.ToLocalTime() ;
+
+                    if (item.CompletionDate != null)
+                    {
+                        if (item.CompletionDate.ToString().Contains("1/1/0001"))
+                        {
+                            item.CompletionDate = null;
+                        }
+                        else
+                        {
+                            item.CompletionDate = item.CompletionDate.Value.ToLocalTime();
 
                         }
                     }
@@ -2585,6 +2819,15 @@ namespace SelfService.Services.Services.TasksService
                 {
                     await UpdateJobApplicationsRank(job.RequestOrder);
                 }
+                if ((action.ActionCode == Domain.Enum.Action.Clear || action.ActionCode == Domain.Enum.Action.NotClear) && task.RequestPendingOn?.PendingOnCode == PendingOn.SecurityUnit)
+                {
+                    var firstCandidate = await _jobApplicationRepository.GetFirstJobApplication(task.Request.RequestOrder);
+                    if (firstCandidate != null)
+                    {
+                        firstCandidate.IsClear = action.ActionCode == Domain.Enum.Action.Clear;
+                        await _jobApplicationRepository.UpdateAsync(firstCandidate);
+                    }
+                }
                 await _uow.CommitAsync();
 
                 return GetResponse(true);
@@ -2877,18 +3120,24 @@ namespace SelfService.Services.Services.TasksService
 
         private async System.Threading.Tasks.Task UpdateJobApplicationsRank(string jobVacancyRequestOrder)
         {
-            var jobApps = await _jobApplicationRepository.FindAllAsync(a => a.JobVacancyRequestOrder == jobVacancyRequestOrder
-             && a.IsRecruiterSelected != true && !a.IsWithdrawal && a.RequestStatusId != (int)Status.Rejected);
+            var jobApps = await _jobApplicationRepository.FindAllAsync(a => a.JobVacancyRequestOrder == jobVacancyRequestOrder);
             if (!jobApps.Any())
                 return;
 
-            int initRank = 1;
+            jobApps.ForEach(a => a.Rank = a.NewRank = null);
+
+            jobApps = jobApps.Where(a => a.IsRecruiterSelected == true && !a.IsWithdrawal
+                && a.RequestStatusId != (int)Status.Rejected && a.IsClear != false);
+            if (!jobApps.Any())
+                return;
+
+            int initRank = 1, initNewRank = 1;
             jobApps.OrderByDescending(a => a.InternalJobScoring + a.SpecialCaseScoring +
-                a.InterviewResult + a.AssessmentResult).ThenByDescending(a => a.TieBreakScoring)
+                a.InterviewResult ?? 0 + a.AssessmentResult ?? 0).ThenByDescending(a => a.TieBreakScoring)
                 .ForEach(a =>
                 {
                     a.Rank = initRank++;
-                    a.NewRank = initRank++;
+                    a.NewRank = initNewRank++;
                 });
             _jobApplicationRepository.UpdateRange(jobApps);
         }

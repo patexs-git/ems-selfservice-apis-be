@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.AppsInHandoverRequestDto;
 using SelfService.Domain.Helpers;
+using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,6 +15,7 @@ using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.Dtos;
+using static SelfService.Services.Services.JobApplication.JobApplicationService;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHandoverRequestService
 {
@@ -42,6 +44,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                 var AppsInHandoverList = (from item in data
                                                         select new AppsInHandoverResponse
                                                         {
+                                                            Id = item.Id,
+                                                            VacancyId = item.JobVacancy.Id,
+                                                            Code = item.JobVacancy.Code,
+
                                                             EmployeeWithCod = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                               ? item.EmployeeCode + "-" + item.EmployeeNameEn
                                                               : item.EmployeeCode + "-" + item.EmployeeNameAr,
@@ -101,7 +107,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
             }
             catch (Exception ex)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
 
@@ -187,9 +193,42 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
 
             catch (Exception)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_INT_01", false);
             }
         }
+
+        public async Task<ServiceOutput> CustomExportAllAppsInHandoverRequestList(CustomExcelReportAppsInHandoverRequest model)
+        {
+            try
+            {
+                if(model.NumColom.Count==0)
+                    return GetResponse(null, "ERR_EMS_52", false);
+                var dBDictionaryValue = LiveDashboardCustomData.GetHandoverCustomExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
+                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
+               // model.dataCustomeLst = LiveDashboardCustomData.GetHandoverCustomExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value.QueryName).ToList();
+                var data = await _jobApplicationRepository.CustomHandoveExpor(model);
+                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+                //LiveDashboardCustomData.GetHandoverCustomExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value.ColumName).ToList();
+
+                List<string> header = _language == Language.En ?
+                    LiveDashboardCustomData.GetHandoverCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
+                    LiveDashboardCustomData.GetHandoverCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "HandoverCustom", header.ToArray(), colNamesLst.ToArray());
+                if (requestsExcelSheet != null)
+                {
+                    return GetResponse(requestsExcelSheet);
+                }
+
+                return GetResponse(null, "ERR_EMS_50",false);
+            }
+
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_EMS_51",false);
+            }
+        }
+
 
         #region predicate
 
