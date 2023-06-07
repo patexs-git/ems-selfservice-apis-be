@@ -1,0 +1,682 @@
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
+using MoreLinq;
+using Newtonsoft.Json;
+using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO;
+using SelfService.Domain.DTO.JobApplication;
+using SelfService.Domain.Enum;
+using SelfService.Domain.IntegrationUrls;
+using SelfService.Entities.Entities;
+using SelfService.Integration.Repositories.EMSRepository;
+using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
+using SelfService.Services.Common.Dtos;
+using SelfService.Services.InternalServices.TasksInternalService;
+using SelfService.Services.Services.JobApplication.Dto;
+using SelfService.Services.Services.JobApplication.Dto.Interview;
+using SelfService.Services.Services.UserServices;
+using ServiceStack;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Youxel.BaseServices;
+using Youxel.BaseServices.Models;
+using Youxel.Dtos;
+using Youxel.EntityFramework;
+using Youxel.Exceptions;
+using Youxel.Helpers.Regex;
+using Task = SelfService.Entities.Entities.Task;
+
+
+namespace SelfService.Services.Services.JobApplication
+{
+    public class JobApplicationService : ServiceResponse, IJobApplicationService
+    {
+        private readonly IUserCacheService _userCacheService;
+        private readonly IEMSRepository _emsRepository;
+        private readonly MicroServicesUrls _microServicesUrls;
+        private readonly ITaskRepository _taskRepository;
+        private readonly IJobApplicationAssessmentResultRepository _jobApplicationAssessmentResultRepository;
+        private readonly IJobApplicationRepository _jobApplicationRepository;
+        private readonly ITasksInternalService _tasksInternalService;
+        private readonly IJobApplicationInterviewQuestionsResultRepository _jobApplicationInterviewQuestionsResultRepository;
+        private readonly IJobVacancyRepository _jobVacancyRepository;
+        private readonly IEmployeeProfileRepository _employeeProfileRepository;
+        private readonly IJobApplicationInterviewRepository _jobApplicationInterviewRepository;
+        private readonly IGeneralSettingsConfigRepository _generalSettingsConfigRepository;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper;
+        private readonly Language _language;
+        private readonly IEmployeesJobVacanciesRepository _employeesJobVacanciesRepository;
+
+        public JobApplicationService(IUserCacheService userCacheService, IEMSRepository emsRepository, MicroServicesUrls microServicesUrls, ITaskRepository taskRepository, IJobApplicationAssessmentResultRepository jobApplicationAssessmentResultRepository,
+            IJobApplicationRepository jobApplicationRepository, ITasksInternalService tasksInternalService, IJobApplicationInterviewQuestionsResultRepository jobApplicationInterviewQuestionsResultRepository,
+            IGeneralSettingsConfigRepository generalSettingsConfigRepository, IUnitOfWork unitOfWork, IMapper mapper, IEmployeesJobVacanciesRepository employeesJobVacanciesRepository,
+            IEmployeeProfileRepository employeeProfileRepository, IJobApplicationInterviewRepository jobApplicationInterviewRepository, IJobVacancyRepository jobVacancyRepository)
+        {
+            _userCacheService = userCacheService;
+            _emsRepository = emsRepository;
+            _microServicesUrls = microServicesUrls;
+            _taskRepository = taskRepository;
+            _jobApplicationAssessmentResultRepository = jobApplicationAssessmentResultRepository;
+            _jobApplicationRepository = jobApplicationRepository;
+            _tasksInternalService = tasksInternalService;
+            _jobApplicationInterviewQuestionsResultRepository = jobApplicationInterviewQuestionsResultRepository;
+            _jobVacancyRepository = jobVacancyRepository;
+            _employeeProfileRepository = employeeProfileRepository;
+            _jobApplicationInterviewRepository = jobApplicationInterviewRepository;
+            _generalSettingsConfigRepository = generalSettingsConfigRepository;
+            _unitOfWork = unitOfWork;
+            _mapper = mapper;
+            _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
+             ? Language.En
+             : Language.Ar;
+            _employeesJobVacanciesRepository = employeesJobVacanciesRepository;
+        }
+
+        /// <summary>
+        /// Validation for applying to job vacancy:-
+        ///     1- If candidate has less than 1 year of experience in current position, he isn’t illegible to apply.
+        ///     2-A candidate can apply per year for only a defined number of applications, which is configured by the HR Admin.
+        ///     3-A candidate can apply at the same time for only a defined number of applications, which is configured by the HR Admin.
+        ///     4-A candidate shall not be able to apply for the same job more than once.
+        /// </summary>
+        /// <param name="jobVacancyId"></param>
+        /// <param name="userEmail"></param>
+        /// <param name="languageCode"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> IsAvailableForApplyingToVacancy(Guid jobVacancyId, string userEmail, Language languageCode)
+        {
+            var userId = Regex.GetUserId(userEmail).ToLower();
+            var employeeProfile = await _employeeProfileRepository.GetAsync(e => e.EmployeeEmail.Contains(userId));
+            if (employeeProfile == null)
+                return GetResponse(null, "ERR_EMS_Internal_42", false);
+
+            if (employeeProfile.Yearsofexperience < 1)
+                return GetResponse(null, "ERR_EMS_Internal_45", false);
+
+            var jobApplications = await _jobApplicationRepository.GetAllAsync(j => j.CreatedByUserId.ToLower() == userId);
+            if (!jobApplications.Any())
+                return GetResponse(true);
+
+            var settingsConfiguration = await _generalSettingsConfigRepository.GetAsync(s => s.IsDeleted == false);
+            if (settingsConfiguration == null)
+                return GetResponse(null, "ERR_INT_01", false);
+
+            var applicationsInLastYear = jobApplications.Where(j => j.CreatedDate > DateTime.Now.AddYears(-1));
+            if (applicationsInLastYear.Count() >= settingsConfiguration.AllowedNumOfJobApplication)
+                return GetResponse(null, "ERR_EMS_Internal_43", false);
+
+            var openApplications = jobApplications.Where(j => j.RequestStatusId == (int)Domain.Enum.Status.InProgress);
+            if (openApplications.Count() >= settingsConfiguration.NumOfActiveApplicationAtTime)
+                return GetResponse(null, "ERR_EMS_Internal_44", false);
+
+            var applicationInSameJobVacancy = jobApplications.FirstOrDefault(j => j.JobVacancyId == jobVacancyId);
+            if (applicationInSameJobVacancy != null)
+                return GetResponse(null, "ERR_EMS_Internal_46", false);
+
+            #region experienceYearNo
+            //var userDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+            //if (userDetails == null)
+            //    return GetResponse(null, "ERR_EMS_Internal_42", false);
+            //var employeeInfo = await _emsRepository.GetEmployeeInfoById(userDetails.PersonId);
+            //if (employeeInfo == null)
+            //    return GetResponse(null, "ERR_EMS_Internal_42", false);
+
+            //var hiringDate = Convert.ToDateTime(employeeInfo.HiringDate);
+            //var experienceYearNo = DateTime.Now.Year - hiringDate.Year;
+            //if (experienceYearNo < 1)
+            //    return GetResponse(null, "ERR_EMS_Internal_45", false);
+            #endregion
+
+            return GetResponse(true);
+        }
+
+        /// <summary>
+        /// Get Job Application and 
+        /// Update scoring Engine and tie scoring and special scoring
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        public async Task<ServiceOutput> UpdateJobApplicationScoringEngine(UpdateScoringEngineDTO Dto)
+        {
+            var Application = await _jobApplicationRepository.FirstOrDefaultAsync(x => x.RequestOrder == Dto.requestId);
+
+            if (Application == null) throw new YouxelException("Job Application  Not Found!");
+
+            Application.TieBreakScoring = Dto.tieBreakScore;
+            Application.SpecialCaseScoring = Dto.specialCaseScore;
+            Application.InternalJobScoring = Dto.internalJobScore;
+            //Application.InterviewResult = Dto.interviewScore;
+            //Application.AssessmentResult = Dto.assessmentScore;
+
+
+            _jobApplicationRepository.Update(Application);
+            var affectedRows = await _unitOfWork.CommitAsync();
+
+            if (affectedRows <= 0)
+                throw new Exception("Error Update Job Application Request");
+
+            return GetResponse(true);
+        }
+
+        public async Task<ServiceOutput> GetEmployeeApplicationJobVacancies(EmployeeAppJobVacencyFilterRequest filter, string userEmail)
+        {
+            var MyJobdata = new List<EmployeeAppJobVacancyListDto>();
+            var MyJob = await _jobApplicationRepository.FindPagedAsync(x => (filter.ApplicationDateFrom == null || (x.Request != null && x.Request.CreatedDate.Date >= filter.ApplicationDateFrom.Value.Date)) &&
+            (filter.ApplicationDateTo == null || (x.Request != null && x.Request.CreatedDate.Date <= filter.ApplicationDateTo.Value.Date)) &&
+            (filter.Department == null || !filter.Department.Any() || filter.Department.Select(x => x.Id).Contains(x.JobVacancy.DepartmentId)) &&
+            (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleId)) &&
+            (filter.RequestStatusId == null || filter.RequestStatusId == (x.RequestStatusId)) &&
+             (x.RequestId != null && x.Request.CreatedByEmail == userEmail),
+            include:
+            src => src.Include(ta => ta.Request)
+            .Include(ta => ta.RequestStatus)
+            .Include(ta => ta.JobVacancy),
+            skip: (int)filter.Skip, take: (int)filter.Take);
+
+            MyJobdata = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<EmployeeAppJobVacancyListDto>>(MyJob.Item2.ToList());
+
+            if (MyJobdata == null)
+                return GetResponse(null, null, false);
+
+            return GetResponse(new { count = MyJob.Item1, jobData = MyJobdata });
+        }
+
+        public async Task<ServiceOutput> GetJobVacancyApplicationsForRecruiterScreening(JobVacancyApplicationsForRecruiterScreeningFilterDto filter, string userEmail)
+        {
+            var (totalCount, jobApplications) = await _jobApplicationRepository.GetEmployeeApplicationJobVacanciesForRecruiterScreening(filter);
+
+            var data = _mapper.Map<List<JobVacancyApplicationsForRecruiterScreeningResponse>>(jobApplications);
+            if (!data.Any())
+                return GetResponse(null);
+
+            var employeeProfileIds = jobApplications.Select(a => a.EmployeeProfileId);
+            var employeesJobVacancies = await _employeesJobVacanciesRepository.FindAllAsync(ev => ev.JobVacancyId == jobApplications.First().JobVacancyId && employeeProfileIds.Contains(ev.EmployeeId));
+            var tasks = await GetUserTasksPerApplications(userEmail, jobApplications.ToList());
+            foreach (var jobApp in jobApplications)
+            {
+                var application = data.FirstOrDefault(a => a.Id == jobApp.Id);
+                application.IsMatch = (employeesJobVacancies.FirstOrDefault(ev => ev.EmployeeId == jobApp?.EmployeeProfileId))?.IsMatching;
+                application.BpmTaskId = (tasks.FirstOrDefault(a => a.RequestId == jobApp.RequestId))?.BpmTaskId;
+                application.IsOwner = (tasks.FirstOrDefault(a => a.RequestId == jobApp.RequestId))?.IsOwner;
+            }
+
+            return GetPaginatedResponse(data, totalCount, totalCount / filter.Take);
+        }
+
+        public async Task<ServiceOutput> GetLocationsByJobVacancy(string jobVacancyRequestOrder)
+        {
+            var applications = await _jobApplicationRepository.GetAllAsync(c => c.JobVacancyRequestOrder == jobVacancyRequestOrder);
+            if (!applications.Any())
+                return GetResponse(null);
+
+            var applicationsBasedOnLocation = applications.GroupBy(a => a.LocationId).Select(a => a.FirstOrDefault());
+            var data = applicationsBasedOnLocation.Select(a => new DropDownDto
+            {
+                Id = a.LocationId,
+                Name = _language == Language.En ? a.LocationEn : a.LocationAr
+            });
+
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetJobTitlesByJobVacancy(string jobVacancyRequestOrder)
+        {
+            var applications = await _jobApplicationRepository.GetAllAsync(c => c.JobVacancyRequestOrder == jobVacancyRequestOrder);
+            if (!applications.Any())
+                return GetResponse(null);
+
+            var applicationsBasedOnJobCode = applications.GroupBy(a => a.JobCode).Select(a => a.FirstOrDefault());
+            var data = applicationsBasedOnJobCode.Select(a => new DropDownDto
+            {
+                Id = a.JobCode,
+                Name = _language == Language.En ? a.JobTitleEn : a.JobTitleAr
+            });
+
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetUnselectedTheHighestScoreApplicationsFromRecruiter(SelectedJobApplicationsFromRecruiterDto selectedApplications)
+        {
+            if (!selectedApplications.ApplicationIds.Any())
+                return GetResponse(null, null, false);
+
+            var jobApplications = await _jobApplicationRepository.FindAllAsync(c => c.JobVacancyRequestOrder == selectedApplications.JobVacancyRequestOrder
+                && c.IsRecruiterSelected != true && !c.IsWithdrawal && c.RequestStatusId != (int)SelfService.Domain.Enum.Status.Rejected);
+            if (!jobApplications.Any())
+                return GetResponse(null, null, false);
+
+            var jobAppsOrderdByScore = jobApplications.OrderByDescending(a => a.InternalJobScoring + a.SpecialCaseScoring).ThenByDescending(a => a.TieBreakScoring).ToList();
+            var selectedApps = jobAppsOrderdByScore.Where(a => selectedApplications.ApplicationIds.Contains(a.Id)).ToList();
+            // get the index of the last application selected
+            int theLastSelectedAppIndex = jobAppsOrderdByScore.FindIndex(a => a.Id == selectedApps.LastOrDefault().Id);
+            // get the applications that its index smaller than the last selected application index &&
+            // not selected from recruiter
+            var unSelectedApps = jobAppsOrderdByScore.Where(app =>
+                    jobAppsOrderdByScore.IndexOf(app) < theLastSelectedAppIndex &&
+                    !selectedApps.Contains(app)).ToList();
+
+            if (!unSelectedApps.Any())
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetUnselectedTheHighestScoreApplicationsFromRecruiterDto>>(unSelectedApps);
+            var employeesJobVacancies = await _employeesJobVacanciesRepository.FindAllAsync(ev => ev.JobVacancyId == jobApplications.First().JobVacancyId);
+            foreach (var empJobApp in data)
+            {
+                var unSelectedApp = unSelectedApps.FirstOrDefault(a => a.Id == empJobApp.Id);
+                empJobApp.IsMatching = (employeesJobVacancies.FirstOrDefault(ev => ev.EmployeeId == unSelectedApp?.EmployeeProfileId))?.IsMatching;
+            }
+
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> UpdateApplicationsAfterRecruiterScreening(SelectedAndUnselectedJobApplicationsFromRecruiterDto dto)
+        {
+            var jobVacancy = await _jobVacancyRepository.GetAsync(j => j.RequestOrder == dto.JobVacancyRequestOrder);
+            if (jobVacancy == null)
+                return GetResponse(null, "ERR_EMS_Internal_42", false);
+            jobVacancy.RecruiterMode = Entities.Enum.RecruiterMode.SettingInterview;
+
+            await _jobApplicationRepository.UpdateApplicationsAfterRecruiterScreening(dto);
+            await _jobVacancyRepository.UpdateAsync(jobVacancy);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                throw new YouxelException("Error Update Applications");
+
+            return GetResponse(true);
+        }
+
+        public async Task<ServiceOutput> GetJobApplication(Guid id)
+        {
+            var application = await _jobApplicationRepository.FirstOrDefaultAsync(a => a.Id == id, null,
+                src => src.Include(s => s.RelativesDeclarations).Include(r => r.EmployeeProfile));
+            if (application == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<GetJobApplicationDto>(application);
+            data.Photo = _microServicesUrls.GetUserImageByMail + "/?userMail=" + data.Email;
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetJobVacancyApplicationsForRecruiterSettingInterview(JobVacancyApplicationsForRecruiterSettingInterviewFilterDto filter, string userEmail)
+        {
+            var jobApplications = await _jobApplicationRepository.GetEmployeeApplicationJobVacanciesForRecruiterSettingInterview(filter);
+            if (!jobApplications.Any())
+                return GetResponse(null);
+
+            var jobApplicationsTaken = jobApplications.Skip(filter.Skip).Take(filter.Take);
+            var data = _mapper.Map<List<JobVacancyApplicationsForRecruiterSettingInterview>>(jobApplicationsTaken);
+            var tasks = await GetUserTasksPerApplications(userEmail, jobApplicationsTaken.ToList());
+            foreach (var jobApp in jobApplicationsTaken)
+            {
+                var application = data.FirstOrDefault(a => a.Id == jobApp.Id);
+                application.InterviewDate = jobApp.JobApplicationInterview != null ? jobApp?.JobApplicationInterview?.Date.Date + jobApp?.JobApplicationInterview?.FromTime : null;
+                application.IsMatch = (jobApp.JobVacancy?.EmployeesJobVacancies?.FirstOrDefault(ev => ev.EmployeeId == jobApp?.EmployeeProfileId))?.IsMatching;
+                application.BpmTaskId = (tasks.FirstOrDefault(a => a.RequestId == jobApp.RequestId))?.BpmTaskId;
+                application.IsOwner = (tasks.FirstOrDefault(a => a.RequestId == jobApp.RequestId))?.IsOwner;
+            }
+
+            var responseData = new JobVacancyApplicationsForRecruiterSettingInterviewResponse
+            {
+                HasJobVacancyInterview = jobApplications.First().JobVacancy?.Interview,
+                HasJobVacancyAssessment = jobApplications.First().JobVacancy?.Assessment,
+                CanRecruiterApprove = jobApplications.Any(a =>
+                    (jobApplications.First().JobVacancy?.Interview == true && a.InterviewResult != null) &&
+                    (jobApplications.First().JobVacancy?.Assessment == true && a.AssessmentResult != null)),
+                JobVacancyApplicationsForRecruiterSettingInterview = data
+            };
+
+            return GetPaginatedResponse(responseData, jobApplications.Count(), jobApplications.Count() / filter.Take);
+        }
+
+        public async Task<ServiceOutput> GetJobVacancyApplicationsForHiringManager(string jobVacancyRequestOrder, string userEmail)
+        {
+            var jobApplications = await _jobApplicationRepository.GetjobVacancyApplicationsOrderByNewRank(jobVacancyRequestOrder);
+            if (!jobApplications.Any())
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetJobApplicationForHiringManager>>(jobApplications);
+            foreach (var jobApp in jobApplications)
+            {
+                var application = data.FirstOrDefault(a => a.Id == jobApp.Id);
+                application.IsMatch = (jobApp.JobVacancy?.EmployeesJobVacancies?.FirstOrDefault(ev => ev.EmployeeId == jobApp?.EmployeeProfileId))?.IsMatching;
+            }
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> UpdateJobApplicationRank(UpdateJobApplicationRankDto dto)
+        {
+            var jobApplication = await _jobApplicationRepository.FindAsync(dto.Id);
+            if (jobApplication == null)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            if (jobApplication.NewRank == dto.NewRank)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            var jobApps = await _jobApplicationRepository.FindAllAsync(a => a.JobVacancyRequestOrder == jobApplication.JobVacancyRequestOrder
+                    && a.IsRecruiterSelected != true && !a.IsWithdrawal && a.RequestStatusId != (int)Domain.Enum.Status.Rejected);
+
+            jobApps.OrderByDescending(a => a.NewRank);
+
+            if (jobApplication.NewRank < dto.NewRank) // 1 --> 3
+            {
+                jobApps = jobApps.Where(a => a.NewRank >= jobApplication.NewRank && a.NewRank <= dto.NewRank);
+                foreach (var app in jobApps)
+                    if (app.Id == dto.Id)
+                        app.NewRank = dto.NewRank;
+                    else
+                        app.NewRank = --app.NewRank;
+            }
+            else if (jobApplication.NewRank > dto.NewRank) // 3 --> 1
+            {
+                jobApps = jobApps.Where(a => a.NewRank <= jobApplication.NewRank && a.NewRank >= dto.NewRank);
+                foreach (var app in jobApps)
+                    if (app.Id == dto.Id)
+                        app.NewRank = dto.NewRank;
+                    else
+                        app.NewRank = ++app.NewRank;
+            }
+
+            _jobApplicationRepository.UpdateRange(jobApps);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            return GetResponse(true, "SUCCESS_15", true);
+        }
+        public async Task<ServiceOutput> RejectJobApplication(RejectJobApplicationDto dto)
+        {
+            var jobApplication = await _jobApplicationRepository.FindAsync(dto.Id);
+            if (jobApplication == null)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            // call bpm to reject application
+            var rejectJobApplicationBody = new RejectJobApplicationBody
+            {
+                ApplicationRequestOrder = jobApplication.RequestOrder,
+                RejectionReason = dto.RejectionReason,
+                VacancyRequestOrder = jobApplication.JobVacancyRequestOrder
+            };
+            var bpmResult = await _emsRepository.RejectJobApplication(rejectJobApplicationBody);
+            if (!bpmResult) throw new YouxelException("Bpm-Error : Error Reject Application In Bpm");
+
+            jobApplication.RequestStatusId = (int)Domain.Enum.Status.Rejected;
+            jobApplication.RejectionReason = dto.RejectionReason;
+
+            await _jobApplicationRepository.UpdateAsync(jobApplication);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            return GetResponse(true);
+        }
+        public async Task<ServiceOutput> GetJobApplicationByRequestOrder(string requestOrder)
+        {
+            var jobApplication = await _jobApplicationRepository.FirstOrDefaultAsync(a => a.RequestOrder == requestOrder, null,
+                            src => src.Include(s => s.JobApplicationInterview));
+            if (jobApplication == null)
+                throw new YouxelException("Job Application Not Found!");
+
+            var data = _mapper.Map<GetJobApplicationInfoDto>(jobApplication);
+            return GetResponse(data);
+        }
+        /// <summary>
+        /// Get First Candidates
+        /// </summary>
+        /// <param name="jobVacancyRequestOrder"></param>
+        /// <returns></returns>
+        /// <exception cref="YouxelException"></exception>
+        public async Task<ServiceOutput> GetFirstApplication(string jobVacancyRequestOrder)
+        {
+            var jobApplication = await _jobApplicationRepository.GetFirstJobApplication(jobVacancyRequestOrder);
+            if (jobApplication == null)
+                throw new YouxelException("Job Application Not Found!");
+
+            var data = _mapper.Map<GetFirstJobApplicationDto>(jobApplication);
+            return GetResponse(data);
+        }
+        /// <summary>
+        /// Get Other Candidates (without the first)
+        /// </summary>
+        /// <param name="jobVacancyRequestOrder"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> GetOtherApplications(string jobVacancyRequestOrder)
+        {
+            var jobApplications = await _jobApplicationRepository.GetjobVacancyApplicationsOrderByNewRank(jobVacancyRequestOrder);
+            if (jobApplications?.Count() <= 1)
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+            jobApplications.RemoveAt(0);
+            var data = _mapper.Map<List<GetOtherJobApplicationsDto>>(jobApplications);
+            foreach (var jobApp in jobApplications)
+            {
+                var application = data.FirstOrDefault(a => a.Id == jobApp.Id);
+                application.IsMatch = (jobApp.JobVacancy?.EmployeesJobVacancies?.FirstOrDefault(ev => ev.EmployeeId == jobApp?.EmployeeProfileId))?.IsMatching;
+            }
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> AddSecurityForm(AddSecurityFormDto dto)
+        {
+            var jobApplication = await _jobApplicationRepository.GetFirstJobApplication(dto.JobVacancyRequestOrder);
+            if(jobApplication == null)
+                throw new YouxelException("Job Application Not Found!");
+
+            jobApplication.SecurityForm = dto.SecurityForm;
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            return GetResponse(true, "SUCCESS_15", true);
+        }
+        public async Task<ServiceOutput> GetSecurityForm(string jobVacancyRequestOrder)
+        {
+            var jobApplication = await _jobApplicationRepository.GetFirstJobApplication(jobVacancyRequestOrder);
+            if (jobApplication == null)
+                throw new YouxelException("Job Application Not Found!");
+
+            return GetResponse(jobApplication.SecurityForm);
+        }
+        #region JobApplicationInterview
+        public async Task<ServiceOutput> AddJobApplicationInterview(AddJobApplicationInterviewDto dto)
+        {
+            var jobApplicationInterview = await _jobApplicationInterviewRepository.GetAsync(a => a.JobApplicationId == dto.JobApplicationId);
+            if (jobApplicationInterview != null)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            var data = _mapper.Map<JobApplicationInterview>(dto);
+            await _jobApplicationInterviewRepository.AddAsync(data);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            return GetResponse(true, "SUCCESS_15", true);
+        }
+        public async Task<ServiceOutput> EditJobApplicationInterview(EditJobApplicationInterviewDto dto)
+        {
+            var jobApplicationInterview = await _jobApplicationInterviewRepository.GetAsync(a => a.JobApplicationId == dto.JobApplicationId);
+            if (jobApplicationInterview == null)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            var data = _mapper.Map<JobApplicationInterview>(dto);
+            await _jobApplicationInterviewRepository.UpdateAsync(data);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            return GetResponse(true, "SUCCESS_15", true);
+        }
+        public async Task<ServiceOutput> GetJobApplicationInterview(Guid jobApplicationId)
+        {
+            var jobApplicationInterview = await _jobApplicationInterviewRepository.GetAsync(a => a.JobApplicationId == jobApplicationId);
+            if (jobApplicationInterview == null)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            var data = _mapper.Map<GetJobApplicationInterviewDto>(jobApplicationInterview);
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> AddJobApplicationInterviewQuestionsResult(AddJobApplicationInterviewQuestionsResultDto dto, string userEmail, Language languageCode)
+        {
+            var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+            if (createdUserDetails == null) { throw new Exception("Requester user is not found"); }
+
+            var application = await _jobApplicationRepository.GetAsync(a => a.RequestOrder == dto.RequestOrder);
+            if (application == null)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            var interviewResult = _mapper.Map<JobApplicationInterviewQuestionsResult>(dto);
+            interviewResult.JobApplicationId = application.Id;
+            interviewResult.CreatedByUserId = Regex.GetUserId(userEmail);
+            interviewResult.CreatedByNameEn = createdUserDetails.NameEn;
+            interviewResult.CreatedByNameAr = createdUserDetails.GivenName;
+            interviewResult.CreatedDate = DateTime.Now;
+
+            await _jobApplicationInterviewQuestionsResultRepository.AddAsync(interviewResult);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            await UpdateInterviewResult(application.Id);
+            return GetResponse(true, "SUCCESS_15", true);
+        }
+        public async Task<ServiceOutput> AddJobApplicationAssessmentResult(AddAssessmentResultDto dto, string userEmail, Language languageCode)
+        {
+            var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+            if (createdUserDetails == null) { throw new Exception("Requester user is not found"); }
+
+            var application = await _jobApplicationRepository.GetAsync(a => a.RequestOrder == dto.RequestOrder);
+            if (application == null)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            var assessmentResult = _mapper.Map<JobApplicationAssessmentResult>(dto);
+            assessmentResult.JobApplicationId = application.Id;
+            assessmentResult.CreatedByUserId = Regex.GetUserId(userEmail);
+            assessmentResult.CreatedByNameEn = createdUserDetails.NameEn;
+            assessmentResult.CreatedByNameAr = createdUserDetails.GivenName;
+            assessmentResult.CreatedDate = DateTime.Now;
+
+            await _jobApplicationAssessmentResultRepository.AddAsync(assessmentResult);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                return GetResponse(null, "ERR_Internal_23", false);
+
+            await UpdateAssessmentResult(application.Id);
+            return GetResponse(true, "SUCCESS_15", true);
+        }
+        public async Task<ServiceOutput> GetJobApplicationInterviewAndAssessmentResults(Guid id)
+        {
+            var application = await _jobApplicationRepository.GetInterviewAndAssessmentResults(id);
+            if (application == null)
+                return GetResponse(null, "ERR_Internal_23", false);
+            var data = _mapper.Map<GetJobApplicationInterviewAndAssessmentResultDto>(application);
+            data.IsMatch = application.JobVacancy?.EmployeesJobVacancies?.FirstOrDefault(ev => ev.EmployeeId == application.EmployeeProfileId)?.IsMatching;
+            if (application.JobApplicationAssessmentResults.Any())
+            {
+                var assessmentsAttachments = application.JobApplicationAssessmentResults.Select(a => a.Attachments);
+                if (assessmentsAttachments.Any())
+                    foreach (var attchments in assessmentsAttachments)
+                    {
+                        if (!string.IsNullOrEmpty(attchments))
+                            data.AssessmentAttachments.AddRange(JsonConvert.DeserializeObject<List<AttachmentDto>>(attchments));
+                    }
+            }
+            if (application.JobApplicationInterviewResults.Any())
+            {
+                var interviewsQuestions = application.JobApplicationInterviewResults.Select(i => i.InterviewQuestionsDetails);
+                if (interviewsQuestions.Any())
+                {
+                    var interviewQuestionsResultDtos = new List<InterviewQuestionResultDto>();
+                    foreach (var interviewQuestions in interviewsQuestions)
+                    {
+                        if (string.IsNullOrEmpty(interviewQuestions)) continue;
+                        var interviewQuestionsResult = JsonConvert.DeserializeObject<List<InterviewQuestionResultDto>>(interviewQuestions);
+                        interviewQuestionsResultDtos.AddRange(interviewQuestionsResult);
+                    }
+                    data.InterviewQuestionsResults = interviewQuestionsResultDtos.GroupBy(a => a.Number).Select(i => new GetInterviewQuestionResultDto
+                    {
+                        Number = i.FirstOrDefault().Number,
+                        Question = i.FirstOrDefault().Question,
+                        Result = i.Average(c => c.Rate * c.Points),
+                        Notes = i.Select(c => c.Note).ToList(),
+                    }).ToList();
+                }
+            }
+            return GetResponse(data);
+        }
+        #endregion
+
+        #region Helper
+        private async Task<List<Task>> GetUserTasksPerApplications(string userEmail, List<Entities.Entities.JobApplication> applications)
+        {
+            var tasks = await _tasksInternalService.GetUserTasks(userEmail);
+            var requestIds = applications.Select(a => a.RequestId);
+            tasks = tasks.Where(t => requestIds.Contains(t.RequestId));
+            return tasks.ToList();
+        }
+        private async System.Threading.Tasks.Task UpdateInterviewResult(Guid jobApplicationId)
+        {
+            var jobApplication = await _jobApplicationRepository.FirstOrDefaultAsync(a => a.Id == jobApplicationId, null,
+                            src => src.Include(s => s.JobVacancy).ThenInclude(r => r.InterviewAssessmentWeightageConfigurations));
+            if (jobApplication == null) return;
+
+            var tasksPendeingOnInterviewPanel = await _taskRepository.FindAllAsync(t => t.RequestId == jobApplication.RequestId &&
+                t.RequestPendingOn.PendingOnCode == PendingOn.InterviewPanel, null,
+                 src => src.Include(ta => ta.RequestPendingOn));
+
+            if (!tasksPendeingOnInterviewPanel.Any()) return;
+
+            var isAllTasksCompleted = tasksPendeingOnInterviewPanel.All(t => t.IsCompleted);
+            if (!isAllTasksCompleted) return;
+
+            var interviewsQuestionsResult = await _jobApplicationInterviewQuestionsResultRepository.FindAllAsync(j => j.JobApplicationId == jobApplication.Id);
+            var interviewQuestionsResultDtos = new List<InterviewQuestionResultDto>();
+            foreach (var interviewQuestions in interviewsQuestionsResult)
+            {
+                if (string.IsNullOrEmpty(interviewQuestions.InterviewQuestionsDetails)) continue;
+                var interviewQuestionsResult = JsonConvert.DeserializeObject<List<InterviewQuestionResultDto>>(interviewQuestions.InterviewQuestionsDetails);
+                interviewQuestionsResultDtos.AddRange(interviewQuestionsResult);
+            }
+            var questionBasedOnNumber = interviewQuestionsResultDtos.GroupBy(i => i.Number).Select(i => new
+            {
+                AveragePoints = i.Average(c => c.Rate * c.Points),
+            });
+            var totalPoints = questionBasedOnNumber.Sum(i => i.AveragePoints);
+
+            if (jobApplication.JobVacancy.Assessment != true)
+                jobApplication.InterviewResult = totalPoints;
+            else
+                jobApplication.InterviewResult = totalPoints * jobApplication.JobVacancy.InterviewAssessmentWeightageConfigurations.PersonalInterviews;
+
+            await _unitOfWork.CommitAsync();
+        }
+        private async System.Threading.Tasks.Task UpdateAssessmentResult(Guid jobApplicationId)
+        {
+            var jobApplication = await _jobApplicationRepository.FirstOrDefaultAsync(a => a.Id == jobApplicationId, null,
+                            src => src.Include(s => s.JobVacancy).ThenInclude(r => r.InterviewAssessmentWeightageConfigurations));
+            if (jobApplication == null) return;
+
+            var tasksPendeingOnZatcaAcademy = await _taskRepository.FindAllAsync(t => t.RequestId == jobApplication.RequestId &&
+                t.RequestPendingOn.PendingOnCode == PendingOn.ZatcaAcademy, null,
+                 src => src.Include(ta => ta.RequestPendingOn));
+
+            if (!tasksPendeingOnZatcaAcademy.Any()) return;
+
+            var isAllTasksCompleted = tasksPendeingOnZatcaAcademy.All(t => t.IsCompleted);
+            if (!isAllTasksCompleted) return;
+
+            var assessmentResults = await _jobApplicationAssessmentResultRepository.FindAllAsync(j => j.JobApplicationId == jobApplication.Id);
+            var totalPoints = assessmentResults.Average(i => i.AssessmentResult);
+
+            if (jobApplication.JobVacancy.Interview != true)
+                jobApplication.AssessmentResult = totalPoints;
+            else
+                jobApplication.AssessmentResult = totalPoints * jobApplication.JobVacancy.InterviewAssessmentWeightageConfigurations.EvaluationsTechnicalAndBehavioral;
+
+            jobApplication.IsAssessmentDone = true;
+            await _unitOfWork.CommitAsync();
+        }
+
+        #endregion
+    }
+}

@@ -1,0 +1,247 @@
+﻿[
+  {
+    "Message_ID": "ERR_INT_01",
+    "Message_Description_EN": "Unexpected Global Error!",
+    "Message_Description_AR": "خطأ غير معروف"
+  },
+  {
+    "Message_ID": "ERR_INT_02",
+    "Message_Description_EN": "Max Records Number Has Exceeded The Allowed Number!",
+    "Message_Description_AR": "لقد تعديت  العدد المسمح "
+  },
+  {
+    "Message_ID": "ERR_INT_03",
+    "Message_Description_EN": "Sorry , You Can't Submit New Request , Since you have another inporgress Request or Canceled Request , incase you have Canceled Request you can Edit it and Re-Send Again .",
+    "Message_Description_AR": "عفوا لا يمكنك تقديم طلب جديد بسبب وجود طلب قيد التنفيذ او وجود طلب ملغي , في حالة وجود طلب ملغي تستطيع تعديله وارساله من جديد"
+  },
+  {
+    "Message_ID": "ERR_INT_04",
+    "Message_Description_EN": "This list already exist on same service",
+    "Message_Description_AR": "هذةه القائمة موجودة بالفعل على نفس الخدمة"
+  },
+  {
+    "Message_ID": "ERR_INT_05",
+    "Message_Description_EN": "Error Initiating Request",
+    "Message_Description_AR": "خطأ في إنشاء الطلب"
+  },
+  {
+    "Message_ID": "ERR_INT_06",
+    "Message_Description_EN": "Error Initiating Request At BPM",
+    "Message_Description_AR": "خطأ فى إنشاء الطلب بنظام ال BPM"
+  },
+  {
+    "Message_ID": "ERR_INT_07",
+    "Message_Description_EN": "This Request Already Have survey",
+    "Message_Description_AR": "هذا الطلب لديه استبيان بالفعل"
+
+  },
+  {
+    "Message_ID": "ERR_INT_08",
+    "Message_Description_EN": "Cannot Delete this Parent category it contains Sub Categories",
+    "Message_Description_AR": "لا يمكن حذف هذه الفئة"
+
+  },
+  {
+    "Message_ID": "ERR_INT_09",
+    "Message_Description_EN": "Cannot Delete this category it contains Services",
+    "Message_Description_AR": "لا يمكن حذف هذه الفئة"
+
+  },
+  {
+    "Message_ID": "ERR_INT_10",
+    "Message_Description_EN": "This Parent service not contains sub services",
+    "Message_Description_AR": "لا يوجد خدمات منبثقه من هذه الخدمه الرئيسيه"
+
+  },
+  {
+    "Message_ID": "ERR_INT_11",
+    "Message_Description_EN": "This Parent service not contains sub services You cannot active it",
+    "Message_Description_AR": "لا يوجد خدمات منبثقه من هذه الخدمه الرئيسيه"
+
+  },
+  {
+    "Message_ID": "ERR_Internal_12",
+    "Message_Description_EN": "Your are not authorize to submit this survey",
+    "Message_Description_AR": "لا يسمح لك بالدخول الي هذا الاستبيان"
+  },
+  {
+    "Message_ID": "ERR_Internal_14",
+    "Message_Description_EN": "This survey not exist",
+    "Message_Description_AR": "هذا الاستبيان ليس موجود"
+  },
+  {
+    "Message_ID": "ERR_Internal_17",
+    "Message_Description_EN": "This survey Submitted before",
+    "Message_Description_AR": "تم ملىء هذا الإستبيان من قبل "
+  },
+  {
+    "Message_ID": "ERR_Internal_18",
+    "Message_Description_EN": "This survey is Expired",
+    "Message_Description_AR": "هذا الإستبيان غير متاح الان "
+  },
+  {
+    "Message_ID": "ERR_Internal_19",
+    "Message_Description_EN": "This survey not submitted yet",
+    "Message_Description_AR": "لم يتم ملىء هذا الإستبيان من قبل  "
+  },
+  {
+    "Message_ID": "ERR_Internal_20",
+    "Message_Description_EN": "Can't find Users",
+    "Message_Description_AR": "لم يتم العصور على الاشخاص"
+  },
+  {
+    "Message_ID": "ERR_Internal_21",
+    "Message_Description_EN": "The service is currently unavailable, An announcement will be sent when it is available",
+    "Message_Description_AR": "هذه الخدمة غير متاحة حالياو سوف يتم الاعلان عندما تكون متاحة"
+  },
+  {
+    "Message_ID": "ERR_Internal_22",
+    "Message_Description_EN": "The service not have form to display",
+    "Message_Description_AR": "هذه الخدمة غير متاحة حالياو سوف يتم الاعلان عندما تكون متاحة"
+  },
+  {
+    "Message_ID": "ERR_Internal_23",
+    "Message_Description_EN": "Error in Updating Data",
+    "Message_Description_AR": "حدث خطأ اثناء حفظ البيانات"
+  },
+
+  {
+    "Message_ID": "ERR_Internal_24",
+    "Message_Description_EN": "You are not allowed to view this request",
+    "Message_Description_AR": "غير مصرح لك بعرض بيانات هذا الطلب"
+  },
+  {
+    "Message_ID": "ERR_Internal_25",
+    "Message_Description_EN": "Employee  not found in azure active directory",
+    "Message_Description_AR": "هذا الموظف غير موجود ف ال active directory"
+  },
+  {
+    "Message_ID": "ERR_INT_26",
+    "Message_Description_EN": "Sorry, We Can’t Proceed the Selected Date Because dates intersect with another delegation",
+    "Message_Description_AR": "لا يمكنك إضافة تفويض في هذه الفترة يوجد يوم أو أكثر يتعارض مع موعد تفويض آخر"
+  },
+  {
+    "Message_ID": "ERR_Internal_27",
+    "Message_Description_EN": "Invalid Values",
+    "Message_Description_AR": "يوجد بيانات خطا"
+  },
+  {
+    "Message_ID": "ERR_Internal_28",
+    "Message_Description_EN": "This Employee Not have Evaluations",
+    "Message_Description_AR": "لا يوجد تقيمات لهذا الموظف"
+  },
+  {
+    "Message_ID": "ERR_Internal_29",
+    "Message_Description_EN": "Employee exceed the number of days to request this service",
+    "Message_Description_AR": "جاوز الموظف عدد الأيام لطلب هذه الخدمة"
+  },
+  {
+    "Message_ID": "ERR_Internal_30",
+    "Message_Description_EN": "Empty payload",
+    "Message_Description_AR": "Empty payload"
+  },
+  {
+    "Message_ID": "ERR_Internal_31",
+    "Message_Description_EN": "This service cannot be added to favourites; Because you have reached the limit",
+    "Message_Description_AR": "لا يمكن اضافة هذه الخدمة إلي الخدمات المفضلة؛ لأنك وصلت إلي الحد الأقصي"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_31",
+    "Message_Description_EN": "An error occurred while executing the action on some tasks: ",
+    "Message_Description_AR": "حدث خطأ أثناء تنفيذ الإجراء علي بعض المهام: "
+  },
+
+  {
+    "Message_ID": "ERR_Data_Insert_Before_32",
+    "Message_Description_EN": "The record inserted before",
+    "Message_Description_AR": "لا يمكن اضافة هذا الحقل لانه مسجل من قبل"
+  },
+
+  {
+    "Message_ID": "ERR_Data_Insert_Before_33",
+    "Message_Description_EN": "You can not update this record becous it record before",
+    "Message_Description_AR": "لا يمكن تحديث هذا الحقل لانه مسجل من قبل"
+  },
+  {
+    "Message_ID": "ERR_Data_Insert_Before_34",
+    "Message_Description_EN": "The record arabic inserted before",
+    "Message_Description_AR": "لا يمكن اضافة هذا الحقل العربي لأنه مسجل من قبل"
+  },
+  {
+    "Message_ID": "ERR_Data_Insert_Before_35",
+    "Message_Description_EN": "The record english inserted before",
+    "Message_Description_AR": "لا يمكن اضافة هذا الحقل  الانجليزي لأنه مسجل من قبل"
+  },
+
+  {
+    "Message_ID": "ERR_Data_Insert_Before_36",
+    "Message_Description_EN": "You can not update this record arabic becous it inserted before",
+    "Message_Description_AR": "لا يمكن تحديث هذا الحقل العربي لانه مسجل من قبل"
+  },
+
+  {
+    "Message_ID": "ERR_Data_Insert_Before_37",
+    "Message_Description_EN": "You can not update this record english becous it inserted before",
+    "Message_Description_AR": "لا يمكن تحديث هذا الحقل الانجليزي لانه مسجل من قبل"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_38",
+    "Message_Description_EN": "an error occurred while creating new position",
+    "Message_Description_AR": "حدث خطأ عند اضافة منصب جديد"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_39",
+    "Message_Description_EN": "You can't submit that request while you have another one not completed",
+    "Message_Description_AR": "لا يمكنك إرسال هذا الطلب بينما لديك طلب آخر غير مكتمل"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_40",
+    "Message_Description_EN": "an error occurred while updating compensation",
+    "Message_Description_AR": "حدث خطأ عند تحديث التعويضات"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_41",
+    "Message_Description_EN": "an error occurred while creating the employee movement",
+    "Message_Description_AR": "حدث خطأ عند اضاف حركة الموظف"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_42",
+    "Message_Description_EN": "Requester user is not found",
+    "Message_Description_AR": "المستخدم الطالب غير موجود"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_43",
+    "Message_Description_EN": "You cannot apply for more jobs; you exceeded maximum number of allowed applications",
+    "Message_Description_AR": "لا يمكن التقدم للوظيفة، لقد تخطيت العدد المسموح به لطلبات التقديم"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_44",
+    "Message_Description_EN": "You cannot apply for more jobs; you already have active applications",
+    "Message_Description_AR": "لا يمكن التقدم للوظيفة، لديك طلبات توظيف فعالة حالياً"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_45",
+    "Message_Description_EN": "You cannot apply for this job, you should have at least 1 year of experience in current position",
+    "Message_Description_AR": "لا يمكن التقدم للوظيفة، يجب أن تمضى سنة واحدة كحد أدنى في الوظيفة الحالية"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_46",
+    "Message_Description_EN": "You have already applied for this job before",
+    "Message_Description_AR": "لقد تقدمت لهذه الوظيفة من قبل"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_47",
+    "Message_Description_EN": "No data found",
+    "Message_Description_AR": "لا يوجد بيانات"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_48",
+    "Message_Description_EN": "There is an employee assigned to this job code at Success Factor",
+    "Message_Description_AR": "يوجد موظف معين على هذا الرقم الوظيفي"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_49",
+    "Message_Description_EN": "This job code is used in another transfer request",
+    "Message_Description_AR": "الرقم الوظيفي مستخدم في طلب نقل اخر"
+  }
+]

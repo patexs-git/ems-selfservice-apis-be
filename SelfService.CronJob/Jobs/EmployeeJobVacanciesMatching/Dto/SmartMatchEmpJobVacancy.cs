@@ -1,0 +1,37 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching.Dto
+{
+   public class SmartMatchEmpJobVacancyDto
+    {
+        public SmartMatchSetingDto SmartMatchSeting { get; set; }
+        public EmpInfoForSmatMatchDto EmpInfoForSmatMatch { get; set; }
+        public JobInfoForSmatMatchDto JobInfoForSmatMatch { get; set; }
+    }
+
+    public class SmartMatchSetingDto {
+        public bool JobFamily { get; set; }
+        public bool YearsOfExperience { get; set; }
+        public bool Education { get; set; }
+        public bool Competency { get; set; }
+        public float CompetencyMatchPercentage { get; set; }
+        public int NumOfCompetencyForMatching { get; set; }
+    }
+
+    public class EmpInfoForSmatMatchDto
+    {
+        public int? JobfamilyId { get; set; }
+        public int Yearsofexperience { get; set; }
+        public int EducationLevelId { get; set; }
+    }
+
+    public class JobInfoForSmatMatchDto
+    {
+        public int? JobfamilyId { get; set; }
+        public int Yearsofexperience { get; set; }
+        public int EducationLevelId { get; set; }
+    }
+
+}

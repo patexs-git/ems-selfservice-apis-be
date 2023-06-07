@@ -1,0 +1,2141 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>SelfService.Api</name>
+    </assembly>
+    <members>
+        <member name="T:SelfService.Api.Authorization.Handlers.AdminAccessAuthorizationHandler">
+            <summary>
+            Admin Access Handler
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Authorization.Handlers.AdminAccessAuthorizationHandler.#ctor(Microsoft.AspNetCore.Http.IHttpContextAccessor,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="httpContextAccessor"></param>
+        </member>
+        <member name="M:SelfService.Api.Authorization.Handlers.AdminAccessAuthorizationHandler.HandleRequirementAsync(Microsoft.AspNetCore.Authorization.AuthorizationHandlerContext,SelfService.Api.Authorization.Requirements.AdminRequestAccessRequirement)">
+            <summary>
+            Handle Request Access Requirement
+            </summary>
+            <param name="context"></param>
+            <param name="requirement"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Authorization.Handlers.RequestAccessAuthorizationHandler">
+            <summary>
+            Request Access Authorization Handler
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Authorization.Handlers.RequestAccessAuthorizationHandler.#ctor(Microsoft.AspNetCore.Http.IHttpContextAccessor,SelfService.Domain.Abstraction.IIRequestRepository,Microsoft.Extensions.Logging.ILogger{SelfService.Api.Authorization.Handlers.RequestAccessAuthorizationHandler},SelfService.Domain.Abstraction.ITaskRepository,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="httpContextAccessor"></param>
+            <param name="requestRepository"></param>
+            <param name="logger"></param>
+            <param name="taskRepository"></param>
+            <param name="configuration"></param>
+        </member>
+        <member name="M:SelfService.Api.Authorization.Handlers.RequestAccessAuthorizationHandler.HandleRequirementAsync(Microsoft.AspNetCore.Authorization.AuthorizationHandlerContext,SelfService.Api.Authorization.Requirements.RequestAccessRequirement)">
+            <summary>
+            Handle Request Access Requirement
+            </summary>
+            <param name="context"></param>
+            <param name="requirement"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Authorization.Handlers.RequestAccessAuthorizationHandler.IsRequester(System.String,System.String)">
+            <summary>
+            Check If The User Is The Requester
+            </summary>
+            <param name="email"></param>
+            <param name="requestId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Authorization.Handlers.RequestAccessAuthorizationHandler.HasTakeAction(System.String,System.String)">
+            <summary>
+            Check If The User Has Take Action On Request
+            </summary>
+            <param name="email"></param>
+            <param name="requestId"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Authorization.Handlers.TaskAccessAuthorizationHandler">
+            <summary>
+            Task Access Handler
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Authorization.Handlers.TaskAccessAuthorizationHandler.#ctor(SelfService.Integration.Repositories.BpmRepository.IBpmRepository,Microsoft.AspNetCore.Http.IHttpContextAccessor,SelfService.Domain.Abstraction.ITaskRepository,Microsoft.Extensions.Logging.ILogger{SelfService.Api.Authorization.Handlers.TaskAccessAuthorizationHandler},Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="bpmRepository"></param>
+            <param name="httpContextAccessor"></param>
+            <param name="taskRepository"></param>
+            <param name="logger"></param>
+            <param name="configuration"></param>
+        </member>
+        <member name="M:SelfService.Api.Authorization.Handlers.TaskAccessAuthorizationHandler.HandleRequirementAsync(Microsoft.AspNetCore.Authorization.AuthorizationHandlerContext,SelfService.Api.Authorization.Requirements.TaskAccessRequirement)">
+            <summary>
+            Handle Request Access Requirement
+            </summary>
+            <param name="context"></param>
+            <param name="requirement"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Authorization.Handlers.TaskAccessAuthorizationHandler.HasTasks(System.String,System.String)">
+            <summary>
+            Check If The User Has Tasks On This Request
+            </summary>
+            <param name="email"></param>
+            <param name="bpmTaskId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Authorization.Requirements.AdminRequestAccessRequirement.#ctor">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="T:SelfService.Api.Authorization.Requirements.RequestAccessRequirement">
+            <summary>
+             Request Access Requirement
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Authorization.Requirements.RequestAccessRequirement.#ctor">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="T:SelfService.Api.Authorization.Requirements.TaskAccessRequirement">
+            <summary>
+            Task Access Requirement
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Authorization.Requirements.TaskAccessRequirement.#ctor">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="T:SelfService.Api.Controllers.AdminControllers.AdminRequestsController">
+            <summary>
+            Admin Requests Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminControllers.AdminRequestsController.#ctor(SelfService.Services.Services.RequestServices.IRequestService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminControllers.AdminRequestsController.GetAsync(System.String)">
+            <summary>
+            Get Request Details By Id in satisfaction-survey  page (Admin JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminControllers.AdminRequestsController.GetRequestsForAdminAllPagedAsync(Youxel.BaseServices.Models.BaseParam{SelfService.Services.Services.RequestServices.Dto.RequestFilter})">
+            <summary>
+            Get Requests list in  service-management page for Specific Service (Admin JWT)
+            </summary>
+            <param name="model"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminControllers.AdminRequestsController.ExportRequestsForAdminAsync(SelfService.Services.Services.RequestServices.Dto.RequestFilter)">
+            <summary>
+            Export Excel sheet for Requests in service-management page for Specific Service  (Admin JWT)
+            </summary>
+            <param name="filter"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminControllers.AdminRequestsController.GetAllRequestsForAdminAsync(SelfService.Services.Services.RequestServices.Dto.RequestFilter)">
+            <summary>
+            Get All Requests For Admin in service-management page for Specific Service  (Admin JWT)
+            </summary>
+            <param name="filter"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.AdminControllers.Services.EntrancePermissionController">
+            <summary>
+            Admin Entrance Permission Service Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminControllers.Services.EntrancePermissionController.#ctor(SelfService.Services.Services.EntrancePermissionService.IEntrancePermissionService,SelfService.Services.Services.EntrancePermissionRequestCheckTimesService.IEntrancePermissionRequestCheckTimesService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="entrancePermissionService"></param>
+            <param name="entrancePermissionRequestCheckTimesService"></param>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminControllers.Services.EntrancePermissionController.AddAsync(System.Collections.Generic.List{SelfService.Services.Services.EntrancePermissionService.Dto.AddPermissionRequestDto})">
+            <summary>
+            Add List Of Entrance Permission requests (Admin Basic Authentication BPM) 
+            </summary>
+            <param name="list"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminControllers.Services.EntrancePermissionController.AddAsync(SelfService.Services.Services.EntrancePermissionRequestCheckTimesService.Dto.AddRequestCheckTimesDto)">
+            <summary>
+            Add entrance Permission Request Check Times  (Admin JWT) 
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminControllers.Services.EntrancePermissionController.UpdateAsync(SelfService.Services.Services.EntrancePermissionRequestCheckTimesService.Dto.AddRequestCheckTimesDto)">
+            <summary>
+            Update entrance Permission Request Check Times  (Admin JWT) 
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminControllers.Services.EntrancePermissionController.GetAllAsync(Youxel.BaseServices.Models.BaseParam{SelfService.Services.Services.EntrancePermissionService.Dto.PermissionRequestFilter})">
+            <summary>
+            Get List Of Entrance Permission requests  (Admin JWT) 
+            </summary>
+            <param name="filter"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminControllers.Services.EntrancePermissionController.ExportToExcelAsync(SelfService.Services.Services.EntrancePermissionService.Dto.PermissionRequestFilter)">
+            <summary>
+            Get List Of Entrance Permission requests Excel  (Admin JWT) 
+            </summary>
+            <param name="filter"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminControllers.Services.EntrancePermissionController.ExportToExcelCheckTimesAsync(SelfService.Services.Services.EntrancePermissionService.Dto.PermissionRequestFilter)">
+            <summary>
+            Get List Of Check Times Permission requests Excel  (Admin JWT) 
+            </summary>
+            <param name="filter"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminDashboardRequestListController.GetStatistics">
+            <summary>
+            Get Statistics For All Requests
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminDashboardRequestListController.GetStatisticsForGovernor">
+            <summary>
+            Get Statistics For All Requests PendingOn Governor
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.AdminDashboardRequestListController.ExportAdminDashboardsForAdminAsync(SelfService.Domain.DTO.AdminDashboard.AdminDashboardRequestFilterDto)">
+            <summary>
+            Export Excel sheet for AdminDashboards in service-management page for Specific Service  (Admin JWT)
+            </summary>
+            <param name="filter"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.Base.BaseController">
+            <summary>
+            Base Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.Base.BaseController.#ctor">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="P:SelfService.Api.Controllers.Base.BaseController.Language">
+            <summary>
+            En or Ar
+            </summary>
+        </member>
+        <member name="P:SelfService.Api.Controllers.Base.BaseController.Platform">
+            <summary>
+            Paltform Web,iOS or Android
+            </summary>
+        </member>
+        <member name="T:SelfService.Api.Controllers.BitrixIntegrationController">
+            <summary>
+            Bitrix Integration Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.BitrixIntegrationController.#ctor(SelfService.Services.Services.BitrixIntegrationService.IBitrixIntegrationService,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="bitrixIntegrationService"></param>
+            <param name="configuration"></param>
+        </member>
+        <member name="M:SelfService.Api.Controllers.BitrixIntegrationController.GetTasksList">
+            <summary>
+            Get Tasks List (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.BitrixIntegrationController.GetTaskDetails(System.String)">
+            <summary>
+            Get Task Details (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.CategoriesController">
+            <summary>
+            Categories Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.CategoriesController.#ctor(SelfService.Services.Services.CategoryService.ICategoryService,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.CategoriesController.GetAsync(System.Guid)">
+            <summary>
+            Get By Id (Portal / Admin  JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.CategoriesController.GetAllAsync">
+            <summary>
+            
+            Get All (Portal / Admin  JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.CategoriesController.GetAllCategoriesForAdmin">
+            <summary>
+            Get All Parent Categories For Admin (Admin  JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.CategoriesController.GetBySubCategoryAsync(System.Nullable{System.Guid})">
+            <summary>
+            Get SubCategories By Parent Category Id
+            If Parent Id Is Null All Sub Categories Will Be Returned (Portal  JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.CategoriesController.GetSubCategoriesAsync(System.Nullable{System.Guid})">
+            <summary>
+            Get SubCategories By Parent Category Id For Admin
+             /// If Parent Id Is Null All Sub Categories Will Be Returned (Admin  JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.CategoriesController.GetPagedAsync(Youxel.BaseServices.Models.BaseParam{SelfService.Services.Services.CategoryService.Dto.Parameters.CategoryFilter})">
+            <summary>
+            GetAll Data paged (Admin  JWT)
+            </summary>
+            <param name="filter">Filter responsible for search and sort</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.CategoriesController.GetSubCategoryPagedAsync(Youxel.BaseServices.Models.BaseParam{SelfService.Services.Services.CategoryService.Dto.Parameters.CategoryFilter})">
+            <summary>
+            GetAll SubCategory Data paged For Admin (Admin  JWT)
+            </summary>
+            <param name="filter">Filter responsible for search and sort</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.CategoriesController.AddAsync(SelfService.Services.Services.CategoryService.Dto.AddCategoryDto)">
+            <summary>
+            Add (Admin  JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.CategoriesController.UpdateAsync(SelfService.Services.Services.CategoryService.Dto.AddCategoryDto)">
+            <summary>
+            Update  (Admin  JWT)
+            </summary>
+            <param name="model">Object content</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.CategoriesController.DeleteAsync(System.Guid)">
+            <summary>
+            Remove  by id (Admin  JWT)
+            </summary>
+            <param name="id">PK</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.CategoriesController.DeleteSoftAsync(System.Guid)">
+            <summary>
+            Soft Remove  by id (Admin  JWT)
+            </summary>
+            <param name="id">PK</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.CronJobController.#ctor(SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching.IEmployeeJobVacanciesMatching)">
+            <inheritdoc />
+        </member>
+        <member name="T:SelfService.Api.Controllers.DelegationsController">
+            <summary>
+                Delegation Service
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.DelegationsController.#ctor(SelfService.Services.Services.DelegationsService.IDelegationsService,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+                Constructor for APU Controller
+            </summary>
+            <param name="delegationsService"></param>
+        </member>
+        <member name="M:SelfService.Api.Controllers.DelegationsController.AddUpdateBpmAsync(SelfService.Services.Services.DelegationsService.Dto.AddDelegationDto)">
+            <summary>
+               Add Update Delegation (Basic Authentication BPM)
+            </summary>
+            <param name="delegationDto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.DelegationsController.AddUpdatePortalAsync(SelfService.Services.Services.DelegationsService.Dto.AddDelegationDto)">
+            <summary>
+              Add Update Delegation (Portal JWT)
+            </summary>
+            <param name="delegationDto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.DelegationsController.GetAllAsync">
+            <summary>
+              Get User Delegation (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.DelegationsController.DeleteDelegation(System.String)">
+            <summary>
+            Remove Delegation (Basic Authentication BPM)
+            </summary>
+            <param name="id">PK</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.DelegationsController.DelegateTask(SelfService.Services.Services.TasksService.Dto.DelegateTaskDto)">
+            <summary> 
+            Delegate Task (Portal JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.DelegationsController.DelegateTasks(SelfService.Services.Services.TasksService.Dto.DelegateEmployeeTasksDto)">
+            <summary> 
+            Delegate Tasks On Operation Control (Portal JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.EmployeeEvaluationController">
+            <summary>
+            EmployeeEvaluation Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EmployeeEvaluationController.#ctor(SelfService.Services.Services.EmployeeEvaluationService.IEmployeeEvaluationService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EmployeeEvaluationController.GetAsync(System.String)">
+            <summary>
+            Get By EmployeeId (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EmployeeEvaluationController.ValidateEmployeeGrievanceAndComplains(System.String)">
+            <summary>
+            Validate Employee Grievance And Complains (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EmployeeEvaluationController.AddEmployeeEvaluationsAsyncTask(System.Collections.Generic.List{SelfService.Services.Services.EmployeeEvaluationService.Dto.AddEmployeeEvaluationDto})">
+            <summary>
+            Add Employee Evaluations
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.EMSController">
+            <summary>
+            EMS Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.#ctor(SelfService.Services.Services.EMS.IEMSService)">
+            <inheritdoc />
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetEmployeeInfo(System.String)">
+            <summary>
+            Get Employee Information By Id (Portal JWT - Calling BPM)
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetLocationInfo(System.String)">
+            <summary>
+            Get Location Information By Id (Portal JWT - Calling BPM)
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetVacancyJobInfo(System.String)">
+            <summary>
+            Get Vacancy Job Information By PositionId (Portal JWT - Calling BPM)
+            </summary>
+            <param name="positionId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetCompensationInfo(System.String)">
+            <summary>
+            Get Compensation Information By EmployeeId (Portal JWT - Calling BPM)
+            </summary>
+            <param name="employeeId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetEmployeeeVacationInfo(System.String)">
+            <summary>
+            Get Employeee Vacation Information By Id (Portal JWT - Calling BPM)
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetSectionInfo(System.String)">
+            <summary>
+            Get Section Information By Id (Portal JWT - Calling BPM)
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetLocations">
+            <summary>
+            Get Locations (Portal JWT - Calling BPM)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetLegalEntities">
+            <summary>
+            Get Legal Entities (Portal JWT - Calling BPM)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetSectore(System.String)">
+            <summary>
+            Get Sectore By Legal Entity Id (Portal JWT - Calling BPM)
+            </summary>
+            <param name="legalEntityId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GeneralDepartmenet(System.String)">
+            <summary>
+            Get General Departmenet By Sector Id (Portal JWT - Calling BPM)
+            </summary>
+            <param name="sectorId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetDepartment(System.String)">
+            <summary>
+            Get Departmenet By General Departmenet Id (Portal JWT - Calling BPM)
+            </summary>
+            <param name="generalDepartmenetId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetDivision(System.String)">
+            <summary>
+            Get Departmenet By General Departmenet Id (Portal JWT - Calling BPM)
+            </summary>
+            <param name="departmentId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetSection(System.String)">
+            <summary>
+            Get Sections By Division Id (Portal JWT - Calling BPM)
+            </summary>
+            <param name="divisionId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetUnits(System.String)">
+            <summary>
+            Get Units By Section Id (Portal JWT - Calling BPM)
+            </summary>
+            <param name="sectionId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetRoleMembers(System.String)">
+            <summary>
+            Get Role Members By Role Name (Portal JWT - Calling BPM)
+            </summary>
+            <param name="roleName"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetUserRole">
+            <summary>
+            Get Login User Role  (Portal JWT - Calling BPM)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetUserRoleForSpecialCircumstancesRequest">
+            <summary>
+            Get Login User Role For Transfer Request for Special Circumstances Service  (Portal JWT - Calling BPM)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetGrades">
+            <summary>
+            Get Grades (Portal JWT - Calling BPM)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.AddEmployeeMovement(SelfService.Integration.Repositories.EMSRepository.Dtos.Body.AddEmployeeMovementDto)">
+            <summary>
+            Add Employee Movement When HRBusinessPartner Fill Data (Portal JWT - Calling BPM)
+            </summary>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.AddPosition(SelfService.Integration.Repositories.EMSRepository.Dtos.Body.AddPositionDto)">
+            <summary>
+            Add Position When HRBusinessPartner choose No Vacant in Fill Data (Portal JWT - Calling BPM)
+            </summary>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.UpdateCompensation(SelfService.Integration.Repositories.EMSRepository.Dtos.Body.UpdateCompensationDto)">
+            <summary>
+            Update Compensation When Future Manager Take Action OnSite (Portal JWT - Calling BPM)
+            </summary>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetEducationLevel">
+            <summary>
+            Get Grades (Portal JWT - Calling BPM)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.GeneralSettingsConfigController.#ctor(SelfService.Services.Services.GeneralSettingsConfigService.IGeneralSettingsConfigService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.InternalJobController.#ctor(SelfService.Services.Services.JobInternal.IInternalJobService,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.InternalJobController.GetAllJobVacancies(SelfService.Domain.DTO.JobInternal.JobVacencyFilterRequest)">
+            <summary>
+            Get Hirring Manger Job Vaccancies
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.InternalJobController.GetJobByCode(System.String)">
+            <summary>
+            Get Job Vaccancy By Code
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.InternalJobController.GetInterviewPanel(System.String)">
+            <summary>
+            Get Job Vacancy Interview Panel
+            Committee Usernames And HR Username In Set Interview PopUp
+            </summary>
+            <param name="requestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.InternalJobController.GetJobVacancyInterviewQuestions(System.String)">
+            <summary>
+            Get Job Vacancy Interview Questions For HR (non tec ques) and Committees (all ques)
+            </summary>
+            <param name="requestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.InternalJobController.GetJobVacancyDetails(System.String)">
+            <summary>
+            Get Job Vacancy Details By Request Order
+            </summary>
+            <param name="requestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.InterviewAssessmentWeightageConfigController.#ctor(SelfService.Services.Services.InterviewAssessmentWeightageConfigurationservice.IInterviewAssessmentWeightageConfigurationService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.InterviewEvaluationTemplateController.#ctor(SelfService.Services.Services.InterviewEvaluationTemplateService.IInterviewEvaluationTemplateService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="T:SelfService.Api.Controllers.JobApplicationController">
+            <summary>
+            Job Application Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.IsAvailableForApplyingToVacancy(System.Guid)">
+            <summary>
+            Validation for applying to job vacancy
+            </summary>
+            <param name="jobVacancyId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.UpdateJobApplicationScoringEngine(SelfService.Services.Services.JobApplication.Dto.UpdateScoringEngineDTO)">
+            <summary>
+            Used By BPM to Notify self-service backend to Update Scoring (Basic Authorization)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.GetJobVacancyApplicationsForRecruiterScreening(SelfService.Domain.DTO.JobApplication.JobVacancyApplicationsForRecruiterScreeningFilterDto)">
+            <summary>
+            Get Job Vacancy Applications For Recruiter Screening With BPM Tasks
+            </summary>
+            <param name="filter"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.GetLocationsByJobVacancy(System.String)">
+            <summary>
+            Get Locations By Job Vacancy
+            </summary>
+            <param name="jobVacancyRequestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.GetJobTitlesByJobVacancy(System.String)">
+            <summary>
+            Get Job Titles By Job Vacancy
+            </summary>
+            <param name="jobVacancyRequestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.GetUnselectedTheHighestScoreApplicationsFromRecruiter(SelfService.Services.Services.JobApplication.Dto.SelectedJobApplicationsFromRecruiterDto)">
+            <summary>
+            Get Unselected The Highest Score Applications From Recruiter 
+            To Enter The Reason For Not Choosing
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.GetJobApplication(System.Guid)">
+            <summary>
+            Get Application Details By Id
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.UpdateApplicationsAfterRecruiterScreening(SelfService.Domain.DTO.JobApplication.SelectedAndUnselectedJobApplicationsFromRecruiterDto)">
+            <summary>
+            Update Applications From Recruiter After Screening
+            Update Select And Unselect Application 
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.GetJobVacancyApplicationsForRecruiterSettingInterview(SelfService.Domain.DTO.JobApplication.JobVacancyApplicationsForRecruiterSettingInterviewFilterDto)">
+            <summary>
+            Get Job Vacancy Applications For Recruiter Setting Interview With BPM Tasks
+            </summary>
+            <param name="filter"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.AddJobApplicationInterview(SelfService.Services.Services.JobApplication.Dto.Interview.AddJobApplicationInterviewDto)">
+            <summary>
+            Add Job Application Interview
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.EditJobApplicationInterview(SelfService.Services.Services.JobApplication.Dto.Interview.EditJobApplicationInterviewDto)">
+            <summary>
+            Edit Job Application Interview
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.GetJobApplicationInterview(System.Guid)">
+            <summary>
+            Get Job Application Interview Details
+            </summary>
+            <param name="jobApplicationId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.AddInterviewQuestionsResult(SelfService.Services.Services.JobApplication.Dto.Interview.AddJobApplicationInterviewQuestionsResultDto)">
+            <summary>
+            Add Job Application Interview Questions Result
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.AddAssessmentResult(SelfService.Services.Services.JobApplication.Dto.AddAssessmentResultDto)">
+            <summary>
+            Add Job Application Assessment Result
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.GetInterviewAndAssessmentResults(System.Guid)">
+            <summary>
+            Get Job Application Interviews And Assessments Results
+            </summary>
+            <param name="jobApplicationId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.GetJobVacancyApplicationsForHiringManager(System.String)">
+            <summary>
+            Get Job Applications For Hiring Manager
+            </summary>
+            <param name="jobVacancyRequestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.UpdateJobApplicationRank(SelfService.Services.Services.JobApplication.Dto.UpdateJobApplicationRankDto)">
+            <summary>
+            Update Job Application Rank (From Hiring Manager)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.GetByRequestOrder(System.String)">
+            <summary>
+            Get Job Application By Request Order
+            </summary>
+            <param name="requestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.RejectJobApplication(SelfService.Services.Services.JobApplication.Dto.RejectJobApplicationDto)">
+            <summary>
+            Reject Job Application (From Hiring Manager) 
+            Call BPM
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.GetFirstApplication(System.String)">
+            <summary>
+            Get First Job Application By Job Vacancy Request Order
+            </summary>
+            <param name="jobVacancyRequestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.GetOtherApplications(System.String)">
+            <summary>
+            Get Other Job Applications By Job Vacancy Request Order (Without The First)
+            </summary>
+            <param name="jobVacancyRequestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.AddSecurityForm(SelfService.Services.Services.JobApplication.Dto.AddSecurityFormDto)">
+            <summary>
+            Employee Add Security Form
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.JobApplicationController.GetSecurityForm(System.String)">
+            <summary>
+            Get Security Form To Security Team
+            </summary>
+            <param name="jobVacancyRequestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.LeaveRequestController">
+            <summary>
+                Leave Request Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.LeaveRequestController.#ctor(Microsoft.Extensions.Configuration.IConfiguration,SelfService.Services.Services.LeaveRequestService.ILeaveRequestService)">
+            <summary>
+                Constructor
+            </summary>
+            <param name="configuration"></param>
+            <param name="leaveRequestService"></param>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:SelfService.Api.Controllers.LeaveRequestController.AddEmployeeLeaveAsync(SelfService.Domain.DTO.Leaves.EmployeeLeaveRequestDto)" -->
+        <!-- Badly formed XML comment ignored for member "M:SelfService.Api.Controllers.LeaveRequestController.EditLeaveRequestAsync(SelfService.Domain.DTO.Leaves.EmployeeLeaveRequestDto)" -->
+        <member name="M:SelfService.Api.Controllers.LeaveRequestController.CancelLeaveRequestAsync(SelfService.Domain.DTO.Leaves.EmployeeLeaveRequestDto)">
+            <summary>
+                Edit Employee Leave Request -call BPM  (Portal JWT)
+            </summary>
+            <param name="dto"></param>
+            <remarks>Diwan Portal</remarks>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.LookupsController">
+            <summary>
+            Cities Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.LookupsController.#ctor(SelfService.Services.Services.LookupService.ILookupService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.LookupsController.GetAllServicesAsync">
+            <summary>
+            Get All Services, portal
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.LookupsController.GetAllStatusesAsync">
+            <summary>
+            Get All Statuses
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.LookupsController.GetAllPendingOnsAsync">
+            <summary>
+            Get All Pending Ons
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.LookupsController.GetRelativeRelationship">
+            <summary>
+            Get Relatives Relationship
+            </summary>
+            <returns></returns>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:SelfService.Api.Controllers.LookupsController.GetAllActionsAsync" -->
+        <member name="M:SelfService.Api.Controllers.LookupsController.GetConsoleServices">
+            <summary>
+            Get Services For Console Screen (Operation Control)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.OnboardingChecklistConfigurationController.AddOnboardingChecklistConfigurationRequest(SelfService.Services.Services.OnboardingChecklistConfigurationService.Dto.AddOnboardingChecklistConfigurationDto)">
+            <summary>
+            add-spic-circle-trans-req
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.ParamAppliedDuringSmartMatchJobConfigController.#ctor(SelfService.Services.Services.ParamAppliedDuringSmartMatchJobConfigService.IParamAppliedDuringSmartMatchJobConfigService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.ReportController.GetAsync(System.String)">
+            <summary>
+            Get By ServiceName  (Admin JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.ReportController.GetTrainingBudgetsReport(SelfService.Domain.DTO.Report.TrainingBudgetRequestDto)">
+            <summary>
+            Get Training Budgets Report  (Admin JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.ReportController.ExportTrainingBudgetsReport(System.Object)">
+            <summary>
+            Export Training Budgets Report  (Admin JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.RequestCommentsController">
+            <summary>
+            Request Comments Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestCommentsController.#ctor(SelfService.Services.Services.RequestCommentsService.IRequestCommentService,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestCommentsController.GetAsync(System.Guid)">
+            <summary>
+            Get By Id (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestCommentsController.GetByRequestIdAsync(System.String)">
+            <summary>
+            Get By Request Id (ex: CER-1227)  (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestCommentsController.GetAllAsync">
+            <summary>
+            Get All Comments For All Users (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestCommentsController.AddAsync(SelfService.Services.Services.RequestCommentsService.Dto.AddRequestCommentDto)">
+            <summary>
+            Add Comment (Portal JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestCommentsController.AddBpmCommentAsync(SelfService.Services.Services.RequestCommentsService.Dto.AddBpmRequestCommentDto)">
+            <summary>
+            Update Request  (Basic Authentication - Used By BPM)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestCommentsController.UpdateAsync(SelfService.Services.Services.RequestCommentsService.Dto.AddRequestCommentDto)">
+            <summary>
+            Update  (Portal JWT)
+            </summary>
+            <param name="model">Object content</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestCommentsController.DeleteAsync(System.Guid)">
+            <summary>
+            Remove  by id  (Portal JWT)
+            </summary>
+            <param name="id">PK</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestCommentsController.DeleteSoftAsync(System.Guid)">
+            <summary>
+            Soft Remove by id (Portal JWT)
+            </summary>
+            <param name="id">PK</param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.RequestController">
+            <summary>
+            Request Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.#ctor(SelfService.Services.Services.RequestServices.IRequestService,Microsoft.Extensions.Logging.ILogger{SelfService.Api.Controllers.RequestController},Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="requestService"></param>
+            <param name="configuration"></param>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.GetAsync(System.String)">
+            <summary>
+            Get Request Details By Id ( Request Order)   (Portal JWT)
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.Get(System.String)">
+            <summary>
+            Get Request By Id (Request Order)  (Portal JWT)
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.GetRequestDetailsAsync(System.String)">
+            <summary>
+            GET Request Details without Forms(Using in Custom report - Basic Authorization)
+            </summary>
+            <param name="requestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.GetAllRequestDetailsAsync(System.String)">
+            <summary>
+            GET Request Details additional forms(BPM- Basic Authorization)
+            </summary>
+            <param name="requestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.RequestDetailsForTemplate(System.Guid)">
+            <summary>
+            Get Request Details By id (GUID) for non requester request detail (Portal JWT)
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.GetRequestForTemplate(System.String)">
+            <summary>
+            Get Request Details For Template (Basic Authentication) 
+            </summary>
+            <param name="requestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.GetAllPagedAsync(Youxel.BaseServices.Models.BaseParam{SelfService.Services.Services.RequestServices.Dto.RequestFilter})">
+            <summary>
+            Get My Requests With Paging Options And Sort (Portal JWT)
+            </summary>
+            <param name="model"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.DelegationRequestsNo(System.String)">
+            <summary>
+            Get Delegation Requests Numbers Used in Cancel Delegation Service Dropdown List (Basic Authentication) (Used In Form builder).
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.ChangeHRPolicyRequestsList(System.String,System.Int32,System.Int32)">
+            <summary>
+             GET Change HR Policy Requests List (Portal JWT)
+            </summary>
+            <param name="keyWord"></param>
+            <param name="pageNumber"></param>
+            <param name="pageSize"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.ChangeHRPolicyRequestsDetailsAsync(System.String)">
+            <summary>
+             GET Change HR Policy Requests Details (Portal JWT)
+            </summary>
+            <param name="key"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.GetAllApprovalHistoryPagedAsync(Youxel.BaseServices.Models.BaseParam{SelfService.Services.Services.RequestServices.Dto.RequestFilter})">
+            <summary>
+            Get My Requests Approval History With Paging Options And Sort (Portal JWT)
+            </summary>
+            <param name="model"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.InitiateRequest(System.Guid,SelfService.Domain.DTO.InitiateRequestDtoRoot)">
+            <summary>
+            Initiate Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.InitiateRequestFromBPM(System.Guid,SelfService.Domain.DTO.InitiateRequestDtoRoot,System.String)">
+            <summary>
+            Initiate Request From BPM (BPM Basic Authentication)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.AddRequest(System.Guid,SelfService.Domain.DTO.InitiateRequestDtoRoot)">
+            <summary>
+            Initiate Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.AddJobVacancyRequest(System.Guid,SelfService.Domain.DTO.InitiateJobVacencyDto)">
+            <summary>
+            Initiate Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.InitiateJobApplicationRequest(System.Guid,SelfService.Domain.DTO.InitiateJobApplicationRequestDtoRoot)">
+            <summary>
+            InitiateJob Application Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.UpdateRequest(SelfService.Services.Services.RequestServices.Dto.Bpm.BpmUpdateRequestDto)">
+            <summary>
+            Update Request (BPM Basic Authentication)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.UpdateRequestStatus(SelfService.Services.Services.RequestServices.Dto.Bpm.BpmUpdateRequestStatusDto)">
+            <summary>
+            Update Request Status (BPM Basic Authentication)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.UpdateRequestItAsync(SelfService.Services.Services.RequestServices.Dto.Bpm.BpmUpdateRequestDto)">
+            <summary>
+            Update It Request (BPM Basic Authentication)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.ResubmitRequestAsync(SelfService.Domain.DTO.InitiateRequestDtoRoot)">
+            <summary>
+            Resubmit Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.ResubmitRequestAsync(System.String)">
+            <summary>
+            Resubmit Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="requestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.ResendRequestAsync(SelfService.Services.Services.TasksService.Dto.ResendRequestDto)">
+            <summary>
+            Resend Request (Portal JWT) 
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.ReopenRequestAsync(SelfService.Services.Services.RequestServices.Dto.ReopenRequestDto)">
+            <summary>
+            Reopen Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.WithdrawRequestAsync(SelfService.Services.Services.RequestServices.Dto.WithdrawRequestDto)">
+            <summary>
+            Withdraw Request (Portal JWT)  (Calling BPM)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.WithdrawJobApplicationRequestAsync(SelfService.Services.Services.RequestServices.Dto.WithdrawRequestDto)">
+            <summary>
+            Withdraw Job Application Request (Portal JWT)  (Calling BPM) (EMS)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.SubmitRequestAdditionalForm(SelfService.Domain.DTO.InitiateRequestDtoRoot)">
+            <summary>
+            Submit Request Additional Form (Portal JWT)
+            </summary>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.AddPreviousAction(SelfService.Services.Services.RequestServices.Dto.Bpm.AddPreviousActionDto)">
+            <summary>
+            Add {Previous Action} (BPM Basic Authentication)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.UpdateRequestImportance(SelfService.Services.Services.RequestServices.Dto.Bpm.UpdateRequestImportanceDto)">
+            <summary>
+            Mark Request Important Or Not
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.ResubmitTransferSpecialCircumstancesRequest(SelfService.Domain.DTO.InitiateRequestDtoRoot)">
+            <summary>
+            Resubmit Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.ScoringEngineConfigController.#ctor(SelfService.Services.Services.ScoringEngineConfig.IScoringEngineConfigService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="T:SelfService.Api.Controllers.SelfServicesController">
+            <summary>
+            Self Service Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.#ctor(SelfService.Services.Services.SelfServicesService.ISelfServicesService,SelfService.Services.Services.PrintServicesService.ServiceFactory.IServiceFactory,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="selfServices"></param>
+            <param name="printServicesService"></param>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetAsync(System.Guid)">
+            <summary>
+            Get By Id  (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.RequestService(System.Guid,System.Boolean)">
+            <summary>
+            Request Service Form (Calling Form builder) (Portal JWT)
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.RequestServiceAdditionalForm(System.Guid)">
+            <summary>
+            Request Service Additional Form (Calling Form builder) (Portal JWT) 
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetAllByCategoryIdAsync(System.Guid)">
+            <summary>
+            Get All Services By Category Id (Portal JWT)
+            </summary>
+            <param name="categoryId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetVisibleServicesAsync">
+            <summary>
+            Get Visible Service (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.IsServiceVisibleAsync(System.Guid)">
+            <summary>
+            Get Visible Service (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetAllByCategoryIdInAdminAsync(System.Guid)">
+            <summary>
+            Get All Services By Category Id in Admin (Admin JWT)
+            </summary>
+            <param name="categoryId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetUserFavoriteServicesAsync">
+            <summary>
+            Get User Favorite Services (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetCommonServicesAsync">
+            <summary>
+            Get User Common Services (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetAllAsync">
+            <summary>
+            Get All Services (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetParentServicesForAdmin">
+            <summary>
+            Get All Parent Services For Admin (Admin JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetSubServicesByServiceIdAsync(System.Guid)">
+            <summary>
+            Get Sub Services By Parent Service Id (Portal JWT)
+            </summary>
+            <param name="parentServiceId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetAllSubServicesByServiceIdAsync(System.Guid)">
+            <summary>
+            Get All Sub Services (Active / InActive) By Parent Service Id For Admin  (Admin JWT)
+            </summary>
+            <param name="parentServiceId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetAllPagedAsync(Youxel.BaseServices.Models.BaseParam{SelfService.Services.Services.SelfServicesService.Dto.ServiceFilter})">
+            <summary>
+            GetAll Data paged (Admin JWT)
+            </summary>
+            <param name="filter">Filter responsible for search and sort "Admin", when sort by parent use "ParentService.NameEn" or "ParentService.NameAr"</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetServiceStatisticsAsync(SelfService.Services.Services.SelfServicesService.Dto.ServiceStatisticsDto)">
+            <summary>
+            Get Service Statistics (Admin JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.ValidateService(System.Guid)">
+            <summary>
+            Validate Service (Check if Service Contains requests not completed) (Portal JWT)
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.Search(System.String,Youxel.Pagination.PaginationObject)">
+            <summary>
+            Search by a keyword (optional) (Portal JWT)
+            </summary>
+            <param name="keyword">if null will return all</param>
+            <param name="paginationObject"></param>
+            <returns>list of services</returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.UpdateAsync(SelfService.Services.Services.SelfServicesService.Dto.AddServiceDto)">
+            <summary>
+            Update  (Admin JWT)
+            </summary>
+            <param name="model">Object content</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.ChangeServiceStatusAsync(SelfService.Services.Services.SelfServicesService.Dto.ChangeStatusDto)">
+            <summary>
+            UpdateStatus (Admin JWT)
+            </summary>
+            <param name="model"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.ExportServiceRequestDetailsAsPdf(System.Object,System.String)">
+            <summary>
+             Get Service Request Details As Pdf (portal JWT)
+            </summary>
+            <param name="serviceRequestPayload"></param>
+            <param name="serviceName"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetServiceWithRequestsCountAsync(SelfService.Services.Services.SelfServicesService.Dto.ServicesWithRequestCountFilterDto,System.String)">
+            <summary>
+            Get Services With Requests Count Statics Reports , return Excel base64 in Admin (Admin JWT)
+            </summary>
+            <param name="filter"></param>
+            <param name="sortOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetServiceWithRequestsCountPagedAsync(SelfService.Services.Services.SelfServicesService.Dto.ServicesWithRequestCountFilterDto,System.String,System.Int32,System.Int32)">
+            <summary>
+            Get Services With Requests Count Paged List ,Statics Reports in Admin (Admin JWT)
+            </summary>
+            <param name="filter"></param>IsServiceVisible
+            <param name="pageSize"></param>
+            <param name="pageNum"></param>
+            <param name="sortOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetRoleMembers(System.String)">
+            <summary>
+            Get Role Members From BPM
+            </summary>
+            <param name="roleName"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SLARequirementsConfigController.#ctor(SelfService.Services.Services.SLARequirementsConfigService.ISLARequirementsConfigService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SmartJobMatchNotificationsConfigController.#ctor(SelfService.Services.Services.SmartJobMatchNotificationsConfigService.ISmartJobMatchNotificationsConfigService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SpecialCaseScoringConfigurationController.#ctor(SelfService.Services.Services.SpecialCaseScoringConfigurationService.ISpecialCaseScoringConfigurationService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SpecialCaseScoringConfigurationController.AddspecialCaseScoringConfigurationRequest(SelfService.Services.Services.SpecialCaseScoringConfigurationService.Dto.AddSpecialCaseScoringConfigurationDto)">
+            <summary>
+            add-spic-circle-trans-req
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SpecialCircuTransferRequestController.#ctor(SelfService.Services.Services.SpecialCircuTransferRequestService.ISpecialCircuTransferRequestService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SpecialCircuTransferRequestController.AddSpecialCircuTransferRequest(SelfService.Services.Services.SpecialCircuTransferRequestService.Dto.AddSpecialCircuTransferRequestDto)">
+            <summary>
+            add-spic-circle-trans-req
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.SurveysController">
+            <summary>
+            Survey Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SurveysController.#ctor(SelfService.Services.Services.SurveysService.ISurveysService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="surveysService"></param>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SurveysController.CreateSurvey(System.String)">
+            <summary>
+            Create Survey by Request Id (Basic Authorization - Used By BPM)
+            </summary>
+            <param name="requestId"></param> 
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SurveysController.GetByIdAsync(System.Guid)">
+            <summary>
+            Get Survey By Id (No Authorization needed - Called By Angular to Check the Survey Status )
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SurveysController.SubmitFormAsync(SelfService.Domain.DTO.Surveys.SubmitDto)">
+            <summary>
+            Submit Survey (No Authorization needed - Used To Submit Survey, and Submit the Survey Result to Remedy)
+            </summary>
+            <param name="surveyDto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SurveysController.GetSurveyDetailsByIdAsync(System.Guid)">
+            <summary>
+            View the Filled Survey in satisfaction-survey  in action dropdown (Admin JWT)
+            </summary>
+            <param name="surveyId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SurveysController.GetAllPagedAsync(Youxel.BaseServices.Models.BaseParam{SelfService.Services.Services.SurveysService.Dto.SurveyFilter})">
+            <summary>
+            Get Admin surveys list (Admin JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SurveysController.GetSurveySatisfactionStatisticsAsync(SelfService.Services.Services.SurveysService.Dto.SurveyFilter)">
+            <summary>
+            Get Survey Satisfaction Statistics in request-report page(Admin JWT)  
+            </summary>
+            <param name="filter"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.SystemConfigurationsController">
+            <summary>
+            System Configurations Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SystemConfigurationsController.#ctor(SelfService.Services.Services.SystemConfigurationsService.ISystemConfigurationsService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="systemConfigurations"></param>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SystemConfigurationsController.GetSystemConfigurationByKeyAsync(SelfService.Services.Services.SystemConfigurationsService.Dto.SystemConfigurationKey)">
+            <summary>
+            Get System Configurations (Portal JWT)
+            </summary>
+            <param name="configurationKey"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.TasksController">
+            <summary>
+            Task Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.#ctor(SelfService.Services.Services.TasksService.ITasksService,Microsoft.Extensions.Configuration.IConfiguration)">
+            <inheritdoc />
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetAsync(System.String)">
+             <summary>
+            Get Request Details for Specific Request in User Inbox (Portal JWT - Calling BPM to Check if the User Authorized)
+             </summary>
+             <param name="bpmTaskId"></param>
+             <returns></returns>
+             [Authorize(Policy = "HasTask")]
+            Comment (Policy = "HasTask")  as discussed with BPM Team to allow task owner and delegation to see task "will apply check is this user delegated or not" 
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetTaskAssigneeAsync(System.String)">
+            <summary>
+            Calling BPM to get the Task Assignee By activeBpmTaskId (Admin JWT)
+            </summary>
+            <param name="bpmTaskId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetTaskAssigneePortalAsync(System.String,System.Boolean)">
+            <summary>
+            Calling BPM to get the Task Assignee By activeBpmTaskId (Portal JWT)
+            </summary>
+            <param name="bpmTaskId"></param>
+            <param name="isAssignUser"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetAllPaged(Youxel.BaseServices.Models.BaseParam{SelfService.Services.Services.TasksService.Dto.TaskFilter})">
+            <summary>
+            Calling BPM to Get User Inbox (Portal JWT)
+            </summary>
+            <param name="model"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetAllTasksPaged(Youxel.BaseServices.Models.BaseParam{SelfService.Services.Services.TasksService.Dto.EmployeeTasksFilter})">
+            <summary>
+            Calling BPM to Get Users Tasks (Portal JWT)
+            </summary>
+            <param name="model"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetUserTasksAsync">
+            <summary>
+            Used in Dashboard to get Requests that Waiting Approval to Draw the Chart (Portal JWT - Calling BPM)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.AddTask(SelfService.Services.Services.TasksService.Dto.Bpm.BpmAddTaskDto)">
+            <summary>
+            Used By BPM to Notify self-service backend that a human task is Queued (Basic Authorization)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetPreviousActions(System.String)">
+            <summary>
+            Used By BPM to Notify self-service backend that a human task is Queued (Basic Authorization)
+            </summary>
+            <param name="RequestId"></param>
+            <returns></returns> 
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetPreviousActionsForDeviceRequest(System.String,System.String,System.String)">
+            <summary>
+            Used By BPM to Notify self-service backend that a human task is Queued (Basic Authorization)
+            </summary>
+            <param name="RequestId"></param>
+            <returns></returns> 
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetLastAction(System.String)">
+            <summary>
+            Used By BPM to Notify self-service backend that a human task is Queued (Basic Authorization)
+            </summary>
+            <param name="RequestId"></param>
+            <returns></returns> 
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.AddSystemTask(SelfService.Services.Services.TasksService.Dto.Bpm.BpmAddSystemTaskDto)">
+            <summary>
+            Used By BPM to Notify self-service backend that the request is updated due to BPM System Task (Basic Authorization)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+            
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.ExecuteAction(SelfService.Services.Services.TasksService.Dto.ExecuteActionDto)">
+            <summary>
+            Execute Action on Opened Task like (Approve , Reject ,,etc)  (Portal JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.ExecuteActionOnSpecialCircumstancesTransferRequest(SelfService.Services.Services.TasksService.Dto.ExecuteActionDto)">
+            <summary>
+            Execute Action On Task For Special Circumstances Transfer Request
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.ExecuteMultipleAction(SelfService.Services.Services.TasksService.Dto.ExecuteMultipleActionDto)">
+            <summary>
+            Execute Multiple Action on Opened Task like (Approve , Reject ,,etc)  (Portal JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.ExecuteMultipleTasks(SelfService.Services.Services.TasksService.Dto.ExecuteMultipleTasksDto)">
+            <summary>
+            Execute Multiple Action on Opened Task like (Approve , Reject ,,etc)  (Basic Auth)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.ExecuteActionJobInternal(SelfService.Services.Services.TasksService.Dto.ExecuteActionDto)">
+            <summary>
+            Execute Action on Opened Task like (Approve , Reject ,,etc)  (Portal JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.ExecuteAction(SelfService.Services.Services.TasksService.Dto.ExecuteActionOnTasksDto)">
+            <summary>
+            Execute Action on Opened Tasks like (Approve , Reject ,,etc)  (Portal JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.ExecuteActionOnJobApplicationRequest(SelfService.Services.Services.TasksService.Dto.ExecuteActionDto)">
+            <summary>
+            Execute Action on Opened Task for job vacancy application request like (Approve , Reject ,,etc)  (Portal JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.UpdateTaskImportance(SelfService.Services.Services.TasksService.Dto.UpdateTaskImportanceDto)">
+            <summary>
+            Mark Task Important Or Not
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.UpdateTaskActions(SelfService.Services.Services.TasksService.Dto.Bpm.TaskActionsUpdate)">
+            <summary>
+            Used By BPM to Update Task Actions (Basic Authorization)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.ExecuteActionForRequests(SelfService.Services.Services.TasksService.Dto.ExecuteActionForRequestsDto)">
+            <summary>
+            Execute Action For Requests For Governor Dashboard (Approve , Reject ,,etc)  (Portal JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TieBreakCriteriaConfigController.#ctor(SelfService.Services.Services.TieBreakCriteriaConfig.ITieBreakCriteriaConfigService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="T:SelfService.Api.Controllers.TrainingBudgetController">
+            <summary>
+            Training Budget Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TrainingBudgetController.#ctor(SelfService.Services.Services.TrainingBudgetService.ITrainingBudgetService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="trainingBudget"></param>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TrainingBudgetController.GetEmployeeTrainingBudget(System.String)">
+            <summary>
+            Get Employee Training Budget (Portal JWT)
+            </summary>
+            <param name="userId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TrainingBudgetController.ValidateSubmitOfTrainingBudgetRequest(SelfService.Services.Services.TrainingBudgetService.Dto.ValidateSubmitOfTrainingBudgetRequest)">
+            <summary>
+            Validate Submit Of Training Budget Request (Portal JWT)
+            </summary>
+            <param name="validateSubmitOfTrainingBudgetRequest"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TrainingBudgetController.GetCourseList">
+            <summary>
+            Get Course List (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TrainingBudgetController.GetApprovedRequests(System.String)">
+            <summary>
+            Get Course List (Portal JWT)
+            </summary>
+            <param name="userId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TrainingBudgetController.UpdateEmployeeRequestAndBudget(SelfService.Services.Services.TrainingBudgetService.Dto.UpdateEmployeeRequestBudget)">
+            <summary>
+            Used By BPM to Update Employee Request And Budget (Basic Authorization)
+            </summary>
+            <param name="updateEmployeeRequestBudget"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.UserServicesController">
+            <summary>
+            User Services Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.UserServicesController.#ctor(SelfService.Services.Services.UserFavoriteService.IUserFavoriteService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.UserServicesController.GetAsync(System.Guid)">
+            <summary>
+            Get User Favorite Service Details (Portal JWT - Not Used)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.UserServicesController.GetAllAsync">
+            <summary>
+            Get User Favorite Services (Portal JWT  - Not Used)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.UserServicesController.AddAsync(SelfService.Services.Services.UserFavoriteService.Dto.AddUserFavoriteServiceDto)">
+            <summary>
+            Mark the Service as Favorite or UnFavorite (Portal JWT)  
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.UserServicesController.UpdateAsync(SelfService.Services.Services.UserFavoriteService.Dto.AddUserFavoriteServiceDto)">
+            <summary>
+            Mark the Service as UnFavorite- used in Favorite Section (Portal JWT - Not Used)
+            </summary>
+            <param name="model">Object content</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.UserServicesController.DeleteAsync(System.Guid)">
+            <summary>
+            Delete User Favorite Service By service ID (Portal JWT - Not Used)  
+            </summary>
+            <param name="id">PK</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.UserServicesController.DeleteSoftAsync(System.Guid)">
+            <summary>
+            Soft Delete User Favorite Service By service ID (Portal JWT) Soft Remove by id - Not Used)  
+            Soft Remove  by id
+            </summary>
+            <param name="id">PK</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.UserServicesController.AddService(SelfService.Services.Services.UserFavoriteService.Dto.AddUserFavoriteServiceDto)">
+            <summary>
+            Mark the Service as Favorite or UnFavorite and Favorite Services Count Is Limited (Portal JWT)  
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Controllers.V2.VisibilityManagementController">
+            <summary>
+                Visibility Management Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.V2.VisibilityManagementController.#ctor(SelfService.Services.Services.VisibilityManagement.IVisibilityManagementService)">
+            <summary>
+                Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.V2.VisibilityManagementController.GetByServiceId(System.Guid)">
+            <summary>
+                Get By Service Id (admin jwt)
+            </summary>
+            <param name="serviceId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.V2.VisibilityManagementController.AddCategories(System.Guid,SelfService.Domain.DTOS.VisibilityManagement.VisibilityValueDto[])">
+            <summary>
+                Add visibility By Categories (expect "Employee") (admin jwt)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="categories">
+            valid Values of gender "all", "male" or "female".
+            valid Values of erp "all", "yes" or "no".
+            valid Values of Grade "all"or "1" to "16".
+            valid Values of Nationality "all", "saudi", "nonsaudi".
+            valid Values of Domain "all", "Gazt", "Dazit", "GA".
+            </param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.V2.VisibilityManagementController.AddEmployees(System.Guid,System.String)">
+            <summary>
+                Add visibility to Employees (All "all" or special Employees) (admin jwt)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="values">"all" or Ids of users separated by ',' char</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.V2.VisibilityManagementController.AddBlackListEmployees(System.Guid,System.String)">
+            <summary>
+                Add visibility BlackList to Employees (None "none" or special Employees) (admin jwt)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="values">"all" or Ids of users separated by ',' char</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.V2.VisibilityManagementController.AddWhiteListEmployees(System.Guid,System.String)">
+            <summary>
+                Add visibility WhiteList to Employees (None "none" or special Employees) (admin jwt)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="values">"all" or Ids of users separated by ',' char</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.V2.VisibilityManagementController.AddEmployeesWithVisibilityCode(System.String,SelfService.Domain.DTOS.VisibilityManagement.VisibilityEmployeesListDto)">
+            <summary>
+                Add visibility to Employees  (BasicAuthentication)
+            </summary>
+            <param name="visibilityCode"></param>
+            <param name="users">List of users Ids</param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.V2.VisibilityManagementController.AddEmployeesById(System.Guid,System.Collections.Generic.List{System.String})">
+            <summary>
+                Add visibility to Employees  (admin jwt)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="userIds">List of users Ids</param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Extensions.AppConfigureExtension">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Extensions.AppConfigureExtension.Configure(Microsoft.AspNetCore.Builder.IApplicationBuilder,Microsoft.AspNetCore.Hosting.IWebHostEnvironment,Microsoft.Extensions.Configuration.IConfiguration,SelfService.Integration.Repositories.FileRepository.IFileRepository,SelfService.Integration.Repositories.BpmRepository.IBpmRepository,Microsoft.Extensions.Logging.ILogger{SelfService.Services.Helpers.Mq.Subscribers.RequestCommentSubscriber},Microsoft.AspNetCore.Mvc.ApiExplorer.IApiVersionDescriptionProvider)">
+            <summary>
+            General Configuration Method
+            </summary>
+            <param name="app"></param>
+            <param name="env"></param>
+            <param name="configuration"></param>
+            <param name="fileRepository"></param>
+            <param name="bpmRepository"></param>
+            <param name="logger"></param>
+            <param name="provider"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Extensions.AppConfigureExtension.ConfigureCors(Microsoft.AspNetCore.Builder.IApplicationBuilder)">
+            <summary>
+            Configure Cors
+            </summary>
+            <param name="app"></param>
+        </member>
+        <member name="M:SelfService.Api.Extensions.AppConfigureExtension.CreateDatabase(Microsoft.AspNetCore.Builder.IApplicationBuilder)">
+            <summary>
+            Create Database From Migration
+            </summary>
+            <param name="app"></param>
+        </member>
+        <member name="M:SelfService.Api.Extensions.AppConfigureExtension.UseCurrentCulture(Microsoft.AspNetCore.Builder.IApplicationBuilder)">
+            <summary>
+            
+            </summary>
+            <param name="app"></param>
+        </member>
+        <member name="M:SelfService.Api.Extensions.AppConfigureExtension.SwaggerConfig(Microsoft.AspNetCore.Builder.IApplicationBuilder,Microsoft.Extensions.Configuration.IConfiguration,Microsoft.AspNetCore.Mvc.ApiExplorer.IApiVersionDescriptionProvider)">
+            <summary>
+            User Swagger
+            </summary>
+            <param name="app"></param>
+            <param name="configuration"></param>
+            <param name="provider"></param>
+        </member>
+        <member name="M:SelfService.Api.Extensions.AppConfigureExtension.UseSwaggerAuthorized(Microsoft.AspNetCore.Builder.IApplicationBuilder)">
+            <summary>
+            Swagger Locker Middleware
+            </summary>
+            <param name="builder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Extensions.AppConfigureExtension.StartRequestCommentConsumer(Microsoft.Extensions.Configuration.IConfiguration,SelfService.Integration.Repositories.FileRepository.IFileRepository,SelfService.Integration.Repositories.BpmRepository.IBpmRepository,Microsoft.Extensions.Logging.ILogger{SelfService.Services.Helpers.Mq.Subscribers.RequestCommentSubscriber})">
+            <summary>
+            Run Request Comment Consumer
+            </summary>
+        </member>
+        <member name="T:SelfService.Api.Extensions.ConfigureServicesExtension">
+            <summary>
+            Static Class To Register Dependencies
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Extensions.ConfigureServicesExtension.RegisterServices(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Register All Methods
+            </summary>
+            <param name="services"></param>
+            <param name="configuration"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Extensions.ConfigureServicesExtension.DatabaseConfig(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Add Database Configuration
+            </summary>
+            <param name="services"></param>
+            <param name="configuration"></param>
+        </member>
+        <member name="M:SelfService.Api.Extensions.ConfigureServicesExtension.AddAuthenticationConfig(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Add Authentication Configuration0
+            </summary>
+            <param name="services"></param>
+            <param name="configuration"></param>
+        </member>
+        <member name="M:SelfService.Api.Extensions.ConfigureServicesExtension.AddHttpClientHelpers(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Add Http Client Helpers
+            </summary>
+            <param name="services"></param>
+        </member>
+        <member name="M:SelfService.Api.Extensions.ConfigureServicesExtension.RegisterRepositories(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Register Repositories
+            </summary>
+            <param name="services"></param>
+        </member>
+        <member name="M:SelfService.Api.Extensions.ConfigureServicesExtension.RegisterIntegrationRepositories(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Register Integration Layer Repositories
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Extensions.ConfigureServicesExtension.RegisterValidators(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Register Business Validators
+            </summary>
+            <param name="services"></param>
+        </member>
+        <member name="M:SelfService.Api.Extensions.ConfigureServicesExtension.RegisterServices(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Register Services
+            </summary>
+            <param name="services"></param>
+        </member>
+        <member name="M:SelfService.Api.Extensions.ConfigureServicesExtension.RegisterInternalServices(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Register Internal Services
+            </summary>
+            <param name="internalServices"></param>
+        </member>
+        <member name="M:SelfService.Api.Extensions.ConfigureServicesExtension.RegisterCommonServices(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Register Main Core Service
+            </summary>
+            <param name="services"></param>
+        </member>
+        <member name="T:SelfService.Api.Extensions.SwaggerRequiredHeaderParameter">
+            <summary>
+            Swagger Header Parameters
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Extensions.SwaggerRequiredHeaderParameter.Apply(Microsoft.OpenApi.Models.OpenApiOperation,Swashbuckle.AspNetCore.SwaggerGen.OperationFilterContext)">
+            <summary>
+            Apply Swagger Header Parameters
+            </summary>
+            <param name="operation"></param>
+            <param name="context"></param>
+        </member>
+        <member name="T:SelfService.Api.Helpers.BasicAuthenticationHandler">
+            <summary>
+            Authentication Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Helpers.BasicAuthenticationHandler.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions},Microsoft.Extensions.Logging.ILoggerFactory,System.Text.Encodings.Web.UrlEncoder,Microsoft.AspNetCore.Authentication.ISystemClock)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="options"></param>
+            <param name="logger"></param>
+            <param name="encoder"></param>
+            <param name="clock"></param>
+        </member>
+        <member name="M:SelfService.Api.Helpers.BasicAuthenticationHandler.HandleAuthenticateAsync">
+            <summary>
+            
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Helpers.ConfigureSwaggerOptions.#ctor(Microsoft.AspNetCore.Mvc.ApiExplorer.IApiVersionDescriptionProvider,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SelfService.Api.Helpers.ConfigureSwaggerOptions"/> class.
+            </summary>
+            <param name="provider">The <see cref="T:Microsoft.AspNetCore.Mvc.ApiExplorer.IApiVersionDescriptionProvider">provider</see> used to generate Swagger documents.</param>
+            <param name="configuration"></param>
+        </member>
+        <member name="M:SelfService.Api.Helpers.ConfigureSwaggerOptions.Configure(Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenOptions)">
+            <inheritdoc />
+        </member>
+        <member name="T:SelfService.Api.Helpers.FeatureFlags">
+            <summary>
+            Feature Flags
+            </summary>
+        </member>
+        <member name="F:SelfService.Api.Helpers.FeatureFlags.VisibilityFlag">
+            <summary>
+            Visibility Flag
+            </summary>
+        </member>
+        <member name="T:SelfService.Api.Helpers.LoggerConfigurations">
+            <summary>
+            Logger Configuration
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Helpers.LoggerConfigurations.ConfigureLoggerForApplicationInsights(Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            
+            </summary>
+            <param name="configuration"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Helpers.RequestBodyInitializer">
+            <summary>
+            Telemetry Initializer to read request body
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Helpers.RequestBodyInitializer.#ctor(Microsoft.AspNetCore.Http.IHttpContextAccessor)">
+            <inheritdoc />
+        </member>
+        <member name="M:SelfService.Api.Helpers.RequestBodyInitializer.Initialize(Microsoft.ApplicationInsights.Channel.ITelemetry)">
+            <inheritdoc />
+        </member>
+        <member name="T:SelfService.Api.Helpers.RequestBodyReader">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Helpers.RequestBodyReader.GetRawBodyString(Microsoft.AspNetCore.Http.HttpContext,System.Text.Encoding)">
+            <summary>
+            
+            </summary>
+            <param name="httpContext"></param>
+            <param name="encoding"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Helpers.SwaggerBasicAuthMiddleware">
+            <summary>
+            Swagger Middleware
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Helpers.SwaggerBasicAuthMiddleware.#ctor(Microsoft.AspNetCore.Http.RequestDelegate,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="next"></param>
+            <param name="configuration"></param>
+        </member>
+        <member name="M:SelfService.Api.Helpers.SwaggerBasicAuthMiddleware.IsAuthorized(System.String,System.String)">
+            <summary>
+            
+            </summary>
+            <param name="username"></param>
+            <param name="password"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Helpers.SwaggerBasicAuthMiddleware.IsLocalRequest(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>
+            
+            </summary>
+            <param name="context"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.MiddleWare.Proxy.ReverseProxyMiddleware">
+            <summary>
+            Reverse Proxy Middleware
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.MiddleWare.Proxy.ReverseProxyMiddleware.#ctor(Microsoft.AspNetCore.Http.RequestDelegate)">
+            <inheritdoc />
+        </member>
+        <member name="M:SelfService.Api.MiddleWare.Proxy.ReverseProxyMiddleware.Invoke(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>
+            Invoke Method
+            </summary>
+            <param name="context"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Program">
+            <summary>
+            Kick Off
+            </summary>
+        </member>
+        <member name="P:SelfService.Api.Program.Configuration">
+            <summary>
+            Configuration Properties
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Program.Main(System.String[])">
+            <summary>
+            Main
+            </summary>
+            <param name="args"></param>
+        </member>
+        <member name="M:SelfService.Api.Program.CreateWebHostBuilder(System.String[])">
+            <summary>
+            Create Web Host
+            </summary>
+            <param name="args"></param>
+            <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.ConvertLogEventsToCustomTraceTelemetry">
+            <summary>
+            Telemetry Converter
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.ConvertLogEventsToCustomTraceTelemetry.Convert(Serilog.Events.LogEvent,System.IFormatProvider)">
+             <summary>
+            
+             </summary>
+             <param name="logEvent"></param>
+             <param name="formatProvider"></param>
+             <returns></returns>
+        </member>
+        <member name="T:SelfService.Api.Startup">
+            <summary>
+            StartUp Class
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Startup.#ctor(Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="configuration"></param>
+        </member>
+        <member name="P:SelfService.Api.Startup.Configuration">
+            <summary>
+            Property
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Startup.ConfigureServices(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Dependencies Container
+            </summary>
+            <param name="services"></param>
+        </member>
+        <member name="M:SelfService.Api.Startup.Configure(Microsoft.AspNetCore.Builder.IApplicationBuilder,Microsoft.AspNetCore.Hosting.IWebHostEnvironment,SelfService.Integration.Repositories.FileRepository.IFileRepository,SelfService.Integration.Repositories.BpmRepository.IBpmRepository,Microsoft.Extensions.Logging.ILogger{SelfService.Services.Helpers.Mq.Subscribers.RequestCommentSubscriber},Microsoft.AspNetCore.Mvc.ApiExplorer.IApiVersionDescriptionProvider)">
+            <summary>
+            Configure Http Pipeline
+            </summary>
+            <param name="app"></param>
+            <param name="env"></param>
+            <param name="fileRepository"></param>
+            <param name="bpmRepository"></param>
+            <param name="logger"></param>
+            <param name="provider"></param>
+        </member>
+    </members>
+</doc>

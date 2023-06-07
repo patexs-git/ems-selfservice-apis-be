@@ -1,0 +1,72 @@
+﻿using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace SelfService.Services.Services.InternalJobOverviewDashboardService.TotalNumberOfAppPerFutureLocationService.Dto
+{
+    public class GetFilterNumOfAppPerFutureLocationResponse
+    {
+        [JsonProperty("id")]
+        public Guid id { get; set; }
+
+        [JsonProperty("codVac")]
+        public string Code { get; set; }
+
+        [JsonProperty("posAr")]
+        public string JobTitleAR { get; set; }
+
+        [JsonProperty("posEn")]
+        public string JobTitleEN { get; set; }
+
+        [JsonProperty("jobVacSectorAr")]
+        public string SectorAR { get; set; }
+
+        [JsonProperty("jobVacSectorEn")]
+        public string SectorEN { get; set; }
+
+
+        [JsonProperty("jobVacLocAr")]
+        public string LocationAR { get; set; }
+
+
+        [JsonProperty("jobVacLocEn")]
+        public string LocationEN { get; set; }
+
+
+
+        [JsonProperty("empCode")]
+        public string EmployeeCode { get; set; }
+
+        [JsonProperty("empNameAr")]
+        public string EmployeeNameAr { get; set; }
+        [JsonProperty("empNameEn")]
+        public string EmployeeNameEn { get; set; }
+
+
+        [JsonProperty("curEmpSectorAr")]
+        public string CurrentEmployeeSectorAr { get; set; }
+
+        [JsonProperty("curEmpSectorEn")]
+        public string CurrentEmployeeSectorEn { get; set; }
+
+
+
+        [JsonProperty("curEmpLocationAr")]
+        public string CurrentEmployeeLocationAr { get; set; }
+
+        [JsonProperty("curEmpLocationEn")]
+        public string CurrentEmployeeLocationEn { get; set; }
+
+
+        [JsonProperty("dateOfJobAppCrtion")]
+        public string JobApplicationCreatedDate { get; set; }
+ 
+
+        [JsonProperty("appSts")]
+        public string RequestStatus { get; set; }
+
+        [JsonProperty("stsCode")]
+        public string StatusCode { get; set; }
+    }
+}

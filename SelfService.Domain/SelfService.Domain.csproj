@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="DTO\FileManager\**" />
+    <Compile Remove="DTO\PendingOn\**" />
+    <EmbeddedResource Remove="DTO\FileManager\**" />
+    <EmbeddedResource Remove="DTO\PendingOn\**" />
+    <None Remove="DTO\FileManager\**" />
+    <None Remove="DTO\PendingOn\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SelfService.Entities\SelfService.Entities.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LinqKit.Core" Version="1.1.21" />
+    <PackageReference Include="MediatR" Version="11.0.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="5.6.3" />
+  </ItemGroup>
+	
+	<ItemGroup>
+		<Folder Include="DTO\Task\" />
+	</ItemGroup>
+
+</Project>

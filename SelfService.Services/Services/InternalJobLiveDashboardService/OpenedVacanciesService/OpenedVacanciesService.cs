@@ -1,0 +1,324 @@
+﻿using AutoMapper;
+using LinqKit;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
+using RestSharp.Extensions;
+using SelfService.Domain.Abstraction;
+using SelfService.Domain.Enum;
+using SelfService.Domain.Helpers;
+using SelfService.Entities.Entities;
+using SelfService.Services.Services.AdminDashboard.Dto;
+using SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVacanciesService.Dto;
+using SelfService.Services.Services.JobInternal.DTO;
+using SelfService.Services.Services.SelfServicesService.Dto;
+using ServiceStack.Script;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
+using Youxel.BaseServices;
+using Youxel.BaseServices.Models;
+using Youxel.Dtos;
+using Youxel.Entities;
+using Youxel.EntityFramework;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using Status = SelfService.Domain.Enum.Status;
+
+
+namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVacanciesService
+{
+    public class OpenedVacanciesService :
+        ServiceResponse,
+        IOpenedVacanciesService
+
+    {
+        private readonly IJobVacancyRepository _jobVacancyRepository;
+        private readonly IMapper _mapper;
+        private readonly Language _language;
+
+        public OpenedVacanciesService(
+            IJobVacancyRepository jobVacancyRepository,
+            IMapper mapper
+            ) 
+        {
+            _jobVacancyRepository = jobVacancyRepository;
+            _mapper = mapper;
+            _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
+              ? Language.En
+              : Language.Ar;
+
+        }
+
+        #region Statistics Data
+        //public async Task<ServiceOutput> GetFilterOpenedVacanciesList(GetFilterOpenedVacanciesRequest model)
+        //{
+        //    #region static data 
+        //    var data = new List<GetFilterOpenedVacanciesResponse>() {
+        //    new GetFilterOpenedVacanciesResponse
+        //    {
+        //        position= "it",
+        //        Level1= "test",
+        //        Level2= "test",
+        //        Level3= "test",
+        //        StartDate = DateTime.Now,
+        //        Location = "Egypt"
+        //    },
+        //    new GetFilterOpenedVacanciesResponse
+        //    {
+        //        position= "developer",
+        //        Level1= "test",
+        //        Level2= "test",
+        //        Level3= "test",
+        //        StartDate = DateTime.Now,
+        //        Location = "KSA"
+        //    },
+        //    new GetFilterOpenedVacanciesResponse
+        //    {
+        //        position= "manager",
+        //        Level1= "test",
+        //        Level2= "test",
+        //        Level3= "test",
+        //        StartDate = DateTime.Now,
+        //        Location = "Abha"
+        //    }};
+        //    #endregion
+        //    var totalCount = data.Count();
+        //    return GetPaginatedResponse(data, totalCount, Convert.ToInt32(Math.Ceiling((double)totalCount / model.Take)));
+
+        //}
+
+        //public async Task<ServiceOutput> ExportAllOpenedVacanciesList(ExcelReportOpenedVacanciesRequest model)
+        //{
+        //    try
+        //    {
+        //        #region static data 
+        //        var data = new List<GetFilterOpenedVacanciesResponse>() {
+        //    new GetFilterOpenedVacanciesResponse
+        //    {
+        //        position= "it",
+        //        Level1= "test",
+        //        Level2= "test",
+        //        Level3= "test",
+        //        StartDate = DateTime.Now,
+        //        Location = "Egyot"
+        //    },
+        //    new GetFilterOpenedVacanciesResponse
+        //    {
+        //        position= "developer",
+        //        Level1= "test",
+        //        Level2= "test",
+        //        Level3= "test",
+        //        StartDate = DateTime.Now,
+        //        Location = "KSA"
+        //    },
+        //    new GetFilterOpenedVacanciesResponse
+        //    {
+        //        position= "manager",
+        //        Level1= "test",
+        //        Level2= "test",
+        //        Level3= "test",
+        //        StartDate = DateTime.Now,
+        //        Location = "Abha"
+        //    }};
+        //        #endregion
+        //        var totalCount = data.Count();
+        //        var x = new List<List<GetFilterOpenedVacanciesResponse>>();
+        //        x.Add(data);
+
+        //        if (totalCount > 0)
+        //        {
+        //            var OpenedVacanciesExcelSheet = ExcelGeneratorEngine.CreateExcel(x, _language);
+        //            var sheet = OpenedVacanciesExcelSheet.ToArray();
+        //            var sheetBase64 = Convert.ToBase64String(sheet);
+        //            return GetResponse(sheetBase64);
+        //        }
+        //        return GetResponse(null, "SUCCESS_14");
+        //    }
+        //    catch (Exception)
+        //    {
+
+        //        throw;
+        //    }
+        //}
+        #endregion
+
+        #region Data from db
+
+        public async Task<ServiceOutput> GetFilterOpenedVacanciesList(GetFilterOpenedVacanciesRequest model)
+        {
+            try
+            {
+                var (totalCount, data) = await _jobVacancyRepository.FindPagedAsync(PredicateBuilderFunctionForOpenedVacanciesRequest(model),
+                orderBy: src => src.OrderByDescending(el => el.CreatedDate),
+                skip: (int)model.Skip,
+                take: (int)model.Take);
+
+                var openedVacanciesResponseList = (from item in data
+                select new GetFilterOpenedVacanciesResponse
+                {
+                    Position = item.JobTitleId != null ?
+                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                    ? item.Code + " - " + item.JobTitleEN
+                    : item.Code + " - " + item.JobTitleAR
+                    : null,
+
+                    SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                    ? item.SectorEN : item.SectorAR,
+
+                    GeneralDepartment = 
+                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                    ? item.GeneralDepartmentEN : item.GeneralDepartmentAR,
+
+                    Department = 
+                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                    ? item.DepartmentEN : item.DepartmentAR,
+
+                    StartDate =
+                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                    ? item.StartDate.ToString("dd MMM yyyy") :
+                    item.StartDate.ToString("dd MMM yyyy", new CultureInfo("ar-AE")),
+
+                    Location = 
+                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                    ? item.LocationEN : item.LocationAR }).ToList();
+
+                return GetPaginatedResponse(openedVacanciesResponseList, totalCount, Convert.ToInt32(Math.Ceiling((double)totalCount / model.Take)));
+
+            }
+            catch (Exception)
+            {
+                return GetPaginatedResponse(null, 0, 0);
+            }
+        }
+
+        public async Task<ServiceOutput> ExportAllOpenedVacanciesList(ExcelReportOpenedVacanciesRequest model)
+        {
+            try
+            {
+                var OpenedVacanciesList = new List<List<ExcelReportOpenedVacanciesResponse>>();
+
+                var data = await _jobVacancyRepository.FindAllAsync(PredicateBuilderFunctionForOpenedVacanciesExcelReport(model),
+                orderBy: src => src.OrderByDescending(el => el.CreatedDate));
+
+                var OpenedVacanciesResponse = (from item in data
+                                              select new ExcelReportOpenedVacanciesResponse
+                                              {
+                                                  Position = item.JobTitleId != null ?
+                                                  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                  ? item.Code + " - " + item.JobTitleEN
+                                                  : item.Code + " - " + item.JobTitleAR
+                                                  : null,
+
+                                                  SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                  ? item.SectorEN : item.SectorAR,
+
+                                                  GeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                  ? item.GeneralDepartmentEN : item.GeneralDepartmentAR,
+
+                                                  Department = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                  ? item.DepartmentEN : item.DepartmentAR,
+
+                                                  StartDate =
+                                                  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                  ? item.StartDate.ToString("dd MMM yyyy") : item.StartDate.ToString("dd MMM yyyy", new CultureInfo("ar-AE")), 
+
+                                                  Location = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                           ? item.LocationEN : item.LocationAR
+                                              }).ToList();
+                OpenedVacanciesList.Add(OpenedVacanciesResponse);
+
+                if (OpenedVacanciesList[0].Count() > 0)
+                {
+                    var AppsInSecurityClearanceStageExcelSheet = ExcelGeneratorEngine.CreateExcel(OpenedVacanciesList, _language);
+                    var sheet = AppsInSecurityClearanceStageExcelSheet.ToArray();
+                    var sheetBase64 = Convert.ToBase64String(sheet);
+
+                    return GetResponse(sheetBase64);
+                }
+
+                return GetResponse(null, "SUCCESS_14");
+
+            }
+            catch (Exception ex)
+            {
+                return GetPaginatedResponse(null, 0, 0);
+            }
+        }
+
+        #endregion
+
+        #region predicate
+
+        private Expression<Func<JobVacancy, bool>> PredicateBuilderFunctionForOpenedVacanciesRequest(GetFilterOpenedVacanciesRequest filter)
+        {
+            var predicate = PredicateBuilder.New<JobVacancy>(true);
+            predicate = predicate.And(item => item.RequestStatusId == (int)Status.New);
+
+            if (filter == null)
+                return predicate;
+
+            if (filter.Position.Any())
+                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleId.Value));
+
+            if (filter.Location.Any())
+                predicate = predicate.And(item => filter.Location.Contains(item.LocationId.Value));
+
+            if (filter.Sector.Any())
+                predicate = predicate.And(item => filter.Sector.Contains(item.SectorId.Value));
+
+            if (filter.CreatedDateFrom.HasValue)
+                predicate = predicate.And(item => item.StartDate >= filter.CreatedDateFrom.Value);
+
+            if (filter.CreatedDateTo.HasValue)
+                    predicate = predicate.And(item => item.StartDate <= filter.CreatedDateTo.Value);
+            // search actions
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+                predicate = predicate.And(item => item.Title.Contains(filter.Search) 
+                || item.JobTitleEN.Contains(filter.Search) 
+                || item.JobTitleAR.Contains(filter.Search)
+                || item.Code.Contains(filter.Search)
+                || item.LocationAR.Contains(filter.Search)
+                || item.LocationEN.Contains(filter.Search) 
+                || item.SectorAR.Contains(filter.Search) 
+                || item.SectorEN.Contains(filter.Search) 
+                || item.GeneralDepartmentAR.Contains(filter.Search) 
+                || item.GeneralDepartmentEN.Contains(filter.Search) 
+                || item.DepartmentAR.Contains(filter.Search) 
+                || item.DepartmentEN.Contains(filter.Search) 
+                );
+
+            return predicate;
+        }
+
+        private Expression<Func<JobVacancy, bool>> PredicateBuilderFunctionForOpenedVacanciesExcelReport(ExcelReportOpenedVacanciesRequest filter)
+        {
+            var predicate = PredicateBuilder.New<JobVacancy>(true);
+            predicate = predicate.And(item => item.RequestStatusId == (int)Status.New);
+
+            if (filter == null)
+                return predicate;
+
+            if (filter.Position.Any())
+                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleEN)
+                    || filter.Position.Contains(item.JobTitleAR));
+
+            if (!string.IsNullOrWhiteSpace(filter.Location))
+                predicate = predicate.And(item => filter.Location.Contains(item.LocationEN)
+                || filter.Location.Contains(item.LocationAR));
+
+            if (filter.CreatedDateFrom.HasValue)
+                predicate = predicate.And(item => item.StartDate >= filter.CreatedDateFrom.Value);
+
+            if (filter.CreatedDateTo.HasValue)
+                predicate = predicate.And(item => item.StartDate <= filter.CreatedDateTo.Value);
+
+            return predicate;
+        }
+
+        #endregion
+    }
+}

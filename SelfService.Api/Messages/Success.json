@@ -1,0 +1,78 @@
+﻿[
+  {
+    "Message_ID": "ERR_INT_01",
+    "Message_Description_EN": "Unexpected Global Error!",
+    "Message_Description_AR": "ÎØÃ ÛíÑ ãÚÑæÝ"
+  },
+  {
+    "Message_ID": "SUCCESS_01",
+    "Message_Description_EN": "This item has been added to your favorites",
+    "Message_Description_AR": "تم اضافة هذا العنصر الى المفضلة"
+  },
+  {
+    "Message_ID": "SUCCESS_02",
+    "Message_Description_EN": "This item has been removed from the favorites",
+    "Message_Description_AR": "تم حذف هذا العنصر من المفضلة"
+  },
+  {
+    "Message_ID": "SUCCESS_03",
+    "Message_Description_EN": "Your Request Has Been Reopened Successfully",
+    "Message_Description_AR": "تم إعادة فتح طلبك بنجاح"
+  },
+  {
+    "Message_ID": "SUCCESS_04",
+    "Message_Description_EN": "List added successfully",
+    "Message_Description_AR": "تم إضافة القائمة  بنجاح"
+  },
+  {
+    "Message_ID": "SUCCESS_05",
+    "Message_Description_EN": "Your Request Has Been Withdrawn",
+    "Message_Description_AR": "تم إغلاق طلبك"
+  },
+  {
+    "Message_ID": "SUCCESS_06",
+    "Message_Description_EN": "Your Request Has Been Reopened Successfully",
+    "Message_Description_AR": "تم إعادة طلبك بنجاح"
+  },
+
+  {
+    "Message_ID": "SUCCESS_07",
+    "Message_Description_EN": "Additional Data Updated Successfully",
+    "Message_Description_AR": "تم حفظ البيانات الإضافيه بنجاح"
+  },
+  {
+    "Message_ID": "SUCCESS_08",
+    "Message_Description_EN": "Your Request Has Been updated Successfully",
+    "Message_Description_AR": "تم تعديل طلبك بنجاح"
+  },
+  {
+    "Message_ID": "SUCCESS_09",
+    "Message_Description_EN": "Item has been added successfully",
+    "Message_Description_AR": "تم اضافة العنصر بنجاح"
+  },
+  {
+    "Message_ID": "SUCCESS_10",
+    "Message_Description_EN": "Item has been updated successfully",
+    "Message_Description_AR": "تم تحديث العنصر بنجاح"
+  },
+  {
+    "Message_ID": "SUCCESS_11",
+    "Message_Description_EN": "Item has been deleted successfully",
+    "Message_Description_AR": "تم حذف العنصر بنجاح"
+  },
+  {
+    "Message_ID": "SUCCESS_14",
+    "Message_Description_EN": "No data found",
+    "Message_Description_AR": "لا يوجد بيانات"
+  },
+  {
+    "Message_ID": "SUCCESS_15",
+    "Message_Description_EN": "Saved successfully",
+    "Message_Description_AR": "تم الحفظ بنجاح"
+  },
+  {
+    "Message_ID": "SUCCESS_16",
+    "Message_Description_EN": "Approve this request",
+    "Message_Description_AR": "تم الموافقه على الطلبات "
+  }
+]

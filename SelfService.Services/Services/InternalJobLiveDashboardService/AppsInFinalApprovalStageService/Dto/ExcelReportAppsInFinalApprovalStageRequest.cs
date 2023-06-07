@@ -1,0 +1,25 @@
+﻿using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFinalApprovalStageService.Dto
+{
+    public class ExcelReportAppsInFinalApprovalStageRequest
+    {
+        [JsonProperty("position")]
+        public string Position { get; set; }
+
+        [JsonProperty("location")]
+        public string Location { get; set; }
+
+        [JsonProperty("sector")]
+        public string SectorDeputyShip { get; set; }
+
+        [JsonProperty("approvalStartDateFrom")]
+        public DateTime? ApprovalStartDateFrom { get; set; }
+
+        [JsonProperty("approvalStartDateTo")]
+        public DateTime? ApprovalStartDateTo { get; set; }
+    }
+}

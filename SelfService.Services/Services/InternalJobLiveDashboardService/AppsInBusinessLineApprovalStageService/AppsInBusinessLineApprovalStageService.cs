@@ -1,0 +1,286 @@
+﻿using LinqKit;
+using Microsoft.EntityFrameworkCore;
+using SelfService.Domain.Abstraction;
+using SelfService.Domain.Helpers;
+using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAssessmentStageService.Dto;
+using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBusinessLineApprovalStageService.Dto;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Youxel.BaseServices;
+using Youxel.BaseServices.Models;
+using Youxel.Dtos;
+
+namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBusinessLineApprovalStageService
+{
+    public class AppsInBusinessLineApprovalStageService :
+        ServiceResponse,
+        IAppsInBusinessLineApprovalStageService
+
+    {
+        private readonly IJobApplicationRepository _jobApplicationRepository;
+        private readonly Language _language;
+
+        public AppsInBusinessLineApprovalStageService(IJobApplicationRepository jobApplicationRepository)
+        {
+            _jobApplicationRepository = jobApplicationRepository;
+            _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
+                ? Language.En
+                : Language.Ar;
+        }
+        public async Task<ServiceOutput> ExportAllAppsInBusinessLineApprovalStgList(ExcelReportAppsInBusinessLineApprovalStgRequest model)
+        {
+            try
+            {
+                var AppsInBusinessLineApprovalStgList = new List<List<ExcelReportAppsInBusinessLineApprovalStgResponse>>();
+
+                var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInBusinessLineApprovalStgRequestExcelReport(model),
+                include: src => src.Include(j => j.JobVacancy),
+                orderBy: src => src.OrderByDescending(el => el.CreatedDate));
+
+                var AppsInBusinessLineApprovalStgRequest = (from item in data
+                                                    select new ExcelReportAppsInBusinessLineApprovalStgResponse
+                                                    {
+                                                        Position = item.JobVacancy.JobTitleId != null ?
+                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                        ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
+                                                        : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
+                                                        : null,
+
+                                                        SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                       ? item.JobVacancy.SectorEN : item.JobVacancy.SectorAR,
+
+                                                        GeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                       ? item.JobVacancy.GeneralDepartmentEN : item.JobVacancy.GeneralDepartmentAR,
+
+                                                        Location =
+                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                       ? item.JobVacancy.LocationEN : item.JobVacancy.LocationAR,
+
+                                                        Employee = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                       ? item.EmployeeCode + " - " + item.EmployeeNameEn
+                                                       : item.EmployeeCode + " - " + item.EmployeeNameAr,
+
+                                                        CurrentSectorDeputyShip =
+                                                     Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                     ? item.SectorEn
+                                                     : item.SectorAr,
+
+                                                        CurrentGeneralDepartment =
+                                                     Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                     ? item.GeneralDepartmentEn
+                                                     : item.GeneralDepartmentAr,
+
+                                                        CurrentLocation =
+                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                       ? item.LocationEn
+                                                       : item.LocationAr,
+
+                                                        // ApproverName =
+                                                        //Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                        //? item.ApproverNameEn
+                                                        //: item.ApproverNameAr,
+
+                                                        //approvalStartDate =
+                                                        //  item.CreatedDate.HasValue ?
+                                                        //  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                        //  ? item....Value.ToString("dd MMM yyyy") :
+                                                        //  item......Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
+                                                        //  : null,
+
+                                                        SLAStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                       ? item.SlaStatusEn
+                                                       : item.SlaStatusAr,
+
+                                                    }).ToList();
+
+
+                AppsInBusinessLineApprovalStgList.Add(AppsInBusinessLineApprovalStgRequest);
+                if (AppsInBusinessLineApprovalStgList[0].Count() > 0)
+                {
+                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(AppsInBusinessLineApprovalStgList, _language);
+                    var sheet = JobApplicationsExcelSheet.ToArray();
+                    var sheetBase64 = Convert.ToBase64String(sheet);
+                    return GetResponse(sheetBase64);
+                    //return GetResponse(AppsInBusinessLineApprovalStgList);
+                }
+                return GetResponse(null, "SUCCESS_14");
+            }
+
+            catch (Exception)
+            {
+                return GetPaginatedResponse(null, 0, 0);
+            }
+        }
+
+        public async Task<ServiceOutput> GetFilterAppsInBusinessLineApprovalStgList(GetFilterAppsInBusinessLineApprovalStgRequest model)
+        {
+            try
+            {
+                var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInBusinessLineApprovalStgRequest(model),
+                    include: src => src.Include(j => j.JobVacancy).
+                    Include(j => j.Request).ThenInclude(t => t.Tasks),
+                    //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
+                    skip: (int)model.Skip,
+                    take: (int)model.Take);
+
+                var AppsInBusinessLineApprovalStgList = (from item in data
+                                                 select new GetFilterAppsInBusinessLineApprovalStgResponse
+                                                 {
+                                                     Position = item.JobVacancy.JobTitleId != null ?
+                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                        ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
+                                                        : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
+                                                        : null,
+
+                                                     SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                       ? item.JobVacancy.SectorEN : item.JobVacancy.SectorAR,
+
+                                                     GeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                       ? item.JobVacancy.GeneralDepartmentEN : item.JobVacancy.GeneralDepartmentAR,
+
+                                                     Location =
+                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                       ? item.JobVacancy.LocationEN : item.JobVacancy.LocationAR,
+
+                                                     Employee = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                       ? item.EmployeeCode + " - " + item.EmployeeNameEn
+                                                       : item.EmployeeCode + " - " + item.EmployeeNameAr,
+
+                                                     CurrentSectorDeputyShip =
+                                                     Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                     ? item.SectorEn
+                                                     : item.SectorAr,
+
+                                                     CurrentGeneralDepartment =
+                                                     Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                     ? item.GeneralDepartmentEn
+                                                     : item.GeneralDepartmentAr,
+
+                                                     CurrentLocation =
+                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                       ? item.LocationEn
+                                                       : item.LocationAr,
+
+                                                     // ApproverName =
+                                                     //Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                     //? item.ApproverNameEn
+                                                     //: item.ApproverNameAr,
+
+                                                     //approvalStartDate =
+                                                     //  item.CreatedDate.HasValue ?
+                                                     //  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                     //  ? item....Value.ToString("dd MMM yyyy") :
+                                                     //  item......Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
+                                                     //  : null,
+
+                                                     SLAStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                       ? item.SlaStatusEn
+                                                       : item.SlaStatusAr,
+
+                                                 }).ToList();
+
+                return GetPaginatedResponse(AppsInBusinessLineApprovalStgList, totalCount, Convert.ToInt32(Math.Ceiling((double)totalCount / model.Take)));
+            }
+            catch (Exception ex)
+            {
+                return GetPaginatedResponse(null, 0, 0);
+            }
+        }
+
+        #region predicate
+
+        private Expression<Func<Entities.Entities.JobApplication, bool>> PredicateAppsInBusinessLineApprovalStgRequest(GetFilterAppsInBusinessLineApprovalStgRequest filter)
+        {
+            var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
+            //predicate = predicate.And(item =>
+            //item.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER); ?? condition 
+
+            if (filter == null)
+                return predicate;
+
+            if (filter.Position.Any())
+                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleId.Value));
+
+            if (filter.Location.Any())
+                predicate = predicate.And(item => filter.Location.Contains(item.JobVacancy.LocationId.Value));
+
+            //if (filter.ApprovalStartDateFrom.HasValue) ???
+            //    predicate = predicate.And(item => item....Value.Date >= filter.ApprovalStartDateFrom.Value.Date);
+
+            //if (filter.ApprovalStartDateTo.HasValue) ???
+            //    predicate = predicate.And(item => item.....Value.Date <= filter.ApprovalStartDateTo.Value.Date);
+
+            if (filter.SectorDeputyShip.Any())
+                predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.JobVacancy.SectorId));
+
+            if (filter.SLAStatus.Any())
+                predicate = predicate.And(item => filter.SLAStatus.Contains(item.SlaStatusId.ToString()));
+
+            //search actions
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+                predicate = predicate.And(item => item.JobVacancy.Title.Contains(filter.Search)
+                || item.JobVacancy.JobTitleEN.Contains(filter.Search)
+                || item.JobVacancy.JobTitleAR.Contains(filter.Search)
+                || item.JobVacancy.Code.Contains(filter.Search)
+                || item.JobVacancy.SectorEN.Contains(filter.Search)
+                || item.JobVacancy.SectorAR.Contains(filter.Search)
+                || item.JobVacancy.GeneralDepartmentEN.Contains(filter.Search)
+                || item.JobVacancy.GeneralDepartmentAR.Contains(filter.Search)
+                || item.JobVacancy.LocationAR.Contains(filter.Search)
+                || item.JobVacancy.LocationEN.Contains(filter.Search)
+                || item.EmployeeNameEn.Contains(filter.Search)
+                || item.EmployeeNameAr.Contains(filter.Search)
+                || item.EmployeeCode.Contains(filter.Search)
+                || item.SectorEn.Contains(filter.Search)
+                || item.SectorAr.Contains(filter.Search)
+                || item.GeneralDepartmentEn.Contains(filter.Search)
+                || item.GeneralDepartmentAr.Contains(filter.Search)
+                || item.LocationEn.Contains(filter.Search)
+                || item.LocationAr.Contains(filter.Search)
+                || item.SlaStatusEn.Contains(filter.Search)
+                || item.SlaStatusAr.Contains(filter.Search)
+                //|| item.ApproverEn.Contains(filter.Search) ??
+                //|| item.ApproverAr.Contains(filter.Search)
+                );
+
+            return predicate;
+        }
+
+        private Expression<Func<Entities.Entities.JobApplication, bool>> PredicateAppsInBusinessLineApprovalStgRequestExcelReport(ExcelReportAppsInBusinessLineApprovalStgRequest filter)
+        {
+            var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
+            //predicate = predicate.And(item =>
+            //item.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER); ?? condition
+
+            if (filter == null)
+                return predicate;
+
+            if (filter.Position.Any())
+                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleEN)
+                    || filter.Position.Contains(item.JobVacancy.JobTitleAR));
+
+            if (!string.IsNullOrWhiteSpace(filter.Location))
+                predicate = predicate.And(item => filter.Location.Contains(item.JobVacancy.LocationEN)
+                || filter.Location.Contains(item.JobVacancy.LocationAR));
+
+            if (!string.IsNullOrWhiteSpace(filter.SectorDeputyShip))
+                predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.JobVacancy.SectorEN)
+                || filter.SectorDeputyShip.Contains(item.JobVacancy.SectorAR));
+
+            //if (filter.ApprovalStartDateFrom.HasValue) ???
+            //    predicate = predicate.And(item => item....Value.Date >= filter.ApprovalStartDateFrom.Value.Date);
+
+            //if (filter.ApprovalStartDateTo.HasValue) ???
+            //    predicate = predicate.And(item => item.....Value.Date <= filter.ApprovalStartDateTo.Value.Date);
+
+            return predicate;
+        }
+
+        #endregion
+    }
+}

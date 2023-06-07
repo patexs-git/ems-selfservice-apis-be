@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Mapping\**" />
+    <Compile Remove="Services\SpecialCaseScoringConfigurationService\Dto\Bpm\**" />
+    <EmbeddedResource Remove="Mapping\**" />
+    <EmbeddedResource Remove="Services\SpecialCaseScoringConfigurationService\Dto\Bpm\**" />
+    <None Remove="Mapping\**" />
+    <None Remove="Services\SpecialCaseScoringConfigurationService\Dto\Bpm\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+	  <PackageReference Include="ClosedXML" Version="0.97.0" />
+	  <PackageReference Include="MediatR" Version="11.0.0" />
+    <PackageReference Include="morelinq" Version="3.3.2" />
+    <PackageReference Include="System.Json" Version="4.7.1" />
+    <PackageReference Include="YouxelUm" Version="1.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SelfService.Domain\SelfService.Domain.csproj" />
+    <ProjectReference Include="..\SelfService.Integration\SelfService.Integration.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Services\InternalJobPostingOverviewDashboardService\Dto\" />
+    <Folder Include="Services\OnboardingChecklistConfigurationService\Dto\Bpm\" />
+  </ItemGroup>
+
+</Project>

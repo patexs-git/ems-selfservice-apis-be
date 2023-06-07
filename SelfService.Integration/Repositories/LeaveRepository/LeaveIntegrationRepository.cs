@@ -1,0 +1,123 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
+using RestSharp;
+using SelfService.Domain.DTO;
+using SelfService.Domain.Dto.Leaves;
+using SelfService.Domain.DTO.Leaves;
+using SelfService.Integration.Helpers.RestSharp;
+using Youxel.Helpers.HttpClientHelper.ExternalHelper;
+
+namespace SelfService.Integration.Repositories.LeaveRepository
+{
+    public class LeaveIntegrationRepository : ILeaveIntegrationRepository
+    {
+        #region Fields
+        private readonly IConfiguration _configuration;
+        private readonly IExternalHttpClient _externalHttpClient;
+        private readonly IRestSharpContainer _restSharp;
+        #endregion Fields
+
+
+        #region Constructors
+
+        public LeaveIntegrationRepository(IConfiguration configuration, IExternalHttpClient externalHttpClient, IRestSharpContainer restSharp)
+        {
+            _configuration = configuration;
+            _externalHttpClient = externalHttpClient;
+            _restSharp = restSharp;
+        }
+
+        #endregion Constructors
+
+
+        #region Public Methods
+
+        public async Task<AddEmployeeLeaveResponseDto> AddEmployeeLeave(AddEmployeeLeaveSapRequestDto employeeLeavesPostRequestDto, string employeeId)
+        {
+            var url = _configuration["LeavesUrls:EmployeeLeaves"].Replace("{employee}", employeeId);
+            var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.POST,
+                employeeLeavesPostRequestDto, headers: GetIBMHeaders());
+            return employeeLeaveResponse;
+        }
+
+        public async Task<AddEmployeeLeaveResponseDto> EditEmployeeLeavePut(EditEmployeeLeaveRequestDto employeeLeavesPostRequestDto, string leaveId, string employeeId) 
+        {
+            var url = _configuration["LeavesUrls:EmployeeLeaves"].Replace("{employee}", employeeId)+"/"+leaveId;
+            var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.PUT,
+                employeeLeavesPostRequestDto, headers: GetIBMHeaders());
+            return employeeLeaveResponse;
+        }
+
+        public async Task<AddEmployeeLeaveResponseDto> EditEmployeeLeavePatch(EditEmployeeLeaveRequestDto employeeLeavesPostRequestDto,  string employeeId)
+        {
+            var url = _configuration["LeavesUrls:EmployeeLeaves"].Replace("{employee}", employeeId) ;
+            var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.PATCH,
+                employeeLeavesPostRequestDto, headers: GetIBMHeaders());
+            return employeeLeaveResponse;
+        }
+
+        public async Task<AttachmentResponse> GetSapAttachment(string employeeId, string attachmentId)
+        {
+            var url = _configuration["GAZTMiddlewareServicesUrls:BaseV2URL"] + "/attachments/" + attachmentId;
+            var response= await _restSharp.SendRequest<AttachmentResponse>(url, Method.GET,
+                null, headers: GetIBMHeaders());
+            return response;
+        }
+
+        public async Task<PutEmployeeQuotaResponseDto> PutQuota(string employeeId, PutEmployeeQuotaRequestDto putEmployeeQuotaRequestDto)
+        {
+            var url = _configuration["LeavesUrls:PutEmployeeQuota"].Replace("{employee}", employeeId);
+            var quota = await _restSharp.SendRequest<PutEmployeeQuotaResponseDto>(url, Method.PUT,
+                putEmployeeQuotaRequestDto, headers: GetIBMHeaders());
+            return quota;
+        }
+
+
+        public async Task<AddEmployeeLeaveResponseDto> UpdateEmployeeLeave(string employeeId, string leaveType, string externalCode)
+        {
+            var url = _configuration["LeavesUrls:EmployeeLeaves"].Replace("{employee}", employeeId);
+            var payload = new UpdateEmployeeLeaveSapRequestDto()
+            {
+                approvalStatus = "Pending",
+                externalCode = externalCode,
+                leaveType = leaveType
+            };
+            var response = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.PATCH,
+                payload, headers: GetIBMHeaders());
+            return response;
+        }
+
+        #endregion Public Methods
+
+
+        #region Private Methods
+        private Dictionary<string, string> GetIBMHeaders()
+        {
+            return new Dictionary<string, string>()
+            {
+                {_configuration["GAZTERPHeaders:X-IBM-Client-Id-Header"], _configuration["GAZTERPHeaders:X-IBM-Client-Id"]},
+                {_configuration["GAZTERPHeaders:X-IBM-Client-Secret-Header"], _configuration["GAZTERPHeaders:X-IBM-Client-Secret"]},
+                { "Request-ID", Guid.NewGuid().ToString()}
+            };
+           
+        }
+        private Dictionary<string, string> GetZatcaHeaders()
+        {
+            return new Dictionary<string, string>()
+            {
+                {_configuration["GAZTERPHeaders:X-ZATCA-Client-Id-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Id"]},
+                {_configuration["GAZTERPHeaders:X-ZATCA-Client-Secret-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Secret"]},
+                { "Request-ID", Guid.NewGuid().ToString()}
+            };
+           
+        }
+
+        #endregion Private Methods
+
+
+
+
+    }
+}

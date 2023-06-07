@@ -1,0 +1,30 @@
+﻿using System.Collections.Generic;
+
+namespace SelfService.Domain.DTO
+{
+    public class InitiateRequestDtoRoot
+    {
+        //Use in Case Resubmit request 
+        public string RequestId { get; set; }
+        public InitiateRequestDto[] Payload { get; set; }
+
+        public string FormCode { get; set; }
+
+        public int FormVersion { get; set; }
+
+        //public string AdditionalFormCode { get; set; }
+
+        //public int? AdditionalFormVersion { get; set; }
+
+        public bool? OnBehalf { get; set; }
+        //Sent request on behalf with selected user details as a creator
+        public bool? OnBehalfReplace { get; set; }
+        public bool? UpdateBpm { get; set; }
+
+        public string CreatedForUsername { get; set; }
+
+        public List<string> ControllersNamesAr { get; set; }
+        public List<string> ControllersNamesEn { get; set; }
+
+    }
+}

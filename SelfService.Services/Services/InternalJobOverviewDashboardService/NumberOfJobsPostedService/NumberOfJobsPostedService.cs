@@ -1,0 +1,134 @@
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
+using SelfService.Domain.Abstraction;
+using SelfService.Domain.Helpers;
+using SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfJobsPostedService.Dto;
+using ServiceStack;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Youxel.BaseServices;
+using Youxel.BaseServices.Models;
+using Youxel.Dtos;
+using Youxel.EntityFramework;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using SelfService.Entities.Entities;
+
+namespace SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfJobsPostedService
+{
+    public class NumberOfJobsPostedService : ServiceResponse , INumberOfJobsPostedService
+    {
+        private readonly IMapper _mapper;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IJobVacancyRepository _jobVacancyRepository;
+        private readonly Language _language;
+
+
+        public NumberOfJobsPostedService(IJobVacancyRepository jobVacancyRepository
+          , IUnitOfWork unitOfWork, IMapper mapper)
+        {
+            _unitOfWork = unitOfWork;
+            _mapper = mapper;
+            _jobVacancyRepository = jobVacancyRepository;
+            _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
+             ? Language.En
+             : Language.Ar;
+        }
+
+
+        public async Task<ServiceOutput> GetNumberOfPostedJobs(GetFilterNumberOfJobsPostedRequest filter)
+        {
+            try
+            {
+                var MyJobdata = new List<GetFilterNumberOfJobsPostedResponse>();
+
+                var MyJob = await _jobVacancyRepository.FindPagedAsync(x => (filter.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                    (filter.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
+                    (filter.EndDatePostingFrom == null || (x.EndDatePosting.Value.Date >= filter.EndDatePostingFrom.Value.Date)) &&
+                    (filter.EndDatePostingTo == null || (x.EndDatePosting.Value.Date <= filter.EndDatePostingTo.Value.Date)) &&
+
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobTitleId)) &&
+                    (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.SectorId)) &&
+                    ((bool)filter.IsOpen && x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress) &&
+                    (string.IsNullOrEmpty(filter.Search) || x.JobTitleEN.Contains(filter.Search)
+                     || x.JobTitleAR.Contains(filter.Search)
+                     || x.SectorAR.Contains(filter.Search)
+                     || x.SectorEN.Contains(filter.Search)
+
+                     || x.LocationAR.Contains(filter.Search)
+                     || x.LocationEN.Contains(filter.Search)
+
+                     || x.DepartmentAR.Contains(filter.Search)
+                     || x.DepartmentEN.Contains(filter.Search)
+                     || x.GeneralDepartmentAR.Contains(filter.Search)
+                     || x.GeneralDepartmentEN.Contains(filter.Search)
+
+                     || x.PostingStatusAR.Contains(filter.Search)
+                     || x.PostingStatusEN.Contains(filter.Search)
+                     || x.HRBPEmail.Contains(filter.Search)
+                     || x.Code.Contains(filter.Search)),
+                include:
+                src => src.Include(ta => ta.Request)
+                .Include(ta => ta.RequestStatus),
+                orderBy: src => src.OrderByDescending(el => el.CreatedDate),
+                skip: (int)filter.Skip, take: (int)filter.Take);
+
+                MyJobdata = _mapper.Map<List<JobVacancy>, List<GetFilterNumberOfJobsPostedResponse>>(MyJob.Item2.ToList());
+
+                if (MyJobdata == null)
+                    return GetResponse(null, null, false);
+
+                return GetResponse(new { count = MyJob.Item1, jobData = MyJobdata });
+
+
+            }
+            catch (Exception ex)
+            {
+                return GetPaginatedResponse(null, 0, 0);
+            }
+        }
+
+        public async Task<ServiceOutput> ExportAllNumberOfPostedJobs(ExcelNumberOfJobsPostedRequest filter)
+        {
+            try
+            {
+                var MyJobdata = new List<List<ExcelNumberOfJobsPostedResponse>>();
+
+                var MyJob = await _jobVacancyRepository.FindAllAsync(x => (filter.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                    (filter.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
+                    (filter.EndDatePostingFrom == null || (x.EndDatePosting.Value.Date >= filter.EndDatePostingFrom.Value.Date)) &&
+                    (filter.EndDatePostingTo == null || (x.EndDatePosting.Value.Date <= filter.EndDatePostingTo.Value.Date)) &&
+
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobTitleId.Value)) &&
+                    (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.LocationId.Value))&&
+                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress) ,
+                include:
+                src => src.Include(ta => ta.Request)
+                .Include(ta => ta.RequestStatus),
+                orderBy: src => src.OrderByDescending(el => el.CreatedDate));
+
+                var jobapplication = _mapper.Map<List<JobVacancy>, List<ExcelNumberOfJobsPostedResponse>>(MyJob.ToList());
+
+                MyJobdata.Add(jobapplication);
+
+                if (MyJobdata[0].Count() > 0)
+                {
+                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(MyJobdata, _language);
+                    var sheet = JobApplicationsExcelSheet.ToArray();
+                    var sheetBase64 = Convert.ToBase64String(sheet);
+                    return GetResponse(sheetBase64);
+                }
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+            }
+
+            catch (Exception)
+            {
+                return GetPaginatedResponse(null, 0, 0);
+            }
+        }
+
+    }
+}

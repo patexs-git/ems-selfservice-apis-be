@@ -1,0 +1,90 @@
+﻿using SelfService.Entities.Entities;
+using SelfService.Services.Services.EMS.Dto;
+using SelfService.Services.Services.JobInternal.DTO;
+using System.Threading;
+using Youxel.Dtos;
+
+namespace SelfService.Services.Profiler.MappingProfiles
+{
+    public partial class AutoMapperConfig
+
+    {
+        public void JobInternalProfile()
+        {
+            CreateMap<JobVacancy, JobVacancyDto>()
+          .ForMember(dest => dest.jobfamily, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.JobfamilyEN : src.JobfamilyAR))
+           .ForMember(dest => dest.education, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.EducationNameEN : src.EducationNameAR))
+          .ForMember(dest => dest.JobTitle, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.JobTitleEN : src.JobTitleAR))
+           .ForMember(dest => dest.Sector, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.SectionEN : src.SectionAR))
+           .ForMember(dest => dest.GeneralDepartment, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.GeneralDepartmentEN : src.GeneralDepartmentAR))
+           .ForMember(dest => dest.Department, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.DepartmentEN : src.DepartmentAR))
+            .ForMember(dest => dest.Devision, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.DevisionIdEN : src.DevisionIdAR))
+                        .ForMember(dest => dest.Section, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.SectionEN : src.SectionAR))
+            .ForMember(dest => dest.Unit, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.UnitEN : src.UnitAR))
+              .ForMember(dest => dest.Status, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.RequestStatus.NameEn : src.RequestStatus.NameAr))
+
+
+                .ReverseMap();
+
+            CreateMap<JobVacancy, JobVacancyListDto>()
+                        .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.Code + "-" + src.Title))
+                      .ForMember(dest => dest.CreatedDate, opt => opt.MapFrom(src => src.Request.CreatedDate))
+                       .ForMember(dest => dest.statusAr, opt => opt.MapFrom(src => src.RequestStatus.NameAr))
+                       .ForMember(dest => dest.statusEn, opt => opt.MapFrom(src => src.RequestStatus.NameEn))
+                        .ForMember(dest => dest.EducationNameEn, opt => opt.MapFrom(src => src.EducationNameEN))
+                         .ForMember(dest => dest.EducationNameAr, opt => opt.MapFrom(src => src.EducationNameAR))
+                         .ForMember(dest => dest.statusCode, opt => opt.MapFrom(src => src.RequestStatus.StatusCode));
+
+            CreateMap<JobVacancy, EmployeeJobVacancyListDto>()
+                       .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
+                       .ForMember(dest => dest.dateRelase, opt => opt.MapFrom(src => src.Request.CreatedDate))
+                       .ForMember(dest => dest.sectorAr, opt => opt.MapFrom(src => src.SectorAR))
+                       .ForMember(dest => dest.sectorEn, opt => opt.MapFrom(src => src.SectorEN))
+                       .ForMember(dest => dest.jobTitleAr, opt => opt.MapFrom(src => src.JobTitleAR))
+                       .ForMember(dest => dest.jobTitleEn, opt => opt.MapFrom(src => src.JobTitleEN))
+                       .ForMember(dest => dest.DepartmentAR, opt => opt.MapFrom(src => src.DepartmentAR))
+                       .ForMember(dest => dest.DepartmentEN, opt => opt.MapFrom(src => src.DepartmentEN))
+                       .ForMember(dest => dest.Yearsofexperience, opt => opt.MapFrom(src => src.Yearsofexperience))
+                       .ForMember(dest => dest.RequestStatus, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.RequestStatus.NameEn : src.RequestStatus.NameAr))
+                       .ForMember(dest => dest.StatusCode, opt => opt.MapFrom(src => src.RequestStatus.StatusCode));
+
+            CreateMap<JobVacancy, DepartmentDto>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.DepartmentId))
+                       .ForMember(dest => dest.NameAr, opt => opt.MapFrom(src => src.DepartmentAR))
+                       .ForMember(dest => dest.NameEn, opt => opt.MapFrom(src => src.DepartmentEN))
+                .ReverseMap();
+
+            CreateMap<JobVacancy, JobTitleDto>()
+               .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.JobTitleId))
+                      .ForMember(dest => dest.NameAr, opt => opt.MapFrom(src => src.JobTitleAR))
+                      .ForMember(dest => dest.NameEn, opt => opt.MapFrom(src => src.JobTitleEN))
+               .ReverseMap();
+
+            CreateMap<JobVacancy, PositionDto>()
+              .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.JobTitleId))
+                     .ForMember(dest => dest.NameAr, opt => opt.MapFrom(src => src.JobTitleAR))
+                     .ForMember(dest => dest.NameEn, opt => opt.MapFrom(src => src.JobTitleEN))
+              .ReverseMap();
+
+            CreateMap<JobVacancy, LocationDto>()
+              .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.LocationId))
+                     .ForMember(dest => dest.NameAr, opt => opt.MapFrom(src => src.LocationAR))
+                     .ForMember(dest => dest.NameEn, opt => opt.MapFrom(src => src.LocationEN))
+              .ReverseMap();
+
+            CreateMap<JobVacancy, SectorDto>()
+             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.SectorId))
+                    .ForMember(dest => dest.NameAr, opt => opt.MapFrom(src => src.SectorAR))
+                    .ForMember(dest => dest.NameEn, opt => opt.MapFrom(src => src.SectorEN))
+             .ReverseMap();
+            //CreateMap<ITReceiveRequestConfiguration, AddITReceiveChecklistConfigurationDto>()
+            //    .ReverseMap();
+
+            CreateMap<JobVacancy, GetJobVacancyDto>()
+              .ForMember(dest => dest.JobStatusAr, opt => opt.MapFrom(src => src.JobStatus.NameAr))
+              .ForMember(dest => dest.JobStatusEn, opt => opt.MapFrom(src => src.JobStatus.NameEn))
+              .ReverseMap();
+
+        }
+    }
+}

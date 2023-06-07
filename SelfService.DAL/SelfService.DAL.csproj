@@ -1,0 +1,122 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <Optimize>false</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Migrations\20201216112724_SeedHumanResourceCategory.cs" />
+    <Compile Remove="Migrations\20201216112724_SeedHumanResourceCategory.Designer.cs" />
+    <Compile Remove="Migrations\20201216112802_AddInitialModels.cs" />
+    <Compile Remove="Migrations\20201216112802_AddInitialModels.Designer.cs" />
+    <Compile Remove="Migrations\20210120110224_AddItCategorySeed.cs" />
+    <Compile Remove="Migrations\20210120110224_AddItCategorySeed.Designer.cs" />
+    <Compile Remove="Migrations\20210206113353_MakeIsBpmAttachmentFlagReuiredInServiceEntity.cs" />
+    <Compile Remove="Migrations\20210206113353_MakeIsBpmAttachmentFlagReuiredInServiceEntity.Designer.cs" />
+    <Compile Remove="Migrations\20210310152018_AddServiceVisibilityManagementValidation.cs" />
+    <Compile Remove="Migrations\20210310152018_AddServiceVisibilityManagementValidation.Designer.cs" />
+    <Compile Remove="Migrations\20210310152357_AddServiceVisisbilityManagementValidation.cs" />
+    <Compile Remove="Migrations\20210310152357_AddServiceVisisbilityManagementValidation.Designer.cs" />
+    <Compile Remove="Migrations\20210310152758_AddServiceVisisbilityValidation.cs" />
+    <Compile Remove="Migrations\20210310152758_AddServiceVisisbilityValidation.Designer.cs" />
+    <Compile Remove="Migrations\20210405025241_AddSelfJoinRelationToServiceTable.cs" />
+    <Compile Remove="Migrations\20210405025241_AddSelfJoinRelationToServiceTable.Designer.cs" />
+    <Compile Remove="Migrations\20210802163917_AddingTablesForEntrancePermissionsRequest.cs" />
+    <Compile Remove="Migrations\20210802163917_AddingTablesForEntrancePermissionsRequest.Designer.cs" />
+    <Compile Remove="Migrations\20210802164439_modifiymigrationbetweentables.cs" />
+    <Compile Remove="Migrations\20210802164439_modifiymigrationbetweentables.Designer.cs" />
+    <Compile Remove="Migrations\20210803080905_ChangeVisitTimePropertyType.cs" />
+    <Compile Remove="Migrations\20210803080905_ChangeVisitTimePropertyType.Designer.cs" />
+    <Compile Remove="Migrations\20211014122448_RemoveVisibilityValueConfig.cs" />
+    <Compile Remove="Migrations\20211014122448_RemoveVisibilityValueConfig.Designer.cs" />
+    <Compile Remove="Migrations\20211014123629_SetVisibilityValueSize.cs" />
+    <Compile Remove="Migrations\20211014123629_SetVisibilityValueSize.Designer.cs" />
+    <Compile Remove="Migrations\20211014130559_SetVisibilityValueSize.cs" />
+    <Compile Remove="Migrations\20211014130559_SetVisibilityValueSize.Designer.cs" />
+    <Compile Remove="Migrations\20211017081957_SetVisibilityValueMaxSize.cs" />
+    <Compile Remove="Migrations\20211017081957_SetVisibilityValueMaxSize.Designer.cs" />
+    <Compile Remove="Migrations\20211017082201_AddIndexofServiceVisibilityManagement.cs" />
+    <Compile Remove="Migrations\20211017082201_AddIndexofServiceVisibilityManagement.Designer.cs" />
+    <Compile Remove="Migrations\20220302123257_ChangeStyleCode.cs" />
+    <Compile Remove="Migrations\20220302123257_ChangeStyleCode.Designer.cs" />
+    <Compile Remove="Migrations\20220306142858_UpdateActionNamesReconfirmLables.cs" />
+    <Compile Remove="Migrations\20220306142858_UpdateActionNamesReconfirmLables.Designer.cs" />
+    <Compile Remove="Migrations\20220427144157_Add_New_Request_Pending_On.cs" />
+    <Compile Remove="Migrations\20220427144157_Add_New_Request_Pending_On.Designer.cs" />
+    <Compile Remove="Migrations\20220803203413_AddServiceCategoryModel.cs" />
+    <Compile Remove="Migrations\20220803203413_AddServiceCategoryModel.Designer.cs" />
+    <Compile Remove="Migrations\20220804091711_AddServiceCategoryData.cs" />
+    <Compile Remove="Migrations\20220804091711_AddServiceCategoryData.Designer.cs" />
+	<Compile Remove="Migrations\20220906120705_Add Request Monitor entity.cs" />
+	<Compile Remove="Migrations\20220906120705_Add Request Monitor entity.Designer.cs" />
+	<Compile Remove="Migrations\20221025102401_AddNewConsoleServive.cs" />
+	<Compile Remove="Migrations\20221025102401_AddNewConsoleServive.Designer.cs" />
+	<Compile Remove="Migrations\20221115180131_Fix Action migration.cs" />
+	<Compile Remove="Migrations\20221115180131_Fix Action migration.Designer.cs" />
+	<Compile Remove="Migrations\20221115180717_Fix Action migration.cs" />
+	<Compile Remove="Migrations\20221115180717_Fix Action migration.Designer.cs" />
+	<Compile Remove="Migrations\20221115180848_Add deemed actions.cs" />
+	<Compile Remove="Migrations\20221115180848_Add deemed actions.Designer.cs" />
+	<Compile Remove="Migrations\20221116082020_Update Request Status Hold.cs" />
+	<Compile Remove="Migrations\20221116082020_Update Request Status Hold.Designer.cs" />
+	<Compile Remove="Migrations\20221222081301_resolvePendingOn.cs" />
+	<Compile Remove="Migrations\20221222081301_resolvePendingOn.Designer.cs" />
+    <Compile Remove="Migrations\20221115105053_Admin-Dashboard-Req.cs" />
+    <Compile Remove="Migrations\20221115105053_Admin-Dashboard-Req.Designer.cs" />
+    <Compile Remove="Migrations\20221225150531_update-admin-dashboard-requests.cs" />
+    <Compile Remove="Migrations\20221225150531_update-admin-dashboard-requests.Designer.cs" />
+    <Compile Remove="Migrations\20221225184241_Update-Admin-Dashboard-Requests.cs" />
+    <Compile Remove="Migrations\20221225184241_Update-Admin-Dashboard-Requests.Designer.cs" />
+    <Compile Remove="Migrations\20230106210910_liveDashboard1.cs" />
+    <Compile Remove="Migrations\20230106210910_liveDashboard1.Designer.cs" />
+    <Compile Remove="Migrations\20230107214331_livDashboard2.cs" />
+    <Compile Remove="Migrations\20230107214331_livDashboard2.Designer.cs" />
+    <Compile Remove="Migrations\20230108175156_livDashboard3.cs" />
+    <Compile Remove="Migrations\20230108175156_livDashboard3.Designer.cs" />
+    <Compile Remove="Migrations\20230122183410_update_job_application_table.cs" />
+    <Compile Remove="Migrations\20230122183410_update_job_application_table.Designer.cs" />
+    <Compile Remove="Migrations\20230201162633_update-cols-name.cs" />
+    <Compile Remove="Migrations\20230201162633_update-cols-name.Designer.cs" />
+    <Compile Remove="Migrations\20230201163801_update-cols-name-2.cs" />
+    <Compile Remove="Migrations\20230201163801_update-cols-name-2.Designer.cs" />
+    <Compile Remove="Migrations\20230202095111_seedRequestedSataus.cs" />
+    <Compile Remove="Migrations\20230202095111_seedRequestedSataus.Designer.cs" />
+    <Compile Remove="Migrations\20230215144533_test.cs" />
+    <Compile Remove="Migrations\20230215144533_test.Designer.cs" />
+    <Compile Remove="Migrations\20230218180018_test.cs" />
+    <Compile Remove="Migrations\20230218180018_test.Designer.cs" />
+    <Compile Remove="Migrations\20230306092209_AddISWithdrawColInJobApplication.cs" />
+    <Compile Remove="Migrations\20230306092209_AddISWithdrawColInJobApplication.Designer.cs" />
+    <Compile Remove="Migrations\20230307144151_test.cs" />
+    <Compile Remove="Migrations\20230307144151_test.Designer.cs" />
+    <Compile Remove="Migrations\20230307145947_UpdateJopApplicationInterview.cs" />
+    <Compile Remove="Migrations\20230307145947_UpdateJopApplicationInterview.Designer.cs" />
+    <Compile Remove="Migrations\20230308122529_AddFromToTimeJopApplicationInterview.cs" />
+    <Compile Remove="Migrations\20230308122529_AddFromToTimeJopApplicationInterview.Designer.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="3.1.9" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="3.1.9" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="3.1.9" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="3.1.9">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="morelinq" Version="3.3.2" />
+    <PackageReference Include="System.Json" Version="4.7.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SelfService.Domain\SelfService.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="DataInitializer\FillDataSeeding\" />
+  </ItemGroup>
+
+</Project>

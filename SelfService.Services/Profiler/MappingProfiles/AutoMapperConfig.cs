@@ -1,0 +1,73 @@
+﻿using AutoMapper;
+
+namespace SelfService.Services.Profiler.MappingProfiles
+{
+    public partial class AutoMapperConfig : Profile
+    {
+        public AutoMapperConfig()
+        {
+            MapUserProfile();
+            MapTask();
+            MapService();
+            MapRequest();
+            MapRequestAttachment();
+            MapRequestActivity();
+            MapVisibilityManagement();
+            MapCategory();
+            MapTaskAttachment();
+            MapStatus();
+            MapPendingOn();
+            MapAction();
+            MapRequestComment();
+            MapRequestStatus();
+            SurveyProfile();
+            MapEntrancePermissionRequests();
+            MapEntrancePermissionRequestCheckTimes();
+            MapDelegations();
+            MapEmployeeEvaluation();
+            MapConsoleService();
+            MapCommonService();
+            MapSpecialCircuTransferRequest();
+            MapSpecialCaseScoringConfiguration();
+            ITReceiveRequestConfigurationProfile();
+            HandoverChecklistConfigurationProfile();
+            OnboardingChecklistConfigurationProfile();
+            MapAdminDashboardProfile();
+            MapEmployeeInfo();
+            MapLocationInfo();
+            MapVacancyJobInfo();
+            MapCompensationInfo();
+            MapEmployeeeVacationInfo();
+            MapSectionInfo();
+            MapLookup();
+            MapScoringEngineConfig();
+            JobInternalProfile();
+            MapTieBreakCriteriaConfig();
+            InterviewAssessmentWeightageConfigurationProfile();
+            MapGeneralSettingsConfig();
+            MapParamAppliedDuringSmartMatchJobConfig();
+            MapInterviewEvaluationTemplateConfig();
+            MapSLARequirementsConfig();
+            MapSmartJobMatchNotificationsConfigConfig();
+            JobApplicationProfile();
+            MapEmployeeProfile();
+            // live dashboard
+            MapOpenedVacanciesProfile();
+            MapVacanciesPostedProfile();
+            MapVacanciesReqForHiringProfile();
+            MapJobApplicationsProfile();
+            MapAppsInCurrentManagerApprovalStgProfile();
+            MapAppsInRecruiterScreeningStgProfile();
+            OverviewDashboardProfile();
+            MapAppsInInterviewStgProfile();
+            MapAppsInAssessmentStgProfile();
+            MapAppsInBusinessLineApprovalStgProfile();
+            MapAppsInSecurityClearanceStgProfile();
+            MapAppsInCompensationStgProfile();
+            MapAppsInFinalApprovalStgProfile();
+            //MapHandoverRequestProfile();
+            MapSmartMatchDailyNotification();
+            MapSmartMatchNotificationHistory();
+        }
+    }
+}

@@ -1,0 +1,34 @@
+﻿using Newtonsoft.Json;
+using System;
+
+namespace SelfService.Services.Services.JobApplication.Dto
+{
+   public class JobVacancyApplicationsForRecruiterScreeningResponse
+    {
+        public Guid Id { get; set; }
+        [JsonProperty("reqOrder")]
+        public string RequestOrder { get; set; }
+        [JsonProperty("empNameEn")]
+        public string EmployeeNameEn { get; set; }
+        [JsonProperty("empNameAr")]
+        public string EmployeeNameAr { get; set; }
+        [JsonProperty("interJobScore")]
+        public double InternalJobScoring { get; set; }
+        [JsonProperty("spicialCaseScore")]
+        public double SpecialCaseScoring { get; set; }
+        [JsonProperty("tieBreakScore")]
+        public double TieBreakScoring { get; set; }
+        [JsonProperty("totalScore")]
+        public double TotalScore
+        {
+            get
+            {
+                return (InternalJobScoring + SpecialCaseScoring);
+            }
+        }
+        [JsonProperty("isMatch")]
+        public bool? IsMatch { get; set; }
+        public string BpmTaskId { get; set; }
+        public bool? IsOwner { get; set; }
+    }
+}

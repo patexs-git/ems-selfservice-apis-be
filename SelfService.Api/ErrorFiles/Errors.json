@@ -1,0 +1,160 @@
+﻿[
+  {
+    "Message_ID": "ERR_Internal_024",
+    "Message_Description_EN": "Sorry, Unexpected System Error, Please try after sometime.",
+    "Message_Description_AR": "عفوا, خطأ غير متوقع في النظام، يرجى المحاولة مرة اخرى"
+  },
+  {
+    "Message_ID": "ERR_Internal_025",
+    "Message_Description_EN": "Unexpected Global Error!",
+    "Message_Description_AR": "!خطأ عام غير متوقع"
+
+  },
+  {
+    "Message_ID": "ERR_Internal_026",
+    "Message_Description_EN": "You already have in-progress requests for this service",
+    "Message_Description_AR": "لديك بالفعل طلب قيد المعالجة لهذه الخدمة"
+
+  },
+  {
+    "Message_ID": "ERR_Internal_027",
+    "Message_Description_EN": "You are not eligable to request this service",
+    "Message_Description_AR": "انت غير مؤهل لطلب هذه الخدمة"
+  },
+  {
+    "Message_ID": "ERR_Internal_028",
+    "Message_Description_EN": "this service is not available for you",
+    "Message_Description_AR": "هذه الخدمة غير متاحة لك"
+  },
+  {
+    "Message_ID": "ERR_Internal_029",
+    "Message_Description_EN": "The service is currently unavailable, An announcement will be sent when it is available.",
+    "Message_Description_AR": "الخدمة غير متاحة حالياً، عند توفرها سيتم الإعلان عنها"
+  },
+  {
+    "Message_ID": "ERR_Internal_01",
+    "Message_Description_EN": "No data found matching your input",
+    "Message_Description_AR": "لا يوجد نتائج مطابقة للبيانات المدخلة "
+  },
+
+  {
+    "Message_ID": "ERR_Internal_031",
+    "Message_Description_EN": "You are not authorized to view this request",
+    "Message_Description_AR": "لا يوجد صلاحية لك لمشاهدة هذا الطلب"
+  },
+  {
+    "Message_ID": "ERR_Internal_02",
+    "Message_Description_EN": "Employee not found in ERP",
+    "Message_Description_AR": "هذا الموظف غير موجود ف نظام ال ERP"
+  },
+  {
+    "Message_ID": "ERR_Internal_03",
+    "Message_Description_EN": "Employee not found in azure active directory",
+    "Message_Description_AR": "هذا الموظف غير موجود ف ال active directory"
+  },
+  {
+    "Message_ID": "ERR_Internal_04",
+    "Message_Description_EN": "Service not found in database",
+    "Message_Description_AR": "الخدمة غير موجوده ف قاعدة البيانات"
+  },
+  {
+    "Message_ID": "ERR_Internal_05",
+    "Message_Description_EN": "Employee not found in ERP",
+    "Message_Description_AR": "الموظف غير موجود ف نظام ال ERP"
+  },
+  {
+    "Message_ID": "ERR_Internal_06",
+    "Message_Description_EN": "Please try After 5 Minutes",
+    "Message_Description_AR": "من فضلك قم بالمحاولة مره اخرى بعد 5 دقائق"
+  },
+  {
+    "Message_ID": "ERR_Internal_07",
+    "Message_Description_EN": "Request has been initiated",
+    "Message_Description_AR": "لقد تم استلام هذا الطلب"
+  },
+  {
+    "Message_ID": "ERR_Internal_08",
+    "Message_Description_EN": "Error Resubmitting Your Request",
+    "Message_Description_AR": "خطا ف اعاده تقديم طلبك"
+  },
+  {
+    "Message_ID": "ERR_Internal_09",
+    "Message_Description_EN": "Permissions Didn't Refresh",
+    "Message_Description_AR": "خطأ في تحديث الصلاحيان"
+  },
+  {
+    "Message_ID": "ERR_Internal_10",
+    "Message_Description_EN": "Error happened while getting the survey",
+    "Message_Description_AR": "حدث خطأ وقت استرجاع الاستبيان"
+  },
+  {
+    "Message_ID": "ERR_Internal_11",
+    "Message_Description_EN": "Error happened while Generating the survey",
+    "Message_Description_AR": "حدث خطأ وقت استرجاع الاستبيان"
+  },
+  {
+    "Message_ID": "ERR_Internal_12",
+    "Message_Description_EN": "Your are not authorize to submit this survey",
+    "Message_Description_AR": "لا يسمح لك بالدخول الي هذا الاستبيان"
+  },
+  {
+    "Message_ID": "ERR_Internal_13",
+    "Message_Description_EN": "Error happened while Submitting the survey",
+    "Message_Description_AR": "حدث خطأ وقت اتمام الاستبيان"
+  },
+  {
+    "Message_ID": "ERR_Internal_14",
+    "Message_Description_EN": "This survey not exist",
+    "Message_Description_AR": "هذا الاستبيان ليس موجود"
+  },
+  {
+    "Message_ID": "ERR_Internal_15",
+    "Message_Description_EN": "This survey is not submitted yet",
+    "Message_Description_AR": "This survey is not submitted yet"
+  },
+  {
+    "Message_ID": "ERR_Internal_16",
+    "Message_Description_EN": "Offline Rejection",
+    "Message_Description_AR": "تم رفض الطلب"
+  },
+  {
+    "Message_ID": "ERR_SendOTP_01",
+    "Message_Description_EN": "Faild to Send OTP",
+    "Message_Description_AR": "فشل فى إرسال رمز التحقق"
+  },
+  {
+    "Message_ID": "ERR_PersonProfile_01",
+    "Message_Description_EN": "Missing Some Of Employee Data",
+    "Message_Description_AR": "بعض بيانات المستخدم مفقوده"
+  },
+  {
+    "Message_ID": "ERR_INT_07",
+    "Message_Description_EN": "There is a survey for this request",
+    "Message_Description_AR": "تم انشاء استبيان لهذا الطلب من قبل"
+  },
+  {
+    "Message_ID": "ERR_Internal_17",
+    "Message_Description_EN": "This survey Submitted before",
+    "Message_Description_AR": "تم ملىء هذا الإستبيان من قبل "
+  },
+  {
+    "Message_ID": "ERR_Internal_18",
+    "Message_Description_EN": "This survey is Expired",
+    "Message_Description_AR": "هذا الإستبيان غير متاح الان "
+  },
+  {
+    "Message_ID": "ERR_Internal_19",
+    "Message_Description_EN": "This survey not submitted yet",
+    "Message_Description_AR": "لم يتم ملىء هذا الإستبيان من قبل  "
+  },
+  {
+    "Message_ID": "ERR_Internal_32",
+    "Message_Description_EN": "An error occurred while executing the action on some tasks: ",
+    "Message_Description_AR": "حدث خطأ أثناء تنفيذ الإجراء علي بعض المهام: "
+  },
+  {
+    "Message_ID": "ERR_Internal_33",
+    "Message_Description_EN": "NO RFP Requests With PR Number: ",
+    "Message_Description_AR": "لا يوجد طلبات انشاء مشروع تحمل طلب شراء بالرقم: "
+  }
+]

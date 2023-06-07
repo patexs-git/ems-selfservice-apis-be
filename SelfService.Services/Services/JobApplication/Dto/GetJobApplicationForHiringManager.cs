@@ -1,0 +1,38 @@
+﻿using Newtonsoft.Json;
+using System;
+
+namespace SelfService.Services.Services.JobApplication.Dto
+{
+    public class GetJobApplicationForHiringManager
+    {
+        [JsonProperty("id")]
+        public Guid Id { get; set; }
+        [JsonProperty("reqOrder")]
+        public string RequestOrder { get; set; }
+        [JsonProperty("empNameEn")]
+        public string EmployeeNameEn { get; set; }
+        [JsonProperty("empNameAr")]
+        public string EmployeeNameAr { get; set; }
+        [JsonProperty("interJobScore")]
+        public double InternalJobScoring { get; set; }
+        [JsonProperty("spicialCaseScore")]
+        public double SpecialCaseScoring { get; set; }
+        [JsonProperty("tieBreakScore")]
+        public double TieBreakScoring { get; set; }
+        [JsonProperty("assessmentResult")]
+        public double? AssessmentResult { get; set; }
+        [JsonProperty("interviewRes")]
+        public double? InterviewResult { get; set; }
+        [JsonProperty("totalScore")]
+        public double? TotalScore
+        {
+            get { return ((InternalJobScoring + SpecialCaseScoring + InterviewResult + AssessmentResult)); }
+        }
+        [JsonProperty("isMatch")]
+        public bool? IsMatch { get; set; }
+        [JsonProperty("rank")]
+        public int? Rank { get; set; }
+        [JsonProperty("newRank")]
+        public int? NewRank { get; set; }
+    }
+}

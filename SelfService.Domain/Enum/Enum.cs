@@ -1,0 +1,125 @@
+﻿using System;
+using System.Text.Json.Serialization;
+
+namespace SelfService.Domain.Enum
+{
+    public enum StorageType
+    {
+        LocalStorage,
+        BlobStorage
+    }
+
+    public enum Status
+    {
+        New = 1,
+        InProgress = 2,
+        UnderReview,
+        Completed = 4,
+        Rejected = 5,
+        Approved,
+        AutoRejected,
+        AutoApproved,
+        Closed,
+        Cancelled,
+        Pending = 11,
+        Withdrawn,
+        PartiallyCompleted,
+        SentBack,
+        Posted = 15,
+        Requested = 18,
+    }
+
+    public static class Action
+    {
+        public static string PartiallyCompleted  = "PARTIALLY_COMPLETED";
+        public static string Reopen = "REOPEN";
+        public static string Updated = "UPDATED";
+        public static string SendBack = "SENDBACK";
+        public static string Send = "SEND";
+        public static string SlaBreach = "SLA_BREACH";
+        public static string WebReject = "WEB_REJECT";
+        public static string ApproveWithoutData = "APPROVE_NO_DATA";
+        public static string AutoApprove = "AUTO_APPROVE";
+        public static string Escalation = "ESCALATED";
+        public static string Reject = "REJECT";
+        public static string Cancel = "CANCEL";
+        public static string Refund = "REFUND";
+        public static string CompleteWithoutData = "COMPLETE_NO_DATA";
+        public static string Approve = "APPROVE";
+        public static string Close = "CLOSE";
+        public static string SystemMessage = "SYSTEM_MESSAGE";
+        public static string AutoReject = "AUTO_REJECT";
+        public static string WebApprove = "WEB_APPROVE";
+        public static string CompleteWithData = "COMPLETE";
+        public static string CardPrint = "CONFIRM";
+        public static string Withdraw = "WITHDRAW";
+        public static string HighRisk = "HIGHRISK";
+        public static string LowRisk = "LOWRISK";
+        public static string NeedMoreInfo = "NEED_MORE_INFO";
+        public static string FillData = "FILL_DATA";
+    }
+
+    public static class StatusCode
+    {
+        public static string New = "NEW";
+        public static string InProgress = "IN_PROGRESS";
+        public static string UnderReview = "UNDER_REVIEW";
+        public static string Completed = "COMPLETED";
+        public static string Rejected = "REJECTED";
+        public static string Approved = "APPROVED";
+        public static string AutoReject = "AUTO_REJECTED";
+        public static string AutoApproved = "AUTO_APPROVED";
+        public static string Closed = "CLOSED";
+        public static string Cancelled = "CANCELLED";
+        public static string Pending = "PENDING";
+        public static string Withdrawn = "WITHDRAWN";
+        public static string SentBack = "SENDBACK";
+    }
+
+    public static class PendingOn
+    {
+        public static string Requester = "REQUESTER";
+        public static string None = "NONE";
+        public static string EMSMobilityDirector = "EMSMobilityDirector";
+        public static string EMSMobilityTeam = "EMSMobilityTeam";
+        public static string EMSMedicalInsurance = "EMSMedicalInsurance";
+        public static string EMSSpecialCircumstancesGroup = "EMSSpecialCircumstancesGroup";
+        public static string EMSHRBusinessPartner = "EMSHRBusinessPartner";
+        public static string EMSCompensation = "EMSCompensation";
+        public static string EMSPayroll = "EMSPayroll"; 
+        public static string EMSGMTalentManagementAndPerformance = "EMSGMTalentManagementAndPerformance";
+        public static string EMSDeputyGovernorHR = "EMSDeputyGovernorHR";
+        public static string Governor = "GOVERNOR";
+        public static string MANAGER = "MANAGER";
+        public static string DIRECTMANAGER = "DM";
+        public static string InterviewPanel = "InterviewPanel";
+        public static string ZatcaAcademy = "ZatcaAcademy";
+        public static string Recruiter = "Recruiter";
+        public static string HiringManager = "HiringManager";
+
+    }
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public enum JobType
+    {
+
+        Temporary = 1,
+        Regular = 2
+
+
+    }
+
+    public enum VacancyStatus
+    {
+
+        New = 1,
+        Reject = 2,
+        Submited=3
+
+    }
+    //public enum VacancyPostingStatus
+    //{
+    //    FirstTime = 1,
+    //    Repeated = 2,
+    //}
+
+}

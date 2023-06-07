@@ -1,0 +1,410 @@
+﻿using AutoMapper;
+using MoreLinq;
+using SelfService.Domain.Abstraction;
+using SelfService.Domain.Enum;
+using SelfService.Entities.Entities;
+using SelfService.Integration.Repositories.EMSRepository;
+using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
+using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
+using SelfService.Services.Services.EMS.Dto;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Youxel.BaseServices;
+using Youxel.BaseServices.Models;
+using Youxel.EntityFramework;
+using Youxel.Exceptions;
+
+namespace SelfService.Services.Services.EMS
+{
+    public class EMSService : ServiceResponse, IEMSService
+    {
+        private readonly IEMSRepository _emsRepository;
+        private readonly IAdminDashboardRequestRepository _adminDashboardRequestRepository;
+        private readonly IMapper _mapper;
+        private readonly IUnitOfWork _uow;
+        private readonly IJobVacancyRepository _jobVacancyRepository;
+
+        public EMSService(IEMSRepository emsRepository, IAdminDashboardRequestRepository adminDashboardRequestRepository, IMapper mapper, IUnitOfWork uow)
+        {
+            _emsRepository = emsRepository;
+            _adminDashboardRequestRepository = adminDashboardRequestRepository;
+            _mapper = mapper;
+            _uow = uow;
+            _jobVacancyRepository = _uow.GetRepository<IJobVacancyRepository>();
+        }
+
+        public async Task<ServiceOutput> GetEmployeeInfoById(string id)
+        {
+            var employeeInfo = await _emsRepository.GetEmployeeInfoById(id);
+            if (employeeInfo == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<EmployeeInfo, GetEmployeeInfoDto>(employeeInfo);
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetLocationInfoById(string id)
+        {
+            var locationInfo = await _emsRepository.GetLocationInfoById(id);
+            if (locationInfo == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<LocationInfo, GetLocationInfoDto>(locationInfo);
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetVacancyJobInfoByPositionId(string positionId)
+        {
+            var vacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(positionId);
+            if (vacancyJobInfo == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<VacancyJobInfo, GetVacancyJobInfoDto>(vacancyJobInfo);
+
+            if (data.Vacant is null)
+                throw new YouxelException("Vacant for job code not have value");
+            else if (data.Vacant == false)
+                return GetResponse(data, "ERR_EMS_Internal_48", false);
+            else
+            {
+                var specialCircTrnsferRequest = await _adminDashboardRequestRepository.GetAsync(r =>
+                    r.VacantPositionId == vacancyJobInfo.PositionId && r.Request.IsCompleted != true, r => r.Request);
+                if (specialCircTrnsferRequest != null)
+                {
+                    data.IsPositionIdUsed = true;
+                    data.RequestOrderUsePositionId = specialCircTrnsferRequest.RequestOrder;
+                    return GetResponse(data, "ERR_EMS_Internal_49", false);
+                }
+                return GetResponse(data);
+            }
+        }
+
+        public async Task<ServiceOutput> GetCompensationInfoByEmployeeId(string employeeId)
+        {
+            var compensationInfo = await _emsRepository.GetCompensationInfoByEmployeeId(employeeId);
+            if (compensationInfo == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<CompensationInfo, GetCompensationInfoDto>(compensationInfo);
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetEmployeeeVacationInfoById(string id)
+        {
+            var employeeeVacationInfo = await _emsRepository.GetEmployeeeVacationInfoById(id);
+            if (employeeeVacationInfo == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<EmployeeVacationInfo, GetEmployeeeVacationInfoDto>(employeeeVacationInfo);
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetSectionInfoById(string id)
+        {
+            var sectionInfo = await _emsRepository.GetSectionInfoById(id);
+            if (sectionInfo == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<SectionInfo, GetSectionInfoDto>(sectionInfo);
+            return GetResponse(data);
+        }
+
+
+
+        #region Lookups
+        public async Task<ServiceOutput> GetLocations()
+        {
+            var lookupData = await _emsRepository.GetLocations();
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetLegalEntities()
+        {
+            var lookupData = await _emsRepository.GetLegalEntities();
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetSectors(string legalEntityId)
+        {
+            var lookupData = await _emsRepository.GetSectorsByLegalEntityId(legalEntityId);
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetGeneralDepartmenets(string sectorId)
+        {
+            var lookupData = await _emsRepository.GetGeneralDepartmenetsBySectorId(sectorId);
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetDepartmenets(string generalDepartmenetId)
+        {
+            var lookupData = await _emsRepository.GetDepartmentsByGeneralDepartmenetId(generalDepartmenetId);
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetDivisions(string departmenetId)
+        {
+            var lookupData = await _emsRepository.GetDivisionsByDepartmentId(departmenetId);
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetSections(string divisionId)
+        {
+            var lookupData = await _emsRepository.GetSectionsByDivisionId(divisionId);
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetUnits(string sectionId)
+        {
+            var lookupData = await _emsRepository.GetUnitsBySectionId(sectionId);
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetRoleMembers(string roleName)
+        {
+            var lookupData = await _emsRepository.GetRoleMembers(roleName);
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            return GetResponse(lookupData);
+        }
+        public async Task<ServiceOutput> GetUserRole(string userId)
+        {
+            var roles = new List<string>()
+            {
+                PendingOn.EMSMobilityTeam, 
+                //PendingOn.EMSMedicalInsurance,
+                PendingOn.EMSHRBusinessPartner,
+                //PendingOn.EMSCompensation,
+                PendingOn.Governor,
+                PendingOn.EMSSpecialCircumstancesGroup,
+                PendingOn.EMSGMTalentManagementAndPerformance,
+                PendingOn.EMSDeputyGovernorHR
+            };
+            foreach (var role in roles)
+            {
+                var roleMembers = await _emsRepository.GetRoleMembers(role);
+                if (roleMembers != null && roleMembers.Count() > 0 && roleMembers.Contains(userId))
+                    return GetResponse(role);
+            }
+            return GetResponse(null, null, false);
+        }
+        public async Task<ServiceOutput> GetUserRoleForSpecialCircumstancesRequest(string userId)
+        {
+            var roles = new List<string>()
+            {
+                PendingOn.EMSMobilityTeam, 
+                PendingOn.EMSMedicalInsurance,
+                PendingOn.Governor,
+                PendingOn.EMSHRBusinessPartner,
+                PendingOn.EMSSpecialCircumstancesGroup,
+                PendingOn.EMSCompensation,
+                PendingOn.EMSPayroll,
+                PendingOn.EMSMobilityDirector,
+                PendingOn.EMSGMTalentManagementAndPerformance,
+                PendingOn.EMSDeputyGovernorHR,
+            };
+            foreach (var role in roles)
+            {
+                var roleMembers = await _emsRepository.GetRoleMembers(role);
+                if (roleMembers != null && roleMembers.Count() > 0 && roleMembers.Contains(userId))
+                    return GetResponse(role);
+            }
+            return GetResponse(null, null, false);
+        }
+        public async Task<ServiceOutput> GetGrades()
+        {
+            var lookupData = await _emsRepository.GetGrades();
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            return GetResponse(lookupData);
+        }
+        #endregion
+        public async Task<ServiceOutput> AddEmployeeMovement(AddEmployeeMovementDto dto)
+        {
+            var result = await _emsRepository.AddEmployeeMovement(dto);
+            if (result == null)
+                return GetResponse(null, null, false);
+
+            return GetResponse(result);
+        }
+        public async Task<ServiceOutput> AddPosition(AddPositionDto dto)
+        {
+            var result = await _emsRepository.AddPosition(dto);
+            if (result == null)
+                return GetResponse(null, null, false);
+
+            return GetResponse(result);
+        }
+        public async Task<ServiceOutput> UpdateCompensation(UpdateCompensationDto dto)
+        {
+            var result = await _emsRepository.UpdateCompensation(dto);
+            if (result == null)
+                return GetResponse(null, null, false);
+
+            return GetResponse(result);
+        }
+
+
+        public async Task<ServiceOutput> GetEductionLevel()
+        {
+            // var lookupData = await _emsRepository.GetSectionsByDivisionId(divisionId);
+            var lookupData = new List<Lookup>();
+            lookupData.Add(new Lookup() { Id = "1", NameAr = "درجة الماجستير", NameEn = "Master", CostCenterId = "" });
+            lookupData.Add(new Lookup() { Id = "2", NameAr = "ثانوي", NameEn = "Secondary", CostCenterId = "" });
+            lookupData.Add(new Lookup() { Id = "3", NameAr = "بكالوريس", NameEn = "Bachelor's", CostCenterId = "" });
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetVacancyList()
+        {
+            var lookupData = new List<Lookup>();
+            lookupData.Add(new Lookup() { Id = "1", NameAr = "تكنولوجيا المعلومات", NameEn = "IT Support", CostCenterId = "" });
+            lookupData.Add(new Lookup() { Id = "2", NameAr = "الموارد البشرية", NameEn = "HR BP", CostCenterId = "" });
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetLocationList()
+        {
+            var lookupData = new List<Lookup>();
+            lookupData.Add(new Lookup() { Id = "1", NameAr = "الرياض", NameEn = "Riyadh", CostCenterId = "" });
+            lookupData.Add(new Lookup() { Id = "2", NameAr = "أبها", NameEn = "Abha", CostCenterId = "" });
+            lookupData.Add(new Lookup() { Id = "3", NameAr = "جدة", NameEn = "Jeddeh", CostCenterId = "" });
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetSectorList()
+        {
+            var lookupData = new List<Lookup>();
+            lookupData.Add(new Lookup() { Id = "1", NameAr = "تجربة1", NameEn = "Test1", CostCenterId = "" });
+            lookupData.Add(new Lookup() { Id = "2", NameAr = "تجربة2", NameEn = "Test2", CostCenterId = "" });
+            lookupData.Add(new Lookup() { Id = "3", NameAr = "تجربة3", NameEn = "Test3", CostCenterId = "" });
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetJobTitle()
+        {
+            var jobTitleLst = _jobVacancyRepository.GetAll().Where(x => x.JobTitleId != null).DistinctBy(x => x.JobTitleId).ToList();
+
+            var data = _mapper.Map<List<JobVacancy>, List<JobTitleDto>>(jobTitleLst);
+
+            if (jobTitleLst == null)
+                return GetResponse(null, null, false);
+
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetDepartment()
+        {
+
+            var deptLst = _jobVacancyRepository.GetAll().Where(x => x.DepartmentId != null).DistinctBy(x => x.DepartmentId).ToList();
+
+            var data = _mapper.Map<List<JobVacancy>, List<DepartmentDto>>(deptLst);
+
+            if (deptLst == null)
+                return GetResponse(null, null, false);
+
+
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetVacancyPostingStatus()
+        {
+            var lookupData = new List<Lookup>();
+            lookupData.Add(new Lookup() { Id = "1", NameAr = "أول مرة", NameEn = "First Time", CostCenterId = "" });
+            lookupData.Add(new Lookup() { Id = "2", NameAr = "مكررة", NameEn = "Repeated", CostCenterId = "" });
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetVacancySLAStatus()
+        {
+            var lookupData = new List<Lookup>();
+            lookupData.Add(new Lookup() { Id = "1", NameAr = "قيد التنفيذ", NameEn = "On Scsedule", CostCenterId = "" });
+            lookupData.Add(new Lookup() { Id = "2", NameAr = "متأخرة", NameEn = "Late", CostCenterId = "" });
+            if (lookupData == null)
+                return GetResponse(null, null, false);
+
+            var data = _mapper.Map<List<GetLookupDto>>(lookupData);
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetPositions()
+        {
+            var positionLst = _jobVacancyRepository.GetAll().Where(x => x.JobTitleId != null).DistinctBy(x => x.JobTitleId).ToList();
+
+            var data = _mapper.Map<List<JobVacancy>, List<PositionDto>>(positionLst);
+
+            if (positionLst == null)
+                return GetResponse(null, null, false);
+
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetLocation()
+        {
+            var loctionLst = _jobVacancyRepository.GetAll().Where(x => x.LocationId != null).DistinctBy(x => x.LocationId).ToList();
+
+            var data = _mapper.Map<List<JobVacancy>, List<LocationDto>>(loctionLst);
+
+            if (loctionLst == null)
+                return GetResponse(null, null, false);
+
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetSectors()
+        {
+            var sectorLst = _jobVacancyRepository.GetAll().Where(x => x.SectorId != null).DistinctBy(x => x.SectorId).ToList();
+
+            var data = _mapper.Map<List<JobVacancy>, List<SectorDto>>(sectorLst);
+
+            if (sectorLst == null)
+                return GetResponse(null, null, false);
+
+            return GetResponse(data);
+        }
+        //#endregion
+    }
+}

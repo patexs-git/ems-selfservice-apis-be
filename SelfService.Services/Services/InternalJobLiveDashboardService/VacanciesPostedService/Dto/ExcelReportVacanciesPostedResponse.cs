@@ -1,0 +1,32 @@
+﻿using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace SelfService.Services.Services.InternalJobLiveDashboardService.VacanciesPostedService.Dto
+{
+    public class ExcelReportVacanciesPostedResponse
+    {
+        [JsonProperty("codePositionTitle")]
+        public string Position { get; set; }
+        [JsonProperty("sector")]
+        public string SectorDeputyShip { get; set; }
+        [JsonProperty("generalDepartment")]
+        public string GeneralDepartment { get; set; }
+        [JsonProperty("department")]
+        public string Department { get; set; }
+
+        [JsonProperty("location")]
+        public string Location { get; set; }
+        [JsonProperty("hrbpName")]
+        public string HRBPName { get; set; }
+        [JsonProperty("postingStatus")]
+        public string PostingStatus { get; set; }
+        [JsonProperty("startPostingDate")]
+        public string StartPostingDate { get; set; }
+        [JsonProperty("endingPostingDate")]
+        public string EndingPostingDate { get; set; }
+        [JsonProperty("slaStatus")]
+        public string SLAStatus { get; set; }
+    }
+}
