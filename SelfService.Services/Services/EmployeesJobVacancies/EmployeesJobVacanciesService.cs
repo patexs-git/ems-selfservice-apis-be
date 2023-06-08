@@ -106,37 +106,53 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
         #region Private Method
         private bool IsMatchEmpForJob(SmartMatchEmpJobVacancyDto smartMatchEmpJobVacancy)
         {
+            bool isYear = false , isEducate = false, isJobFamily = false , isCompatancy = false;
+            if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true)
+            {
+                isYear = (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience == smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience);
+            }
+            if (smartMatchEmpJobVacancy.SmartMatchSeting.Education == true)
+            {
+                isEducate = (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id));
+            }
+            if (smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
+            {
+                isJobFamily = (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
+            }
+            if (smartMatchEmpJobVacancy.SmartMatchSeting.Competency == true)
+            {
+                isCompatancy = IsMatchCompatncyMaturty(smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Competency, smartMatchEmpJobVacancy.JobInfoForSmatMatch.Competency, smartMatchEmpJobVacancy.SmartMatchSeting.CompetencyMatchPercentage, smartMatchEmpJobVacancy.SmartMatchSeting.NumOfCompetencyForMatching);
+            }
+            //if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false && smartMatchEmpJobVacancy.SmartMatchSeting.Education == false && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
+            //{
+            //    return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
+            //}
+            //else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false)
+            //{
+            //    return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x=>x.Degree.Id ==smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id));
+            //}
+            //else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
+            //{
+            //    return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id)) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
+            //}
+            //else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == false && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false)
+            //{
+            //    return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience);
+            //}
+            //else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == false && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
+            //{
+            //    return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
+            //}
+            //else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false)
+            //{
+            //    return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id)) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience);
+            //}
+            //else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
+            //{
+            //    return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id)) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
+            //}
 
-            if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false && smartMatchEmpJobVacancy.SmartMatchSeting.Education == false && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
-            {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
-            }
-            else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false)
-            {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x=>x.Degree.Id ==smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id));
-            }
-            else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
-            {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id)) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
-            }
-            else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == false && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false)
-            {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience);
-            }
-            else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == false && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
-            {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
-            }
-            else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false)
-            {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id)) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience);
-            }
-            else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
-            {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id)) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
-            }
-
-            return false;
+            return isYear&& isEducate&&isJobFamily&&isCompatancy;
         }
         private bool IsMatchCompatncyMaturty(List<CompetencyDto> empComp, List<CompetencyDto> joCompb, float CompetencyMatchPercentage, int NumOfCompetencyForMatching)
         {
@@ -236,12 +252,14 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                         EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(emp.Educations),
                         JobfamilyId = emp.JobfamilyCode,
                         Yearsofexperience = emp.Yearsofexperience,
+                        Competency= JsonConvert.DeserializeObject<List<CompetencyDto>>(emp.Competency)
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                     {
                         EducationLevel = JsonConvert.DeserializeObject<Educations>(jobVacancy.Educations),
                         JobfamilyId = jobVacancy.JobfamilyId,
-                        Yearsofexperience = jobVacancy.Yearsofexperience
+                        Yearsofexperience = jobVacancy.Yearsofexperience,
+                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(jobVacancy.Competency)
                     }
                 };
 
@@ -303,12 +321,14 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                         EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(newEmpsForJob.Educations),
                         JobfamilyId = newEmpsForJob.JobfamilyCode,
                         Yearsofexperience = newEmpsForJob.Yearsofexperience,
+                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(newEmpsForJob.Competency)
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                     {
                         EducationLevel = JsonConvert.DeserializeObject<Educations>(jobVacancy.Educations),
                         JobfamilyId = jobVacancy.JobfamilyId,
-                        Yearsofexperience = jobVacancy.Yearsofexperience
+                        Yearsofexperience = jobVacancy.Yearsofexperience,
+                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(jobVacancy.Competency)
                     }
                 };
                 SelfService.Entities.Entities.EmployeesJobVacancies addNewEmpsForJob = new SelfService.Entities.Entities.EmployeesJobVacancies();
@@ -368,12 +388,14 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                         EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(emp.Educations),
                         JobfamilyId = emp.JobfamilyCode,
                         Yearsofexperience = emp.Yearsofexperience,
+                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(emp.Competency)
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                     {
                         EducationLevel = JsonConvert.DeserializeObject<Educations>(jobVacancy.Educations),
                         JobfamilyId = jobVacancy.JobfamilyId,
-                        Yearsofexperience = jobVacancy.Yearsofexperience
+                        Yearsofexperience = jobVacancy.Yearsofexperience,
+                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(jobVacancy.Competency)
                     }
                 };
 
@@ -436,12 +458,14 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                         EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(newEmpsForJob.Educations),
                         JobfamilyId = newEmpsForJob.JobfamilyCode,
                         Yearsofexperience = newEmpsForJob.Yearsofexperience,
+                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(newEmpsForJob.Competency)
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                     {
                         EducationLevel = JsonConvert.DeserializeObject<Educations>(jobVacancy.Educations),
                         JobfamilyId = jobVacancy.JobfamilyId,
-                        Yearsofexperience = jobVacancy.Yearsofexperience
+                        Yearsofexperience = jobVacancy.Yearsofexperience,
+                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(jobVacancy.Competency)
                     }
                 };
                 SelfService.Entities.Entities.EmployeesJobVacancies addNewEmpsForJob = new SelfService.Entities.Entities.EmployeesJobVacancies();

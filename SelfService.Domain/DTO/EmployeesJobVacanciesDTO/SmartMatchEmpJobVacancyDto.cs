@@ -26,6 +26,7 @@ namespace SelfService.Domain.DTO.EmployeesJobVacanciesDTO
     {
         public string JobfamilyId { get; set; }
         public int Yearsofexperience { get; set; }
+        public List<CompetencyDto> Competency { get; set; }
         public List<Educations> EducationLevels { get; set; }
     }
 
@@ -34,5 +35,6 @@ namespace SelfService.Domain.DTO.EmployeesJobVacanciesDTO
         public string JobfamilyId { get; set; }
         public int Yearsofexperience { get; set; }
         public Educations EducationLevel { get; set; }
+        public List<CompetencyDto> Competency { get; set; }
     }
 }
