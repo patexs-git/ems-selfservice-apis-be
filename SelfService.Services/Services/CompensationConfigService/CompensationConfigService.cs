@@ -15,6 +15,9 @@ using Youxel.EntityFramework;
 using Youxel.Exceptions;
 using Youxel.Helpers.Regex;
 using Microsoft.AspNetCore.Http;
+using System.IO;
+using System.Data;
+using OfficeOpenXml;
 
 namespace SelfService.Services.Services.CompensationConfigService
 {
@@ -50,10 +53,35 @@ namespace SelfService.Services.Services.CompensationConfigService
             _fieldPortAllowanceConfigurationsRepository = fieldPortAllowanceConfigurationsRepository;
             _jobApplicationCompensationDataRepository = jobApplicationCompensationDataRepository;
         }
-        public async Task<ServiceOutput> SubmitFile(IFormFile file)
+        public async Task<ServiceOutput> SubmitFile(List<IFormFile> file)
         {
-          
-            return GetResponse(null);
+            try {
+                string path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/Files");
+                string fileNameWithPath = Path.Combine(path, file[0].FileName);
+                //  var filesPath = Directory.GetCurrentDirectory() + file[0].FileName;
+
+
+                FileInfo existingFile = new FileInfo(fileNameWithPath);
+                using (ExcelPackage package = new ExcelPackage(existingFile))
+                {
+                    //get the first worksheet in the workbook
+                    ExcelWorksheet worksheet = package.Workbook.Worksheets["Transportation"];
+                    int colCount = worksheet.Dimension.End.Column;  //get Column Count
+                    int rowCount = worksheet.Dimension.End.Row;     //get row count
+                    for (int row = 1; row <= rowCount; row++)
+                    {
+                        for (int col = 1; col <= colCount; col++)
+                        {
+                            Console.WriteLine(" Row:" + row + " column:" + col + " Value:" + worksheet.Cells[row, col].Value.ToString().Trim());
+                        }
+                    }
+                }
+
+                return GetResponse(null);
+            }
+            catch (Exception ex ) {
+                return GetResponse(null, "ERR_INT_01", false);
+            }
         }
     }
 }
