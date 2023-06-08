@@ -105,7 +105,7 @@ namespace SelfService.Api.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        [HttpGet("get-job-vacancy-details/{Id}")]
+        [HttpGet("get-job-vacancy-details-by-id/{Id}")]
         public async Task<ActionResult> GetJobVacancyDetailsById(Guid id)
         {
             var result = await _internalJobService.GetJobVacancyById(id);
