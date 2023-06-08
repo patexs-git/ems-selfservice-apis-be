@@ -42,6 +42,7 @@ namespace SelfService.Domain.DTO.EmployeesJobVacanciesDTO
         public Guid? JobVacancyId { get; set; }
         public bool? IsMatching { get; set; }
         public Guid? EmpJobVacancyId { get; set; }
-        
+        public string EducationLevels { get; set; }
+
     }
 }

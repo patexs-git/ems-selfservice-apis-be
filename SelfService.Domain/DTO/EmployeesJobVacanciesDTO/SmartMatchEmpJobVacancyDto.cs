@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SelfService.Domain.Lookup.EMS;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -25,13 +26,13 @@ namespace SelfService.Domain.DTO.EmployeesJobVacanciesDTO
     {
         public string JobfamilyId { get; set; }
         public int Yearsofexperience { get; set; }
-        public string EducationLevelId { get; set; }
+        public List<Educations> EducationLevels { get; set; }
     }
 
     public class JobInfoForSmatMatchDto
     {
         public string JobfamilyId { get; set; }
         public int Yearsofexperience { get; set; }
-        public string EducationLevelId { get; set; }
+        public Educations EducationLevel { get; set; }
     }
 }

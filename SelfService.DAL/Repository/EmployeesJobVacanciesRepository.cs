@@ -41,6 +41,7 @@ namespace SelfService.DAL.Repository
                                                                        //EducationLevelId=emp.EducationLeve,
                                                                        //EducationNameAR=emp.EducationNameAR,
                                                                        //EducationNameEN=emp.EducationNameEN,
+                                                                       EducationLevels=emp.Educations,
                                                                        SectorId=emp.SectorCode,
                                                                        SectorEN=emp.SectorEN,
                                                                        SectorAR=emp.SectorAR,

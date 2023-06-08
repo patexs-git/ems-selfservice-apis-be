@@ -87,14 +87,14 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
                         YearsOfExperience=newJobsForEmp.YearsOfExperience},
                         EmpInfoForSmatMatch = new EmpInfoForSmatMatchDto
                         {
-                           EducationLevelId=empJobVanc.EducationLevelId,
-                            JobfamilyId=empJobVanc.JobfamilyId,
+                            EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(empJobVanc.EducationLevels),
+                            JobfamilyId =empJobVanc.JobfamilyId,
                             Yearsofexperience=empJobVanc.Yearsofexperience,
                         },
                         JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                         {
-                        EducationLevelId= JsonConvert.DeserializeObject<Educations>(newJobsForEmp.Educations).Degree.Id,
-                        JobfamilyId=newJobsForEmp.JobfamilyId,
+                            EducationLevel = JsonConvert.DeserializeObject<Educations>(newJobsForEmp.Educations),
+                            JobfamilyId =newJobsForEmp.JobfamilyId,
                         Yearsofexperience=newJobsForEmp.Yearsofexperience
                         }
                     };
@@ -129,13 +129,13 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
                             },
                             EmpInfoForSmatMatch = new EmpInfoForSmatMatchDto
                             {
-                                EducationLevelId = newEmpsForJob.EducationLevelId,
+                                EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(newEmpsForJob.EducationLevels),
                                 JobfamilyId = newEmpsForJob.JobfamilyId,
                                 Yearsofexperience = newEmpsForJob.Yearsofexperience,
                             },
                             JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                             {
-                                EducationLevelId = JsonConvert.DeserializeObject<Educations>(newJobsForEmp.Educations).Degree.Id,
+                                EducationLevel = JsonConvert.DeserializeObject<Educations>(newJobsForEmp.Educations),
                                 JobfamilyId = newJobsForEmp.JobfamilyId,
                                 Yearsofexperience = newJobsForEmp.Yearsofexperience
                             }
@@ -177,13 +177,13 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
                     },
                     EmpInfoForSmatMatch = new EmpInfoForSmatMatchDto
                     {
-                        EducationLevelId = empJobsVacansWithSmartAddedBefor.EducationLevelId,
+                        EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(empJobsVacansWithSmartAddedBefor.EducationLevels),
                         JobfamilyId = empJobsVacansWithSmartAddedBefor.JobfamilyId,
                         Yearsofexperience = empJobsVacansWithSmartAddedBefor.Yearsofexperience,
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                     {
-                        EducationLevelId = JsonConvert.DeserializeObject<Educations>(jobsForEmp.Educations).Degree.Id,
+                        EducationLevel = JsonConvert.DeserializeObject<Educations>(jobsForEmp.Educations),
                         JobfamilyId = jobsForEmp.JobfamilyId,
                         Yearsofexperience = jobsForEmp.Yearsofexperience
                     }
@@ -303,11 +303,11 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
             }
             else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false)
             {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevelId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevelId);
+                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id));
             }
             else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
             {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevelId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevelId) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
+                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id)) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
             }
             else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == false && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false)
             {
@@ -319,11 +319,11 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
             }
             else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false)
             {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevelId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevelId) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience);
+                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id)) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience);
             }
             else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
             {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevelId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevelId) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
+                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id)) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
             }
 
             return false;
