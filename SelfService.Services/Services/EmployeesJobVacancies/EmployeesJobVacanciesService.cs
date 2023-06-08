@@ -106,23 +106,27 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
         #region Private Method
         private bool IsMatchEmpForJob(SmartMatchEmpJobVacancyDto smartMatchEmpJobVacancy)
         {
-            bool isYear = false , isEducate = false, isJobFamily = false , isCompatancy = false;
+            bool isYear = true , isEducate = true, isJobFamily = true , isCompatancy = true;
             if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true)
             {
                 isYear = (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience == smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience);
             }
+          
             if (smartMatchEmpJobVacancy.SmartMatchSeting.Education == true)
             {
                 isEducate = (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id));
             }
+          
             if (smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
             {
                 isJobFamily = (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
             }
+           
             if (smartMatchEmpJobVacancy.SmartMatchSeting.Competency == true)
             {
                 isCompatancy = IsMatchCompatncyMaturty(smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Competency, smartMatchEmpJobVacancy.JobInfoForSmatMatch.Competency, smartMatchEmpJobVacancy.SmartMatchSeting.CompetencyMatchPercentage, smartMatchEmpJobVacancy.SmartMatchSeting.NumOfCompetencyForMatching);
             }
+          
             //if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false && smartMatchEmpJobVacancy.SmartMatchSeting.Education == false && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
             //{
             //    return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
