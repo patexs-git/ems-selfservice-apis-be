@@ -4298,6 +4298,13 @@ namespace SelfService.DAL.DataInitializer
             NameAr = "مدير التوظيف والإعداد",
             NameEn = "Hiring And Onboarding Director",
             PendingOnCode = "HiringAndOnboardingDirector"
+            },
+             new RequestPendingOn
+            {
+            Id = new Guid("0036850c-741f-42cf-bb96-56c64a0aade6"),
+            NameAr = "مستشار",
+            NameEn = "Consultant",
+            PendingOnCode = "Consultant"
             }
 
             };

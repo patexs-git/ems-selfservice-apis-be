@@ -325,14 +325,14 @@ namespace SelfService.Services.Services.JobInternal
             float alwanseInBaasicSalary = (oldBasicSalary * ((float)10 / 100));
             float BaasicSalaryAfterlwanse = oldBasicSalary + alwanseInBaasicSalary;
 
-            if (BaasicSalaryAfterlwanse > maxsalary)
-            {
-                BaasicSalaryAfterlwanse = oldBasicSalary > maxsalary ? oldBasicSalary : maxsalary;
-            }
-            if (BaasicSalaryAfterlwanse < minsalary)
-            {
-                BaasicSalaryAfterlwanse = minsalary;
-            }
+            //if (BaasicSalaryAfterlwanse > maxsalary)
+            //{
+            //    BaasicSalaryAfterlwanse = oldBasicSalary > maxsalary ? oldBasicSalary : maxsalary;
+            //}
+            //if (BaasicSalaryAfterlwanse < minsalary)
+            //{
+            //    BaasicSalaryAfterlwanse = minsalary;
+            //}
 
             return BaasicSalaryAfterlwanse;
         }
