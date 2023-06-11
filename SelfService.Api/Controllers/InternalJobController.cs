@@ -111,7 +111,7 @@ namespace SelfService.Api.Controllers
             var result = await _internalJobService.GetJobVacancyById(id);
             return Ok(result);
         }
-        [HttpGet("get-job-app-for-compansation/{requestOrder}")]
+        [HttpGet("get-job-app-for-compensation/{requestOrder}")]
         public async Task<ActionResult> GetJobVacancyApplicationsForCompansation(string requestOrder)
         {
             var result = await _internalJobService.GetJobVacancyApplicationsForCompansation(requestOrder);
