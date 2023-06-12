@@ -58,23 +58,29 @@ namespace SelfService.Services.Services.JobInternal
                 (filter.DateRelaseFrom == null || filter.DateRelaseTo == null || (x.Request != null && x.Request.CreatedDate <= filter.DateRelaseTo))
                 //&& (filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId))
                 && x.RequestStatusId != (int)Status.Closed && x.ToBeRecruited.Value
-                &&((x.SectionCode!=null && emp.SectionCode !=null && x.SectionCode==emp.SectionCode) &&
-                ((x.GeneralDepartmentCode!=null && emp.GeneralDepartmentCode!=null && x.GeneralDepartmentCode==emp.GeneralDepartmentCode)||
-               (x.GeneralDepartmentCode==null && emp.GeneralDepartmentCode==null)||
-               (x.GeneralDepartmentCode!=null && emp.GeneralDepartmentCode==null)
-                ) && ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
-               (x.DepartmentCode == null && emp.DepartmentCode == null) ||
-               (x.DepartmentCode != null && emp.DepartmentCode == null)
-                ) && ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
-               (x.DevisionCode == null && emp.DevisionCode == null) ||
-               (x.DevisionCode != null && emp.DevisionCode == null)
-                ) && ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
-               (x.SectionCode == null && emp.SectionCode == null) ||
-               (x.SectionCode != null && emp.SectionCode == null) && ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+                &&(
+                (x.SectorCode!=null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
+
+                ((x.GeneralDepartmentCode!=null && emp.GeneralDepartmentCode!=null && x.GeneralDepartmentCode==emp.GeneralDepartmentCode) ||
+                (x.GeneralDepartmentCode==null && emp.GeneralDepartmentCode==null)||
+                (x.GeneralDepartmentCode!=null && emp.GeneralDepartmentCode==null)) &&  //end general department conditions
+
+                ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+                (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+                (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+                ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+                (x.DevisionCode == null && emp.DevisionCode == null) ||
+                (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+                ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+                (x.SectionCode == null && emp.SectionCode == null) ||
+                (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
+
+               ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
                (x.UnitCode == null && emp.UnitCode == null) ||
-               (x.UnitCode != null && emp.UnitCode == null)
-                )
-                )
+               (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels
+
                 ) ,
            include:
                 src => src.Include(ta => ta.Request)
