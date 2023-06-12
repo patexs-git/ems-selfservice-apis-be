@@ -42,8 +42,10 @@ namespace SelfService.Integration.Repositories.LeaveRepository
             if (Environment == "NonProduction" && employeeLeavesPostRequestDto.leaveType == "0650")
             {
                 var employeeSickLeavesPostRequestDto = new AddEmployeeSickLeaveRequestDto();
-                employeeSickLeavesPostRequestDto.startDate = DateTime.Parse(employeeLeavesPostRequestDto.startDate).ToString("yyyy-MM-dd");
-                employeeSickLeavesPostRequestDto.endDate = DateTime.Parse(employeeLeavesPostRequestDto.endDate).ToString("yyyy-MM-dd");
+                var startdate = DateTime.ParseExact(employeeLeavesPostRequestDto.startDate, "dd/MM/yyyy", null);
+                employeeSickLeavesPostRequestDto.startDate = startdate.ToString("yyyy-MM-dd");
+                var enddate = DateTime.ParseExact(employeeLeavesPostRequestDto.endDate, "dd/MM/yyyy", null);
+                employeeSickLeavesPostRequestDto.endDate = enddate.ToString("yyyy-MM-dd");
                 employeeSickLeavesPostRequestDto.attachment = employeeLeavesPostRequestDto.attachment;
                 var url = _configuration["LeavesUrls:EmployeeSickLeavesPost"].Replace("{employee}", employeeId);
                 var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.POST,

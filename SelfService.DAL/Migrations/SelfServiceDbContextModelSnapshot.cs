@@ -428,15 +428,15 @@ namespace SelfService.DAL.Migrations
                             Id = new Guid("799f0f04-9945-4f63-a43f-feb2dfca6863"),
                             ActionCode = "PUBLISH",
                             ActionTakenLabelAr = "تم نشر الطلب",
-                            ActionTakenLabelEn = "Published",
+                            ActionTakenLabelEn = "PUBLISH",
                             ButtonStyleCode = "PRIMARY",
                             IsAttachmentRequired = false,
                             IsCommentRequired = false,
                             IsFormValidateBeforeExecuteActionRequired = false,
                             IsLocalAction = false,
                             LabelAr = "نشر",
-                            LabelEn = "Publish",
-                            Name = "Publish",
+                            LabelEn = "PUBLISH",
+                            Name = "PUBLISH",
                             StyleCode = "GREEN"
                         },
                         new
@@ -1108,83 +1108,67 @@ namespace SelfService.DAL.Migrations
                         },
                         new
                         {
-                            Id = new Guid("29209be5-164c-4af3-9624-628176b62680"),
-                            ActionCode = "CLEAR",
-                            ActionTakenLabelAr = "نظيف",
-                            ActionTakenLabelEn = "Clear",
+                            Id = new Guid("cc642691-d51e-4855-95a3-3afc38d95b55"),
+                            ActionCode = "ACCEPTS",
+                            ActionTakenLabelAr = "تمت  القبول",
+                            ActionTakenLabelEn = "Accepts",
                             ButtonStyleCode = "PRIMARY",
                             IsAttachmentRequired = false,
                             IsCommentRequired = false,
-                            IsFormValidateBeforeExecuteActionRequired = false,
+                            IsFormValidateBeforeExecuteActionRequired = true,
                             IsLocalAction = false,
-                            LabelAr = "نظيف",
-                            LabelEn = "Clear",
-                            Name = "Clear",
+                            LabelAr = "قبول",
+                            LabelEn = "Accepts",
+                            Name = "Accepts",
                             StyleCode = "GREEN"
                         },
                         new
                         {
-                            Id = new Guid("3ad1b789-fe2e-4b0f-b3a0-85a47f9b1065"),
-                            ActionCode = "NOT_CLEAR",
-                            ActionTakenLabelAr = "غير نظيف",
-                            ActionTakenLabelEn = "Not Clear",
-                            ButtonStyleCode = "SECONDARY",
+                            Id = new Guid("4f7986f2-61fa-4bee-b376-53d037149752"),
+                            ActionCode = "PASS",
+                            ActionTakenLabelAr = "تمت الموافقة",
+                            ActionTakenLabelEn = "Passed",
+                            ButtonStyleCode = "PRIMARY",
                             IsAttachmentRequired = false,
                             IsCommentRequired = false,
-                            IsFormValidateBeforeExecuteActionRequired = false,
+                            IsFormValidateBeforeExecuteActionRequired = true,
                             IsLocalAction = false,
-                            LabelAr = "غير نظيف",
-                            LabelEn = "Not Clear",
-                            Name = "Not Clear",
-                            StyleCode = "RED"
+                            LabelAr = "موافقة",
+                            LabelEn = "Pass",
+                            Name = "Pass",
+                            StyleCode = "GREEN"
                         },
                         new
                         {
-                            Id = new Guid("cf189b8f-b8e0-4189-88c7-59c71123aabc"),
-                            ActionCode = "CONSULT",
-                            ActionTakenLabelAr = "شاور",
-                            ActionTakenLabelEn = "Consult",
+                            Id = new Guid("b253a81e-218d-4a2f-9b69-8e068fd90e45"),
+                            ActionCode = "FIXED",
+                            ActionTakenLabelAr = "تمت  القبول",
+                            ActionTakenLabelEn = "Fixed",
                             ButtonStyleCode = "PRIMARY",
+                            IsAttachmentRequired = false,
+                            IsCommentRequired = false,
+                            IsFormValidateBeforeExecuteActionRequired = true,
+                            IsLocalAction = false,
+                            LabelAr = "قبول",
+                            LabelEn = "Fixed",
+                            Name = "Fixed",
+                            StyleCode = "GREEN"
+                        },
+                        new
+                        {
+                            Id = new Guid("0b068c52-95f1-41b1-abd6-d6eb90f7abbd"),
+                            ActionCode = "FAIL",
+                            ActionTakenLabelAr = "تم الفشل",
+                            ActionTakenLabelEn = "Failed",
+                            ButtonStyleCode = "SECONDARY",
                             IsAttachmentRequired = false,
                             IsCommentRequired = true,
                             IsFormValidateBeforeExecuteActionRequired = false,
                             IsLocalAction = false,
-                            LabelAr = "شاور",
-                            LabelEn = "Consult",
-                            Name = "Consult",
-                            StyleCode = "GREEN"
-                        },
-                        new
-                        {
-                            Id = new Guid("0290ed81-171f-44c6-a053-d2f4a2e56d38"),
-                            ActionCode = "SUBMIT",
-                            ActionTakenLabelAr = "تأكيد",
-                            ActionTakenLabelEn = "Submit",
-                            ButtonStyleCode = "PRIMARY",
-                            IsAttachmentRequired = false,
-                            IsCommentRequired = false,
-                            IsFormValidateBeforeExecuteActionRequired = false,
-                            IsLocalAction = false,
-                            LabelAr = "تأكيد",
-                            LabelEn = "Submit",
-                            Name = "Submit",
-                            StyleCode = "GREEN"
-                        },
-                        new
-                        {
-                            Id = new Guid("1f18be88-e4aa-43ae-af4e-bd2050d077ca"),
-                            ActionCode = "SENDBACK_TO_RECRUITER",
-                            ActionTakenLabelAr = "تم إعادته إلي اخصائي التوظيف",
-                            ActionTakenLabelEn = "Sent Back To Recruiter",
-                            ButtonStyleCode = "PRIMARY",
-                            IsAttachmentRequired = false,
-                            IsCommentRequired = false,
-                            IsFormValidateBeforeExecuteActionRequired = false,
-                            IsLocalAction = false,
-                            LabelAr = "إعادة الطلب إلي اخصائي التوظيف",
-                            LabelEn = "Send Back To Recruiter",
-                            Name = "Send Back To Recruiter",
-                            StyleCode = "ORANGE"
+                            LabelAr = "فشل",
+                            LabelEn = "Fail",
+                            Name = "Fail",
+                            StyleCode = "RED"
                         });
                 });
 
@@ -1942,92 +1926,6 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("ConsoleUserServices");
                 });
 
-            modelBuilder.Entity("SelfService.Entities.Entities.Consultation", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasDefaultValueSql("NEWID()");
-
-                    b.Property<string>("Answer")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AnswerAttachments")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("AnswerDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("AnsweredByJobTitleAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AnsweredByJobTitleEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AnsweredByNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AnsweredByNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AnsweredByPersonId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AnsweredDepartmentNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AnsweredDepartmentNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AskedByDepartmentNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AskedByDepartmentNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AskedByJobTitleAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AskedByJobTitleEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AskedByNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AskedByNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AskedByPersonId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ConsultantEmail")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedByUserId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ModifiedByUserId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Question")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("QuestionAttachments")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("QuestionDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("RequestId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RequestId");
-
-                    b.ToTable("Consultations");
-                });
-
             modelBuilder.Entity("SelfService.Entities.Entities.Delegations", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2107,65 +2005,6 @@ namespace SelfService.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Delegations");
-                });
-
-            modelBuilder.Entity("SelfService.Entities.Entities.DistantLocationConfigurations", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Discription")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationAR")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationEN")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float?>("MaxsSlary")
-                        .HasColumnType("real");
-
-                    b.Property<float?>("MinSalary")
-                        .HasColumnType("real");
-
-                    b.Property<string>("ModifiedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ModifiedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PositionAR")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PositionCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PositionEN")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("DistantLocationConfigurations");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EducationExpection", b =>
@@ -2590,65 +2429,6 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("EntrancePermissionsRequests");
                 });
 
-            modelBuilder.Entity("SelfService.Entities.Entities.FieldPortAllowanceConfigurations", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Discription")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationAR")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationEN")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float?>("MaxsSlary")
-                        .HasColumnType("real");
-
-                    b.Property<float?>("MinSalary")
-                        .HasColumnType("real");
-
-                    b.Property<string>("ModifiedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ModifiedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PositionAR")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PositionCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PositionEN")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("FieldPortAllowanceConfigurations");
-                });
-
             modelBuilder.Entity("SelfService.Entities.Entities.GeneralSettingsConfigurations", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2723,65 +2503,6 @@ namespace SelfService.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("HandoverChecklistConfigurations");
-                });
-
-            modelBuilder.Entity("SelfService.Entities.Entities.HousingConfigurations", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Discription")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationAR")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationEN")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float?>("MaxsSlary")
-                        .HasColumnType("real");
-
-                    b.Property<float?>("MinSalary")
-                        .HasColumnType("real");
-
-                    b.Property<string>("ModifiedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ModifiedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PositionAR")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PositionCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PositionEN")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("HousingConfigurations");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.IRRequest", b =>
@@ -3302,122 +3023,38 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWID()");
 
-                    b.Property<float>("FutureBasicSalary")
-                        .HasColumnType("real");
+                    b.Property<double>("BasicSalary")
+                        .HasColumnType("float");
 
-                    b.Property<float>("FutureDistantLocationAllowance")
-                        .HasColumnType("real");
+                    b.Property<double>("DistantLocationAllowance")
+                        .HasColumnType("float");
 
-                    b.Property<float>("FutureDomesticAllowance")
-                        .HasColumnType("real");
+                    b.Property<double>("FieldPortAllowance")
+                        .HasColumnType("float");
 
-                    b.Property<float>("FutureFieldPortAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<int>("FutureGrade")
+                    b.Property<int>("Grade")
                         .HasColumnType("int");
 
-                    b.Property<float>("FutureHousingAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<float>("FutureK9")
-                        .HasColumnType("real");
-
-                    b.Property<float>("FutureReaLocationAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<float>("FutureTotalSalary")
-                        .HasColumnType("real");
-
-                    b.Property<float>("FutureTransportationAllowance")
-                        .HasColumnType("real");
+                    b.Property<double>("HousingAllowance")
+                        .HasColumnType("float");
 
                     b.Property<Guid>("JobApplicationId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<float>("KilosNumber")
-                        .HasColumnType("real");
+                    b.Property<double>("K9")
+                        .HasColumnType("float");
 
-                    b.Property<float>("OldBasicSalary")
-                        .HasColumnType("real");
+                    b.Property<double>("Numberkilometer")
+                        .HasColumnType("float");
 
-                    b.Property<float>("OldDistantLocationAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<float>("OldDomesticAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<float>("OldFieldPortAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<int>("OldGrade")
-                        .HasColumnType("int");
-
-                    b.Property<float>("OldHousingAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<float>("OldK9")
-                        .HasColumnType("real");
-
-                    b.Property<float>("OldReaLocationAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<float>("OldTotalSalary")
-                        .HasColumnType("real");
-
-                    b.Property<float>("OldTransportationAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<float>("UpdatedFutureBasicSalary")
-                        .HasColumnType("real");
-
-                    b.Property<string>("UpdatedFutureBasicSalaryResons")
+                    b.Property<string>("ReasonForChange")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<float>("UpdatedFutureDistantLocationAllowance")
-                        .HasColumnType("real");
+                    b.Property<double>("TotalSalary")
+                        .HasColumnType("float");
 
-                    b.Property<string>("UpdatedFutureDistantLocationAllowanceResons")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float>("UpdatedFutureDomesticAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<string>("UpdatedFutureDomesticAllowanceResons")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float>("UpdatedFutureFieldPortAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<string>("UpdatedFutureFieldPortAllowanceResons")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float>("UpdatedFutureHousingAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<string>("UpdatedFutureHousingAllowanceResons")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float>("UpdatedFutureK9")
-                        .HasColumnType("real");
-
-                    b.Property<string>("UpdatedFutureK9Resons")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float>("UpdatedFutureReaLocationAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<string>("UpdatedFutureReaLocationAllowanceResons")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float>("UpdatedFutureTotalSalary")
-                        .HasColumnType("real");
-
-                    b.Property<float>("UpdatedFutureTransportationAllowance")
-                        .HasColumnType("real");
-
-                    b.Property<string>("UpdatedFutureTransportationAllowanceResons")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double>("TransportationAllowance")
+                        .HasColumnType("float");
 
                     b.HasKey("Id");
 
@@ -3883,65 +3520,6 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("JobVacancy");
                 });
 
-            modelBuilder.Entity("SelfService.Entities.Entities.K9Configurations", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Discription")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationAR")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationEN")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float?>("MaxsSlary")
-                        .HasColumnType("real");
-
-                    b.Property<float?>("MinSalary")
-                        .HasColumnType("real");
-
-                    b.Property<string>("ModifiedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ModifiedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PositionAR")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PositionCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PositionEN")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("K9Configurations");
-                });
-
             modelBuilder.Entity("SelfService.Entities.Entities.OnboardingChecklistConfiguration", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4127,71 +3705,6 @@ namespace SelfService.DAL.Migrations
                     b.HasIndex("JobApplicationId");
 
                     b.ToTable("RelativesDeclaration");
-                });
-
-            modelBuilder.Entity("SelfService.Entities.Entities.RelocationConfigurations", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Discription")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float?>("Latitude")
-                        .HasColumnType("real");
-
-                    b.Property<string>("LocationAR")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationEN")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float?>("Longitude")
-                        .HasColumnType("real");
-
-                    b.Property<float?>("MaxsSlary")
-                        .HasColumnType("real");
-
-                    b.Property<float?>("MinSalary")
-                        .HasColumnType("real");
-
-                    b.Property<string>("ModifiedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ModifiedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PositionAR")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PositionCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PositionEN")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("RelocationConfigurations");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.Request", b =>
@@ -7256,14 +6769,14 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("0f367bcd-7568-4efb-9c3e-65589a6c8c98"),
-                            NameAr = "قسم القيمه",
+                            NameAr = "قسم القيمة",
                             NameEn = "Valuation Department",
                             PendingOnCode = "ValuationTeam"
                         },
                         new
                         {
                             Id = new Guid("566cbb2e-f0a7-48ee-aafa-88f5357df597"),
-                            NameAr = "مدير قسم القيمه",
+                            NameAr = "مدير قسم القيمة",
                             NameEn = "Valuation Department Manager",
                             PendingOnCode = "ValuationTeamManager"
                         },
@@ -7312,14 +6825,14 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("ad69b206-4589-4582-832f-46cf16a2594c"),
-                            NameAr = "قسم الغش التجارى",
+                            NameAr = "قسم الغش التجاري",
                             NameEn = "Commercial Fraud Department",
                             PendingOnCode = "CommercialFraudTeam"
                         },
                         new
                         {
                             Id = new Guid("7d9b0cae-cf43-47e4-8bf9-4c575e2fa0a6"),
-                            NameAr = "مدير قسم الغش التجارى",
+                            NameAr = "مدير قسم الغش التجاري",
                             NameEn = "Commercial Fraud Department Manager",
                             PendingOnCode = "CommercialFraudTeamManager"
                         },
@@ -7340,42 +6853,42 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("f6ac0d45-9fec-4eba-aaf8-d4423bc6396e"),
-                            NameAr = "قسم عمليات المعاينة/البرى",
+                            NameAr = "قسم عمليات المعاينة/البري",
                             NameEn = "Inspection Department",
                             PendingOnCode = "InspectionTeam"
                         },
                         new
                         {
                             Id = new Guid("14fdbf58-2be2-471f-99d9-6f20068669fb"),
-                            NameAr = "مدير قسم عمليات المعاينة/البرى",
+                            NameAr = "مدير قسم عمليات المعاينة/البري",
                             NameEn = "Inspection Department Manager",
                             PendingOnCode = "InspectionTeamManager"
                         },
                         new
                         {
                             Id = new Guid("017d1256-b199-405c-89a9-6af5e9031473"),
-                            NameAr = "قسم عمليات المعاينة/البحرى",
+                            NameAr = "قسم عمليات المعاينة/البحري",
                             NameEn = "SeePorts Inspection Department",
                             PendingOnCode = "SeePortsInspectionTeam"
                         },
                         new
                         {
                             Id = new Guid("00118d26-9e10-4736-ad1d-e3f0e8e5ddf2"),
-                            NameAr = "مدير قسم عمليات المعاينة/البحرى",
+                            NameAr = "مدير قسم عمليات المعاينة/البحري",
                             NameEn = "SeePorts Inspection Department Manager",
                             PendingOnCode = "SeePortsInspectionTeamManager"
                         },
                         new
                         {
                             Id = new Guid("6e8033b2-94cf-4583-ab95-c1eaa06b5984"),
-                            NameAr = "قسم عمليات المعاينة/الجوى",
+                            NameAr = "قسم عمليات المعاينة/الجوي",
                             NameEn = "Airports Inspection Department",
                             PendingOnCode = "AirportsInspectionTeam"
                         },
                         new
                         {
                             Id = new Guid("f695def7-2256-4612-b9fe-a32eee00cec2"),
-                            NameAr = "مدير قسم عمليات المعاينة/الجوى",
+                            NameAr = "مدير قسم عمليات المعاينة/الجوي",
                             NameEn = "Airports Inspection Department Manager",
                             PendingOnCode = "AirportsInspectionTeamManager"
                         },
@@ -7494,8 +7007,8 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("8d5f1922-80e7-4cba-b905-febb732c9242"),
-                            NameAr = "Security Pool",
-                            NameEn = "المدير العام لشركاء الأعمال لرأس المال البشري",
+                            NameAr = "المدير العام لشركاء الأعمال لرأس المال البشري",
+                            NameEn = "Human Capital Business Partner GM",
                             PendingOnCode = "HumanCapitalBusinessPartnerGM"
                         },
                         new
@@ -7507,10 +7020,59 @@ namespace SelfService.DAL.Migrations
                         },
                         new
                         {
-                            Id = new Guid("0036850c-741f-42cf-bb96-56c64a0aade6"),
-                            NameAr = "مستشار",
-                            NameEn = "Consultant",
-                            PendingOnCode = "Consultant"
+                            Id = new Guid("3216344c-90b1-4081-98d4-4249a95414c9"),
+                            NameAr = "إدارة التميز المؤسسي",
+                            NameEn = "Organizational Excellence",
+                            PendingOnCode = "OrganizationalExellance"
+                        },
+                        new
+                        {
+                            Id = new Guid("6a787c7b-b649-4ff5-9249-0ed24f6a3e48"),
+                            NameAr = "فريق التنفيذ",
+                            NameEn = "Execution Team",
+                            PendingOnCode = "ExecutionTeamPDR"
+                        },
+                        new
+                        {
+                            Id = new Guid("a7c96d36-9d2c-4065-b9d6-f8c96a078d4d"),
+                            NameAr = "إدارة التميز المؤسسي",
+                            NameEn = "Organizational Excellence",
+                            PendingOnCode = "OrganizationalExellancePolicy"
+                        },
+                        new
+                        {
+                            Id = new Guid("7c69da03-a47c-4553-922d-445350427e67"),
+                            NameAr = "إدارة التميز المؤسسي",
+                            NameEn = "Organizational Excellence",
+                            PendingOnCode = "OrganizationalExellanceSLA"
+                        },
+                        new
+                        {
+                            Id = new Guid("d2c15cfc-8ef1-4d1b-bea6-bfc18007e95c"),
+                            NameAr = "إدارة التميز المؤسسي",
+                            NameEn = "Organizational Excellence",
+                            PendingOnCode = "OrganizationalExellanceCertificate"
+                        },
+                        new
+                        {
+                            Id = new Guid("8fcb8b77-d80d-443c-92b2-67779827387c"),
+                            NameAr = "فريق التنفيذ",
+                            NameEn = "Execution Team",
+                            PendingOnCode = "ExecutionTeamPolicy"
+                        },
+                        new
+                        {
+                            Id = new Guid("f14a28e1-9c45-43b8-a34e-4cc1b49c549a"),
+                            NameAr = "فريق التنفيذ",
+                            NameEn = "Execution Team",
+                            PendingOnCode = "ExecutionTeamSLA"
+                        },
+                        new
+                        {
+                            Id = new Guid("da8a8e5b-66eb-4d18-8a91-07617adc8a64"),
+                            NameAr = "فريق التنفيذ",
+                            NameEn = "Execution Team",
+                            PendingOnCode = "ExecutionTeamCertificate"
                         });
                 });
 
@@ -9238,65 +8800,6 @@ namespace SelfService.DAL.Migrations
                         });
                 });
 
-            modelBuilder.Entity("SelfService.Entities.Entities.TransportationConfigurations", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Discription")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationAR")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationEN")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float?>("MaxsSlary")
-                        .HasColumnType("real");
-
-                    b.Property<float?>("MinSalary")
-                        .HasColumnType("real");
-
-                    b.Property<string>("ModifiedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ModifiedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PositionAR")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PositionCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PositionEN")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("TransportationConfigurations");
-                });
-
             modelBuilder.Entity("SelfService.Entities.Entities.UserFavoriteService", b =>
                 {
                     b.Property<Guid>("Id")
@@ -9456,15 +8959,6 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.ConsoleServiceGroup", "ConsoleServiceGroup")
                         .WithMany("ConsoleUserServices")
                         .HasForeignKey("ConsoleServiceGroupId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("SelfService.Entities.Entities.Consultation", b =>
-                {
-                    b.HasOne("SelfService.Entities.Entities.Request", "Request")
-                        .WithMany("Consultations")
-                        .HasForeignKey("RequestId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -1422,13 +1422,13 @@ namespace SelfService.Services.Services.RequestServices
             var requestEntity = await _requestRepository.GetAsync(request => request.RequestOrder == dto.requestId, includes: c => c.Service);
             if (requestEntity == null) throw new YouxelException("Request Not Found In Db");
 
-            requestEntity.StatusId = statusEntity.Id;
+             requestEntity.StatusId = statusEntity.Id;
 
             await _requestRepository.UpdateAsync(requestEntity);
             var affectedRows = await _uow.CommitAsync();
 
             // Update Request Status in Report Micro-Service
-            UpdateRequestInReport(requestEntity, statusEntity);
+            UpdateRequestInReport(requestEntity, statusEntity );
 
             // UpdateRelatedRequestStatus
             if (affectedRows > 0)
@@ -1584,6 +1584,19 @@ namespace SelfService.Services.Services.RequestServices
             if (requestEntity.Service.BusinessServiceName == "SpecializedWorkshopRequest")
             {
                 var initiateNewProjectURL = _microServicesUrls.UpdateRequest + "?reportType=LegalEnforcementworkshop";
+
+                _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(initiateNewProjectURL, Method.PUT, root).Result;
+            }
+            if (requestEntity.Service.BusinessServiceName == "ProcessDocumentationRequest")
+            {
+                var initiateNewProjectURL = _microServicesUrls.UpdateRequest + "?reportType=ProcessDocumentationRequest";
+
+                _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(initiateNewProjectURL, Method.PUT, root).Result;
+            }
+
+            if (requestEntity.Service.BusinessServiceName == "DependentsServices")
+            {
+                var initiateNewProjectURL = _microServicesUrls.UpdateRequest + "?reportType=Dependents";
 
                 _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(initiateNewProjectURL, Method.PUT, root).Result;
             }

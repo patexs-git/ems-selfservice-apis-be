@@ -425,7 +425,7 @@ namespace SelfService.Services.Services.TasksService
         {
             var employeeData = await GetEmployeeData(userEmail, languageCode);
             employeeData.IsOwner = dto.IsOwner;
-            var task = await _taskRepository.GetAsync(a => a.BpmTaskId == dto.BpmTaskId, a => a.Request);
+            var task = await _taskRepository.GetAsync(a => a.BpmTaskId == dto.BpmTaskId, a => a.Request );
 
             var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
             //var addForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
@@ -632,6 +632,89 @@ namespace SelfService.Services.Services.TasksService
                     }
                 }
                 var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
+
+
+                //save approval date for Process Documentation in report
+                if (task.Request.ServiceId == new Guid("9487ff50-3857-4ad4-8bd5-3dea8e952105"))
+                {
+                    var pendingOn = await _pendingOnRepository.GetAsync(x => x.Id == task.TaskPendingOnId);
+                    var requestSubmittedForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
+                         .GetAsync(x => x.RequestId == task.RequestId) ?? new RequestSubmittedForms();
+                    var values = new List<ViewValue>();
+                    var payload = new List<AdditionalJsonDto>();
+                    requestSubmittedForm.RequestId = task.RequestId;
+
+                    if (pendingOn.PendingOnCode.Contains("OrganizationalExellance"))
+                    {
+                        values.Add(new ViewValue()
+                        {
+                            Type = "textbox",
+                            Name = "FirstLevelApproval",
+                            Value = languageCode == Language.En ? new List<object>() { employeeData.CreatedByNameEn } :
+                                              new List<object>() { employeeData.CreatedByNameAr },
+                        });
+                        values.Add(new ViewValue()
+                        {
+                            Type = "textbox",
+                            Name = "FirstLevelApprovalAction",
+                            Value = languageCode == Language.En ? new List<object>() { action.LabelEn } :
+                            new List<object>() { action.LabelAr },
+                        });
+                        values.Add(new ViewValue()
+                        {
+                            Type = "textbox",
+                            Name = "ActionDate",
+                            Value = new List<object>() { DateTime.Now.ToString("MM/dd/yyyy h:mm tt") },
+                        });
+                    }
+                    if (pendingOn.PendingOnCode.Contains("ExecutionTeam"))
+                    {
+                        values.Add(new ViewValue()
+                        {
+                            Type = "textbox",
+                            Name = "ExactionTeamUser",
+                            Value = languageCode == Language.En ? new List<object>() { employeeData.CreatedByNameEn } :
+                                              new List<object>() { employeeData.CreatedByNameAr },
+                        });
+                    }
+                    if (values.Count() != 0)
+                    {
+                        payload.Add(new AdditionalJsonDto()
+                        {
+                            Id = "oldDataView",
+                            Type = "customComponent",
+                            Name = "oldProcessDocumentation",
+                            Value = null,
+                            Label = null,
+                            MultipleValue = null,
+                            SubmitUser = null
+                        });
+                        payload.Add(new AdditionalJsonDto()
+                        {
+                            Id = "updatedDataView",
+                            Type = "customComponent",
+                            Name = "newProcessDocumentation",
+                            Value = values,
+                            Label = null,
+                            MultipleValue = null,
+                            SubmitUser = null
+                        });
+
+
+                        requestSubmittedForm.SubmittedRowDataJson = JsonConvert.SerializeObject(payload);
+
+                        var res = JsonConvert.DeserializeObject<InitiateRequestDto[]>(requestSubmittedForm.SubmittedRowDataJson);
+                        var deserilized = PrepareForm(JsonConvert.DeserializeObject<InitiateRequestDto[]>(JsonConvert.SerializeObject(res[1].value)), userEmail);
+
+
+                        var url = _microServicesUrls.SetAdditionalFormData + "/" + "ProcessDocumentationRequest" + "/" + task.Request.RequestOrder;
+
+                        var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, deserilized).Result;
+
+
+                    }
+                }
+
                 if (!bpmResult)
                 {
                     throw new Exception(languageCode == Language.En
@@ -760,6 +843,7 @@ namespace SelfService.Services.Services.TasksService
                 }
 
 
+               
                 //if (task.Request.FormCode == "ResignationForm" || task.Request.FormCode == "WithdrawalFromCompetencyProgramForm" || task.Request.FormCode == "NonRenewalOfAContractForm")
                 //{
                 //    var root = new UpdateRequestStatusDto
@@ -1085,7 +1169,7 @@ namespace SelfService.Services.Services.TasksService
                 }
                 //call report service 
                 if (requestEntity.FormCode == "OvertimeRequestForm" || requestEntity.FormCode == "RFPInitiationForm" ||
-                    requestEntity.FormCode == "DevicesForm" || requestEntity.FormCode == "UpdatingEnforcementPoliciesRequestForm"
+                    requestEntity.FormCode == "DevicesForm"|| requestEntity.FormCode == "ProcessDocumentationRequestForm" || requestEntity.FormCode == "UpdatingEnforcementPoliciesRequestForm"
                     || requestEntity.FormCode == "VendorInvoicePaymentForm" || requestEntity.FormCode == "SRV32" ||
                     requestEntity.FormCode == "newauthorizedeconomicoperatorprogram" || requestEntity.FormCode == "SMSNotificationForm"
                     || requestEntity.FormCode == "RequestForApprovalToPostponeCustomDuties" || requestEntity.FormCode == "EmployeeAppreciationRequest"
@@ -1156,6 +1240,9 @@ namespace SelfService.Services.Services.TasksService
 
                         else if (requestEntity.FormCode == "DevicesForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=DevicesRequest";
+
+                        else if (requestEntity.FormCode == "ProcessDocumentationRequestForm")
+                            url = _microServicesUrls.UpdateRequest + "?reportType=ProcessDocumentationRequest";
 
                         else if (requestEntity.FormCode == "VendorInvoicePaymentForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=VendorInvoicePayment";
@@ -1325,7 +1412,7 @@ namespace SelfService.Services.Services.TasksService
 
                 //call report service 
                 if (requestEntity.FormCode == "OvertimeRequestForm" || requestEntity.FormCode == "RFPInitiationForm" ||
-                    requestEntity.FormCode == "DevicesForm" || requestEntity.FormCode == "UpdatingEnforcementPoliciesRequestForm"
+                    requestEntity.FormCode == "DevicesForm" ||requestEntity.FormCode == "ProcessDocumentationRequestForm" || requestEntity.FormCode == "UpdatingEnforcementPoliciesRequestForm"
                     || requestEntity.FormCode == "VendorInvoicePaymentForm" || requestEntity.FormCode == "SRV32" ||
                     requestEntity.FormCode == "newauthorizedeconomicoperatorprogram" || requestEntity.FormCode == "SMSNotificationForm"
                     || requestEntity.FormCode == "RequestForApprovalToPostponeCustomDuties" || requestEntity.FormCode == "EmployeeAppreciationRequest"
@@ -1366,6 +1453,9 @@ namespace SelfService.Services.Services.TasksService
 
                         else if (requestEntity.FormCode == "DevicesForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=DevicesRequest";
+
+                        else if (requestEntity.FormCode == "ProcessDocumentationRequestForm")
+                            url = _microServicesUrls.UpdateRequest + "?reportType=ProcessDocumentationRequest";
 
                         else if (requestEntity.FormCode == "VendorInvoicePaymentForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=VendorInvoicePayment";
