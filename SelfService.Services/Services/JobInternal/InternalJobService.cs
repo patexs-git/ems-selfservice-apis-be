@@ -29,19 +29,23 @@ namespace SelfService.Services.Services.JobInternal
         private readonly IJobVacancyRepository _jobVacancyRepository;
         private readonly IConfiguration _configuration;
         private readonly IDelegationsRepository _delegationsRepository;
+        private readonly IEmployeeProfileRepository _empProfileRepository;
 
-        public InternalJobService(IMapper mapper, IUnitOfWork uow, IConfiguration configuration, IDelegationsRepository delegationsRepository)
+        public InternalJobService(IMapper mapper, IUnitOfWork uow, IConfiguration configuration, IDelegationsRepository delegationsRepository, IEmployeeProfileRepository empProfileRepository)
         {
             _uow = uow;
             _configuration = configuration;
             _delegationsRepository = delegationsRepository;
             _mapper = mapper;
             _jobVacancyRepository = _uow.GetRepository<IJobVacancyRepository>();
+            _empProfileRepository = empProfileRepository;
         }
 
 
         public async Task<ServiceOutput> GetAllJobVacancies(JobVacencyFilterRequest filter)
         {
+            var emp = _empProfileRepository.Get(x=>x.EmployeeEmail== filter.UserEmail);
+
             var MyJobdata = new List<JobVacancyListDto>();
 
             var MyJob = await _jobVacancyRepository.FindPagedAsync(x =>
@@ -53,7 +57,25 @@ namespace SelfService.Services.Services.JobInternal
                  (filter.DateRelaseFrom == null || (x.Request != null && x.Request.CreatedDate >= filter.DateRelaseFrom)) &&
                 (filter.DateRelaseFrom == null || filter.DateRelaseTo == null || (x.Request != null && x.Request.CreatedDate <= filter.DateRelaseTo))
                 //&& (filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId))
-                && x.RequestStatusId != (int)Status.Closed && x.ToBeRecruited.Value,
+                && x.RequestStatusId != (int)Status.Closed && x.ToBeRecruited.Value
+                &&((x.SectionCode!=null && emp.SectionCode !=null && x.SectionCode==emp.SectionCode) &&
+                ((x.GeneralDepartmentCode!=null && emp.GeneralDepartmentCode!=null && x.GeneralDepartmentCode==emp.GeneralDepartmentCode)||
+               (x.GeneralDepartmentCode==null && emp.GeneralDepartmentCode==null)||
+               (x.GeneralDepartmentCode!=null && emp.GeneralDepartmentCode==null)
+                ) && ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+               (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.DepartmentCode != null && emp.DepartmentCode == null)
+                ) && ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+               (x.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.DevisionCode != null && emp.DevisionCode == null)
+                ) && ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+               (x.SectionCode == null && emp.SectionCode == null) ||
+               (x.SectionCode != null && emp.SectionCode == null) && ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+               (x.UnitCode == null && emp.UnitCode == null) ||
+               (x.UnitCode != null && emp.UnitCode == null)
+                )
+                )
+                ) ,
            include:
                 src => src.Include(ta => ta.Request)
                     .Include(ta => ta.RequestStatus),

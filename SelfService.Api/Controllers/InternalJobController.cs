@@ -36,6 +36,8 @@ namespace SelfService.Api.Controllers
         [HttpPost("get-all-job-vacancies")]
         public async Task<ActionResult> GetAllJobVacancies(JobVacencyFilterRequest filter)
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _internalJobService.GetAllJobVacancies(filter);
             return Ok(result);
         }
