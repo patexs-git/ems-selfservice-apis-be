@@ -7,6 +7,6 @@ namespace SelfService.Services.Services.CompensationConfigService
 {
   public  interface ICompensationConfigService
     {
-        Task<ServiceOutput> SubmitFile(List<IFormFile> file);
+        Task<ServiceOutput> SubmitFile(IFormFile file);
     }
 }

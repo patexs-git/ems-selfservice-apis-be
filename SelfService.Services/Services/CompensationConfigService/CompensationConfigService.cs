@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Http;
 using System.IO;
 using System.Data;
 using OfficeOpenXml;
+using SelfService.Domain.Enum;
 
 namespace SelfService.Services.Services.CompensationConfigService
 {
@@ -36,6 +37,7 @@ namespace SelfService.Services.Services.CompensationConfigService
         private readonly IFieldPortAllowanceConfigurationsRepository _fieldPortAllowanceConfigurationsRepository;
         private readonly IJobApplicationCompensationDataRepository _jobApplicationCompensationDataRepository;
 
+
         public CompensationConfigService(IMapper mapper, IUnitOfWork uow, IConfiguration configuration, IK9ConfigurationsRepository k9ConfigurationsRepository,
        IRelocationConfigurationsRepository relocationConfigurationsRepository, IDistantLocationConfigurationsRepository distantLocationConfigurationsRepository,
         ITransportationConfigurationsRepository transportationConfigurationsRepository, IHousingConfigurationsRepository housingConfigurationsRepository,
@@ -53,35 +55,156 @@ namespace SelfService.Services.Services.CompensationConfigService
             _fieldPortAllowanceConfigurationsRepository = fieldPortAllowanceConfigurationsRepository;
             _jobApplicationCompensationDataRepository = jobApplicationCompensationDataRepository;
         }
-        public async Task<ServiceOutput> SubmitFile(List<IFormFile> file)
+        public async Task<ServiceOutput> SubmitFile(IFormFile file)
         {
             try {
-                string path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/Files");
-                string fileNameWithPath = Path.Combine(path, file[0].FileName);
-                //  var filesPath = Directory.GetCurrentDirectory() + file[0].FileName;
+                var transportConfigOld = _transportationConfigurationsRepository.GetAll();
+                var housingConfigOld = _housingConfigurationsRepository.GetAll();
+                var k9ConfigOld = _k9ConfigurationsRepository.GetAll();
+                var distantlocationConfigOld = _distantLocationConfigurationsRepository.GetAll();
+                var relocationConfigOld = _relocationConfigurationsRepository.GetAll();
+                var fieldPortAllowanceConfigOld = _fieldPortAllowanceConfigurationsRepository.GetAll();
+
+                _transportationConfigurationsRepository.DeleteRange(transportConfigOld);
+                _housingConfigurationsRepository.DeleteRange(housingConfigOld);
+                _k9ConfigurationsRepository.DeleteRange(k9ConfigOld);
+                _distantLocationConfigurationsRepository.DeleteRange(distantlocationConfigOld);
+                _relocationConfigurationsRepository.DeleteRange(relocationConfigOld);
+                _fieldPortAllowanceConfigurationsRepository.DeleteRange(fieldPortAllowanceConfigOld);
 
 
-                FileInfo existingFile = new FileInfo(fileNameWithPath);
-                using (ExcelPackage package = new ExcelPackage(existingFile))
+
+                List<TransportationConfigurations> transportationConfigLst = new List<TransportationConfigurations>();
+                List<HousingConfigurations> housingConfigLst = new List<HousingConfigurations>();
+                List<K9Configurations> k9ConfigLst = new List<K9Configurations>();
+                List<RelocationConfigurations> realocationConfigLst = new List<RelocationConfigurations>();
+                List<DistantLocationConfigurations> distancLocationConfigLst = new List<DistantLocationConfigurations>();
+                List<FieldPortAllowanceConfigurations> fieldPortAllownsConfigLst = new List<FieldPortAllowanceConfigurations>();
+
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+                using (ExcelPackage package = new ExcelPackage(file.FirstOrDefault().OpenReadStream()))
                 {
-                    //get the first worksheet in the workbook
-                    ExcelWorksheet worksheet = package.Workbook.Worksheets["Transportation"];
-                    int colCount = worksheet.Dimension.End.Column;  //get Column Count
-                    int rowCount = worksheet.Dimension.End.Row;     //get row count
-                    for (int row = 1; row <= rowCount; row++)
+                    ExcelWorksheet worksheetTransportation = package.Workbook.Worksheets["Transportation"];
+                    int colCountTransportation = worksheetTransportation.Dimension.End.Column;
+                    int rowCountTransportation = worksheetTransportation.Dimension.End.Row;     //get row count
+                    for (int row = 2; row <= rowCountTransportation; row++)
                     {
-                        for (int col = 1; col <= colCount; col++)
-                        {
-                            Console.WriteLine(" Row:" + row + " column:" + col + " Value:" + worksheet.Cells[row, col].Value.ToString().Trim());
-                        }
+                        TransportationConfigurations transConfigObj = new TransportationConfigurations();
+                            transConfigObj.LocationCode = worksheetTransportation.Cells[row, (int)CompensationConfigs.LocationCode].Value.ToString().Trim();
+                            transConfigObj.LocationAR = worksheetTransportation.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
+                            transConfigObj.LocationEN = worksheetTransportation.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
+                            transConfigObj.Percentage = int.Parse(worksheetTransportation.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
+                            transConfigObj.MinSalary = int.Parse(worksheetTransportation.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                            transConfigObj.MaxsSlary = int.Parse(worksheetTransportation.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
+                        transportationConfigLst.Add(transConfigObj);
                     }
+                    _transportationConfigurationsRepository.AddRange(transportationConfigLst);
+
+                    ExcelWorksheet worksheetHousing = package.Workbook.Worksheets["Housing"];
+                    int colCountHousing = worksheetHousing.Dimension.End.Column;
+                    int rowCountHousing = worksheetHousing.Dimension.End.Row;     //get row count
+                    for (int row = 2; row <= rowCountHousing; row++)
+                    {
+                        HousingConfigurations housingConfigObj = new HousingConfigurations();
+                        housingConfigObj.LocationCode = worksheetHousing.Cells[row, (int)CompensationConfigs.LocationCode].Value.ToString().Trim();
+                        housingConfigObj.LocationAR = worksheetHousing.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
+                        housingConfigObj.LocationEN = worksheetHousing.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
+                        housingConfigObj.Percentage = int.Parse(worksheetHousing.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
+                        housingConfigObj.MinSalary = int.Parse(worksheetHousing.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                        housingConfigObj.MaxsSlary = int.Parse(worksheetHousing.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
+                        housingConfigLst.Add(housingConfigObj);
+                    }
+                    _housingConfigurationsRepository.AddRange(housingConfigLst);
+
+                    ExcelWorksheet worksheetK9 = package.Workbook.Worksheets["K9"];
+                    int colCountK9 = worksheetK9.Dimension.End.Column;
+                    int rowCountK9 = worksheetK9.Dimension.End.Row;     //get row count
+                    for (int row = 2; row <= rowCountK9; row++)
+                    {
+                        K9Configurations k9ConfigObj = new K9Configurations();
+                        k9ConfigObj.LocationCode = worksheetK9.Cells[row, (int)CompensationConfigs.LocationCode].Value.ToString().Trim();
+                        k9ConfigObj.LocationAR = worksheetK9.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
+                        k9ConfigObj.LocationEN = worksheetK9.Cells[row, (int)CompensationConfigs.LocationName ].Value.ToString().Trim();
+                        k9ConfigObj.PositionCode = worksheetK9.Cells[row, (int)CompensationConfigs.PositionCode].Value.ToString().Trim();
+                        k9ConfigObj.PositionAR = worksheetK9.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
+                        k9ConfigObj.PositionEN = worksheetK9.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
+                        k9ConfigObj.Percentage = int.Parse(worksheetK9.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
+                        k9ConfigObj.MinSalary = int.Parse(worksheetK9.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                        k9ConfigObj.MaxsSlary = int.Parse(worksheetK9.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
+                        k9ConfigLst.Add(k9ConfigObj);
+                    }
+                    _k9ConfigurationsRepository.AddRange(k9ConfigLst);
+
+                    ExcelWorksheet worksheetDistantLocation = package.Workbook.Worksheets["Distant Location"];
+                    int colCountDistantLocation = worksheetDistantLocation.Dimension.End.Column;
+                    int rowCountDistantLocation = worksheetDistantLocation.Dimension.End.Row;     //get row count
+                    for (int row = 2; row <= rowCountDistantLocation; row++)
+                    {
+                        DistantLocationConfigurations distantLocationConfigObj = new DistantLocationConfigurations();
+                        distantLocationConfigObj.LocationCode = worksheetDistantLocation.Cells[row, (int)CompensationConfigs.LocationCode].Value.ToString().Trim();
+                        distantLocationConfigObj.LocationAR = worksheetDistantLocation.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
+                        distantLocationConfigObj.LocationEN = worksheetDistantLocation.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
+                        distantLocationConfigObj.PositionCode = worksheetDistantLocation.Cells[row, (int)CompensationConfigs.PositionCode].Value.ToString().Trim();
+                        distantLocationConfigObj.PositionAR = worksheetDistantLocation.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
+                        distantLocationConfigObj.PositionEN = worksheetDistantLocation.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
+                        distantLocationConfigObj.Percentage = int.Parse(worksheetDistantLocation.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
+                        distantLocationConfigObj.MinSalary = int.Parse(worksheetDistantLocation.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                        distantLocationConfigObj.MaxsSlary = int.Parse(worksheetDistantLocation.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
+                        distancLocationConfigLst.Add(distantLocationConfigObj);
+                    }
+                    _distantLocationConfigurationsRepository.AddRange(distancLocationConfigLst);
+
+                    ExcelWorksheet worksheetFieldPort = package.Workbook.Worksheets["FieldPort"];
+                    int colCountFieldPort = worksheetFieldPort.Dimension.End.Column;
+                    int rowCountFieldPort = worksheetFieldPort.Dimension.End.Row;     //get row count
+                    for (int row = 2; row <= rowCountFieldPort; row++)
+                    {
+                        FieldPortAllowanceConfigurations FieldPortConfigObj = new FieldPortAllowanceConfigurations();
+                        FieldPortConfigObj.LocationCode = worksheetFieldPort.Cells[row, (int)CompensationConfigs.LocationCode].Value.ToString().Trim();
+                        FieldPortConfigObj.LocationAR = worksheetFieldPort.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
+                        FieldPortConfigObj.LocationEN = worksheetFieldPort.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
+                        FieldPortConfigObj.PositionCode = worksheetFieldPort.Cells[row, (int)CompensationConfigs.PositionCode].Value.ToString().Trim();
+                        FieldPortConfigObj.PositionAR = worksheetFieldPort.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
+                        FieldPortConfigObj.PositionEN = worksheetFieldPort.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
+                        FieldPortConfigObj.Percentage = int.Parse(worksheetFieldPort.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
+                        FieldPortConfigObj.MinSalary = int.Parse(worksheetFieldPort.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                        FieldPortConfigObj.MaxsSlary = int.Parse(worksheetFieldPort.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                        fieldPortAllownsConfigLst.Add(FieldPortConfigObj);
+                    }
+                    _fieldPortAllowanceConfigurationsRepository.AddRange(fieldPortAllownsConfigLst);
+
+                    ExcelWorksheet worksheetRelocation = package.Workbook.Worksheets["Relocation"];
+                    int colCountRelocation = worksheetRelocation.Dimension.End.Column;
+                    int rowCountRelocation = worksheetRelocation.Dimension.End.Row;     //get row count
+                    for (int row = 2; row <= rowCountRelocation; row++)
+                    {
+                        RelocationConfigurations relocationConfigObj = new RelocationConfigurations();
+                        relocationConfigObj.LocationCode = worksheetRelocation.Cells[row, (int)CompensationConfigs.LocationCode].Value.ToString().Trim();
+                        relocationConfigObj.LocationAR = worksheetRelocation.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
+                        relocationConfigObj.LocationEN = worksheetRelocation.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
+                        relocationConfigObj.PositionCode = worksheetRelocation.Cells[row, (int)CompensationConfigs.PositionCode].Value.ToString().Trim();
+                        relocationConfigObj.PositionAR = worksheetRelocation.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
+                        relocationConfigObj.PositionEN = worksheetRelocation.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
+                        relocationConfigObj.Percentage = int.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
+                        relocationConfigObj.MinSalary = int.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                        relocationConfigObj.MaxsSlary = int.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
+                        relocationConfigObj.Longitude = int.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.Longitude].Value.ToString().Trim());
+                        relocationConfigObj.Latitude = int.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.Latitude].Value.ToString().Trim());
+                        realocationConfigLst.Add(relocationConfigObj);
+                    }
+                    _relocationConfigurationsRepository.AddRange(realocationConfigLst);
+
+
+                    await _uow.CommitAsync();
                 }
 
                 return GetResponse(null);
             }
             catch (Exception ex ) {
-                return GetResponse(null, "ERR_INT_01", false);
+                return GetResponse(null, "ERR_INT_53", false);
             }
         }
     }
+   
 }

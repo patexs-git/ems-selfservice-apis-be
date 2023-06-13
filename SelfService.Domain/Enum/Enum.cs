@@ -129,5 +129,17 @@ namespace SelfService.Domain.Enum
         ASC,
         DESC
     }
+    public enum CompensationConfigs
+    {
+        LocationCode = 1,
+        LocationName = 2,
+        PositionCode=3,
+        PositionName = 4,
+        Percentage = 5,
+        MinSalary=6,
+        MaxsSlary=7,
+        Longitude=8,
+        Latitude=9
+    }
 
 }

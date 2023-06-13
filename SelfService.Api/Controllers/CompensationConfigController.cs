@@ -19,7 +19,7 @@ namespace SelfService.Api.Controllers
         }
 
         [HttpPost("submit-file")]
-        public async Task<ActionResult> SubmitFile([FromForm] List<IFormFile> file)
+        public async Task<ActionResult> SubmitFile([FromForm] IFormFile file)
         {
             var res = await _compensationConfigService.SubmitFile(file);
             return Ok(res);
