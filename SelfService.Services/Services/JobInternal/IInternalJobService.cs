@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Youxel.BaseServices.Models;
 using SelfService.Domain.DTO.JobVacancy;
+using System;
 
 namespace SelfService.Services.Services.JobInternal
 {
@@ -15,5 +16,7 @@ namespace SelfService.Services.Services.JobInternal
         Task<ServiceOutput> GetJobVacancyByRequestOrder(string requestOrder);
         Task<ServiceOutput> AddOrEditJobVacancy(JobVacancyAddOrUpdateDto jobVacancAddOrUpdateDto);
         Task<ServiceOutput> DeleteJobVacancy(string jobCode);
+        Task<ServiceOutput> GetJobVacancyById(Guid id);
+        Task<ServiceOutput> GetJobVacancyApplicationsForCompansation(string jobVacancyRequestOrder);
     }
 }

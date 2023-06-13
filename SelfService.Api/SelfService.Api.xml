@@ -674,6 +674,13 @@
             <param name="requestOrder"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.InternalJobController.GetJobVacancyDetailsById(System.Guid)">
+            <summary>
+            Get Job Vacancy Details By Id (For Dashboard)
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.InterviewAssessmentWeightageConfigController.#ctor(SelfService.Services.Services.InterviewAssessmentWeightageConfigurationservice.IInterviewAssessmentWeightageConfigurationService)">
             <summary>
             Constructor

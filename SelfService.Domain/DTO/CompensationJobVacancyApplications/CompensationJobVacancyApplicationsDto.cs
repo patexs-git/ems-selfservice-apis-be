@@ -19,7 +19,7 @@ namespace SelfService.Domain.DTO.CompensationJobVacancyApplications
         public float OldFieldPortAllowance { get; set; }
         [JsonProperty("oldDistantLocationAllowance")]
         public float OldDistantLocationAllowance { get; set; }
-        [JsonProperty("oldReaLocationAllowance ")]
+        [JsonProperty("oldReaLocationAllowance")]
         public float OldReaLocationAllowance { get; set; }
         [JsonProperty("oldTotalSalary")]
         public float OldTotalSalary { get; set; }
@@ -42,10 +42,10 @@ namespace SelfService.Domain.DTO.CompensationJobVacancyApplications
         [JsonProperty("futureTotalSalary")]
         public float FutureTotalSalary { get; set; }
         [JsonProperty("futureGrade")]
-        public int FutureGrade { get; set; } 
+        public string FutureGrade { get; set; } 
         [JsonProperty("futureDomesticAllowance")]
         public float FutureDomesticAllowance { get; set; }
-        [JsonProperty("futureReaLocationAllowance ")]
+        [JsonProperty("futureReaLocationAllowance")]
         public float FutureReaLocationAllowance { get; set; }
         [JsonProperty("kilosNumbers")]
         public float KilosNumber { get; set; }
@@ -65,7 +65,7 @@ namespace SelfService.Domain.DTO.CompensationJobVacancyApplications
      
         [JsonProperty("autoDomesticAllowance")]
         public float AutoDomesticAllowance { get; set; }
-        [JsonProperty("autoReaLocationAllowance ")]
+        [JsonProperty("autoReaLocationAllowance")]
         public float AutoReaLocationAllowance { get; set; }
         [JsonProperty("autoTotalSalary")]
         public float AutoTotalSalary { get; set; }
