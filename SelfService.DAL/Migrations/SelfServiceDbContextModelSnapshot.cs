@@ -2151,8 +2151,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
+                    b.Property<float?>("Percentage")
+                        .HasColumnType("real");
 
                     b.Property<string>("PositionAR")
                         .HasColumnType("nvarchar(max)");
@@ -2632,8 +2632,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
+                    b.Property<float?>("Percentage")
+                        .HasColumnType("real");
 
                     b.Property<string>("PositionAR")
                         .HasColumnType("nvarchar(max)");
@@ -2767,8 +2767,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
+                    b.Property<float?>("Percentage")
+                        .HasColumnType("real");
 
                     b.Property<string>("PositionAR")
                         .HasColumnType("nvarchar(max)");
@@ -3925,8 +3925,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
+                    b.Property<float?>("Percentage")
+                        .HasColumnType("real");
 
                     b.Property<string>("PositionAR")
                         .HasColumnType("nvarchar(max)");
@@ -4177,8 +4177,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
+                    b.Property<float?>("Percentage")
+                        .HasColumnType("real");
 
                     b.Property<string>("PositionAR")
                         .HasColumnType("nvarchar(max)");
@@ -9273,8 +9273,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
+                    b.Property<float?>("Percentage")
+                        .HasColumnType("real");
 
                     b.Property<string>("PositionAR")
                         .HasColumnType("nvarchar(max)");

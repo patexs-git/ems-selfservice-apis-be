@@ -262,6 +262,6 @@
   {
     "Message_ID": "ERR_INT_53",
     "Message_Description_EN": "Please Review Data In file and and delet any row empty",
-    "Message_Description_AR": "من فضلك راجع البيانات المدخله فى الشيت واحذف جميع الصفوف الفارغه"
+    "Message_Description_AR": "من فضلك راجع البيانات المدخله فى الملف واحذف جميع الصفوف الفارغه"
   }
 ]

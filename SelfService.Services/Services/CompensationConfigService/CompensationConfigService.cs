@@ -95,9 +95,9 @@ namespace SelfService.Services.Services.CompensationConfigService
                             transConfigObj.LocationCode = worksheetTransportation.Cells[row, (int)CompensationConfigs.LocationCode].Value.ToString().Trim();
                             transConfigObj.LocationAR = worksheetTransportation.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
                             transConfigObj.LocationEN = worksheetTransportation.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
-                            transConfigObj.Percentage = int.Parse(worksheetTransportation.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
-                            transConfigObj.MinSalary = int.Parse(worksheetTransportation.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
-                            transConfigObj.MaxsSlary = int.Parse(worksheetTransportation.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
+                            transConfigObj.Percentage = float.Parse(worksheetTransportation.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
+                            transConfigObj.MinSalary = float.Parse(worksheetTransportation.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                            transConfigObj.MaxsSlary = float.Parse(worksheetTransportation.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
                         transportationConfigLst.Add(transConfigObj);
                     }
                     _transportationConfigurationsRepository.AddRange(transportationConfigLst);
@@ -111,9 +111,9 @@ namespace SelfService.Services.Services.CompensationConfigService
                         housingConfigObj.LocationCode = worksheetHousing.Cells[row, (int)CompensationConfigs.LocationCode].Value.ToString().Trim();
                         housingConfigObj.LocationAR = worksheetHousing.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
                         housingConfigObj.LocationEN = worksheetHousing.Cells[row, (int)CompensationConfigs.LocationName].Value.ToString().Trim();
-                        housingConfigObj.Percentage = int.Parse(worksheetHousing.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
-                        housingConfigObj.MinSalary = int.Parse(worksheetHousing.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
-                        housingConfigObj.MaxsSlary = int.Parse(worksheetHousing.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
+                        housingConfigObj.Percentage = float.Parse(worksheetHousing.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
+                        housingConfigObj.MinSalary = float.Parse(worksheetHousing.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                        housingConfigObj.MaxsSlary = float.Parse(worksheetHousing.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
                         housingConfigLst.Add(housingConfigObj);
                     }
                     _housingConfigurationsRepository.AddRange(housingConfigLst);
@@ -130,9 +130,9 @@ namespace SelfService.Services.Services.CompensationConfigService
                         k9ConfigObj.PositionCode = worksheetK9.Cells[row, (int)CompensationConfigs.PositionCode].Value.ToString().Trim();
                         k9ConfigObj.PositionAR = worksheetK9.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
                         k9ConfigObj.PositionEN = worksheetK9.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
-                        k9ConfigObj.Percentage = int.Parse(worksheetK9.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
-                        k9ConfigObj.MinSalary = int.Parse(worksheetK9.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
-                        k9ConfigObj.MaxsSlary = int.Parse(worksheetK9.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
+                        k9ConfigObj.Percentage = float.Parse(worksheetK9.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
+                        k9ConfigObj.MinSalary = float.Parse(worksheetK9.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                        k9ConfigObj.MaxsSlary = float.Parse(worksheetK9.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
                         k9ConfigLst.Add(k9ConfigObj);
                     }
                     _k9ConfigurationsRepository.AddRange(k9ConfigLst);
@@ -149,9 +149,9 @@ namespace SelfService.Services.Services.CompensationConfigService
                         distantLocationConfigObj.PositionCode = worksheetDistantLocation.Cells[row, (int)CompensationConfigs.PositionCode].Value.ToString().Trim();
                         distantLocationConfigObj.PositionAR = worksheetDistantLocation.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
                         distantLocationConfigObj.PositionEN = worksheetDistantLocation.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
-                        distantLocationConfigObj.Percentage = int.Parse(worksheetDistantLocation.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
-                        distantLocationConfigObj.MinSalary = int.Parse(worksheetDistantLocation.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
-                        distantLocationConfigObj.MaxsSlary = int.Parse(worksheetDistantLocation.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
+                        distantLocationConfigObj.Percentage = float.Parse(worksheetDistantLocation.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
+                        distantLocationConfigObj.MinSalary = float.Parse(worksheetDistantLocation.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                        distantLocationConfigObj.MaxsSlary = float.Parse(worksheetDistantLocation.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
                         distancLocationConfigLst.Add(distantLocationConfigObj);
                     }
                     _distantLocationConfigurationsRepository.AddRange(distancLocationConfigLst);
@@ -168,9 +168,9 @@ namespace SelfService.Services.Services.CompensationConfigService
                         FieldPortConfigObj.PositionCode = worksheetFieldPort.Cells[row, (int)CompensationConfigs.PositionCode].Value.ToString().Trim();
                         FieldPortConfigObj.PositionAR = worksheetFieldPort.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
                         FieldPortConfigObj.PositionEN = worksheetFieldPort.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
-                        FieldPortConfigObj.Percentage = int.Parse(worksheetFieldPort.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
-                        FieldPortConfigObj.MinSalary = int.Parse(worksheetFieldPort.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
-                        FieldPortConfigObj.MaxsSlary = int.Parse(worksheetFieldPort.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                        FieldPortConfigObj.Percentage = float.Parse(worksheetFieldPort.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
+                        FieldPortConfigObj.MinSalary = float.Parse(worksheetFieldPort.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                        FieldPortConfigObj.MaxsSlary = float.Parse(worksheetFieldPort.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
                         fieldPortAllownsConfigLst.Add(FieldPortConfigObj);
                     }
                     _fieldPortAllowanceConfigurationsRepository.AddRange(fieldPortAllownsConfigLst);
@@ -187,11 +187,11 @@ namespace SelfService.Services.Services.CompensationConfigService
                         relocationConfigObj.PositionCode = worksheetRelocation.Cells[row, (int)CompensationConfigs.PositionCode].Value.ToString().Trim();
                         relocationConfigObj.PositionAR = worksheetRelocation.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
                         relocationConfigObj.PositionEN = worksheetRelocation.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
-                        relocationConfigObj.Percentage = int.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
-                        relocationConfigObj.MinSalary = int.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
-                        relocationConfigObj.MaxsSlary = int.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
-                        relocationConfigObj.Longitude = int.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.Longitude].Value.ToString().Trim());
-                        relocationConfigObj.Latitude = int.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.Latitude].Value.ToString().Trim());
+                        relocationConfigObj.Percentage = float.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
+                        relocationConfigObj.MinSalary = float.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                        relocationConfigObj.MaxsSlary = float.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
+                        relocationConfigObj.Longitude = float.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.Longitude].Value.ToString().Trim());
+                        relocationConfigObj.Latitude = float.Parse(worksheetRelocation.Cells[row, (int)CompensationConfigs.Latitude].Value.ToString().Trim());
                         realocationConfigLst.Add(relocationConfigObj);
                     }
                     _relocationConfigurationsRepository.AddRange(realocationConfigLst);
@@ -203,7 +203,6 @@ namespace SelfService.Services.Services.CompensationConfigService
                 return GetResponse("", "SUCCESS_10");
             }
             catch (Exception ex ) {
-                //return GetResponse(null, "ERR_INT_53", false);
                 return GetResponse(null, "ERR_INT_53", false);
             }
         }

@@ -11,7 +11,7 @@ namespace SelfService.Entities.Entities
     {
         public float? Longitude { get; set; }
         public float? Latitude { get; set; }
-        public int? Percentage { get; set; }
+        public float? Percentage { get; set; }
         public float? MinSalary { get; set; }
         public float? MaxsSlary { get; set; }
         public string LocationCode { get; set; }
