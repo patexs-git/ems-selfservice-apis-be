@@ -200,9 +200,10 @@ namespace SelfService.Services.Services.CompensationConfigService
                     await _uow.CommitAsync();
                 }
 
-                return GetResponse(null);
+                return GetResponse("", "SUCCESS_10");
             }
             catch (Exception ex ) {
+                //return GetResponse(null, "ERR_INT_53", false);
                 return GetResponse(null, "ERR_INT_53", false);
             }
         }

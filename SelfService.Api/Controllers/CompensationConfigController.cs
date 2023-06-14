@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Youxel.Responses;
 
 namespace SelfService.Api.Controllers
 {
@@ -21,10 +22,10 @@ namespace SelfService.Api.Controllers
         }
 
         [HttpPost("submit-file")]
-        public async Task<ActionResult> SubmitFile([FromForm] UploadFileRequest file)
+        public async Task<IActionResult> SubmitFile([FromForm] UploadFileRequest file)
         {
             var res = await _compensationConfigService.SubmitFile(file);
-            return Ok(res);
+            return Ok(new ApiResponse(res));
         }
       
 
