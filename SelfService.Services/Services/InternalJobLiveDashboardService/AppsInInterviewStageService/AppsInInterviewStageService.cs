@@ -17,7 +17,8 @@ using ServiceStack;
 using SelfService.Services.Services.EMS.Dto;
 using AutoMapper;
 using MoreLinq;
-
+using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInInterviewStageService
 {
@@ -341,5 +342,37 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
         }
 
         #endregion
+
+
+        public async Task<ServiceOutput> CustomExportRecruitersNameAppsInInterviewStage(CustomExportRecruitersNameAppsInInterviewStageRequest model)
+        {
+            try
+            {
+                if (model.NumColom.Count == 0)
+                    return GetResponse(null, "ERR_EMS_52", false);
+                var dBDictionaryValue = LiveDashboardCustomData.GetAppsInInterviewStageExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
+                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
+                var data = await _jobApplicationRepository.CustomExportRecruitersNameAppsInInterviewStageExport(model);
+                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+
+                List<string> header = _language == Language.En ?
+                    LiveDashboardCustomData.GetAppsInInterviewStageCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
+                    LiveDashboardCustomData.GetAppsInInterviewStageCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "RecruitersNameAppsInInterviewStage", header.ToArray(), colNamesLst.ToArray());
+                if (requestsExcelSheet != null)
+                {
+                    return GetResponse(requestsExcelSheet);
+                }
+
+                return GetResponse(null, "ERR_EMS_50", false);
+            }
+
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
+        }
+
     }
 }

@@ -1,4 +1,5 @@
-﻿using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCurrentManagerApprovalStageService.Dto;
+﻿using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCurrentManagerApprovalStageService.Dto;
 using SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVacanciesService.Dto;
 using System;
 using System.Collections.Generic;
@@ -15,5 +16,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
         Task<ServiceOutput> GetAllManagersNameAppsInCurrentManagerApprovalStageList();
         Task<ServiceOutput> GetAllEmployeesNameAppsInCurrentManagerApprovalStageList();
         Task<ServiceOutput> ExportAllAppsInCurrentManagerApprovalStageList(ExcelReportAppsInCurrentManagerRequest model);
+        Task<ServiceOutput> CustomExportAppsInCurrentManagerApprovalStageList(CustomExportAppsInCurrentManagerApprovalStageRequest model);
     }
 }

@@ -1,4 +1,5 @@
-﻿using SelfService.Services.Services.InternalJobLiveDashboardService.VacanciesPostedService.Dto;
+﻿using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Services.Services.InternalJobLiveDashboardService.VacanciesPostedService.Dto;
 using SelfService.Services.Services.InternalJobLiveDashboardService.VacanciesRequestedForHiringService.Dto;
 using System;
 using System.Collections.Generic;
@@ -13,5 +14,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
 
         Task<ServiceOutput> GetFilterVacanciesPostedList(GetFilterVacanciesPostedRequest model);
         Task<ServiceOutput> ExportAllVacanciesPostedList(ExcelReportVacanciesPostedRequest model);
+        Task<ServiceOutput> CustomExportVacanciesPosted(CustomExportVacanciesPostedRequest model);
     }
 }

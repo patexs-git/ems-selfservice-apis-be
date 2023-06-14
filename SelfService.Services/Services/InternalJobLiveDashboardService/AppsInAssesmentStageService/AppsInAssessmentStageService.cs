@@ -2,7 +2,9 @@
 using Microsoft.EntityFrameworkCore;
 using RestSharp.Extensions;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.LiveDashboardDto;
 using SelfService.Domain.Helpers;
+using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAssessmentStageService.Dto;
 using System;
 using System.Collections.Generic;
@@ -327,5 +329,36 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAs
         }
 
         #endregion
+
+        public async Task<ServiceOutput> CustomExportAppsInAssessmentStage(CustomExportAppsInAssessmentStageRequest model)
+        {
+            try
+            {
+                if (model.NumColom.Count == 0)
+                    return GetResponse(null, "ERR_EMS_52", false);
+                var dBDictionaryValue = LiveDashboardCustomData.GetAppsInAssessmentStageExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
+                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
+                var data = await _jobApplicationRepository.CustomAppsInAssessmentStageExport(model);
+                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+
+                List<string> header = _language == Language.En ?
+                    LiveDashboardCustomData.GetAppsInAssessmentStageExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
+                    LiveDashboardCustomData.GetAppsInAssessmentStageExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "AppsInAssessmentStage", header.ToArray(), colNamesLst.ToArray());
+                if (requestsExcelSheet != null)
+                {
+                    return GetResponse(requestsExcelSheet);
+                }
+
+                return GetResponse(null, "ERR_EMS_50", false);
+            }
+
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
+        }
+
     }
 }

@@ -1,4 +1,5 @@
-﻿using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFinalApprovalStageService.Dto;
+﻿using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFinalApprovalStageService.Dto;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,5 +13,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
         Task<ServiceOutput> GetFilterAppsInFinalApprovalStageList(GetFilterAppsInFinalApprovalStageRequest model);
         Task<ServiceOutput> ExportAllAppsInFinalApprovalStageList(ExcelReportAppsInFinalApprovalStageRequest model);
         Task<ServiceOutput> GetAllApproversNameAppsInFinalApprovalStageList();
+        Task<ServiceOutput> CustomExportApproversNameAppsInFinalApprovalStage(CustomExportApproversNameAppsInFinalApprovalStageRequest model);
     }
 }
