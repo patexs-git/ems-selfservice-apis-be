@@ -1,4 +1,5 @@
-﻿using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRecruiterScreeningStageService.Dto;
+﻿using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRecruiterScreeningStageService.Dto;
 using SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVacanciesService.Dto;
 using System;
 using System.Collections.Generic;
@@ -12,5 +13,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
     {
         Task<ServiceOutput> GetFilterAppsInRecruiterScreeningStageList(GetFilterAppsInRecruiterScreeningStgRequest model);
         Task<ServiceOutput> ExportAllAppsInRecruiterScreeningStageList(ExcelReportAppsInRecruiterScreeningStgRequest model);
+        Task<ServiceOutput> CustomExportAppsInRecruiterScreeningStage(CustomExportAppsInRecruiterScreeningStageRequest model);
     }
 }

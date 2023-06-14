@@ -1,4 +1,5 @@
-﻿using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCompensationStageService.Dto;
+﻿using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCompensationStageService.Dto;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,5 +12,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
     {
         Task<ServiceOutput> GetFilterAppsInCompensationStageList(GetFilterAppsInCompensationStageRequest model);
         Task<ServiceOutput> ExportAllAppsInCompensationStageList(ExcelReportAppsInCompensationStageRequest model);
+        Task<ServiceOutput> CustomExportAppsInCompensationStage(CustomExportAppsInCompensationStageRequest model);
     }
 }

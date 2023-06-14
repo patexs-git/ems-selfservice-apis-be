@@ -1,8 +1,10 @@
 ﻿using LinqKit;
 using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.LiveDashboardDto;
 using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
+using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCurrentManagerApprovalStageService.Dto;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFinalApprovalStageService.Dto;
 using System;
@@ -317,5 +319,36 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
         }
 
         #endregion
+
+        public async Task<ServiceOutput> CustomExportApproversNameAppsInFinalApprovalStage(CustomExportApproversNameAppsInFinalApprovalStageRequest model)
+        {
+            try
+            {
+                if (model.NumColom.Count == 0)
+                    return GetResponse(null, "ERR_EMS_52", false);
+                var dBDictionaryValue = LiveDashboardCustomData.GetApproversNameAppsInFinalApprovalStageExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
+                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
+                var data = await _jobApplicationRepository.CustomApproversNameAppsInFinalApprovalStageExport(model);
+                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+
+                List<string> header = _language == Language.En ?
+                    LiveDashboardCustomData.GetApproversNameAppsInFinalApprovalStageExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
+                    LiveDashboardCustomData.GetApproversNameAppsInFinalApprovalStageExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "ApproversNameAppsInFinalApprovalStage", header.ToArray(), colNamesLst.ToArray());
+                if (requestsExcelSheet != null)
+                {
+                    return GetResponse(requestsExcelSheet);
+                }
+
+                return GetResponse(null, "ERR_EMS_50", false);
+            }
+
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
+        }
+
     }
 }
