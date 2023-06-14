@@ -9,7 +9,7 @@ namespace SelfService.Entities.Entities
 {
     public class K9Configurations : Entity, IAudited
     {
-        public int? Percentage { get; set; }
+        public float? Percentage { get; set; }
         public float? MinSalary { get; set; }
         public float? MaxsSlary { get; set; }
         public string LocationCode { get; set; }
