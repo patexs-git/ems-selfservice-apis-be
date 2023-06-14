@@ -69,6 +69,8 @@ namespace SelfService.Domain.IntegrationUrls
                                               _configuration["MicroServicesEndPoints:UserManager:GetMyTeamInfo"];
         public string GetAllMyTeamInfo => _userManagerBaseUrl +
                                               _configuration["MicroServicesEndPoints:UserManager:GetAllMyTeamInfo"];
+        public string GetUserProfileDetails => _userManagerBaseUrl +
+                                        _configuration["MicroServicesEndPoints:UserManager:GetUserProfileDetails"];
         public string GetEmployeesByLevel => _configuration["GAZTMiddlewareServicesUrls:GetEmployeesByLevel"];
 
         public string GetSurveyById => _selfServiceBaseUrl +
@@ -104,6 +106,5 @@ namespace SelfService.Domain.IntegrationUrls
         public string UpdateSpecialCircumstancesTransferRequestStatusUrl => _oracleServiceBaseUrl + _configuration["MicroServicesEndPoints:OracleService:UpdateSpecialCircumstancesTransferRequestStatus"];
         public string UpdateMedicalRiskForSpecialCircumstancesTransferRequestUrl => _oracleServiceBaseUrl + _configuration["MicroServicesEndPoints:OracleService:UpdateMedicalRiskForSpecialCircumstancesTransferRequest"];
         public string AddTaskActionUrl => _oracleServiceBaseUrl + _configuration["MicroServicesEndPoints:OracleService:AddTaskAction"];
-
     }
 }

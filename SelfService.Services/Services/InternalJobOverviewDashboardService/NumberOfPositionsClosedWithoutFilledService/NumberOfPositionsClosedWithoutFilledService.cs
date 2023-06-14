@@ -44,11 +44,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
             {
                 var MyJobdata = new List<GetFilterNumberOfPositionsClosedResponse>();
 
-                var MyJob = await _jobVacancyRepository.FindPagedAsync(x => (filter.ClosingDateFrom == null || (x.ClosingDate.Date >= filter.ClosingDateFrom.Value.Date)) &&
-                    (filter.ClosingDateTo == null || (x.ClosingDate.Date <= filter.ClosingDateTo.Value.Date)) &&
-                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobTitleId)) &&
-                    (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.SectorId)) &&
-                    (filter.IsOpen == null || (!(bool)filter.IsOpen && x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed)) &&
+                var MyJob = await _jobVacancyRepository.FindPagedAsync(x => (filter.ClosingDateFrom == null || (x.ClosingDate.Value.Date >= filter.ClosingDateFrom.Value.Date)) &&
+                    (filter.ClosingDateTo == null || (x.ClosingDate.Value.Date <= filter.ClosingDateTo.Value.Date)) &&
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobTitleCode)) &&
+                    (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.SectorCode)) &&
+                   (filter.IsOpen == null || (!(bool)filter.IsOpen && x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed)) &&
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed)&&
                     (filter.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
                     (filter.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date))&&
@@ -92,10 +92,10 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
             {
                 var MyJobdata = new List<List<ExcelNumberOfPositionsClosedResponse>>();
 
-                var MyJob = await _jobVacancyRepository.FindAllAsync(x => (filter.ClosingDateFrom == null || (x.ClosingDate.Date >= filter.ClosingDateFrom.Value.Date)) &&
-                   (filter.ClosingDateTo == null || (x.ClosingDate.Date <= filter.ClosingDateTo.Value.Date)) &&//change created date to close date
-                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobTitleId.Value)) &&
-                   (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.LocationId.Value))&&
+                var MyJob = await _jobVacancyRepository.FindAllAsync(x => (filter.ClosingDateFrom == null || (x.ClosingDate.Value.Date >= filter.ClosingDateFrom.Value.Date)) &&
+                   (filter.ClosingDateTo == null || (x.ClosingDate.Value.Date <= filter.ClosingDateTo.Value.Date)) &&//change created date to close date
+                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobTitleCode)) &&
+                   (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.LocationCode))&&
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed),
                  include:
                  src => src.Include(ta => ta.Request)

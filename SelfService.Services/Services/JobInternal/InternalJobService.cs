@@ -24,6 +24,8 @@ using Youxel.EntityFramework;
 using Youxel.Exceptions;
 using Youxel.Helpers.Regex;
 using Status = SelfService.Domain.Enum.Status;
+using SelfService.Domain.DTO.JobVacancy;
+using SelfService.Services.Helpers.EMS.CompetencyPreaparing;
 
 namespace SelfService.Services.Services.JobInternal
 {
@@ -45,13 +47,15 @@ namespace SelfService.Services.Services.JobInternal
         private readonly IHousingConfigurationsRepository _housingConfigurationsRepository;
         private readonly IFieldPortAllowanceConfigurationsRepository _fieldPortAllowanceConfigurationsRepository;
         private readonly IJobApplicationCompensationDataRepository _jobApplicationCompensationDataRepository;
+        private readonly IEmployeeProfileRepository _empProfileRepository;
 
         public InternalJobService(IMapper mapper, IUnitOfWork uow, IConfiguration configuration,
             IDelegationsRepository delegationsRepository, IJobApplicationRepository jobApplicationRepository,
             IEMSRepository emsRepository, IK9ConfigurationsRepository k9ConfigurationsRepository,
        IRelocationConfigurationsRepository relocationConfigurationsRepository, IDistantLocationConfigurationsRepository distantLocationConfigurationsRepository,
         ITransportationConfigurationsRepository transportationConfigurationsRepository, IHousingConfigurationsRepository housingConfigurationsRepository,
-        IFieldPortAllowanceConfigurationsRepository fieldPortAllowanceConfigurationsRepository, IJobApplicationCompensationDataRepository jobApplicationCompensationDataRepository)
+        IFieldPortAllowanceConfigurationsRepository fieldPortAllowanceConfigurationsRepository, IJobApplicationCompensationDataRepository jobApplicationCompensationDataRepository,
+        IEmployeeProfileRepository empProfileRepository)
         {
             _uow = uow;
             _configuration = configuration;
@@ -67,11 +71,15 @@ namespace SelfService.Services.Services.JobInternal
             _housingConfigurationsRepository = housingConfigurationsRepository;
             _fieldPortAllowanceConfigurationsRepository = fieldPortAllowanceConfigurationsRepository;
             _jobApplicationCompensationDataRepository = jobApplicationCompensationDataRepository;
+            _empProfileRepository = empProfileRepository;
+
         }
 
 
         public async Task<ServiceOutput> GetAllJobVacancies(JobVacencyFilterRequest filter)
         {
+            var emp = _empProfileRepository.Get(x=>x.EmployeeEmail== filter.UserEmail);
+
             var MyJobdata = new List<JobVacancyListDto>();
 
             var MyJob = await _jobVacancyRepository.FindPagedAsync(x =>
@@ -81,9 +89,33 @@ namespace SelfService.Services.Services.JobInternal
                (filter.DatePostfrom == null || (x.StartDatePosting >= filter.DatePostfrom)) &&
                 (filter.DatePostfrom == null || filter.DatePostTo == null || (x.StartDatePosting <= filter.DatePostTo)) &&
                  (filter.DateRelaseFrom == null || (x.Request != null && x.Request.CreatedDate >= filter.DateRelaseFrom)) &&
-                (filter.DateRelaseFrom == null || filter.DateRelaseTo == null || (x.Request != null && x.Request.CreatedDate <= filter.DateRelaseTo)) &&
-                (filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId))
-                && x.RequestStatusId != (int)Status.Closed && x.ToBeRecruited,// i will review this
+                (filter.DateRelaseFrom == null || filter.DateRelaseTo == null || (x.Request != null && x.Request.CreatedDate <= filter.DateRelaseTo))
+                //&& (filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId))
+                && x.RequestStatusId != (int)Status.Closed && x.ToBeRecruited.Value
+                &&(
+                (x.SectorCode!=null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
+
+                ((x.GeneralDepartmentCode!=null && emp.GeneralDepartmentCode!=null && x.GeneralDepartmentCode==emp.GeneralDepartmentCode) ||
+                (x.GeneralDepartmentCode==null && emp.GeneralDepartmentCode==null)||
+                (x.GeneralDepartmentCode!=null && emp.GeneralDepartmentCode==null)) &&  //end general department conditions
+
+                ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+                (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+                (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+                ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+                (x.DevisionCode == null && emp.DevisionCode == null) ||
+                (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+                ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+                (x.SectionCode == null && emp.SectionCode == null) ||
+                (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
+
+               ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+               (x.UnitCode == null && emp.UnitCode == null) ||
+               (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels
+
+                ) ,
            include:
                 src => src.Include(ta => ta.Request)
                     .Include(ta => ta.RequestStatus),
@@ -151,9 +183,9 @@ namespace SelfService.Services.Services.JobInternal
                 (filter.YearexperienceFrom == null || filter.YearexperienceTo == null || x.Yearsofexperience <= filter.YearexperienceTo) &&
                 (filter.DateRelaseFrom == null || (x.Request != null && x.Request.CreatedDate.Date >= filter.DateRelaseFrom.Value.Date)) &&
                 (filter.DateRelaseFrom == null || filter.DateRelaseTo == null || (x.Request != null && x.Request.CreatedDate.Date <= filter.DateRelaseTo.Value.Date)) &&
-                (filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId)) &&
-                (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.JobTitleId)) &&
-                (filter.MatchStatus == null || x.EmployeesJobVacancies.Any(v => v.EmployeeEmail.ToLower() == userEmail.ToLower() && v.JobVacancyId == x.Id && v.IsMatching == filter.MatchStatus)) &&
+               // (filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId)) &&
+                (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.JobTitleCode)) &&
+                (!filter.MatchStatus == false) &&
                 (x.RequestStatusId == (int)Status.InProgress) &&
                 (x.StartDatePosting <= DateTime.Now && DateTime.Now < x.EndDatePosting),
                 //(filter.MyApplication == false || (x.RequestId != null && x.Request.CreatedByEmail == userEmail)),
@@ -173,7 +205,7 @@ namespace SelfService.Services.Services.JobInternal
                 sectorEn = x.SectorEN,
                 jobTitleAr = x.JobTitleAR,
                 jobTitleEn = x.JobTitleEN,
-                Yearsofexperience = x.Yearsofexperience,
+                Yearsofexperience = x.Yearsofexperience.Value,
                 RequestStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "EN".ToString().ToLower() ? x.RequestStatus.NameEn : x.RequestStatus.NameAr,
                 StatusCode = x.RequestStatus.StatusCode,
                 matchStatus = x.EmployeesJobVacancies != null && x.EmployeesJobVacancies.Count() > 0 ? (bool)x.EmployeesJobVacancies.FirstOrDefault(v => v.EmployeeEmail.ToLower() == userEmail.ToLower() && v.JobVacancyId == x.Id)?.IsMatching : (bool?)null
@@ -263,7 +295,7 @@ namespace SelfService.Services.Services.JobInternal
 
         //public async Task<ServiceOutput> AddCompensationJobVacancyApplications(CompensationJobVacancyApplicationsSubmitRequest compensationJobVacancyApplications)
         //{
-           
+
         //    var jobApplicationCompensationEntity = _mapper.Map<CompensationJobVacancyApplicationsSubmitRequest, JobApplicationCompensationData>(compensationJobVacancyApplications);
         //    _jobApplicationCompensationDataRepository.AddAsync(jobApplicationCompensationEntity);
         //    var affectedRows = await _uow.CommitAsync();
@@ -273,9 +305,9 @@ namespace SelfService.Services.Services.JobInternal
 
         //public async Task<ServiceOutput> UpdateCompensationJobVacancyApplications(CompensationJobVacancyApplicationsUpdateRequest compensationJobVacancyApplications)
         //{
-          
+
         //    var jobApplicationCompensationEntity = _mapper.Map<CompensationJobVacancyApplicationsUpdateRequest, JobApplicationCompensationData>(compensationJobVacancyApplications);
-           
+
         //    _jobApplicationCompensationDataRepository.Update(jobApplicationCompensationEntity);
 
         //    var affectedRows = await _uow.CommitAsync();
@@ -295,16 +327,72 @@ namespace SelfService.Services.Services.JobInternal
         //    return GetResponse(jobApplicationCompensationData);
         //}
 
+        public async Task<ServiceOutput> AddOrEditJobVacancy(JobVacancyAddOrUpdateDto jobVacancAddOrUpdateDto)
+        {
+
+            try
+            {
+                if (jobVacancAddOrUpdateDto == null)
+                {
+                    return GetResponse(null, "ERR_EMS_53", false);
+                }
+                jobVacancAddOrUpdateDto.Competency = CompetencyPreaparing.PreparingCompetency(jobVacancAddOrUpdateDto.CompetencyReq);
+                var jobVacancData = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.Code == jobVacancAddOrUpdateDto.Code);
+                var jobVacancAddOrUpdateEntity = _mapper.Map<JobVacancy>(jobVacancAddOrUpdateDto);
+
+                if (jobVacancData == null)
+                {
+                    await _jobVacancyRepository.AddAsync(jobVacancAddOrUpdateEntity);
+                }
+                else
+                {
+                    jobVacancAddOrUpdateEntity.Id = jobVacancData.Id;
+                    await _jobVacancyRepository.UpdateAsync(jobVacancAddOrUpdateEntity);
+                }
+
+                var affectedRows = await _uow.CommitAsync();
+                if (affectedRows <= 0)
+                {
+                    return GetResponse(null, "ERR_Internal_23", false);
+                }
+
+                return GetResponse(null, "SUCCESS_09");
+            }
+            catch (Exception ex)
+            {
+                return GetResponse(null, "ERR_Internal_23", false);
+            }
+        }
+
+        public async Task<ServiceOutput> DeleteJobVacancy(string jobCode)
+        {
+            try
+            {
+                var jobVacancyEntity = await _jobVacancyRepository.GetAsync(s => s.Code == jobCode);
+
+                if (jobVacancyEntity == null) return GetResponse(false, "ERR_EMS_54");
+
+                _jobVacancyRepository.Delete(jobVacancyEntity);
+                await _uow.CommitAsync();
+
+                return GetResponse(true, "SUCCESS_11");
+            }
+            catch (Exception ex)
+            {
+                return GetResponse(null, "ERR_Internal_23", false);
+            }
+
+        }
 
         #region private Mehod
         private CompensationJobVacancyApplicationsDto CalculteCompansation(GetCompensationInfoDto compensationEmpInfoData, JobVacancy jobVacance,string locatEmpCode) {
             CompensationJobVacancyApplicationsDto compansationData = new CompensationJobVacancyApplicationsDto();
-            compansationData.FutureGrade = jobVacance.Grade;
+            compansationData.FutureGrade = jobVacance.PayGradCode;
            
             if (compansationData.FutureGrade.ToString() != compensationEmpInfoData.Grade)
             {
                 float OldBasicSalary = compensationEmpInfoData!=null? float.Parse(compensationEmpInfoData.BasicSalary):0;
-                compansationData.FutureBasicSalary = GetBasicSalary(OldBasicSalary, float.Parse(jobVacance.Maxsalary), float.Parse(jobVacance.Minsalary));
+                compansationData.FutureBasicSalary = GetBasicSalary(OldBasicSalary, jobVacance.MaximumSalary.Value, jobVacance.MinimumSalary.Value);
                 compansationData.AutoBasicSalary = compansationData.FutureBasicSalary;
                 if (compansationData.FutureBasicSalary != OldBasicSalary)
                 { GetONewCompensationHousingAndTransportationForJobVacancyApp(compansationData); }
@@ -371,7 +459,7 @@ namespace SelfService.Services.Services.JobInternal
         private float GetK9(float basicSalary, JobVacancy jobVacancy)
         {
             float housingAllowance = 0;
-            var k9ConfigurationsRepo = _k9ConfigurationsRepository.Get(x=>x.LocationCode== jobVacancy.LocationId.ToString() && x.PositionCode == jobVacancy.JobTitleId.ToString());
+            var k9ConfigurationsRepo = _k9ConfigurationsRepository.Get(x=>x.LocationCode== jobVacancy.LocationCode.ToString() && x.PositionCode == jobVacancy.JobTitleCode.ToString());
 
             if (k9ConfigurationsRepo != null)
             {
@@ -392,7 +480,7 @@ namespace SelfService.Services.Services.JobInternal
         private float GetFieldPortAllowance(float basicSalary, JobVacancy jobVacancy)
         {
             float distantLocationAllowanc = 0;
-            var fieldPortAllowanceRepo = _fieldPortAllowanceConfigurationsRepository.Get(x => x.LocationCode == jobVacancy.LocationId.ToString() && x.PositionCode == jobVacancy.JobTitleId.ToString());
+            var fieldPortAllowanceRepo = _fieldPortAllowanceConfigurationsRepository.Get(x => x.LocationCode == jobVacancy.LocationCode.ToString() && x.PositionCode == jobVacancy.JobTitleCode.ToString());
 
             if (fieldPortAllowanceRepo != null)
             {
@@ -413,7 +501,7 @@ namespace SelfService.Services.Services.JobInternal
         private float GetDistantLocationAllowance(float basicSalary, JobVacancy jobVacancy)
         {
             float distantLocationAllowanc = 0;
-            var distantLocationAllowanceRepo = _distantLocationConfigurationsRepository.Get(x => x.LocationCode == jobVacancy.LocationId.ToString());
+            var distantLocationAllowanceRepo = _distantLocationConfigurationsRepository.Get(x => x.LocationCode == jobVacancy.LocationCode.ToString());
 
             if (distantLocationAllowanceRepo != null)
             {
@@ -434,7 +522,7 @@ namespace SelfService.Services.Services.JobInternal
         private void GeRelocationAllowance(CompensationJobVacancyApplicationsDto compansationData, JobVacancy jobVacancy, string locatEmpCode)
         {
             float relocationAllowanc = 0;
-            var relocationAllowanceRepo = _relocationConfigurationsRepository.Get(x => x.LocationCode == jobVacancy.LocationId.ToString());
+            var relocationAllowanceRepo = _relocationConfigurationsRepository.Get(x => x.LocationCode == jobVacancy.LocationCode.ToString());
             var relocationEmp = _relocationConfigurationsRepository.Get(x => x.LocationCode == locatEmpCode);
             compansationData.KilosNumber =(float) CalulateKiloNumbersLocation((double)relocationAllowanceRepo.Latitude.Value, (double)relocationAllowanceRepo.Longitude.Value, (double)relocationEmp.Latitude.Value,(double) relocationEmp.Longitude.Value);
             if (compansationData.KilosNumber>=80) {

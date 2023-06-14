@@ -325,7 +325,7 @@ namespace SelfService.Services.Services.EMS
         }
         public async Task<ServiceOutput> GetJobTitle()
         {
-            var jobTitleLst = _jobVacancyRepository.GetAll().Where(x => x.JobTitleId != null).DistinctBy(x => x.JobTitleId).ToList();
+            var jobTitleLst = _jobVacancyRepository.GetAll().Where(x => x.JobTitleCode != null).DistinctBy(x => x.JobTitleCode).ToList();
 
             var data = _mapper.Map<List<JobVacancy>, List<JobTitleDto>>(jobTitleLst);
 
@@ -338,7 +338,7 @@ namespace SelfService.Services.Services.EMS
         public async Task<ServiceOutput> GetDepartment()
         {
 
-            var deptLst = _jobVacancyRepository.GetAll().Where(x => x.DepartmentId != null).DistinctBy(x => x.DepartmentId).ToList();
+            var deptLst = _jobVacancyRepository.GetAll().Where(x => x.DepartmentCode != null).DistinctBy(x => x.DepartmentCode).ToList();
 
             var data = _mapper.Map<List<JobVacancy>, List<DepartmentDto>>(deptLst);
 
@@ -373,7 +373,7 @@ namespace SelfService.Services.Services.EMS
 
         public async Task<ServiceOutput> GetPositions()
         {
-            var positionLst = _jobVacancyRepository.GetAll().Where(x => x.JobTitleId != null).DistinctBy(x => x.JobTitleId).ToList();
+            var positionLst = _jobVacancyRepository.GetAll().Where(x => x.JobTitleCode != null).DistinctBy(x => x.JobTitleCode).ToList();
 
             var data = _mapper.Map<List<JobVacancy>, List<PositionDto>>(positionLst);
 
@@ -385,7 +385,7 @@ namespace SelfService.Services.Services.EMS
 
         public async Task<ServiceOutput> GetLocation()
         {
-            var loctionLst = _jobVacancyRepository.GetAll().Where(x => x.LocationId != null).DistinctBy(x => x.LocationId).ToList();
+            var loctionLst = _jobVacancyRepository.GetAll().Where(x => x.LocationCode != null).DistinctBy(x => x.LocationCode).ToList();
 
             var data = _mapper.Map<List<JobVacancy>, List<LocationDto>>(loctionLst);
 
@@ -396,7 +396,7 @@ namespace SelfService.Services.Services.EMS
         }
         public async Task<ServiceOutput> GetSectors()
         {
-            var sectorLst = _jobVacancyRepository.GetAll().Where(x => x.SectorId != null).DistinctBy(x => x.SectorId).ToList();
+            var sectorLst = _jobVacancyRepository.GetAll().Where(x => x.SectorCode != null).DistinctBy(x => x.SectorCode).ToList();
 
             var data = _mapper.Map<List<JobVacancy>, List<SectorDto>>(sectorLst);
 

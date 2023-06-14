@@ -51,8 +51,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                     (filter.EndDatePostingFrom == null || (x.EndDatePosting.Value.Date >= filter.EndDatePostingFrom.Value.Date)) &&
                     (filter.EndDatePostingTo == null || (x.EndDatePosting.Value.Date <= filter.EndDatePostingTo.Value.Date)) &&
 
-                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobTitleId)) &&
-                    (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.SectorId)) &&
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobTitleCode)) &&
+                    (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.SectorCode)) &&
                     (filter.IsOpen == null || (bool)filter.IsOpen && x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress) &&
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress) &&
                     (string.IsNullOrEmpty(filter.Search) || x.JobTitleEN.Contains(filter.Search)
@@ -104,8 +104,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                     (filter.EndDatePostingFrom == null || (x.EndDatePosting.Value.Date >= filter.EndDatePostingFrom.Value.Date)) &&
                     (filter.EndDatePostingTo == null || (x.EndDatePosting.Value.Date <= filter.EndDatePostingTo.Value.Date)) &&
 
-                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobTitleId.Value)) &&
-                    (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.LocationId.Value))&&
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobTitleCode)) &&
+                    (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.LocationCode))&&
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress) ,
                 include:
                 src => src.Include(ta => ta.Request)
@@ -132,7 +132,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                 return GetPaginatedResponse(null, 0, 0);
             }
         }
-
         public async Task<ServiceOutput> CustomExportAllNumberOfPostedJobs(CustomExcelNumberOfPostedJobsRequest model)
         {
             try
@@ -164,8 +163,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                 return GetResponse(null, "ERR_EMS_51", false);
             }
         }
-
-
 
     }
 }

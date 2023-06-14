@@ -6,6 +6,7 @@ using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO;
 using SelfService.Domain.DTO.JobApplication;
 using SelfService.Domain.Enum;
+using SelfService.Domain.Helpers;
 using SelfService.Domain.IntegrationUrls;
 using SelfService.Entities.Entities;
 using SelfService.Integration.Repositories.EMSRepository;
@@ -13,8 +14,10 @@ using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
 using SelfService.Integration.Repositories.FileRepository;
 using SelfService.Services.Common.Dtos;
 using SelfService.Services.InternalServices.TasksInternalService;
+using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAssessmentStageService.Dto;
 using SelfService.Services.Services.JobApplication.Dto;
 using SelfService.Services.Services.JobApplication.Dto.Interview;
+using SelfService.Services.Services.RequestServices.Dto;
 using SelfService.Services.Services.UserServices;
 using ServiceStack;
 using System;
@@ -149,9 +152,9 @@ namespace SelfService.Services.Services.JobApplication
 
             if (Application == null) throw new YouxelException("Job Application  Not Found!");
 
-            Application.TieBreakScoring = Dto.tieBreakScore ?? 0;
-            Application.SpecialCaseScoring = Dto.specialCaseScore ?? 0;
-            Application.InternalJobScoring = Dto.internalJobScore ?? 0;
+            Application.TieBreakScoring = Dto.tieBreakScore;
+            Application.SpecialCaseScoring = Dto.specialCaseScore;
+            Application.InternalJobScoring = Dto.internalJobScore;
             //Application.InterviewResult = Dto.interviewScore;
             //Application.AssessmentResult = Dto.assessmentScore;
 
@@ -170,8 +173,8 @@ namespace SelfService.Services.Services.JobApplication
             var MyJobdata = new List<EmployeeAppJobVacancyListDto>();
             var MyJob = await _jobApplicationRepository.FindPagedAsync(x => (filter.ApplicationDateFrom == null || (x.Request != null && x.Request.CreatedDate.Date >= filter.ApplicationDateFrom.Value.Date)) &&
             (filter.ApplicationDateTo == null || (x.Request != null && x.Request.CreatedDate.Date <= filter.ApplicationDateTo.Value.Date)) &&
-            (filter.Department == null || !filter.Department.Any() || filter.Department.Select(x => x.Id).Contains(x.JobVacancy.DepartmentId)) &&
-            (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleId)) &&
+            (filter.Department == null || !filter.Department.Any() || filter.Department.Select(x => x.Id).Contains(x.JobVacancy.DepartmentCode)) &&
+            (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleCode)) &&
             (filter.RequestStatusId == null || filter.RequestStatusId == (x.RequestStatusId)) &&
              (x.RequestId != null && x.Request.CreatedByEmail == userEmail),
             include:
@@ -248,7 +251,7 @@ namespace SelfService.Services.Services.JobApplication
                 return GetResponse(null, null, false);
 
             var jobApplications = await _jobApplicationRepository.FindAllAsync(c => c.JobVacancyRequestOrder == selectedApplications.JobVacancyRequestOrder
-                && c.IsRecruiterSelected != true && !c.IsWithdrawal && c.RequestStatusId != (int)Domain.Enum.Status.Rejected && c.IsClear != false);
+                && c.IsRecruiterSelected != true && !c.IsWithdrawal && c.RequestStatusId != (int)SelfService.Domain.Enum.Status.Rejected && c.IsClear != false);
             if (!jobApplications.Any())
                 return GetResponse(null, null, false);
 
@@ -442,7 +445,7 @@ namespace SelfService.Services.Services.JobApplication
             return GetResponse(data);
         }
         /// <summary>
-        /// Get First Candidate
+        /// Get First Candidates
         /// </summary>
         /// <param name="jobVacancyRequestOrder"></param>
         /// <returns></returns>

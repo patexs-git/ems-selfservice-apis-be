@@ -10,6 +10,7 @@ namespace SelfService.DAL.Configurations
         {
             builder.HasKey(e => e.Id);
             builder.Property(e => e.Id).HasDefaultValueSql("NEWID()");
+            builder.HasIndex(u => u.EmployeeCode).IsUnique();
         }
     }
 }

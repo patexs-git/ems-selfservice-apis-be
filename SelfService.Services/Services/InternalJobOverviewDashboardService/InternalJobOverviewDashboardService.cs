@@ -46,7 +46,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService
                 src => src.Include(ta => ta.JobVacancy)
                  .ThenInclude(v => v.Request)
                 );
-            var sumTimeOClosePos= getClosePositions.Sum(x => x.JobVacancy.ClosingDate.Subtract(x.JobVacancy.Request.CreatedDate).Days);
+            var sumTimeOClosePos= getClosePositions.Sum(x => x.JobVacancy.ClosingDate.Value.Subtract(x.JobVacancy.Request.CreatedDate).Days);
            
             var countPos= getClosePositions.Count();
 
@@ -78,25 +78,25 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService
 
             var sumApplicantsAverageYearsOfExperience = countApplicantsAverageYearsOfExperience.Sum(e => e.EmployeeProfile.Yearsofexperience);
 
-            var totalNumberOfApplicationPerCurrentSector = await _jobApplicationRepository.FindAllAsync(x => x.SectorId == x.JobVacancy.SectorId.ToString(),
+            var totalNumberOfApplicationPerCurrentSector = await _jobApplicationRepository.FindAllAsync(x => x.SectorId == x.JobVacancy.SectorCode,
                include:
                src => src.Include(ta => ta.JobVacancy)
                 .ThenInclude(v => v.Request)
                );
 
-            var totalNumberOfApplicationPerCurrentLocation = await _jobApplicationRepository.FindAllAsync(x => x.LocationId == x.JobVacancy.LocationId.ToString(),
+            var totalNumberOfApplicationPerCurrentLocation = await _jobApplicationRepository.FindAllAsync(x => x.LocationId == x.JobVacancy.LocationCode,
                include:
                src => src.Include(ta => ta.JobVacancy)
                 .ThenInclude(v => v.Request)
                );
 
-            var totalNumberOfApplicationPerFutureSector = await _jobApplicationRepository.FindAllAsync(x => x.SectorId != x.JobVacancy.SectorId.ToString(),
+            var totalNumberOfApplicationPerFutureSector = await _jobApplicationRepository.FindAllAsync(x => x.SectorId != x.JobVacancy.SectorCode,
                include:
                src => src.Include(ta => ta.JobVacancy)
                 .ThenInclude(v => v.Request)
                );
 
-            var totalNumberOfApplicationPerFutureLocation = await _jobApplicationRepository.FindAllAsync(x => x.LocationId != x.JobVacancy.LocationId.ToString(),
+            var totalNumberOfApplicationPerFutureLocation = await _jobApplicationRepository.FindAllAsync(x => x.LocationId != x.JobVacancy.LocationCode,
                include:
                src => src.Include(ta => ta.JobVacancy)
                 .ThenInclude(v => v.Request)

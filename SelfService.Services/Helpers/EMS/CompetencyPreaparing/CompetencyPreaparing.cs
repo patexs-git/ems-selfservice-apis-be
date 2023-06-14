@@ -1,0 +1,44 @@
+﻿using Newtonsoft.Json;
+using SelfService.Domain.Lookup.EMS;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace SelfService.Services.Helpers.EMS.CompetencyPreaparing
+{
+    public static class CompetencyPreaparing
+    {
+        public static string PreparingCompetency(List<CompetencyRequest> CompetencyReq)
+        {
+            List<CompetencyDto> CompetencyLst = new List<CompetencyDto>();
+            if (CompetencyReq.Count > 0)
+            {
+                foreach (var item in CompetencyReq)
+                {
+                    CompetencyDto Competency = new CompetencyDto();
+                    Competency.Code = item.Code;
+                    Competency.NameAr = item.NameAr;
+                    String[] result = item.NameEn.Split("-");
+                    Competency.NameEn = string.Join(" ", result);
+                    Competency.MaturityName = item.NameEn != null ? result[result.Length].ToUpper() : "DEVELOPING";
+                    // Competency.MaturityName = Competency.MaturityName == null ? "DEVELOPING" : Competency.MaturityName;
+                    switch (Competency.MaturityName)
+                    {
+                        case "DEVELOPING":
+                            Competency.Maturity = (float)33.3;
+                            break;
+                        case "EFFICENCY":
+                            Competency.Maturity = (float)66.6;
+                            break;
+                        case "ADVANCED":
+                            Competency.Maturity = (float)99.9;
+                            break;
+                    }
+                }
+                return JsonConvert.SerializeObject(CompetencyLst);
+            }
+            return null;
+        }
+
+    }
+}

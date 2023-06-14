@@ -35,12 +35,12 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
 
         public async Task<ServiceOutput> GetAllPositions()
         {
-            var data = _jobVacancyRepository.GetAll().Where(x => x.JobTitleId != null).DistinctBy(x => x.JobTitleId).ToList();
+            var data = _jobVacancyRepository.GetAll().Where(x => x.JobTitleCode != null).DistinctBy(x => x.JobTitleCode).ToList();
 
             var positionList = (from item in data
                                 select new PositionListResponse
                                 {
-                                    JobTitleId = item.JobTitleId,
+                                    JobTitleId = item.JobTitleCode,
                                     JobTitleAR = item.JobTitleAR,
                                     JobTitleEN = item.JobTitleEN,
                                 });

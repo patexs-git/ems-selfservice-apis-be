@@ -18,9 +18,9 @@ namespace SelfService.Services.Profiler.MappingProfiles
         {
             CreateMap<JobVacancy, GetFilterOpenedVacanciesRequest>()
                 // in case send list of int 
-                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobTitleId))
-                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.LocationId))
-                .ForMember(dest => dest.Sector, opt => opt.MapFrom(src => src.SectorId))
+                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobTitleCode))
+                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.LocationCode))
+                .ForMember(dest => dest.Sector, opt => opt.MapFrom(src => src.SectorCode))
                 .ForMember(dest => dest.CreatedDateFrom, opt => opt.MapFrom(src => src.Request.CreatedDate))
                 .ForMember(dest => dest.CreatedDateTo, opt => opt.MapFrom(src => src.Request.CreatedDate))
                 .ReverseMap();
@@ -40,8 +40,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
             //    .ReverseMap();
             #endregion
             CreateMap<JobVacancy, ExcelReportOpenedVacanciesRequest>()
-                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobTitleId))
-                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.LocationId))
+                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobTitleCode))
+                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.LocationCode))
                 .ForMember(dest => dest.CreatedDateFrom, opt => opt.MapFrom(src => src.Request.CreatedDate))
                 .ForMember(dest => dest.CreatedDateTo, opt => opt.MapFrom(src => src.Request.CreatedDate))
                     .ReverseMap();

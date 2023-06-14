@@ -11,10 +11,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
         public int Take { get; set; }
 
         [JsonProperty("position")]
-        public List<int?> Position { get; set; }
+        public List<string> Position { get; set; }
 
         [JsonProperty("sector")]
-        public List<int?> SectorDeputyShip { get; set; }
+        public List<string> SectorDeputyShip { get; set; }
 
         [JsonProperty("screeningStartDateFrom")]
         public DateTime? ScreeningStartDateFrom { get; set; }
