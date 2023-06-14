@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using SelfService.Domain.DTO.Attatchment;
 using SelfService.Services.Services.CompensationConfigService;
 using System;
 using System.Collections.Generic;
@@ -19,11 +21,13 @@ namespace SelfService.Api.Controllers
         }
 
         [HttpPost("submit-file")]
-        public async Task<ActionResult> SubmitFile([FromForm] IFormFile file)
+        public async Task<ActionResult> SubmitFile([FromForm] UploadFileRequest file)
         {
             var res = await _compensationConfigService.SubmitFile(file);
             return Ok(res);
         }
+      
 
     }
+
 }

@@ -19,6 +19,7 @@ using System.IO;
 using System.Data;
 using OfficeOpenXml;
 using SelfService.Domain.Enum;
+using SelfService.Domain.DTO.Attatchment;
 
 namespace SelfService.Services.Services.CompensationConfigService
 {
@@ -55,7 +56,7 @@ namespace SelfService.Services.Services.CompensationConfigService
             _fieldPortAllowanceConfigurationsRepository = fieldPortAllowanceConfigurationsRepository;
             _jobApplicationCompensationDataRepository = jobApplicationCompensationDataRepository;
         }
-        public async Task<ServiceOutput> SubmitFile(IFormFile file)
+        public async Task<ServiceOutput> SubmitFile(UploadFileRequest file)
         {
             try {
                 var transportConfigOld = _transportationConfigurationsRepository.GetAll();
@@ -83,7 +84,7 @@ namespace SelfService.Services.Services.CompensationConfigService
 
                 ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
 
-                using (ExcelPackage package = new ExcelPackage(file.FirstOrDefault().OpenReadStream()))
+                using (ExcelPackage package = new ExcelPackage(file.File.OpenReadStream()))
                 {
                     ExcelWorksheet worksheetTransportation = package.Workbook.Worksheets["Transportation"];
                     int colCountTransportation = worksheetTransportation.Dimension.End.Column;
