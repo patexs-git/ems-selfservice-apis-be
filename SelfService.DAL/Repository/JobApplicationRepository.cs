@@ -133,8 +133,8 @@ namespace SelfService.DAL.Repository
         public async Task<List<JobApplication>> GetjobVacancyApplicationsOrderByNewRank(string jobVacancyRequestOrder)
         {
             var query = _selfServiceDbContext.JobApplication.Where(a => a.JobVacancyRequestOrder == jobVacancyRequestOrder
-               && a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Status.Rejected)
-              .OrderBy(a => a.NewRank).AsQueryable().AsNoTracking();
+                && a.IsRecruiterSelected == true && a.RequestStatusId != (int)Status.Rejected && a.NewRank != null)
+               .OrderBy(a => a.NewRank).AsQueryable().AsNoTracking();
 
             query = query.Include(a => a.JobVacancy).ThenInclude(jv => jv.EmployeesJobVacancies);
             return await query.ToListAsync();
@@ -143,7 +143,7 @@ namespace SelfService.DAL.Repository
         public async Task<JobApplication> GetFirstJobApplication(string jobVacancyRequestOrder)
         {
             var query = _selfServiceDbContext.JobApplication.Where(a => a.JobVacancyRequestOrder == jobVacancyRequestOrder
-               && a.IsRecruiterSelected == true && a.RequestStatusId != (int)Status.Rejected)
+               && a.IsRecruiterSelected == true && a.RequestStatusId != (int)Status.Rejected && a.NewRank != null)
               .OrderBy(a => a.NewRank).AsQueryable();
 
             return await query.FirstOrDefaultAsync();
@@ -367,7 +367,7 @@ namespace SelfService.DAL.Repository
                    (!customExcelJobApplicationsRequest.DateOfApplicationTo.HasValue || x.CreatedDate.Value.Date <= customExcelJobApplicationsRequest.DateOfApplicationTo.Value.Date) &&
 
                    (!customExcelJobApplicationsRequest.Position.Any() || (customExcelJobApplicationsRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelJobApplicationsRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelJobApplicationsRequest.Location.Any() || (customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationAR))) 
+                   (!customExcelJobApplicationsRequest.Location.Any() || (customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationAR)))
 
             ).Select(quertString).ToDynamicList();
 
@@ -393,11 +393,11 @@ namespace SelfService.DAL.Repository
         public async Task<List<dynamic>> CustomExportRecruitersNameAppsInInterviewStageExport(CustomExportRecruitersNameAppsInInterviewStageRequest customExcelRecruitersNameAppsInInterviewStageRequest)
         {
             string quertString = "new {" + string.Join(",", customExcelRecruitersNameAppsInInterviewStageRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => 
+            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
-                 //  (!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
+                   //  (!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (!customExcelRecruitersNameAppsInInterviewStageRequest.Position.Any() || (customExcelRecruitersNameAppsInInterviewStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelRecruitersNameAppsInInterviewStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelRecruitersNameAppsInInterviewStageRequest.Location.Any() || (customExcelRecruitersNameAppsInInterviewStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelRecruitersNameAppsInInterviewStageRequest.Location.Contains(x.JobVacancy.LocationAR)))&&
+                   (!customExcelRecruitersNameAppsInInterviewStageRequest.Location.Any() || (customExcelRecruitersNameAppsInInterviewStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelRecruitersNameAppsInInterviewStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
                    (!customExcelRecruitersNameAppsInInterviewStageRequest.SectorDeputyShip.Any() || (customExcelRecruitersNameAppsInInterviewStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelRecruitersNameAppsInInterviewStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
 
             ).Select(quertString).ToDynamicList();

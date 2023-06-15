@@ -323,13 +323,18 @@ namespace SelfService.Services.Services.JobApplication
                 application.IsOwner = (tasks.FirstOrDefault(a => a.RequestId == jobApp.RequestId))?.IsOwner;
             }
 
+            bool canRecruiterApprove = true;
+            if (jobApplications.First().JobVacancy?.Interview == true && jobApplications.First().JobVacancy?.Assessment == true)
+                canRecruiterApprove = jobApplications.Any(a => a.InterviewResult != null && a.AssessmentResult != null);
+            else if (jobApplications.First().JobVacancy?.Interview == true)
+                canRecruiterApprove = jobApplications.Any(a => a.InterviewResult != null);
+            else if (jobApplications.First().JobVacancy?.Assessment == true)
+                canRecruiterApprove = jobApplications.Any(a => a.AssessmentResult != null);
             var responseData = new JobVacancyApplicationsForRecruiterSettingInterviewResponse
             {
                 HasJobVacancyInterview = jobApplications.First().JobVacancy?.Interview,
                 HasJobVacancyAssessment = jobApplications.First().JobVacancy?.Assessment,
-                CanRecruiterApprove = jobApplications.Any(a =>
-                    (jobApplications.First().JobVacancy?.Interview == true && a.InterviewResult != null) &&
-                    (jobApplications.First().JobVacancy?.Assessment == true && a.AssessmentResult != null)),
+                CanRecruiterApprove = canRecruiterApprove,
                 JobVacancyApplicationsForRecruiterSettingInterview = data
             };
 
@@ -412,18 +417,15 @@ namespace SelfService.Services.Services.JobApplication
             // update rank 
             var jobApps = await _jobApplicationRepository.GetAllAsync(a => a.JobVacancyRequestOrder == jobApplication.JobVacancyRequestOrder
                     && a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Domain.Enum.Status.Rejected && a.IsClear != false
-                    && a.NewRank < jobApplication.NewRank);
-            jobApps.OrderByDescending(a => a.NewRank);
-            jobApps.ForEach(a =>
+                    && a.NewRank > jobApplication.NewRank);
+            if (jobApps.Any())
             {
-                a.Rank = ++a.Rank;
-                a.NewRank = ++a.NewRank;
-            });
-            _jobApplicationRepository.UpdateRange(jobApps);
+                jobApps.OrderByDescending(a => a.NewRank);
+                jobApps.ForEach(a => a.NewRank = --a.NewRank);
+                _jobApplicationRepository.UpdateRange(jobApps);
+            }
 
-            jobApplication.Rank = null;
             jobApplication.NewRank = null;
-
             await _jobApplicationRepository.UpdateAsync(jobApplication);
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)
@@ -664,8 +666,8 @@ namespace SelfService.Services.Services.JobApplication
             if (jobApplication == null) return;
 
             var tasksPendeingOnInterviewPanel = await _taskRepository.FindAllAsync(t => t.RequestId == jobApplication.RequestId &&
-                t.RequestPendingOn.PendingOnCode == PendingOn.InterviewPanel, null,
-                 src => src.Include(ta => ta.RequestPendingOn));
+                (t.RequestPendingOn.PendingOnCode == PendingOn.InterviewPanel || t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner), null,
+                src => src.Include(ta => ta.RequestPendingOn));
 
             if (!tasksPendeingOnInterviewPanel.Any()) return;
 
