@@ -17,12 +17,15 @@ namespace SelfService.Services.Services.TieBreakCriteriaConfig.Dto
         public string id { get; set; }
         public string nameAr { get; set; }
         public string nameEn { get; set; }
+        public string sapId { get; set; }
+        public string hierarchyId { get; set; }
     }
 
     public class LevelEducation
     {
         public Education education { get; set; }
         public int points { get; set; }
+
     }
 
     public class MainPercentageTieBreakCriteriaConfig

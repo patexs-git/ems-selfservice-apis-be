@@ -77,7 +77,7 @@ namespace SelfService.Services.Services.TieBreakCriteriaConfig
                 var levels = new List<EducationLevel>();
                 foreach (var item in ScoringEngineDB.levelEducation)
                 {
-                    levels.Add(new EducationLevel() { nameEn = item.education.nameEn, points = item.points.ToString() });
+                    levels.Add(new EducationLevel() {sapId = item.education.sapId, hierarchyId=item.education.hierarchyId,  nameEn = item.education.nameEn, points = item.points.ToString() });
 
                 }
                 var experencies = new List<TenureInZatca>();
