@@ -15,6 +15,8 @@ namespace SelfService.Services.Services.TieBreakCriteriaConfig.Dto
     {
         public string nameEn { get; set; }
         public string points { get; set; }
+        public string sapId { get; set; }
+        public string hierarchyId { get; set; }
     }
 
 
