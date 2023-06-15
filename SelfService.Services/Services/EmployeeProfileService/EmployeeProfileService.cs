@@ -107,15 +107,19 @@ namespace SelfService.Services.Services.EmployeeProfileService
             employeeProfileAddOrEditDto.Competency = CompetencyPreaparing.PreparingCompetency(employeeProfileAddOrEditDto.CompetencyReq);
             #region PreparinEmpInfoDeteals
             var empInfoDeteals = _userRepository.ProfileDetails(Regex.GetUserId(employeeProfileAddOrEditDto.EmployeeEmail), Language.En).Result;
-            employeeProfileAddOrEditDto.Phone = empInfoDeteals.Phone;
-            employeeProfileAddOrEditDto.GenderCode = empInfoDeteals.UserProfileCustomInfoERP.data.genericProfile.employeePersonalInfo.gender;
-            employeeProfileAddOrEditDto.GenderEn = empInfoDeteals.UserProfileCustomInfoERP.data.genericProfile.employeePersonalInfo.genderName;
-            employeeProfileAddOrEditDto.GenderAr = empInfoDeteals.UserProfileCustomInfoERP.data.genericProfile.employeePersonalInfo.genderName;
-            employeeProfileAddOrEditDto.NationalityCode = empInfoDeteals.UserProfileInfoErp.data.genericProfile.personalInfo.nationality.code;
-            employeeProfileAddOrEditDto.NationalityAr = empInfoDeteals.UserProfileInfoErp.data.genericProfile.personalInfo.nationality.country;
-            employeeProfileAddOrEditDto.NationalityEn = empInfoDeteals.UserProfileInfoErp.data.genericProfile.personalInfo.nationality.country;
-            employeeProfileAddOrEditDto.ManagerCode = empInfoDeteals.UserProfileInfoErp.data.genericProfile.managerInfo.userId;
-            employeeProfileAddOrEditDto.ManagerEmail = empInfoDeteals.UserProfileInfoErp.data.genericProfile.managerInfo.email;
+            if (empInfoDeteals != null)
+            {
+                employeeProfileAddOrEditDto.Phone = empInfoDeteals.Phone;
+                employeeProfileAddOrEditDto.GenderCode = empInfoDeteals.UserProfileCustomInfoERP.data.genericProfile.employeePersonalInfo.gender;
+                employeeProfileAddOrEditDto.GenderEn = empInfoDeteals.UserProfileCustomInfoERP.data.genericProfile.employeePersonalInfo.genderName;
+                employeeProfileAddOrEditDto.GenderAr = empInfoDeteals.UserProfileCustomInfoERP.data.genericProfile.employeePersonalInfo.genderName;
+                employeeProfileAddOrEditDto.NationalityCode = empInfoDeteals.UserProfileInfoErp.data.genericProfile.personalInfo.nationality.code;
+                employeeProfileAddOrEditDto.NationalityAr = empInfoDeteals.UserProfileInfoErp.data.genericProfile.personalInfo.nationality.country;
+                employeeProfileAddOrEditDto.NationalityEn = empInfoDeteals.UserProfileInfoErp.data.genericProfile.personalInfo.nationality.country;
+                employeeProfileAddOrEditDto.ManagerCode = empInfoDeteals.UserProfileInfoErp.data.genericProfile.managerInfo.userId;
+                employeeProfileAddOrEditDto.ManagerEmail = empInfoDeteals.UserProfileInfoErp.data.genericProfile.managerInfo.email;
+            }
+
             #endregion
         }
         

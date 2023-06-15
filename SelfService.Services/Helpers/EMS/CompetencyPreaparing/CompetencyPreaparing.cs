@@ -20,7 +20,7 @@ namespace SelfService.Services.Helpers.EMS.CompetencyPreaparing
                     Competency.NameAr = item.NameAr;
                     String[] result = item.NameEn.Split("-");
                     Competency.NameEn = string.Join(" ", result);
-                    Competency.MaturityName = item.NameEn != null ? result[result.Length].ToUpper() : "DEVELOPING";
+                    Competency.MaturityName = item.NameEn != null && result.Length > 1 ? result[result.Length-1].ToUpper() : "DEVELOPING";
                     // Competency.MaturityName = Competency.MaturityName == null ? "DEVELOPING" : Competency.MaturityName;
                     switch (Competency.MaturityName)
                     {
