@@ -1,6 +1,8 @@
 ﻿using LinqKit;
 using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
 using SelfService.Integration.Repositories.UserRepository.Dtos;
@@ -161,6 +163,36 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                 return GetResponse(null, "ERR_INT_01", false);
             }
 
+        }
+
+        public async Task<ServiceOutput> CustomExportVacanciesRequestedForHiring(CustomExportVacanciesRequestedForHiringRequest model)
+        {
+            try
+            {
+                if (model.NumColom.Count == 0)
+                    return GetResponse(null, "ERR_EMS_52", false);
+                var dBDictionaryValue = LiveDashboardCustomData.GetVacanciesRequestedForHiringExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
+                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
+                var data = await _jobVacancyRepository.CustomVacanciesRequestedForHiringExport(model);
+                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+
+                List<string> header = _language == Language.En ?
+                    LiveDashboardCustomData.GetVacanciesRequestedForHiringCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
+                    LiveDashboardCustomData.GetVacanciesRequestedForHiringCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "VacanciesRequestedForHiring", header.ToArray(), colNamesLst.ToArray());
+                if (requestsExcelSheet != null)
+                {
+                    return GetResponse(requestsExcelSheet);
+                }
+
+                return GetResponse(null, "ERR_EMS_50", false);
+            }
+
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
         }
 
         #region predicate
