@@ -342,6 +342,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
                             : src.CreatedByJobTitleAr))
                 .ForPath(dest => dest.Employee.Email,
                     opt => opt.MapFrom(src => src.CreatedByEmail))
+                .ForPath(dest => dest.Employee.PersonId,
+                    opt => opt.MapFrom(src => src.CreatedByEmpId))
                 .ForPath(dest => dest.ViewForm, opt => opt.MapFrom(src => src.SubmittedRowDataJson))
                 .ForPath(dest => dest.ViewAdditionalForm, opt => opt.MapFrom(src => src.SubmittedForm.SubmittedRowDataJson))
 

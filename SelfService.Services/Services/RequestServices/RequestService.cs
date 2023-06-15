@@ -17,6 +17,7 @@ using SelfService.Entities.Entities;
 using SelfService.Integration.Helpers.RestSharp;
 using SelfService.Integration.Repositories.BpmRepository;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.Dashboard;
+using SelfService.Integration.Repositories.BpmRepository.Dtos.GetMyTasks;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.ReopenRequest;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.TerminateProcess;
 using SelfService.Integration.Repositories.EMSRepository;
@@ -36,6 +37,7 @@ using SelfService.Services.Services.JobApplication.DomainEvents.JobApplicationCr
 using SelfService.Services.Services.RequestCommentsService.Dto;
 using SelfService.Services.Services.RequestServices.Dto;
 using SelfService.Services.Services.RequestServices.Dto.Bpm;
+using SelfService.Services.Services.SelfServicesService.Dto;
 using SelfService.Services.Services.SelfServicesService.Validators;
 using SelfService.Services.Services.TasksService;
 using SelfService.Services.Services.TasksService.Dto;
@@ -516,6 +518,24 @@ namespace SelfService.Services.Services.RequestServices
                 {
                     throw new Exception("Requester user is not found");
                 }
+
+                /* Add validation "user can't submit more than 3 requests in a minute" */
+                string userId = userEmail.Split('@')[0];
+                var numberOfRequestsPerMinute = (await _requestRepository.FindAllSelectAsync(s => new
+                {
+                    CreatedDate = s.CreatedDate
+                }, x => x.ServiceId == serviceId && x.UserId == userId && x.CreatedDate.Date == DateTime.UtcNow.Date && x.CreatedDate.Hour == DateTime.UtcNow.Hour))
+                .OrderByDescending(x => x.CreatedDate).Take(3).ToList();
+                if (numberOfRequestsPerMinute.Count == 3)
+                {
+                    var minuteDiffernace = (numberOfRequestsPerMinute[0].CreatedDate - numberOfRequestsPerMinute[2].CreatedDate).Minutes;
+                    var minuteDiffernaceNow = (DateTime.UtcNow - numberOfRequestsPerMinute[0].CreatedDate).Minutes;
+                    if (minuteDiffernace == 0 && minuteDiffernaceNow == 0)
+                    {
+                        throw new YouxelException("Requester user can't submit more than 3 requests in a minute");
+                    }
+                }
+
                 var createdForUserDetails =
                     payload.OnBehalf != null && payload.OnBehalf == true && payload.CreatedForUsername != null
                         ? await _userCacheService.RestoreUserFromCache(payload.CreatedForUsername, languageCode)
@@ -1587,6 +1607,19 @@ namespace SelfService.Services.Services.RequestServices
 
                 _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(initiateNewProjectURL, Method.PUT, root).Result;
             }
+            if (requestEntity.Service.BusinessServiceName == "ProcessDocumentationRequest")
+            {
+                var initiateNewProjectURL = _microServicesUrls.UpdateRequest + "?reportType=ProcessDocumentationRequest";
+
+                _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(initiateNewProjectURL, Method.PUT, root).Result;
+            }
+
+            if (requestEntity.Service.BusinessServiceName == "DependentsServices")
+            {
+                var initiateNewProjectURL = _microServicesUrls.UpdateRequest + "?reportType=Dependents";
+
+                _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(initiateNewProjectURL, Method.PUT, root).Result;
+            }
         }
 
         /// <summary>
@@ -1597,11 +1630,11 @@ namespace SelfService.Services.Services.RequestServices
         /// <returns></returns>
         public async Task<ServiceOutput> ReopenRequest(ReopenRequestDto dto, string userEmail)
         {
-            var entity = await _requestRepository.FirstOrDefaultAsync(x => x.RequestOrder == dto.RequestId 
-            ,include: src => src.Include(c => c.Service).ThenInclude(c => c.Category.Parent) );
+            var entity = await _requestRepository.FirstOrDefaultAsync(x => x.RequestOrder == dto.RequestId
+            , include: src => src.Include(c => c.Service).ThenInclude(c => c.Category.Parent));
             if (entity == null) throw new EntityNotFoundException(dto.RequestId);
-            if ((entity.Service.CategoryId==new Guid("2a5e474f-b319-4f00-8908-6ea092668778") || entity.Service.Category.ParentId == new Guid("2a5e474f-b319-4f00-8908-6ea092668778")) 
-                &&(DateTime.Now-entity.CreatedDate  ).TotalDays >3) throw new YouxelException((_language == Language.En) ? "Cann't reopen this request after 3 days from creation date ": "لا يمكن فتح هذا الطلب بعد 3 أيام من تاريخ الإنشاء");
+            if ((entity.Service.CategoryId == new Guid("2a5e474f-b319-4f00-8908-6ea092668778") || entity.Service.Category.ParentId == new Guid("2a5e474f-b319-4f00-8908-6ea092668778"))
+               && entity.RequestCompletedDate.HasValue && (DateTime.Now - entity.RequestCompletedDate.Value).TotalDays > 3) throw new YouxelException((_language == Language.En) ? "Cann't reopen this request after 3 days from completion date " : "لا يمكن فتح هذا الطلب بعد 3 أيام من تاريخ الإغلاق");
             var employee = await GetEmployeeData(userEmail);
             await AddRequestComment(entity, dto.Comment, employee);
             entity.IsReopenAllowed = false;
@@ -1623,11 +1656,12 @@ namespace SelfService.Services.Services.RequestServices
                 await _requestRepository.UpdateAsync(entity);
                 await _uow.CommitAsync();
                 throw new YouxelException("Bpm-Error : Error Opening Request In Bpm");
-            }  if (!bpmResult)
-          
-            // for mobile to hide reopen section
+            }
+            if (!bpmResult)
 
-            await AddSystemTask(entity, employee, dto.Comment, Action.Reopen);
+                // for mobile to hide reopen section
+
+                await AddSystemTask(entity, employee, dto.Comment, Action.Reopen);
 
             return GetResponse(true, "SUCCESS_03");
         }

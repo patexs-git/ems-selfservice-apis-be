@@ -26,7 +26,7 @@ namespace SelfService.Services.Services.JobApplication.Dto
         [JsonProperty("totalScore")]
         public double? TotalScore
         {
-            get { return ((InternalJobScoring + SpecialCaseScoring + InterviewResult + AssessmentResult)); }
+            get { return ((InternalJobScoring + SpecialCaseScoring + InterviewResult ?? 0 + AssessmentResult ?? 0)); }
         }
         [JsonProperty("isMatch")]
         public bool? IsMatch { get; set; }

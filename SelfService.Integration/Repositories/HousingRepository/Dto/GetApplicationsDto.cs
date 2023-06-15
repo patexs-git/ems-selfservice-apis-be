@@ -39,11 +39,18 @@ namespace SelfService.Integration.Repositories.HousingRepository.Dto
     public class GetEmployeeDisciplinarySanctionsInformation
     {
         public Header Header { get; set; }
-        public  object Data { get; set; }
+        public List<ViolationData> Data { get; set; }
+    }
+    public class ViolationData
+    {
+        public string externalCode { get; set; }
+        public string comment { get; set; }
+        public string effectiveStartDate { get; set; }
+        public string violationDate { get; set; }
     }
 
     public class Result
-    { 
+    {
         public string rating { get; set; }
         public string label { get; set; }
         public string endDate { get; set; }
