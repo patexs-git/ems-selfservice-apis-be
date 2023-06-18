@@ -268,5 +268,15 @@
     "Message_ID": "ERR_EMS_54",
     "Message_Description_EN": "No data found For deleted",
     "Message_Description_AR": "لا يوجد بيانات لحذفها"
+  },
+  {
+    "Message_ID": "ERR_EMS_55",
+    "Message_Description_EN": "No found Job in progrees for matching",
+    "Message_Description_AR": "لا يوجد  يوجد وظيفة منشورة لعمل توصيه بها"
+  },
+  {
+    "Message_ID": "ERR_EMS_56",
+    "Message_Description_EN": "Employee is not found",
+    "Message_Description_AR": "الموظف غير موجود"
   }
 ]

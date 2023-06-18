@@ -53,6 +53,10 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
             try
             {
                 JobVacanciesAndSmartMatchSetingDto jobVacancy = _jobVacancyRepository.GetJobVacancy((int)Domain.Enum.Status.InProgress, jobCode);
+                if (jobVacancy == null)
+                {
+                    return GetResponse(null, "ERR_EMS_55", false);
+                }
                 var empData = _employeeProfileRepository.GetAll().ToList();
                 var jobExisted = _empJobVacanciesRepository.GetAll(x => x.JobVacancycode == jobCode).ToList();
                 var empExistedforJob = empData.Where(p => jobExisted.All(emp => emp.EmployeeId == p.Id)).ToList();
@@ -80,6 +84,14 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
             {
                List <JobVacanciesAndSmartMatchSetingDto> jobVacancies = _jobVacancyRepository.GetJobVacancies((int)Domain.Enum.Status.InProgress);
                 var empData = _employeeProfileRepository.GetAll(x=>x.EmployeeCode==empCode).FirstOrDefault();
+                if (jobVacancies.Count()==0)
+                {
+                    return GetResponse(null, "ERR_EMS_55", false);
+                }
+                if (jobVacancies == null)
+                {
+                    return GetResponse(null, "ERR_EMS_56", false);
+                }
                 var jobForEmpExisted = _empJobVacanciesRepository.GetAll(x => x.EmployeeCode == empCode).ToList();
                 var empExistedforJob = jobVacancies.Where(p => jobForEmpExisted.All(emp => emp.JobVacancycode == p.Code)).ToList();
                 var newEmpforJob = jobVacancies.Where(p => jobForEmpExisted.All(emp => emp.JobVacancycode != p.Code)).ToList();
