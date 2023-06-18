@@ -87,7 +87,7 @@ namespace SelfService.Services.Services.EmployeeProfileService
             try {
                 var empProfileEntity = await _employeeProfileRepository.GetAsync(s => s.EmployeeCode == empCode);
 
-                if (empProfileEntity == null) return GetResponse(false, "ERR_EMS_54");
+                if (empProfileEntity == null) return GetResponse(null, "ERR_EMS_54",false);
 
                 _employeeProfileRepository.Delete(empProfileEntity);
                 await _unitOfWork.CommitAsync();

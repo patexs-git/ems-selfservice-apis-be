@@ -370,7 +370,7 @@ namespace SelfService.Services.Services.JobInternal
             {
                 var jobVacancyEntity = await _jobVacancyRepository.GetAsync(s => s.Code == jobCode);
 
-                if (jobVacancyEntity == null) return GetResponse(false, "ERR_EMS_54");
+                if (jobVacancyEntity == null) return GetResponse(null,"ERR_EMS_54",false);
 
                 _jobVacancyRepository.Delete(jobVacancyEntity);
                 await _uow.CommitAsync();
