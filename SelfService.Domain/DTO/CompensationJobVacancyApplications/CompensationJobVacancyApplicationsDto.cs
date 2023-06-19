@@ -24,7 +24,7 @@ namespace SelfService.Domain.DTO.CompensationJobVacancyApplications
         [JsonProperty("oldTotalSalary")]
         public float OldTotalSalary { get; set; }
         [JsonProperty("oldGrade")]
-        public int OldGrade { get; set; }
+        public string OldGrade { get; set; }
         [JsonProperty("oldDomesticAllowance")]
         public float OldDomesticAllowance { get; set; }
         [JsonProperty("futureBasicSalary")]

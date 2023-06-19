@@ -4298,28 +4298,28 @@ namespace SelfService.DAL.DataInitializer
             new RequestPendingOn
             {
             Id = new Guid("052bd996-189f-409a-947e-6015c4f0cfbc"),
-            NameAr = "entry Location Executer",
+            NameAr = "مشرف / حارس امن المرافق - دخول",
             NameEn = "entry Location Executer",
             PendingOnCode = "entryLocationExecuter"
             },
             new RequestPendingOn
             {
             Id = new Guid("e07db067-0f3d-40b7-a96b-cdd4d93a2f0f"),
-            NameAr = "exit Location Executer",
+            NameAr = "مشرف / حارس امن المرافق - خروج",
             NameEn = "exit Location Executer",
             PendingOnCode = "exitLocationExecuter"
             },
             new RequestPendingOn
             {
             Id = new Guid("484fde6b-d0d3-4122-b830-6d9d888d9fad"),
-            NameAr = "entry Exit Pool",
+            NameAr = "مشرف / حارس امن المرافق - دخول - خروج",
             NameEn = "entry Exit Pool",
             PendingOnCode = "entryExitPool"
             },
             new RequestPendingOn
             {
             Id = new Guid("ecc74439-0581-48bd-83b6-b86ac3bcf3a1"),
-            NameAr = "Security Manager",
+            NameAr = "مدير امن المرافق",
             NameEn = "Security Manager",
             PendingOnCode = "SecurityManager"
             },
