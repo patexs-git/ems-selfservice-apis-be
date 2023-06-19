@@ -28,7 +28,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {15,new CustomExportColumDBDictionary  {ColumName="JobAppCreatedDate",QueryName="CreatedDate as JobAppCreatedDate"}},
                 {16,new CustomExportColumDBDictionary {ColumName="JobVacEndingPostingDate",QueryName="JobVacancy.EndDatePosting as JobVacEndingPostingDate"}},
-                {17,new CustomExportColumDBDictionary {ColumName="RequestStatus",QueryName="JobApplication.Requests.RequestStatus as RequestStatus"}},
+                {17,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {18,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
         };
             return CustomExportDBDictionary;
@@ -60,7 +61,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
              {"JobAppCreatedDate",new CustomExportColum{NameAr="تاريخ بداية النشر",NameEn="Start Posting Date"} },
              {"JobVacEndingPostingDate",new CustomExportColum{NameAr="تاريخ نهاية النشر",NameEn="End Posting Date"} },
-             {"RequestStatus",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusEn",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusAr",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
 
             };
         }
@@ -89,7 +91,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
                 {14,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="JobVacancy.SectorAr as SectorAr"}},
                 {15,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="JobVacancy.LocationEn as LocationEn"}},
                 {16,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="JobVacancy.LocationAr as LocationAr"}},
-                {17,new CustomExportColumDBDictionary {ColumName="RequestStatus",QueryName="RequestStatus"}},
+                {17,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {18,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
             };
             return CustomExportDBDictionary;
@@ -120,7 +123,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
              {"LocationEn",new CustomExportColum{NameAr="الموقع انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع عربي",NameEn=" Location(Ar)"} },
 
-             {"RequestStatus",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusEn",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusAr",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
 
             };
         }
@@ -150,7 +154,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
                 {14,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="JobVacancy.SectorAr as SectorAr"}},
                 {15,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="JobVacancy.LocationEn as LocationEn"}},
                 {16,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="JobVacancy.LocationAr as LocationAr"}},
-                {17,new CustomExportColumDBDictionary {ColumName="RequestStatus",QueryName="RequestStatus"}},
+                {17,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {18,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
             };
             return CustomExportDBDictionary;
@@ -182,6 +187,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
              {"LocationAr",new CustomExportColum{NameAr="الموقع عربي",NameEn=" Location(Ar)"} },
 
              {"RequestStatus",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusEn",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusAr",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
 
             };
         }
@@ -209,8 +216,9 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
                 {12,new CustomExportColumDBDictionary {ColumName="JobVacancyCloseDate",QueryName="ClosingDate as JobVacancyCloseDate"}},
                 {13,new CustomExportColumDBDictionary {ColumName="TotalNumberOfDays",QueryName="(src.JobVacancy.Request.CreatedDate).Days as TotalNumberOfDays"}},
 
-                
-                {14,new CustomExportColumDBDictionary {ColumName="RequestStatus",QueryName="RequestStatus"}},
+
+                {14,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {15,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
             };
             return CustomExportDBDictionary;
@@ -237,7 +245,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
              {"JobVacancyCloseDate",new CustomExportColum{NameAr="تاريخ الاغلاق",NameEn="Closing Date(En)"} },
              {"TotalNumberOfDays",new CustomExportColum{NameAr="إجمالى عدد الأيام ",NameEn="Total NO. Of Days"} },
 
-             {"RequestStatus",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusEn",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusAr",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
 
             };
         }
@@ -268,7 +277,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {14,new CustomExportColumDBDictionary  {ColumName="StartDatePosting",QueryName="StartDatePosting"}},
                 {15,new CustomExportColumDBDictionary {ColumName="EndDatePosting",QueryName="EndDatePosting"}},
-                {16,new CustomExportColumDBDictionary {ColumName="RequestStatus",QueryName="RequestStatus"}},
+                {16,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {17,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
         };
             return CustomExportDBDictionary;
@@ -327,7 +337,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
 
                 {12,new CustomExportColumDBDictionary {ColumName="JobVacancyCloseDate",QueryName="ClosingDate"}},
-                {13,new CustomExportColumDBDictionary {ColumName="RequestStatus",QueryName="RequestStatus"}},
+                {13,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {14,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
         };
             return CustomExportDBDictionary;
@@ -355,7 +366,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
              {"JobVacancyCloseDate",new CustomExportColum{NameAr="تاريخ الاغلاق",NameEn="Closing Date(En)"} },
 
-             {"RequestStatus",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusEn",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusAr",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
 
             };
         }
@@ -392,7 +404,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
                 {20,new CustomExportColumDBDictionary {ColumName="PreviousJobTitleAr",QueryName="EmployeeProfile.PreviousPositionAR as PreviousJobTitleAr"}},
 
                 {21,new CustomExportColumDBDictionary {ColumName="EffectiveDate",QueryName="JobVacancy.EffectiveDate as EffectiveDate"}},
-                {22,new CustomExportColumDBDictionary {ColumName="RequestStatus",QueryName="RequestStatus"}},
+                {22,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {23,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
         };
             return CustomExportDBDictionary;
@@ -432,7 +445,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
              {"PreviousEmployeeLocationAr",new CustomExportColum{NameAr="الموقع السابق عربي",NameEn="Previous Location(Ar)"} },
 
              {"EffectiveDate",new CustomExportColum{NameAr="تاريخ النفاذ",NameEn="Effective Date(En)"} },
-             {"RequestStatus",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusEn",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusAr",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
 
             };
         }
@@ -460,8 +474,9 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
                 {13,new CustomExportColumDBDictionary {ColumName="CurrentEmployeeLocationAr",QueryName="LocationAr as CurrentEmployeeLocationAr"}},
 
                 {14,new CustomExportColumDBDictionary {ColumName="JobApplicationCreatedDate",QueryName="CreatedDate as JobApplicationCreatedDate"}},
-             
-                {15,new CustomExportColumDBDictionary {ColumName="RequestStatus",QueryName="RequestStatus"}},
+
+                {15,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {16,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
             };
             return CustomExportDBDictionary;
@@ -490,7 +505,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
              {"LocationEn",new CustomExportColum{NameAr="الموقع انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع عربي",NameEn=" Location(Ar)"} },
 
-             {"RequestStatus",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusEn",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusAr",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
 
             };
         }
@@ -519,7 +535,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {14,new CustomExportColumDBDictionary {ColumName="JobApplicationCreatedDate",QueryName="CreatedDate as JobApplicationCreatedDate"}},
 
-                {15,new CustomExportColumDBDictionary {ColumName="RequestStatus",QueryName="RequestStatus"}},
+                {15,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {16,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
             };
             return CustomExportDBDictionary;
@@ -548,7 +565,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
              {"LocationEn",new CustomExportColum{NameAr="الموقع انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع عربي",NameEn=" Location(Ar)"} },
 
-             {"RequestStatus",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusEn",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusAr",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
 
             };
         }
@@ -578,7 +596,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {14,new CustomExportColumDBDictionary {ColumName="JobApplicationCreatedDate",QueryName="CreatedDate as JobApplicationCreatedDate"}},
 
-                {15,new CustomExportColumDBDictionary {ColumName="RequestStatus",QueryName="RequestStatus"}},
+                {15,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {16,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
             };
             return CustomExportDBDictionary;
@@ -607,7 +626,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
              {"LocationEn",new CustomExportColum{NameAr="الموقع انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع عربي",NameEn=" Location(Ar)"} },
 
-             {"RequestStatus",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusEn",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusAr",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
 
             };
         }
@@ -636,7 +656,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {14,new CustomExportColumDBDictionary {ColumName="JobApplicationCreatedDate",QueryName="CreatedDate as JobApplicationCreatedDate"}},
 
-                {15,new CustomExportColumDBDictionary {ColumName="RequestStatus",QueryName="RequestStatus"}},
+                {15,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {16,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
             };
             return CustomExportDBDictionary;
@@ -665,7 +686,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
              {"LocationEn",new CustomExportColum{NameAr="الموقع انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع عربي",NameEn=" Location(Ar)"} },
 
-             {"RequestStatus",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusEn",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusAr",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
 
             };
         }
@@ -694,10 +716,11 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {14,new CustomExportColumDBDictionary {ColumName="JobApplicationCreatedDate",QueryName="CreatedDate as JobApplicationCreatedDate"}},
 
-                {15,new CustomExportColumDBDictionary {ColumName="RequestStatus",QueryName="RequestStatus"}},
+                {15,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {16,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
-                {16,new CustomExportColumDBDictionary {ColumName="RejectedByAr",QueryName="RejectedByAr"}},
-                {17,new CustomExportColumDBDictionary {ColumName="RejectedByEn",QueryName="RejectedByEn"}},
+                {17,new CustomExportColumDBDictionary {ColumName="RejectedByAr",QueryName="RejectedByAr"}},
+                {18,new CustomExportColumDBDictionary {ColumName="RejectedByEn",QueryName="RejectedByEn"}},
 
 
             };
@@ -727,7 +750,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
              {"LocationEn",new CustomExportColum{NameAr="الموقع انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع عربي",NameEn=" Location(Ar)"} },
 
-             {"RequestStatus",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusEn",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusAr",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
 
              {"RejectedByEn",new CustomExportColum{NameAr=" مرفوض من ",NameEn=" Rejected By(En)"} },
              {"RejectedByAr",new CustomExportColum{NameAr=" مرفوض من ",NameEn=" Rejected By(Ar)"} },
@@ -760,10 +784,11 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {14,new CustomExportColumDBDictionary {ColumName="JobApplicationCreatedDate",QueryName="CreatedDate as JobApplicationCreatedDate"}},
 
-                {15,new CustomExportColumDBDictionary {ColumName="RequestStatus",QueryName="RequestStatus"}},
+                {15,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {16,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
-                {16,new CustomExportColumDBDictionary {ColumName="RejectedByAr",QueryName="RejectedByAr"}},
-                {17,new CustomExportColumDBDictionary {ColumName="RejectedByEn",QueryName="RejectedByEn"}},
+                {17,new CustomExportColumDBDictionary {ColumName="RejectedByAr",QueryName="RejectedByAr"}},
+                {18,new CustomExportColumDBDictionary {ColumName="RejectedByEn",QueryName="RejectedByEn"}},
 
 
             };
@@ -793,7 +818,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
              {"LocationEn",new CustomExportColum{NameAr="الموقع انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع عربي",NameEn=" Location(Ar)"} },
 
-             {"RequestStatus",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusEn",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
+             {"RequestStatusAr",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
 
              {"RejectedByEn",new CustomExportColum{NameAr=" مرفوض من ",NameEn=" Rejected By(En)"} },
              {"RejectedByAr",new CustomExportColum{NameAr=" مرفوض من ",NameEn=" Rejected By(Ar)"} },
