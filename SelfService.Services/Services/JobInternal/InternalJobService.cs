@@ -249,7 +249,7 @@ namespace SelfService.Services.Services.JobInternal
                 var jobApplications = await _jobApplicationRepository.GetFirstJobApplication(jobVacancyRequestOrder);
                 var compensationInfo = await _emsRepository.GetCompensationInfoByEmployeeId(jobApplications.EmployeeCode);
                 var compensationInfoData = _mapper.Map<CompensationInfo, GetCompensationInfoDto>(compensationInfo);
-                var jobVacance = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.Code == jobApplications.JobCode);
+                var jobVacance = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.Id == jobApplications.JobVacancyId);
 
                 CompensationJobVacancyApplicationsDto compansationData = CalculteCompansation(compensationInfoData, jobVacance, jobApplications.LocationId);
                 compansationData.JobAppId = jobApplications.Id;
@@ -474,7 +474,7 @@ namespace SelfService.Services.Services.JobInternal
                 compansationData.OldDistantLocationAllowance = float.Parse(compensationEmpInfoData.DistantLocationAllowance);
                 compansationData.OldReaLocationAllowance = 0;
                 compansationData.OldTotalSalary = float.Parse(compensationEmpInfoData.TotalSalary);
-                compansationData.OldGrade = int.Parse(compensationEmpInfoData.Grade);
+                compansationData.OldGrade = compensationEmpInfoData.Grade;
             }
             //return compansationData;
 
