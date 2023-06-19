@@ -109,7 +109,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                      .ForMember(dest => dest.GeneralDepartmentEn, opt => opt.MapFrom(src => src.GeneralDepartmentEN))
 
 
-                     .ForMember(dest => dest.HRBPName, opt => opt.MapFrom(src => src.HRBPEmail.Substring(0,10)))
+                     .ForMember(dest => dest.HRBPName, opt => opt.MapFrom(src => src.HRBPEmail.Substring(0,src.HRBPEmail.IndexOf('@'))))
 
                      .ForMember(dest => dest.PostingStatusAr, opt => opt.MapFrom(src => src.PostingStatusAR))
                      .ForMember(dest => dest.PostingStatusEn, opt => opt.MapFrom(src => src.PostingStatusEN))
@@ -137,8 +137,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                      .ForMember(dest => dest.GeneralDepartmentAr, opt => opt.MapFrom(src => src.GeneralDepartmentAR))
                      .ForMember(dest => dest.GeneralDepartmentEn, opt => opt.MapFrom(src => src.GeneralDepartmentEN))
 
-
-                     .ForMember(dest => dest.HRBPName, opt => opt.MapFrom(src => src.HRBPEmail.Substring(0, 10)))
+                     .ForMember(dest => dest.HRBPName, opt => opt.MapFrom(src => src.HRBPEmail.Substring(0, src.HRBPEmail.IndexOf('@'))))
 
                      .ForMember(dest => dest.PostingStatusAr, opt => opt.MapFrom(src => src.PostingStatusAR))
                      .ForMember(dest => dest.PostingStatusEn, opt => opt.MapFrom(src => src.PostingStatusEN))
@@ -237,7 +236,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
                      .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
 
-                    .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
+                    //.ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
                      .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.Code + "-" + src.JobTitleAR))
                      .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.Code + "-" + src.JobTitleEN))
 
