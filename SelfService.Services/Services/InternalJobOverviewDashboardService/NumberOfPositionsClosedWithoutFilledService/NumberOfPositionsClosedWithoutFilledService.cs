@@ -48,7 +48,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                     (filter.ClosingDateTo == null || (x.ClosingDate.Value.Date <= filter.ClosingDateTo.Value.Date)) &&
                     (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobTitleCode)) &&
                     (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.SectorCode)) &&
-                   (filter.IsOpen == null || (!(bool)filter.IsOpen && x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed)) &&
+                    (filter.Status == "0") &&
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed)&&
                     (filter.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
                     (filter.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date))&&

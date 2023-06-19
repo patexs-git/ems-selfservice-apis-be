@@ -89,11 +89,11 @@ namespace SelfService.Api.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("get-overview-dashboard-cards-count")]
+        [HttpPost("get-overview-dashboard-cards-count")]
         [ProducesResponseType(typeof(InternalJobOverviewDashboardListCounts), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetOverviewDashboardCardsCounts()
+        public async Task<IActionResult> GetOverviewDashboardCardsCounts(InternalJobOverviewDashboardRequest filter)
         {
-            var result = await _internalJobOverviewDashboardService.GetOverviewDashboardCardsCounts();
+            var result = await _internalJobOverviewDashboardService.GetOverviewDashboardCardsCounts(filter);
             return Ok(new ApiResponse(result));
         }
         #region total number of application
