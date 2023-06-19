@@ -22,7 +22,7 @@ namespace SelfService.Api.Controllers
             _empJobVacancyService = empJobVacancyService;
         }
         [AllowAnonymous]
-        [HttpPost("match-job-foreach-emp")]
+        [HttpPost("match-job-for-each-emp")]
         public async Task<IActionResult> MatchJobForeachEmp(string jobCode)
         {
             var result = await _empJobVacancyService.MatchJobForeachEmp(jobCode);
