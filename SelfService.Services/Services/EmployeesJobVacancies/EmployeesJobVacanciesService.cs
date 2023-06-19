@@ -59,11 +59,13 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                 }
                 var empData = _employeeProfileRepository.GetAll().ToList();
                 var jobExisted = _empJobVacanciesRepository.GetAll(x => x.JobVacancycode == jobCode).ToList();
-                var empExistedforJob = empData.Where(p => jobExisted.All(emp => emp.EmployeeId == p.Id)).ToList();
-                var newEmpforJob = empData.Where(p => jobExisted.All(emp => emp.EmployeeId != p.Id)).ToList();
+                var empIdExistedforJob = empData.Select(a => a.Id).Intersect(jobExisted.Select(b => b.EmployeeId));
+                var empExistedforJob = empData.Where(p => empIdExistedforJob.Contains(p.Id)).ToList();
+                var newEmpforJob = empData.Where(p => !empIdExistedforJob.Contains(p.Id)).ToList();
                 if (jobExisted.Count > 0) {
                     UpdateEmpForJob(empExistedforJob, jobExisted, jobVacancy);
-                    AddEmpForJob(newEmpforJob, jobVacancy);
+                    if (newEmpforJob.Count() > 0)
+                        AddEmpForJob(newEmpforJob, jobVacancy);
                 }
                 else
                 {
@@ -93,14 +95,16 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                     return GetResponse(null, "ERR_EMS_56", false);
                 }
                 var jobForEmpExisted = _empJobVacanciesRepository.GetAll(x => x.EmployeeCode == empCode).ToList();
-                var empExistedforJob = jobVacancies.Where(p => jobForEmpExisted.All(emp => emp.JobVacancycode == p.Code)).ToList();
-                var newEmpforJob = jobVacancies.Where(p => jobForEmpExisted.All(emp => emp.JobVacancycode != p.Code)).ToList();
+                var jobIdForEmpExisted = jobVacancies.Select(a => a.Id).Intersect(jobForEmpExisted.Select(b => b.JobVacancyId));
+                var empExistedforJob = jobVacancies.Where(p => jobIdForEmpExisted.Contains(p.Id)).ToList();
+                var newEmpforJob = jobVacancies.Except(empExistedforJob).ToList();
                 if (empExistedforJob.Count > 0)
                 {
                     //UpdateEmpForJob(empExistedforJob, jobExisted, jobVacancy);
                     //AddEmpForJob(newEmpforJob, jobVacancy);
                     UpdateJobForEmp(empData, jobForEmpExisted, jobVacancies);
-                    AddJobForEmp(empData, newEmpforJob);
+                    if (newEmpforJob.Count() > 0)
+                        AddJobForEmp(empData, newEmpforJob);
                 }
                 else
                 {
@@ -121,7 +125,7 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
             bool isYear = true , isEducate = true, isJobFamily = true , isCompatancy = true;
             if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true)
             {
-                isYear = (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience == smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience);
+                isYear = (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience);
             }
           
             if (smartMatchEmpJobVacancy.SmartMatchSeting.Education == true)
@@ -172,19 +176,19 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
         }
         private bool IsMatchCompatncyMaturty(List<CompetencyDto> empComp, List<CompetencyDto> joCompb, float CompetencyMatchPercentage, int NumOfCompetencyForMatching)
         {
-            List<string> joCompbIds = joCompb.Select(x => x.Code).ToList();
+            //var joCompbIds = joCompb.Select(x => x.Code).ToList();
+            //var jobEmpCompetencyLst = empComp.Where(p => joCompbIds.Contains(p.Code)).ToList();
 
-            var jobEmpCompetencyLst = empComp.Where(p => joCompb.All(p2 => p2.Code != p.Code)).ToList();
+            var jobEmpCompetencyLst = joCompb.Select(a => a.Code).Intersect(empComp.Select(b => b.Code)).ToList();
 
             if (jobEmpCompetencyLst.Count >= NumOfCompetencyForMatching)
             {
-
                 float totalMaturityComp = (joCompb.Sum(x => x.Maturity) * CompetencyMatchPercentage) / 100;
-                float totalEmpComp = jobEmpCompetencyLst.Sum(x => x.Maturity);
-                return totalEmpComp >= totalMaturityComp;
+                float totalEmpComp = empComp.Where(y => jobEmpCompetencyLst.Contains(y.Code)).Sum(x => x.Maturity);//empComp
+                return totalEmpComp >= totalMaturityComp;
             }
 
-            return false;
+                return false;
         }
         private void SmartMatchDailyNotificationDetaPreparing(EmployeeProfile empObj, JobVacanciesAndSmartMatchSetingDto jobObj, List<SmartMatchNotificationDto> smartMatchDailyNotificationLst)
         {
