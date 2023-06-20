@@ -45,7 +45,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
                     (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.JobVacancy.SectorCode))&&
                    // (!(bool)filter.IsOpen )&&
                     (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed || x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Completed) &&
-                    (filter.IsOpen == null || !(bool)filter.IsOpen && (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed) || (bool)filter.IsOpen && (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)) &&
+                    (filter.Status == "0" ) &&
                     (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
                     (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
                     (string.IsNullOrEmpty( filter.Search ) || x.JobVacancy.JobTitleEN.Contains(filter.Search)
