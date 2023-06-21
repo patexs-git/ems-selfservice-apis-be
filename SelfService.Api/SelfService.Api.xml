@@ -630,6 +630,16 @@
             </summary>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EmsReportController.#ctor(SelfService.Services.Services.EMSReport.IEMSReportService)">
+            <inheritdoc />
+        </member>
+        <member name="M:SelfService.Api.Controllers.EmsReportController.GetRequestsForInternalJobPosting(SelfService.Domain.DTO.EmsReport.InternalJobPostingDto)">
+            <summary>
+            Get Requests For Internal Job Posting
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.GeneralSettingsConfigController.#ctor(SelfService.Services.Services.GeneralSettingsConfigService.IGeneralSettingsConfigService)">
             <summary>
             Constructor

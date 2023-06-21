@@ -19,14 +19,46 @@ using SelfService.Domain.DTO.UserDetails;
 using SelfService.Domain.DTO.Filter;
 using Youxel.Dtos.UserManager;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore.Query;
+using SelfService.Domain.DTO.EmsReport;
+using SelfService.Services.Services.EMSReport.Enum;
 
 namespace SelfService.DAL.Repository
 {
     public class RequestRepository : Repository<Request>, IIRequestRepository
     {
-
-        public RequestRepository(DbContext dbContext) : base(dbContext)
+        private readonly IRepository<Request> _repository;
+        private DbContext _context;
+        private SelfServiceDbContext _selfServiceDbContext;
+        public RequestRepository(DbContext dbContext, IRepository<Request> repository, DbContext context, SelfServiceDbContext selfServiceDbContext) : base(dbContext)
         {
+            _repository = repository;
+            _context = context;
+            _selfServiceDbContext = selfServiceDbContext;
+        }
+
+        public IIncludableQueryable<Request, RequestStatus> GetRequestsForInternalJobPosting(InternalJobPostingDto dto)
+        {
+            var InternalJobPostingGuid = new Guid(ServicesTypes.InternalJobPosting);
+            var Query = _context.Set<Request>()
+                .Where(x => x.ServiceId.Equals(InternalJobPostingGuid) && x.CreatedDate > dto.DateFrom && x.CreatedDate < dto.DateTo);
+            if (!String.IsNullOrEmpty(dto.EmployeeName))
+            {
+                Query.Where(x => x.CreatedByEmail.Equals(dto.EmployeeName));
+            }
+            if (dto.Status != null)
+            {
+                Query.Where(x => dto.Status.Contains(x.StatusId));
+            }
+            var Result = Query
+                .Include(x => x.JobVacancy)
+                    .ThenInclude(x => x.JobApplications)
+                .Include(x => x.Tasks)
+                    .ThenInclude(x => x.TakenAction)
+                .Include(x => x.Tasks)
+                    .ThenInclude(x => x.RequestPendingOn)
+                .Include(x => x.Status);
+            return Result;
         }
 
 
