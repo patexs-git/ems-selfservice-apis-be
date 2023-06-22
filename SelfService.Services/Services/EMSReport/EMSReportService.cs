@@ -64,7 +64,7 @@ namespace SelfService.Services.Services.EMSReport
                 assessment = x.JobApplication.AssessmentResult,
                 interview = x.JobApplication.InterviewResult,
 
-                totalScore = (x.JobApplication.InternalJobScoring == null? (double?)0 : x.JobApplication.InternalJobScoring)
+                totalScore = (x.JobApplication.InternalJobScoring == null ? (double?)0 : x.JobApplication.InternalJobScoring)
                             + (x.JobApplication.SpecialCaseScoring == null ? (double?)0 : x.JobApplication.SpecialCaseScoring)
                             + (x.JobApplication.AssessmentResult == null ? (double?)0 : x.JobApplication.AssessmentResult)
                             + (x.JobApplication.InterviewResult == null ? (double?)0 : x.JobApplication.InterviewResult),
