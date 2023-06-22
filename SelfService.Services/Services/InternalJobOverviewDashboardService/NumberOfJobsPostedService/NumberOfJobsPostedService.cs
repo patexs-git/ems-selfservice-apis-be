@@ -53,7 +53,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
                     (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobTitleCode)) &&
                     (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.SectorCode)) &&
-                    (filter.Status == "0") &&
+                    (filter.Status == null || filter.Status == "0") &&
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress) &&
                     (string.IsNullOrEmpty(filter.Search) || x.JobTitleEN.Contains(filter.Search)
                      || x.JobTitleAR.Contains(filter.Search)
