@@ -58,6 +58,29 @@ namespace SelfService.Services.Services.EMSReport
                 Title = x.JobVacancy.Title,
                 EmployeeNameEn = x.CreatedForNameEn,
                 EmployeeNameAr = x.CreatedForNameAr,
+
+                internalJobScore = x.JobApplication.InternalJobScoring,
+                specialCaseScore = x.JobApplication.SpecialCaseScoring,
+                assessment = x.JobApplication.AssessmentResult,
+                interview = x.JobApplication.InterviewResult,
+
+                totalScore = (x.JobApplication.InternalJobScoring == null? (double?)0 : x.JobApplication.InternalJobScoring)
+                            + (x.JobApplication.SpecialCaseScoring == null ? (double?)0 : x.JobApplication.SpecialCaseScoring)
+                            + (x.JobApplication.AssessmentResult == null ? (double?)0 : x.JobApplication.AssessmentResult)
+                            + (x.JobApplication.InterviewResult == null ? (double?)0 : x.JobApplication.InterviewResult),
+
+                match = x.JobApplication.ProfileMatchingResult,
+                reasonForNotSelecting = x.JobApplication.ReasonForChangingRank,
+                rank = x.JobApplication.Rank,
+                rankReason = x.JobApplication.ReasonForChangingRank,
+                yearsOfExperience = x.JobVacancy.Yearsofexperience,
+                jobGrade = x.JobApplication.JobGrade,
+                //specialization = x.JobApplication.SpecialCaseScoring
+                competencies = x.JobApplication.Competency,
+                qualification = x.JobApplication.Qualification,
+                linkedInProfile = x.JobApplication.LinkedInLink,
+                hasRelatives = x.JobApplication.HasRelatives,
+
                 // 1
                 hiringManagerActionAr = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.HiringManager && t.IsCompleted)

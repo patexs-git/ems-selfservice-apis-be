@@ -42,9 +42,9 @@ namespace SelfService.DAL.Repository
             var InternalJobPostingGuid = new Guid(ServicesTypes.InternalJobPosting);
             var Query = _context.Set<Request>()
                 .Where(x => x.ServiceId.Equals(InternalJobPostingGuid) && x.CreatedDate > dto.DateFrom && x.CreatedDate < dto.DateTo);
-            if (!String.IsNullOrEmpty(dto.EmployeeName))
+            if (!String.IsNullOrEmpty(dto.EmployeeEmail))
             {
-                Query.Where(x => x.CreatedByEmail.Equals(dto.EmployeeName));
+                Query.Where(x => x.CreatedByEmail.Equals(dto.EmployeeEmail));
             }
             if (dto.Status != null)
             {
@@ -60,7 +60,5 @@ namespace SelfService.DAL.Repository
                 .Include(x => x.Status);
             return Result;
         }
-
-
     }
 }

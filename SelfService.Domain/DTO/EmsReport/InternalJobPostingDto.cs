@@ -8,7 +8,7 @@ namespace SelfService.Domain.DTO.EmsReport
     {
         public DateTime DateFrom { get; set; }
         public DateTime DateTo { get; set; }
-        public string EmployeeName { get; set; }
+        public string EmployeeEmail { get; set; }
         public List<int?> Status { get; set; }
     }
 }

@@ -95,25 +95,25 @@ namespace SelfService.Domain.DTO.EmsReport
          [JsonProperty("location")]
         public string location { get; set; }
          [JsonProperty("internalJobScore ")]
-        public string internalJobScore { get; set; }
+        public double? internalJobScore { get; set; }
          [JsonProperty("specialCaseScore")]
-        public string specialCaseScore { get; set; }
+        public double? specialCaseScore { get; set; }
          [JsonProperty("assessment")]
-        public string assessment { get; set; }
+        public double? assessment { get; set; }
          [JsonProperty("interview")]
-        public string interview { get; set; }
+        public double? interview { get; set; }
          [JsonProperty("totalScore")]
-        public string totalScore { get; set; }
+        public double? totalScore { get; set; }
          [JsonProperty("match")]
-        public string match { get; set; }
+        public double? match { get; set; }
          [JsonProperty("reasonForNotSelecting")]
         public string reasonForNotSelecting { get; set; }
          [JsonProperty("rank")]
-        public string rank { get; set; }
+        public int? rank { get; set; }
          [JsonProperty("rankReason")]
         public string rankReason { get; set; }
          [JsonProperty("yearsOfExperience")]
-        public string yearsOfExperience { get; set; }
+        public int yearsOfExperience { get; set; }
          [JsonProperty("jobGrade")]
         public string jobGrade { get; set; }
          [JsonProperty("specialization")]
@@ -125,7 +125,7 @@ namespace SelfService.Domain.DTO.EmsReport
          [JsonProperty("linkedInProfile")]
         public string linkedInProfile { get; set; } 
         [JsonProperty("hasRelatives")]
-        public string hasRelatives { get; set; }
+        public bool hasRelatives { get; set; }
         // --------------------------
 
 
