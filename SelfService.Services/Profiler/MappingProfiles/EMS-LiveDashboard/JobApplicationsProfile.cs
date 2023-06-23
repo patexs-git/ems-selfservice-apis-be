@@ -13,14 +13,14 @@ namespace SelfService.Services.Profiler.MappingProfiles
         public void MapJobApplicationsProfile()
         {
             CreateMap<JobApplication, ExcelReportJobApplicationsRequest>()
-                  .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleId))
-                  .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.JobVacancy.LocationId))
+                  .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleCode))
+                  .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.JobVacancy.LocationCode))
                   .ForMember(dest => dest.DateOfApplicationFrom, opt => opt.MapFrom(src => src.JobVacancy.EndDatePosting))
                   .ForMember(dest => dest.DateOfApplicationTo, opt => opt.MapFrom(src => src.JobVacancy.EndDatePosting))
                   .ReverseMap();
 
             CreateMap<JobApplication, GetFilterJobApplicationsRequest>()
-                  .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleId))
+                  .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleCode))
                   .ForMember(dest => dest.DateOfApplicationFrom, opt => opt.MapFrom(src => src.CreatedDate))
                   .ForMember(dest => dest.DateOfApplicationTo, opt => opt.MapFrom(src => src.CreatedDate))
                   .ReverseMap();

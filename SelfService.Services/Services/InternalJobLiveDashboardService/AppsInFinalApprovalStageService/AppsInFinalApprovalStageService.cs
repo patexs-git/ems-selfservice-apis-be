@@ -47,7 +47,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
                 var AppsInFinalApprovalStageRequest = (from item in data
                                                       select new ExcelReportAppsInFinalApprovalStageResponse
                                                       {
-                                                          Position = item.JobVacancy.JobTitleId != null ?
+                                                          Position = item.JobVacancy.JobTitleCode != null ?
                                                           Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                           ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
                                                           : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
@@ -139,7 +139,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
                                                        VacancyId = item.JobVacancy.Id,
                                                        Code = item.JobVacancy.Code,
 
-                                                       Position = item.JobVacancy.JobTitleId != null ?
+                                                       Position = item.JobVacancy.JobTitleCode != null ?
                                                           Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                           ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
                                                           : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
@@ -239,10 +239,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
                 return predicate;
 
             if (filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleId.Value));
+                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleCode));
 
             if (filter.Location.Any())
-                predicate = predicate.And(item => filter.Location.Contains(item.JobVacancy.LocationId.Value));
+                predicate = predicate.And(item => filter.Location.Contains(item.JobVacancy.LocationCode));
 
             //if (filter.approvalStartDateFrom.HasValue) ???
             //    predicate = predicate.And(item => item.Request.Tasks.CreatedDate.Value.Date >= filter.approvalStartDateFrom.Value.Date);
@@ -251,7 +251,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
             //    predicate = predicate.And(item => itemRequest.Tasks.CreatedDate.Value.Date <= filter.approvalStartDateTo.Value.Date);
 
             if (filter.SectorDeputyShip.Any())
-                predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.JobVacancy.SectorId));
+                predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.JobVacancy.SectorCode));
 
             if (filter.SLAStatus != "0")
                 predicate = predicate.And(item => filter.SLAStatus.Contains(item.SlaStatusId.ToString()));

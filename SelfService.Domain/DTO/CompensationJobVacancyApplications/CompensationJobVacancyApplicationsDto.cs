@@ -42,7 +42,7 @@ namespace SelfService.Domain.DTO.CompensationJobVacancyApplications
         [JsonProperty("futureTotalSalary")]
         public float FutureTotalSalary { get; set; }
         [JsonProperty("futureGrade")]
-        public int FutureGrade { get; set; } 
+        public string FutureGrade { get; set; } 
         [JsonProperty("futureDomesticAllowance")]
         public float FutureDomesticAllowance { get; set; }
         [JsonProperty("futureReaLocationAllowance")]

@@ -11,9 +11,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
         public int Take { get; set; }
 
         [JsonProperty("position")]
-        public List<int?> Position { get; set; }
+        public List<string> Position { get; set; }
         [JsonProperty("sector")]
-        public List<int?> Sector { get; set; }
+        public List<string> Sector { get; set; }
         [JsonProperty("location")]
         public List<int?> Location { get; set; }
         [JsonProperty("RequestFrom")]

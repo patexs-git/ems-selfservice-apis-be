@@ -11,10 +11,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         public int Take { get; set; }
 
         [JsonProperty("position")]
-        public List<int?> Position { get; set; }
+        public List<string> Position { get; set; }
 
         [JsonProperty("location")]
-        public List<int?> Location { get; set; }
+        public List<string> Location { get; set; }
 
         [JsonProperty("dateOfInitaitingProcessFrom")]
         public DateTime? DateOfInitaitingProcessFrom { get; set; }
@@ -23,7 +23,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         public DateTime? DateOfInitaitingProcessTo { get; set; }
 
         [JsonProperty("sector")]
-        public List<int?> SectorDeputyShip { get; set; }
+        public List<string> SectorDeputyShip { get; set; }
 
         [JsonProperty("slaStatus")]
         public string SLAStatus { get; set; }

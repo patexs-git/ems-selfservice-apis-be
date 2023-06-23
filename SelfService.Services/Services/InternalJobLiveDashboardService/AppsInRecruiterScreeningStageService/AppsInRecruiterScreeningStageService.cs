@@ -260,10 +260,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
             //item.ToBeRecruited == true);
 
             if (filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleId));
+                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleCode));
 
             if (filter.SectorDeputyShip.Any())
-                predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.SectorId));
+                predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.SectorCode));
 
             if (filter.ScreeningStartDateFrom.HasValue)
                 predicate = predicate.And(item => item.EndDatePosting.Value.Date >= filter.ScreeningStartDateFrom.Value.Date);

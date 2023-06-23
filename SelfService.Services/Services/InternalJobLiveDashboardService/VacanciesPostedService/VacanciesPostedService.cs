@@ -51,7 +51,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                 var VacanciesPostedRequest = (from item in data
                                               select new ExcelReportVacanciesPostedResponse
                                               {
-                                                  Position = item.JobTitleId != null ?
+                                                  Position = item.JobTitleCode != null ?
                                                   Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                   ? item.Code + " - " + item.JobTitleEN
                                                   : item.Code + " - " + item.JobTitleAR
@@ -124,7 +124,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                                                        Code = item.Code,
 
                                                        StatusCode = "IN_PROGRESS",
-                                                       Position = item.JobTitleId != null ?
+                                                       Position = item.JobTitleCode != null ?
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.Code + " - " + item.JobTitleEN
                                                        : item.Code + " - " + item.JobTitleAR
@@ -141,7 +141,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                                                        Location = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                                 ? item.LocationEN : item.LocationAR,
 
-                                                       HRBPName = item.HRBPEmail,
+                                                       HRBPName = item.HRBPEmail.Substring(0, item.HRBPEmail.IndexOf('@')),
 
                                                        PostingStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.PostingStatusEN : item.PostingStatusAR,
@@ -186,10 +186,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                 return predicate;
 
             if (filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleId.Value));
+                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleCode));
 
             if (filter.Sector.Any())
-                predicate = predicate.And(item => filter.Sector.Contains(item.SectorId.Value));
+                predicate = predicate.And(item => filter.Sector.Contains(item.SectorCode));
 
             if (filter.DateOfPostingFrom.HasValue && filter.DateOfPostingTo.HasValue)
                 predicate = predicate.And(item => item.StartDatePosting.Value.Date >= filter.DateOfPostingFrom.Value.Date
@@ -221,8 +221,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
             // search actions
             if (!string.IsNullOrWhiteSpace(filter.Search))
                 predicate = predicate.And(item => item.Title.Contains(filter.Search)
-                || item.JobTitleEN.Contains(filter.Search)
-                || item.JobTitleAR.Contains(filter.Search)
+               || item.JobTitleEN.Contains(filter.Search)
+               || item.JobTitleAR.Contains(filter.Search)
                 || item.Code.Contains(filter.Search)
                 || item.SectorEN.Contains(filter.Search)
                 || item.SectorAR.Contains(filter.Search)

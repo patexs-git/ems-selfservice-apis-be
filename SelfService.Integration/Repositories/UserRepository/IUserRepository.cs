@@ -15,5 +15,6 @@ namespace SelfService.Integration.Repositories.UserRepository
         Task<List<DynamicRole>> GetEmployeesByLevel(int level);
         Task<bool> VisibilityValid(string url, string userMail);
         Task<EmployeeNLevelDto> GetNLevelsDetails(string usermail);
+        Task<EmployeeInfoDto> ProfileDetails(string username, Language lang);
     }
 }

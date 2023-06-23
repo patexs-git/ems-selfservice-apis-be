@@ -22,14 +22,14 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching.Dto
 
     public class EmpInfoForSmatMatchDto
     {
-        public int? JobfamilyId { get; set; }
+        public string JobfamilyId { get; set; }
         public int Yearsofexperience { get; set; }
         public int EducationLevelId { get; set; }
     }
 
     public class JobInfoForSmatMatchDto
     {
-        public int? JobfamilyId { get; set; }
+        public string JobfamilyId { get; set; }
         public int Yearsofexperience { get; set; }
         public int EducationLevelId { get; set; }
     }
