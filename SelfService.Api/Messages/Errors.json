@@ -260,6 +260,11 @@
     "Message_Description_AR": "لم يتم اختيار حقول"
   },
   {
+    "Message_ID": "ERR_EMS_CANNOT_ZERO",
+    "Message_Description_EN": "Value Should be greater than zero",
+    "Message_Description_AR": "القيمة يجب أن تكون أكبر من صفر "
+  },
+  {
     "Message_ID": "ERR_INT_53",
     "Message_Description_EN": "Please Review Data in the attached file",
     "Message_Description_AR": "من فضلك راجع البيانات المدخلة"

@@ -2157,6 +2157,26 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("Delegations");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.Dependent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RelatedPersonIdExternal")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("activationDate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("needMedicalInsurance")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Dependent");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.DistantLocationConfigurations", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2199,8 +2219,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
+                    b.Property<float?>("Percentage")
+                        .HasColumnType("real");
 
                     b.Property<string>("PositionAR")
                         .HasColumnType("nvarchar(max)");
@@ -2680,8 +2700,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
+                    b.Property<float?>("Percentage")
+                        .HasColumnType("real");
 
                     b.Property<string>("PositionAR")
                         .HasColumnType("nvarchar(max)");
@@ -2815,8 +2835,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
+                    b.Property<float?>("Percentage")
+                        .HasColumnType("real");
 
                     b.Property<string>("PositionAR")
                         .HasColumnType("nvarchar(max)");
@@ -3973,8 +3993,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
+                    b.Property<float?>("Percentage")
+                        .HasColumnType("real");
 
                     b.Property<string>("PositionAR")
                         .HasColumnType("nvarchar(max)");
@@ -4225,8 +4245,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
+                    b.Property<float?>("Percentage")
+                        .HasColumnType("real");
 
                     b.Property<string>("PositionAR")
                         .HasColumnType("nvarchar(max)");
@@ -7535,7 +7555,7 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("0c511c4e-98b3-40cd-b474-2000d0a28bd0"),
-                            NameAr = "Security Pool",
+                            NameAr = "فريق الأمن",
                             NameEn = "Security Pool",
                             PendingOnCode = "SecurityPool"
                         },
@@ -7618,6 +7638,27 @@ namespace SelfService.DAL.Migrations
                         },
                         new
                         {
+                            Id = new Guid("cfbc592b-0074-4753-9b0b-1df2ffd55b9e"),
+                            NameAr = "المدير الثاني (الحالي)",
+                            NameEn = "Second Manager (Current)",
+                            PendingOnCode = "LineManager"
+                        },
+                        new
+                        {
+                            Id = new Guid("11c02ba8-8762-453c-bf22-348f26dc30d2"),
+                            NameAr = "المدير المستقبلي",
+                            NameEn = "Future Manager",
+                            PendingOnCode = "FutureManager"
+                        },
+                        new
+                        {
+                            Id = new Guid("bcc7ddc7-107f-4a87-ab56-876c46c2551e"),
+                            NameAr = "المدير الثاني المستقبلي",
+                            NameEn = "Second Manager (Future)",
+                            PendingOnCode = "ManagerOfFutureManager"
+                        },
+                        new
+                        {
                             Id = new Guid("515b7ea6-6ced-458f-8dde-259922311c26"),
                             NameAr = "إدارة الهوية والوصول",
                             NameEn = "Access Management Team",
@@ -7629,6 +7670,62 @@ namespace SelfService.DAL.Migrations
                             NameAr = "إدارة الحوكمة والامتثال",
                             NameEn = "Governance and Compliance Management",
                             PendingOnCode = "GovernanceComplianceIAM"
+                        },
+                        new
+                        {
+                            Id = new Guid("f5e0eabf-145b-4818-9004-9a1c3591bfe9"),
+                            NameAr = "المدير المباشر",
+                            NameEn = "DirectManager",
+                            PendingOnCode = "DirectManager"
+                        },
+                        new
+                        {
+                            Id = new Guid("6c592b9a-1d9b-4840-952f-5f7810144c55"),
+                            NameAr = "المدير العام لشريك الأعمال لرأس المال البشري",
+                            NameEn = "HR Business Partner General Manager",
+                            PendingOnCode = "HRBusinessPartnerGM"
+                        },
+                        new
+                        {
+                            Id = new Guid("f030864a-3a04-4109-860e-9ffd17428d9b"),
+                            NameAr = "شريك الأعمال",
+                            NameEn = "Assigned HR Business Partner",
+                            PendingOnCode = "AssignedHRBusinessPartner"
+                        },
+                        new
+                        {
+                            Id = new Guid("cb914a30-da1a-44b7-b08e-2a62a38b6d17"),
+                            NameAr = "مدير المدير المباشر",
+                            NameEn = "Manager Of Direct Manager",
+                            PendingOnCode = "ManagerOfDirectManager"
+                        },
+                        new
+                        {
+                            Id = new Guid("cbfc0905-99d3-4c3a-931d-d42f6907d6a6"),
+                            NameAr = "فريق تنفيذ استثناء امنى",
+                            NameEn = "Secuirty Exception Execution Team",
+                            PendingOnCode = "ExecutionTeam_Sec_Exception"
+                        },
+                        new
+                        {
+                            Id = new Guid("42207da6-74d3-4e51-bd48-91d01dc4464a"),
+                            NameAr = "فريق التنفيذ عن بعد لعمليات الأمن",
+                            NameEn = "Security Operation Remote Execution Team",
+                            PendingOnCode = "ExecutionTeam_Sec_Operation_Remote"
+                        },
+                        new
+                        {
+                            Id = new Guid("dab80072-51ad-4ee4-adff-1848ecc1e22b"),
+                            NameAr = "فريق تنفيذ نقطة النهاية الأمنية",
+                            NameEn = "Security Endpoint Execution Team",
+                            PendingOnCode = "ExecutionTeam_Sec_Endpoint"
+                        },
+                        new
+                        {
+                            Id = new Guid("c726169c-3796-4e7c-bba4-98384a13e4eb"),
+                            NameAr = "فريق تنفيذ امتياز العمليات الأمنية",
+                            NameEn = "Security Operation Privilege Execution Team",
+                            PendingOnCode = "ExecutionTeam_Sec_Operation_Privilege"
                         });
                 });
 
@@ -9301,6 +9398,31 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("TaskAttachments");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.TemporaryAssignmentConfiguration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("MaxNumberOfTransfer")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxWorkDayOfTransfer")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TemporaryAssignmentConfigurations");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0faf71ed-b44d-4d14-b760-8cfada91f999"),
+                            MaxNumberOfTransfer = 5,
+                            MaxWorkDayOfTransfer = 7
+                        });
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.TieBreakCriteriaConfigurations", b =>
                 {
                     b.Property<Guid>("Id")
@@ -9398,8 +9520,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
+                    b.Property<float?>("Percentage")
+                        .HasColumnType("real");
 
                     b.Property<string>("PositionAR")
                         .HasColumnType("nvarchar(max)");

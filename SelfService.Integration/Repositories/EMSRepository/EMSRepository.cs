@@ -8,6 +8,7 @@ using SelfService.Integration.Helpers.RestSharp;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.TerminateProcess;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
+using SelfService.Integration.Repositories.UserRepository;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -43,6 +44,11 @@ namespace SelfService.Integration.Repositories.EMSRepository
             var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSResponse<EmployeeInfoResponse>>(url, Method.GET, _userName, _password);
             if (!IsValidResponse(result))
                 return null;
+            //var manager = await _userRepository.GetAllMyTeamInfo();
+            //if (manager != null)
+            //{
+            //  // result.Response.EmployeeInfo.ManagerId = manager.Select(x => x.Manager.EmployeeId).FirstOrDefault();
+            //}
 
             return result.Response.EmployeeInfo;
         }

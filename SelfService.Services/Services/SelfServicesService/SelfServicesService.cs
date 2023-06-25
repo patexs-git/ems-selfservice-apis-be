@@ -574,7 +574,7 @@ namespace SelfService.Services.Services.SelfServicesService
                 return GetResponse(null, "ERR_Internal_22", false);
             }
 
-            var form = await _formRepository.GetForm(service.AdditionalFormCode);
+            var form = await _formRepository.GetForm(service.AdditionalFormCode,service.VersionNumber);
 
             var serviceDto = new GetServiceFormOutput
             { RequestForm = form, ServiceName = _language == "en" ? service.NameEn : service.NameAr, ServiceCode = service.ServiceCode };

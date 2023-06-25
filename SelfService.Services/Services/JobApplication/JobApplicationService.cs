@@ -206,7 +206,7 @@ namespace SelfService.Services.Services.JobApplication
                 application.BpmTaskId = (tasks.FirstOrDefault(a => a.RequestId == jobApp.RequestId))?.BpmTaskId;
                 application.IsOwner = (tasks.FirstOrDefault(a => a.RequestId == jobApp.RequestId))?.IsOwner;
             }
-
+            data.RemoveAll(a => a.BpmTaskId == null);
             return GetPaginatedResponse(data, totalCount, totalCount / filter.Take);
         }
 
