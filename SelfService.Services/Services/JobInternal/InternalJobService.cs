@@ -281,10 +281,11 @@ namespace SelfService.Services.Services.JobInternal
                 var jobApplications = await _jobApplicationRepository.GetFirstJobApplication(jobVacancyRequestOrder);
                 var compensationInfo = await _emsRepository.GetCompensationInfoByEmployeeId(jobApplications.EmployeeCode);
                 var compensationInfoData = _mapper.Map<CompensationInfo, GetCompensationInfoDto>(compensationInfo);
-                var jobVacance = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.Code == jobApplications.JobCode);
+                var jobVacance = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.Id == jobApplications.JobVacancyId);
 
                 CompensationJobVacancyApplicationsDto compansationData = CalculteCompansation(compensationInfoData, jobVacance, jobApplications.LocationId);
                 compansationData.JobAppId = jobApplications.Id;
+                compansationData.IsTotalSaleryChange = (compansationData.OldTotalSalary != compansationData.AutoTotalSalary);
                 return GetResponse(compansationData);
             }
             catch (Exception ex) {
@@ -426,32 +427,38 @@ namespace SelfService.Services.Services.JobInternal
         }
         private float GetTransportationAllowance(float basicSalary)
         {
-            var jobVacance = _transportationConfigurationsRepository.Get();
             float transportationAllowance = (basicSalary * ((float)10 / 100));
 
-            if (transportationAllowance > jobVacance.MaxsSlary)
+            var jobVacance = _transportationConfigurationsRepository.Get();
+            if(jobVacance!=null)
             {
-                transportationAllowance = jobVacance.MaxsSlary.Value;
-            }
-            if (transportationAllowance < jobVacance.MinSalary)
-            {
-                transportationAllowance = jobVacance.MinSalary.Value;
+                if (transportationAllowance > jobVacance.MaxsSlary)
+                {
+                    transportationAllowance = jobVacance.MaxsSlary.Value;
+                }
+                if (transportationAllowance < jobVacance.MinSalary)
+                {
+                    transportationAllowance = jobVacance.MinSalary.Value;
+                }
             }
 
             return transportationAllowance;
         }
         private float GetHousingAllowance(float basicSalary)
         {
-            var jobVacance = _housingConfigurationsRepository.Get();
-            float housingAllowance = (basicSalary * ((float) 25/ 100));
+            float housingAllowance = (basicSalary * ((float)25 / 100));
 
-            if (housingAllowance > jobVacance.MaxsSlary)
+            var jobVacance = _housingConfigurationsRepository.Get();
+            if(jobVacance!=null)
             {
-                housingAllowance = jobVacance.MaxsSlary.Value;
-            }
-            if (housingAllowance < jobVacance.MinSalary)
-            {
-                housingAllowance = jobVacance.MinSalary.Value;
+                if (housingAllowance > jobVacance.MaxsSlary)
+                {
+                    housingAllowance = jobVacance.MaxsSlary.Value;
+                }
+                if (housingAllowance < jobVacance.MinSalary)
+                {
+                    housingAllowance = jobVacance.MinSalary.Value;
+                }
             }
 
             return housingAllowance;
@@ -523,17 +530,24 @@ namespace SelfService.Services.Services.JobInternal
         {
             float relocationAllowanc = 0;
             var relocationAllowanceRepo = _relocationConfigurationsRepository.Get(x => x.LocationCode == jobVacancy.LocationCode.ToString());
-            var relocationEmp = _relocationConfigurationsRepository.Get(x => x.LocationCode == locatEmpCode);
-            compansationData.KilosNumber =(float) CalulateKiloNumbersLocation((double)relocationAllowanceRepo.Latitude.Value, (double)relocationAllowanceRepo.Longitude.Value, (double)relocationEmp.Latitude.Value,(double) relocationEmp.Longitude.Value);
-            if (compansationData.KilosNumber>=80) {
-                relocationAllowanc = (compansationData.FutureBasicSalary * ((float)relocationAllowanceRepo.Percentage.Value / 100));
-                if (relocationAllowanc > relocationAllowanceRepo.MaxsSlary)
+            if(relocationAllowanceRepo!=null)
+            {
+                var relocationEmp = _relocationConfigurationsRepository.Get(x => x.LocationCode == locatEmpCode);
+                if (relocationEmp!=null)
                 {
-                    relocationAllowanc = relocationAllowanceRepo.MaxsSlary.Value;
-                }
-                if (relocationAllowanc < relocationAllowanceRepo.MinSalary)
-                {
-                    relocationAllowanc = relocationAllowanceRepo.MinSalary.Value;
+                    compansationData.KilosNumber = (float)CalulateKiloNumbersLocation((double)relocationAllowanceRepo.Latitude.Value, (double)relocationAllowanceRepo.Longitude.Value, (double)relocationEmp.Latitude.Value, (double)relocationEmp.Longitude.Value);
+                    if (compansationData.KilosNumber >= 80)
+                    {
+                        relocationAllowanc = (compansationData.FutureBasicSalary * ((float)relocationAllowanceRepo.Percentage.Value / 100));
+                        if (relocationAllowanc > relocationAllowanceRepo.MaxsSlary)
+                        {
+                            relocationAllowanc = relocationAllowanceRepo.MaxsSlary.Value;
+                        }
+                        if (relocationAllowanc < relocationAllowanceRepo.MinSalary)
+                        {
+                            relocationAllowanc = relocationAllowanceRepo.MinSalary.Value;
+                        }
+                    }
                 }
             }
 
@@ -562,7 +576,7 @@ namespace SelfService.Services.Services.JobInternal
                 compansationData.OldDistantLocationAllowance = float.Parse(compensationEmpInfoData.DistantLocationAllowance);
                 compansationData.OldReaLocationAllowance = 0;
                 compansationData.OldTotalSalary = float.Parse(compensationEmpInfoData.TotalSalary);
-                compansationData.OldGrade = int.Parse(compensationEmpInfoData.Grade);
+                compansationData.OldGrade = compensationEmpInfoData.Grade;
             }
             //return compansationData;
 

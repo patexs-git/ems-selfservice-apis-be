@@ -39,48 +39,50 @@ namespace SelfService.Integration.Repositories.LeaveRepository
         public async Task<AddEmployeeLeaveResponseDto> AddEmployeeLeave(AddEmployeeLeaveSapRequestDto employeeLeavesPostRequestDto, string employeeId)
         {
             var Environment = _configuration["EnvironmentSS:Environment"];
-            if (Environment == "NonProduction" && employeeLeavesPostRequestDto.leaveType == "0650")
+            if (employeeLeavesPostRequestDto.leaveType == "0650")
             {
                 var employeeSickLeavesPostRequestDto = new AddEmployeeSickLeaveRequestDto();
-                employeeSickLeavesPostRequestDto.startDate = DateTime.Parse(employeeLeavesPostRequestDto.startDate).ToString("yyyy-MM-dd");
-                employeeSickLeavesPostRequestDto.endDate = DateTime.Parse(employeeLeavesPostRequestDto.endDate).ToString("yyyy-MM-dd");
+                var startdate = DateTime.ParseExact(employeeLeavesPostRequestDto.startDate, "dd/MM/yyyy", null);
+                employeeSickLeavesPostRequestDto.startDate = startdate.ToString("yyyy-MM-dd");
+                var enddate = DateTime.ParseExact(employeeLeavesPostRequestDto.endDate, "dd/MM/yyyy", null);
+                employeeSickLeavesPostRequestDto.endDate = enddate.ToString("yyyy-MM-dd");
                 employeeSickLeavesPostRequestDto.attachment = employeeLeavesPostRequestDto.attachment;
                 var url = _configuration["LeavesUrls:EmployeeSickLeavesPost"].Replace("{employee}", employeeId);
                 var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.POST,
-                                    employeeSickLeavesPostRequestDto, headers: GetZatcaHeaders());
+                                    employeeSickLeavesPostRequestDto, headers: GetZatcaLeaveHeaders());
                 return employeeLeaveResponse;
             }
             else
             {
                 var url = _configuration["LeavesUrls:EmployeeLeaves"].Replace("{employee}", employeeId);
                 var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.POST,
-                    employeeLeavesPostRequestDto, headers: GetIBMHeaders());
+                    employeeLeavesPostRequestDto, headers: GetZatcaLeaveHeaders());
                 return employeeLeaveResponse;
             }
 
         }
 
-        public async Task<AddEmployeeLeaveResponseDto> EditEmployeeLeavePut(EditEmployeeLeaveRequestDto employeeLeavesPostRequestDto, string leaveId, string employeeId) 
+        public async Task<AddEmployeeLeaveResponseDto> EditEmployeeLeavePut(EditEmployeeLeaveRequestDto employeeLeavesPostRequestDto, string leaveId, string employeeId)
         {
-            var url = _configuration["LeavesUrls:EmployeeLeaves"].Replace("{employee}", employeeId)+"/"+leaveId;
+            var url = _configuration["LeavesUrls:EmployeeLeaves"].Replace("{employee}", employeeId) + "/" + leaveId;
             var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.PUT,
-                employeeLeavesPostRequestDto, headers: GetIBMHeaders());
+                employeeLeavesPostRequestDto, headers: GetZatcaLeaveHeaders());
             return employeeLeaveResponse;
         }
 
-        public async Task<AddEmployeeLeaveResponseDto> EditEmployeeLeavePatch(EditEmployeeLeaveRequestDto employeeLeavesPostRequestDto,  string employeeId)
+        public async Task<AddEmployeeLeaveResponseDto> EditEmployeeLeavePatch(EditEmployeeLeaveRequestDto employeeLeavesPostRequestDto, string employeeId)
         {
-            var url = _configuration["LeavesUrls:EmployeeLeaves"].Replace("{employee}", employeeId) ;
+            var url = _configuration["LeavesUrls:EmployeeLeaves"].Replace("{employee}", employeeId);
             var employeeLeaveResponse = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.PATCH,
-                employeeLeavesPostRequestDto, headers: GetIBMHeaders());
+                employeeLeavesPostRequestDto, headers: GetZatcaLeaveHeaders());
             return employeeLeaveResponse;
         }
 
         public async Task<AttachmentResponse> GetSapAttachment(string employeeId, string attachmentId)
         {
             var url = _configuration["GAZTMiddlewareServicesUrls:BaseV2URL"] + "/attachments/" + attachmentId;
-            var response= await _restSharp.SendRequest<AttachmentResponse>(url, Method.GET,
-                null, headers: GetIBMHeaders());
+            var response = await _restSharp.SendRequest<AttachmentResponse>(url, Method.GET,
+                null, headers: GetZatcaHeaders());
             return response;
         }
 
@@ -88,7 +90,7 @@ namespace SelfService.Integration.Repositories.LeaveRepository
         {
             var url = _configuration["LeavesUrls:PutEmployeeQuota"].Replace("{employee}", employeeId);
             var quota = await _restSharp.SendRequest<PutEmployeeQuotaResponseDto>(url, Method.PUT,
-                putEmployeeQuotaRequestDto, headers: GetIBMHeaders());
+                putEmployeeQuotaRequestDto, headers: GetZatcaHeaders());
             return quota;
         }
 
@@ -103,7 +105,7 @@ namespace SelfService.Integration.Repositories.LeaveRepository
                 leaveType = leaveType
             };
             var response = await _restSharp.SendRequest<AddEmployeeLeaveResponseDto>(url, Method.PATCH,
-                payload, headers: GetIBMHeaders());
+                payload, headers: GetZatcaLeaveHeaders());
             return response;
         }
 
@@ -117,7 +119,7 @@ namespace SelfService.Integration.Repositories.LeaveRepository
                 startDate = startDate,
                 endDate = endDate
             };
-            
+
             var response = await _restSharp.SendBasicRequest<ContinueEducationCheckResponseDto>(url, Method.POST, payload);
             return response;
         }
@@ -134,7 +136,7 @@ namespace SelfService.Integration.Repositories.LeaveRepository
                 {_configuration["GAZTERPHeaders:X-IBM-Client-Secret-Header"], _configuration["GAZTERPHeaders:X-IBM-Client-Secret"]},
                 { "Request-ID", Guid.NewGuid().ToString()}
             };
-           
+
         }
         private Dictionary<string, string> GetZatcaHeaders()
         {
@@ -144,7 +146,18 @@ namespace SelfService.Integration.Repositories.LeaveRepository
                 {_configuration["GAZTERPHeaders:X-ZATCA-Client-Secret-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Secret"]},
                 { "Request-ID", Guid.NewGuid().ToString()}
             };
-           
+
+        }
+
+        private Dictionary<string, string> GetZatcaLeaveHeaders()
+        {
+            return new Dictionary<string, string>()
+            {
+                {_configuration["GAZTERPHeaders:X-Leaves-Client-Id-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Id"]},
+                {_configuration["GAZTERPHeaders:X-Leaves-Client-Secret-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Secret"]},
+                { "Request-ID", Guid.NewGuid().ToString()}
+            };
+
         }
 
         #endregion Private Methods

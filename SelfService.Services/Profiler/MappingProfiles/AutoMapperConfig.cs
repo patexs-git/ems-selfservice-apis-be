@@ -51,6 +51,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
             MapSmartJobMatchNotificationsConfigConfig();
             JobApplicationProfile();
             MapEmployeeProfile();
+            MapTemporaryAssignmentConfiguration();
             // live dashboard
             MapOpenedVacanciesProfile();
             MapVacanciesPostedProfile();
@@ -68,6 +69,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
             //MapHandoverRequestProfile();
             MapSmartMatchDailyNotification();
             MapSmartMatchNotificationHistory();
+            MapDependentProfile();
         }
     }
 }

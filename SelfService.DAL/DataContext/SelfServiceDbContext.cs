@@ -101,6 +101,8 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<HousingConfigurations> HousingConfigurations { get; set; }
         public virtual DbSet<FieldPortAllowanceConfigurations> FieldPortAllowanceConfigurations { get; set; }
         public virtual DbSet<Consultation> Consultations { get; set; }
+        public virtual DbSet<Dependent> Dependent { get; set; }
+        public virtual DbSet<TemporaryAssignmentConfiguration> TemporaryAssignmentConfigurations { get; set; }
 
         //#region Internal Job live dashboard
         //public virtual DbSet<OpenedVacanciesList> OpenedVacancies { get; set; }
@@ -208,6 +210,9 @@ namespace SelfService.DAL.DataContext
 
             //===================================Phaase2=====================================
             modelBuilder.Entity<JobStatus>().HasData(_dataInitializer.SeedJobStatuses());
+
+            //===================================Phaase3=====================================
+            modelBuilder.Entity<TemporaryAssignmentConfiguration>().HasData(_dataInitializer.SeedTemporaryAssignmentConfiguration());
             
             #endregion SeedData
             base.OnModelCreating(modelBuilder);

@@ -140,7 +140,7 @@ namespace SelfService.Services.InternalServices.SpecialCircuTransferRequestInter
                 JobTitelId = jobTitleId,
                 SectorId = specialCircumstancesTransferRequest.Sector.Id,
                 GeneralDepId = specialCircumstancesTransferRequest.GeneralDepartment.Id,
-                DepartmentId = specialCircumstancesTransferRequest.Department.Id,
+                DepartmentId = specialCircumstancesTransferRequest.Department != null ? specialCircumstancesTransferRequest?.Department.Id : null, //fixing after update department to optional field
                 DivisionId = specialCircumstancesTransferRequest.Division != null ? specialCircumstancesTransferRequest?.Division.Id : null //fixing after update divition to optional field
             });
             if (data == null)

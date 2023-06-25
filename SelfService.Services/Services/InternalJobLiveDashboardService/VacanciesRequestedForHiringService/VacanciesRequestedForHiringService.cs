@@ -2,10 +2,10 @@
 using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
 using SelfService.Integration.Repositories.UserRepository.Dtos;
-using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVacanciesService;
 using SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVacanciesService.Dto;
 using SelfService.Services.Services.InternalJobLiveDashboardService.VacanciesRequestedForHiringService.Dto;
@@ -165,6 +165,36 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
 
         }
 
+        public async Task<ServiceOutput> CustomExportVacanciesRequestedForHiring(CustomExportVacanciesRequestedForHiringRequest model)
+        {
+            try
+            {
+                if (model.NumColom.Count == 0)
+                    return GetResponse(null, "ERR_EMS_52", false);
+                var dBDictionaryValue = LiveDashboardCustomData.GetVacanciesRequestedForHiringExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
+                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
+                var data = await _jobVacancyRepository.CustomVacanciesRequestedForHiringExport(model);
+                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+
+                List<string> header = _language == Language.En ?
+                    LiveDashboardCustomData.GetVacanciesRequestedForHiringCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
+                    LiveDashboardCustomData.GetVacanciesRequestedForHiringCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "VacanciesRequestedForHiring", header.ToArray(), colNamesLst.ToArray());
+                if (requestsExcelSheet != null)
+                {
+                    return GetResponse(requestsExcelSheet);
+                }
+
+                return GetResponse(null, "ERR_EMS_50", false);
+            }
+
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
+        }
+
         #region predicate
 
         private Expression<Func<JobVacancy, bool>> PredicateBuilderFunctionForVacanciesRequestedForHiring(GetFilterVacanciesReqForHiringRequest filter)
@@ -234,37 +264,5 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
         }
 
         #endregion
-
-
-        public async Task<ServiceOutput> CustomExportVacanciesRequestedForHiring(CustomExportVacanciesRequestedForHiringRequest model)
-        {
-            try
-            {
-                if (model.NumColom.Count == 0)
-                    return GetResponse(null, "ERR_EMS_52", false);
-                var dBDictionaryValue = LiveDashboardCustomData.GetVacanciesRequestedForHiringExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
-                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
-                var data = await _jobVacancyRepository.CustomVacanciesRequestedForHiringExport(model);
-                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
-
-                List<string> header = _language == Language.En ?
-                    LiveDashboardCustomData.GetVacanciesRequestedForHiringCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
-                    LiveDashboardCustomData.GetVacanciesRequestedForHiringCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
-
-                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "VacanciesRequestedForHiring", header.ToArray(), colNamesLst.ToArray());
-                if (requestsExcelSheet != null)
-                {
-                    return GetResponse(requestsExcelSheet);
-                }
-
-                return GetResponse(null, "ERR_EMS_50", false);
-            }
-
-            catch (Exception)
-            {
-                return GetResponse(null, "ERR_EMS_51", false);
-            }
-        }
-
     }
 }

@@ -594,7 +594,34 @@ namespace SelfService.Api.Controllers
         //    var result = await _requestService.GetUnSubmittedRequests(sortOrder, pageNum, pageSize, Language);
         //    return Success(result);
         //}
+        /// <summary>
+        /// Initiate Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+        /// </summary>
+        /// <param name="serviceId"></param>
+        /// <param name="payload"></param>
+        /// <returns></returns>
+        [HttpPost("initiate-temporary-assignment-request/{serviceId}")]
+        public async Task<IActionResult> TemporaryAssignment(Guid serviceId, [FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            payload.CreatedForUsername = string.IsNullOrEmpty(payload.CreatedForUsername) ? null : payload.CreatedForUsername + _configuration["MailDomainName"]; ;
+            var result = await _requestService.InitiateTemporaryAssignmentRequest(serviceId, userEmail, payload, Language);
+            return Ok(new ApiResponse(result));
+        }
 
+        /// <summary>
+        /// Resubmit Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+        /// </summary>
+        /// <param name="payload"></param>
+        /// <returns></returns>
+        [HttpPost("resubmit-temporary-assignment-request")]
+        public async Task<IActionResult> ResubmitTemporaryAssignmentRequest([FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            return Ok(new ApiResponse(await _requestService.ResubmitTemporaryAssignmentRequest(userEmail, payload)));
+        }
     }
 
 }
