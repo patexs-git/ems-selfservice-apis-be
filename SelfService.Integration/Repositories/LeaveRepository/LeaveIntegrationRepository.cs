@@ -153,8 +153,8 @@ namespace SelfService.Integration.Repositories.LeaveRepository
         {
             return new Dictionary<string, string>()
             {
-                {_configuration["GAZTERPHeaders:X-Fury-Client-Id-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Id"]},
-                {_configuration["GAZTERPHeaders:X-Fury-Client-Secret-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Secret"]},
+                {_configuration["GAZTERPHeaders:X-Leaves-Client-Id-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Id"]},
+                {_configuration["GAZTERPHeaders:X-Leaves-Client-Secret-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Secret"]},
                 { "Request-ID", Guid.NewGuid().ToString()}
             };
 

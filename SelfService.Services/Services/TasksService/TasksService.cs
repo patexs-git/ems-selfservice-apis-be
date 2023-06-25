@@ -1178,7 +1178,8 @@ namespace SelfService.Services.Services.TasksService
                     || requestEntity.FormCode == "ClearanceRequestForm" || requestEntity.FormCode == "TrainingRequestForm" || requestEntity.FormCode == "JobOfferAcceptanceForm"
                     || requestEntity.FormCode == "RequestCarForm" || requestEntity.FormCode == "LegalEnforcementWorkshopForm" || requestEntity.FormCode == "ScholarshipFormRequest"
                     || requestEntity.FormCode == "TransferRequestHRForm" || requestEntity.FormCode == "ContinueEducationForm"
-                    || requestEntity.FormCode == "ResignationForm" || requestEntity.FormCode == "WithdrawalFromCompetencyProgramForm" || requestEntity.FormCode == "NonRenewalOfAContractForm")
+                    || requestEntity.FormCode == "ResignationForm" || requestEntity.FormCode == "WithdrawalFromCompetencyProgramForm" 
+                    || requestEntity.FormCode == "NonRenewalOfAContractForm" || requestEntity.FormCode == "DependentsForm")
                 {
 
                     var root = new UpdateRequestStatusDto
@@ -1317,6 +1318,9 @@ namespace SelfService.Services.Services.TasksService
                                  root.Comment = dto.previousApprover;
                            url = _microServicesUrls.UpdateRequest + "?reportType=EndOfService";
                         }
+
+                        else if (requestEntity.FormCode == "DependentsForm")
+                            url = _microServicesUrls.UpdateRequest + "?reportType=Dependents";
 
                         if (!string.IsNullOrEmpty(url))
                             _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;

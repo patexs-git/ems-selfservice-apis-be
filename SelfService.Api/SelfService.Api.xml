@@ -445,6 +445,36 @@
             <param name="dto"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.DependentController.#ctor(SelfService.Services.Services.DependentService.IDependentService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="dependent"></param>
+        </member>
+        <member name="M:SelfService.Api.Controllers.DependentController.GetDependentList(SelfService.Services.Services.DependentService.Dto.RelatedPersonIdExternalListDto)">
+            <summary>
+            Get Dependents By RelatedPersonIdExternalList (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.DependentController.AddNewDependent(SelfService.Services.Services.DependentService.Dto.DependentDto)">
+            <summary>
+            Add New Dependents (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.DependentController.UpdateDependent(SelfService.Services.Services.DependentService.Dto.DependentDto)">
+            <summary>
+            Update Dependent (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.DependentController.DeleteDependent(SelfService.Services.Services.DependentService.Dto.DependentDto)">
+            <summary>
+            Delete Dependent (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
         <member name="T:SelfService.Api.Controllers.EmployeeEvaluationController">
             <summary>
             EmployeeEvaluation Controller
@@ -1238,6 +1268,21 @@
             <returns></returns>
         </member>
         <member name="M:SelfService.Api.Controllers.RequestController.ResubmitTransferSpecialCircumstancesRequest(SelfService.Domain.DTO.InitiateRequestDtoRoot)">
+            <summary>
+            Resubmit Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.TemporaryAssignment(System.Guid,SelfService.Domain.DTO.InitiateRequestDtoRoot)">
+            <summary>
+            Initiate Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.ResubmitTemporaryAssignmentRequest(SelfService.Domain.DTO.InitiateRequestDtoRoot)">
             <summary>
             Resubmit Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
             </summary>

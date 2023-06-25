@@ -117,5 +117,6 @@ namespace SelfService.Integration.Repositories.UserRepository
 
             return result;
         }
+
     }
 }

@@ -71,6 +71,8 @@ namespace SelfService.Domain.DTO.CompensationJobVacancyApplications
         public float AutoTotalSalary { get; set; }
         [JsonProperty("jobAppId")]
         public Guid JobAppId { get; set; }
+        [JsonProperty("isTotalSaleryChange")]
+        public bool IsTotalSaleryChange { get; set; }
 
     }
 }
