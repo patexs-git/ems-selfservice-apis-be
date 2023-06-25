@@ -1,4 +1,5 @@
-﻿using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBusinessLineApprovalStageService.Dto;
+﻿using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBusinessLineApprovalStageService.Dto;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,6 +12,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
     {
         Task<ServiceOutput> GetFilterAppsInBusinessLineApprovalStgList(GetFilterAppsInBusinessLineApprovalStgRequest model);
         Task<ServiceOutput> ExportAllAppsInBusinessLineApprovalStgList(ExcelReportAppsInBusinessLineApprovalStgRequest model);
+        Task<ServiceOutput> CustomExportAppsInBusinessLineApprovalStage(CustomExportAppsInBusinessLineApprovalStageRequest model);
 
     }
 }

@@ -90,8 +90,17 @@ namespace SelfService.Services.Services.RequestServices
         /// <returns></returns>
         Task<ServiceOutput> InitiateTransferSpecialCircumstancesRequest(Guid serviceId, string userEmail,
             InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
-
-
+        /// <summary>
+        ///   Initiate Transfer Special Circumstances Request(bpm request id)
+        /// </summary>
+        /// <param name="serviceId"></param>
+        /// <param name="userEmail"></param>
+        /// <param name="payload"></param>
+        /// <param name="languageCode"></param>
+        /// <param name="leaveRequestId"></param>
+        /// <returns></returns>
+        Task<ServiceOutput> InitiateTemporaryAssignmentRequest(Guid serviceId, string userEmail,
+           InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
 
         /// <summary>
         ///    Initiate Job Vacancy Request(bpm request id)
@@ -268,5 +277,6 @@ namespace SelfService.Services.Services.RequestServices
         /// <param name="entity"></param>
         /// <returns></returns>
         Task<ServiceOutput> ResubmitTransferSpecialCircumstancesRequest(string userEmail, InitiateRequestDtoRoot payload);
+        Task<ServiceOutput> ResubmitTemporaryAssignmentRequest(string userEmail, InitiateRequestDtoRoot payload);
     }
 }

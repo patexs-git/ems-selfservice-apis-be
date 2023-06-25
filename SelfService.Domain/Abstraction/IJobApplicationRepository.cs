@@ -1,5 +1,6 @@
 ﻿using SelfService.Domain.DTO.AppsInHandoverRequestDto;
 using SelfService.Domain.DTO.JobApplication;
+using SelfService.Domain.DTO.LiveDashboardDto;
 using SelfService.Domain.DTO.OverviewDashboardDto;
 using SelfService.Entities.Entities;
 using System;
@@ -33,6 +34,14 @@ namespace SelfService.Domain.Abstraction
         Task<List<dynamic>> CustumExportAllTotalNumberOfAppPerFutureLocation(CustomExcelNumOfApplPerFutureLocationRequest customExcelNumOfApplPerFutureLocationRequest);
         Task<List<dynamic>> CustumExportNumOfAppRejectedByCurrentManager(CustomExcelNumOfAppRejectedByCurrentManagerRequest customExcelNumOfAppRejectedByCurrentManagerRequest);
         Task<List<dynamic>> CustumExportNumOfRejectedAppByBusiness(CustomExcelNumOfRejectedAppByBusinessRequest customExcelNumOfRejectedAppByBusinessRequest);
+        Task<List<dynamic>> CustomJobApplicationsExport(CustomExportJobApplicationsRequest customExcelJobApplicationsRequest);
+        Task<List<dynamic>> CustomAppsInCurrentManagerApprovalStageExport(CustomExportAppsInCurrentManagerApprovalStageRequest customExcelAppsInCurrentManagerApprovalStageReque);
+        Task<List<dynamic>> CustomExportRecruitersNameAppsInInterviewStageExport(CustomExportRecruitersNameAppsInInterviewStageRequest customExcelRecruitersNameAppsInInterviewStageRequest);
+        Task<List<dynamic>> CustomAppsInAssessmentStageExport(CustomExportAppsInAssessmentStageRequest customExcelAppsInAssessmentStageRequest);
+        Task<List<dynamic>> CustomExportAppsInBusinessLineApprovalStage(CustomExportAppsInBusinessLineApprovalStageRequest customExcelAppsInBusinessLineApprovalStageRequest);
+        Task<List<dynamic>> CustomAppsInSecurityClearanceStageExport(CustomExportAppsInSecurityClearanceStageRequest customExcelAppsInSecurityClearanceStageRequest);
+        Task<List<dynamic>> CustomApproversNameAppsInFinalApprovalStageExport(CustomExportApproversNameAppsInFinalApprovalStageRequest customExcelAppsInSecurityClearanceStageRequest);
+        Task<List<dynamic>> CustomExportAppsInCompensationStage(CustomExportAppsInCompensationStageRequest customExportAppsInCompensationStageRequest);
         #endregion
     }
 }

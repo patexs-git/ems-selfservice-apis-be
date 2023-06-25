@@ -34,7 +34,7 @@ namespace SelfService.Services.Services.HousingRequestService
         private readonly IFileRepository _fileRepository;
         private readonly IIRequestRepository _requestRepository;
         private readonly IDelegationsService _delegationsService;
-       
+
 
 
         #endregion Fields
@@ -62,7 +62,7 @@ namespace SelfService.Services.Services.HousingRequestService
 
         public async Task<ServiceOutput> GetHousingEmployeePerformanceEvaluationInformation(string employeeId, string userName)
         {
-            if (userName.ToLower().Contains("diwandemo"))
+            if (userName.ToLower().Contains("diwandemoe")||userName.ToLower().Contains("diwandemoh"))
             {
                 return GetResponse(true);
 
@@ -101,7 +101,7 @@ namespace SelfService.Services.Services.HousingRequestService
             }
 
         }
-        public async Task<ServiceOutput> GetEmployeePerformanceEvaluationInformation( string employeeId, string userName)
+        public async Task<ServiceOutput> GetEmployeePerformanceEvaluationInformation(string employeeId, string userName)
         {
             if (userName.ToLower().Contains("diwandemoa"))
             {
@@ -111,35 +111,36 @@ namespace SelfService.Services.Services.HousingRequestService
             else
             {
 
-            var employeeHousingUpdate =  await _HousingIntegrationRepository.GetEmployeePerformanceEvaluationInformation(employeeId);
-             
+                var employeeHousingUpdate = await _HousingIntegrationRepository.GetEmployeePerformanceEvaluationInformation(employeeId);
 
-            if (employeeHousingUpdate == null)
-            {
-                return GetResponse(false);
-            }
 
-             var maxDate=   employeeHousingUpdate.Data.OrderByDescending(i => Convert.ToDateTime(i.startDate)).FirstOrDefault()?.startDate;
+                if (employeeHousingUpdate == null)
+                {
+                    return GetResponse(false);
+                }
+
+                var maxDate = employeeHousingUpdate.Data.OrderByDescending(i => Convert.ToDateTime(i.startDate)).FirstOrDefault()?.startDate;
                 var LastestYear = Convert.ToDateTime(maxDate).Year;
-            var FinalData=employeeHousingUpdate.Data.Where(a => decimal.Parse(a.rating) >=0 && a.startDate.Contains(LastestYear.ToString()) ).ToList();
+                var FinalData = employeeHousingUpdate.Data.Where(a => decimal.Parse(a.rating) >= 0 && a.startDate.Contains(LastestYear.ToString())).ToList();
 
-            if (FinalData.Count() == 0)
-            {
-                return GetResponse(false);
-            }
-            if (FinalData.Where(a=>decimal.Parse(a.rating) < 2).Count() >0){
-                return GetResponse(false);
-            }
-            else
-            {
-                return GetResponse(true);
-            }
+                if (FinalData.Count() == 0)
+                {
+                    return GetResponse(false);
+                }
+                if (FinalData.Where(a => decimal.Parse(a.rating) < 2).Count() > 0)
+                {
+                    return GetResponse(false);
+                }
+                else
+                {
+                    return GetResponse(true);
+                }
             }
 
         }
-        public async Task<ServiceOutput> GetEmployeeDisciplinarySanctionsInformation(string employeeId,string userName)
+        public async Task<ServiceOutput> GetEmployeeDisciplinarySanctionsInformation(string employeeId, string userName)
         {
-            if (userName.ToLower().Contains("diwandemoa"))
+            if (userName.ToLower().Contains("diwandemoe") || userName.ToLower().Contains("diwandemoh"))
             {
                 return GetResponse(true);
 
@@ -148,18 +149,31 @@ namespace SelfService.Services.Services.HousingRequestService
             {
                 var employeeHousingUpdate = await _HousingIntegrationRepository.GetEmployeeDisciplinarySanctionsInformation(employeeId);
                 if (employeeHousingUpdate.Header.Status.Code != "E211001")
-                    return GetResponse(false);
+                {
+                    var today = DateTime.Now.ToString("dd/MM/yyyy");
+                    var todayDate = DateTime.ParseExact(today, "dd/MM/yyyy", null);
+                    if (employeeHousingUpdate.Data?.Count > 0)
+                    {
+                        for (int i = 0; i < employeeHousingUpdate.Data.Count; i++)
+                        {
+                            var vDate = DateTime.ParseExact(employeeHousingUpdate.Data[i].violationDate, "dd/MM/yyyy", null);
+                            if ((todayDate - vDate).Days < 180)
+                                return GetResponse(false);
+                        }
+                    }
+                    return GetResponse(true);
+                }
                 else
                     return GetResponse(true);
             }
-        }      
+        }
         public async Task<ServiceOutput> GetEmployeeEvaluations(string employeeId)
         {
-             var result = await _HousingIntegrationRepository.GetEmployeePerformanceEvaluationInformation(employeeId);
-             return GetResponse(result);
+            var result = await _HousingIntegrationRepository.GetEmployeePerformanceEvaluationInformation(employeeId);
+            return GetResponse(result);
         }
-         
+
         #endregion Public Methods
 
-     }
+    }
 }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using SelfService.Domain.DTO.AppsInHandoverRequestDto;
+using SelfService.Domain.DTO.LiveDashboardDto;
 using SelfService.Services.Services.InternalJobLiveDashboardService;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAssessmentStageService;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAssessmentStageService.Dto;
@@ -123,6 +124,16 @@ namespace SelfService.Api.Controllers
 
             return Ok(new ApiResponse(result));
         }
+
+        [AllowAnonymous]
+        [HttpPost("custom-export-opened-vacancies")]
+        public async Task<IActionResult> CustomExportAllOpenedVacanciesList([FromBody] CustomExportAllOpenedVacanciesRequest filter)
+
+        {
+            var result = await _openedVacanciesService.CustomExportAllOpenedVacanciesList(filter);
+
+            return Ok(new ApiResponse(result));
+        }
         #endregion
         #region vacanciesRequestedForHiring
 
@@ -141,6 +152,16 @@ namespace SelfService.Api.Controllers
 
         {
             var result = await _vacanciesRequestedForHiringService.ExportAllVacanciesRequestedForHiringList(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("custom-export-vacancies-requested-for-hiring")]
+        public async Task<IActionResult> CustomExportVacanciesRequestedForHiring([FromBody] CustomExportVacanciesRequestedForHiringRequest filter)
+
+        {
+            var result = await _vacanciesRequestedForHiringService.CustomExportVacanciesRequestedForHiring(filter);
 
             return Ok(new ApiResponse(result));
         }
@@ -165,6 +186,17 @@ namespace SelfService.Api.Controllers
 
             return Ok(new ApiResponse(result));
         }
+
+        [AllowAnonymous]
+        [HttpPost("custom-export-vacancies-posted")]
+        public async Task<IActionResult> CustomExportVacanciesPosted([FromBody] CustomExportVacanciesPostedRequest filter)
+
+        {
+            var result = await _vacanciesPostedService.CustomExportVacanciesPosted(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
         #endregion
         #region jobApplications
 
@@ -186,6 +218,17 @@ namespace SelfService.Api.Controllers
 
             return Ok(new ApiResponse(result));
         }
+
+        [AllowAnonymous]
+        [HttpPost("custom-job-applications")]
+        public async Task<IActionResult> CustomExportJobApplications([FromBody] CustomExportJobApplicationsRequest filter)
+
+        {
+            var result = await _jobAppsService.CustomExportJobApplications(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
         #endregion
         #region appsInCurrentManagerApprovalStage
 
@@ -223,6 +266,16 @@ namespace SelfService.Api.Controllers
 
             return Ok(new ApiResponse(result));
         }
+
+        [AllowAnonymous]
+        [HttpPost("custom-apps-in-current-manager-approval-stage")]
+        public async Task<IActionResult> CustomExportAppsInCurrentManagerApprovalStageList([FromBody] CustomExportAppsInCurrentManagerApprovalStageRequest filter)
+
+        {
+            var result = await _appsInCurrentManagerApprovalStageService.CustomExportAppsInCurrentManagerApprovalStageList(filter);
+
+            return Ok(new ApiResponse(result));
+        }
         #endregion
         #region appsInRecruiterScreeningStage
 
@@ -241,6 +294,16 @@ namespace SelfService.Api.Controllers
 
         {
             var result = await _appsInRecruiterScreeningStageService.ExportAllAppsInRecruiterScreeningStageList(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("custom-apps-in-recruiter-screening-stage")]
+        public async Task<IActionResult> CustomExportAppsInRecruiterScreeningStageStage([FromBody] CustomExportAppsInRecruiterScreeningStageRequest filter)
+
+        {
+            var result = await _appsInRecruiterScreeningStageService.CustomExportAppsInRecruiterScreeningStage(filter);
 
             return Ok(new ApiResponse(result));
         }
@@ -273,6 +336,17 @@ namespace SelfService.Api.Controllers
 
             return Ok(new ApiResponse(result));
         }
+
+        [AllowAnonymous]
+        [HttpPost("custom-apps-in-interview-stage")]
+        public async Task<IActionResult> CustomExportRecruitersNameAppsInInterviewStage([FromBody] CustomExportRecruitersNameAppsInInterviewStageRequest filter)
+
+        {
+            var result = await _appsInInterviewStageService.CustomExportRecruitersNameAppsInInterviewStage(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
         #endregion
         #region appsInAssesmentStage
 
@@ -294,7 +368,18 @@ namespace SelfService.Api.Controllers
 
             return Ok(new ApiResponse(result));
         }
+        [AllowAnonymous]
+        [HttpPost("custom-apps-in-assessment-stage")]
+        public async Task<IActionResult> CustomExportAppsInAssessmentStage([FromBody] CustomExportAppsInAssessmentStageRequest filter)
+
+        {
+            var result = await _appsInAssessmentStageService.CustomExportAppsInAssessmentStage(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
         #endregion
+
         #region appsInBusinessLineApprovalStage
 
         [AllowAnonymous]
@@ -312,6 +397,16 @@ namespace SelfService.Api.Controllers
 
         {
             var result = await _appsInBusinessLineApprovalStageService.ExportAllAppsInBusinessLineApprovalStgList(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("custom-apps-in-business-line-approval-stage")]
+        public async Task<IActionResult> CustomExportAppsInBusinessLineApprovalStage([FromBody] CustomExportAppsInBusinessLineApprovalStageRequest filter)
+
+        {
+            var result = await _appsInBusinessLineApprovalStageService.CustomExportAppsInBusinessLineApprovalStage(filter);
 
             return Ok(new ApiResponse(result));
         }
@@ -337,6 +432,16 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
+        [AllowAnonymous]
+        [HttpPost("custom-apps-in-security-clearance-stage")]
+        public async Task<IActionResult> CustomExportAppsInSecurityClearanceStage([FromBody] CustomExportAppsInSecurityClearanceStageRequest filter)
+
+        {
+            var result = await _appsInSecurityClearanceStageService.CustomExportAppsInSecurityClearanceStage(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
         #endregion
         #region appsInCompensationStage
 
@@ -355,6 +460,16 @@ namespace SelfService.Api.Controllers
 
         {
             var result = await _appsInCompensationStageService.ExportAllAppsInCompensationStageList(filter);
+
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("custom-apps-in-Compensation-stage")]
+        public async Task<IActionResult> CustomExportAppsInCompensationStage([FromBody] CustomExportAppsInCompensationStageRequest filter)
+
+        {
+            var result = await _appsInCompensationStageService.CustomExportAppsInCompensationStage(filter);
 
             return Ok(new ApiResponse(result));
         }
@@ -386,6 +501,16 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> GetAllApproversNameAppsInFinalApprovalStageList()
         {
             var result = await _appsInFinalApprovalStageService.GetAllApproversNameAppsInFinalApprovalStageList();
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("custom-apps-in-final-approval-stage")]
+        public async Task<IActionResult> CustomExportApproversNameAppsInFinalApprovalStage([FromBody] CustomExportApproversNameAppsInFinalApprovalStageRequest filter)
+
+        {
+            var result = await _appsInFinalApprovalStageService.CustomExportApproversNameAppsInFinalApprovalStage(filter);
+
             return Ok(new ApiResponse(result));
         }
 

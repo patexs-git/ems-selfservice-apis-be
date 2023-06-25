@@ -1,9 +1,12 @@
 ﻿using SelfService.Domain.DTO.EmployeesJobVacanciesDTO;
+using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Domain.DTO.OverviewDashboardDto;
 using SelfService.Entities.Entities;
 using System.Collections.Generic;
 using Youxel.EntityFramework;
 using SelfService.Domain.DTO.OverviewDashboardDto;
 using System.Threading.Tasks;
+using Youxel.EntityFramework;
 
 namespace SelfService.Domain.Abstraction
 {
@@ -16,5 +19,9 @@ namespace SelfService.Domain.Abstraction
 
         Task<List<dynamic>> CustomNumberOfPostedJobsExport(CustomExcelNumberOfPostedJobsRequest customeExportNumberOfPostedJobsRequest);
         Task<List<dynamic>> CustomNumberOfPositionsClosedExport(CustomNumberOfPositionsClosedRequest customeExportNumberOfPositionsClosedRequest);
+        Task<List<dynamic>> CustomOpenedVacanciesExport(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest);
+        Task<List<dynamic>> CustomVacanciesRequestedForHiringExport(CustomExportVacanciesRequestedForHiringRequest customeExportVacanciesRequestedForHiringRequest);
+        Task<List<dynamic>> CustomVacanciesPostedExport(CustomExportVacanciesPostedRequest customeExportVacanciesPostedRequest);
+        Task<List<dynamic>> CustomAppsInRecruiterScreeningStageExport(CustomExportAppsInRecruiterScreeningStageRequest customeAppsInRecruiterScreeningStageRequest);
     }
 }

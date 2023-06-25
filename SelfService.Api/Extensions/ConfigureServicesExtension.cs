@@ -115,6 +115,8 @@ using SelfService.Integration.Repositories.BitrixIntegrationRepository;
 using SelfService.Services.Services.BitrixIntegrationService;
 using SelfService.Services.Services.EmployeesJobVacancies;
 using SelfService.Services.Services.ConsultationService;
+using SelfService.Services.Services.DependentService;
+using SelfService.Services.InternalServices.TemporaryAssignmentService;
 
 namespace SelfService.Api.Extensions
 {
@@ -322,6 +324,8 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IFieldPortAllowanceConfigurationsRepository, FieldPortAllowanceConfigurationsRepository>();
             services.AddScoped<IDistantLocationConfigurationsRepository, DistantLocationConfigurationsRepository>();
             services.AddScoped<IJobApplicationCompensationDataRepository, JobApplicationCompensationDataRepository>();
+            services.AddScoped <IDependentRepository, DependentRepository> ();
+            services.AddScoped<ITemporaryAssignmentConfigurationRepository, TemporaryAssignmentConfigurationRepository> ();
 
 
         }
@@ -388,6 +392,7 @@ namespace SelfService.Api.Extensions
             services.AddTransient<IBitrixIntegrationService, BitrixIntegrationService>();
             services.AddTransient<IEmployeesJobVacanciesService, EmployeesJobVacanciesService>();
             services.AddTransient<IConsultationService, ConsultationService>();
+            services.AddTransient<IDependentService, DependentService>();
 
 
             // services.AddTransient<IHangFireService, HangFireService > ();
@@ -416,6 +421,7 @@ namespace SelfService.Api.Extensions
         {
             internalServices.AddScoped<ISpecialCircuTransferRequestInternalServices, SpecialCircuTransferRequestInternalServices>();
             internalServices.AddScoped<ITasksInternalService, TasksInternalService>();
+            internalServices.AddScoped<ITemporaryAssignmentService, TemporaryAssignmentService>();
         }
 
         /// <summary>

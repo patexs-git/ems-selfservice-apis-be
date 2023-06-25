@@ -95,9 +95,16 @@ namespace SelfService.Services.Services.LeaveRequestService
             }
 
             if (employeeLeave.Header.Status.Code != GaztStatusCode.Success)
+            {
+                if ((dto.LeaveType.Key == "0650" || dto.LeaveType.Key == "SickLeave_V3") && employeeLeave.Header.MoreInformation.ProviderErrorDetails == null)
+                {
+                    employeeLeave.Header.MoreInformation.ProviderErrorDetails = new ProviderErrorDetails { Status = "ERROR", Message = employeeLeave.Header.MoreInformation.ProviderErrorMessage, Key = "ERROR" };
+                    return GetResponse(employeeLeave.Header.MoreInformation, GetGeneralInitErrorCode(employeeLeave.Header.MoreInformation), false);
+                }
                 return GetResponse(employeeLeave.Header.MoreInformation, GetGeneralInitErrorCode(employeeLeave.Header.MoreInformation), false);
+            }
 
-            var employeeLeaveUpdate =  await _leaveIntegrationRepository.UpdateEmployeeLeave(employee.PersonId, SetValue(dto.LeaveType?.Key), employeeLeave.Result.ExternalCode);
+                var employeeLeaveUpdate =  await _leaveIntegrationRepository.UpdateEmployeeLeave(employee.PersonId, SetValue(dto.LeaveType?.Key), employeeLeave.Result.ExternalCode);
 
             if (employeeLeaveUpdate.Header.Status.Code != GaztStatusCode.Success)
                 return GetResponse(employeeLeaveUpdate.Header.MoreInformation, GetGeneralInitErrorCode(employeeLeaveUpdate.Header.MoreInformation), false);

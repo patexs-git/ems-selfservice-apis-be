@@ -13,6 +13,8 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Helpers;
 using System.Collections.Generic;
+using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsService
 {
@@ -262,5 +264,36 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
         }
 
         #endregion
+
+        public async Task<ServiceOutput> CustomExportJobApplications(CustomExportJobApplicationsRequest model)
+        {
+            try
+            {
+                if (model.NumColom.Count == 0)
+                    return GetResponse(null, "ERR_EMS_52", false);
+                var dBDictionaryValue = LiveDashboardCustomData.GetJobApplicationsExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
+                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
+                var data = await _jobApplicationRepository.CustomJobApplicationsExport(model);
+                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+
+                List<string> header = _language == Language.En ?
+                    LiveDashboardCustomData.GetJobApplicationsCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
+                    LiveDashboardCustomData.GetJobApplicationsCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "JobApplications", header.ToArray(), colNamesLst.ToArray());
+                if (requestsExcelSheet != null)
+                {
+                    return GetResponse(requestsExcelSheet);
+                }
+
+                return GetResponse(null, "ERR_EMS_50", false);
+            }
+
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
+        }
+
     }
 }
