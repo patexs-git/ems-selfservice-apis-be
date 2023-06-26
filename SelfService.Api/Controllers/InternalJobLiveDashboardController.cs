@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using SelfService.Domain.DTO.AppsInHandoverRequestDto;
 using SelfService.Domain.DTO.LiveDashboardDto;
@@ -33,13 +34,14 @@ using SelfService.Services.Services.InternalJobLiveDashboardService.VacanciesReq
 using SelfService.Services.Services.InternalJobLiveDashboardService.VacanciesRequestedForHiringService.Dto;
 using System.Net;
 using System.Threading.Tasks;
+using Youxel;
 using Youxel.Responses;
 
 namespace SelfService.Api.Controllers
 {
     [Route("api/live-dashboard")]
     [ApiController]
-    public class InternalJobLiveDashboardController : ControllerBase
+    public class InternalJobLiveDashboardController : IJusoorController
     {
         private readonly IInternalJobLiveDashboardService _internalJobLiveDashboardService;
         private readonly IOpenedVacanciesService _openedVacanciesService;
@@ -55,6 +57,8 @@ namespace SelfService.Api.Controllers
         private readonly IAppsInCompensationStageService _appsInCompensationStageService;
         private readonly IAppsInFinalApprovalStageService _appsInFinalApprovalStageService;
         private readonly IAppsInHandoverRequestService _appsInHandoverRequestService;
+        private readonly IConfiguration _configuration;
+
 
         public InternalJobLiveDashboardController(IInternalJobLiveDashboardService internalJobLiveDashboardService,
             IOpenedVacanciesService openedVacanciesService,
@@ -69,7 +73,7 @@ namespace SelfService.Api.Controllers
             IAppsInSecurityClearanceStageService appsInSecurityClearanceStageService,
             IAppsInCompensationStageService appsInCompensationStageService,
             IAppsInFinalApprovalStageService appsInFinalApprovalStageService,
-            IAppsInHandoverRequestService appsInHandoverRequestService)
+            IAppsInHandoverRequestService appsInHandoverRequestService, IConfiguration configuration)
         {
             _internalJobLiveDashboardService = internalJobLiveDashboardService;
             _openedVacanciesService = openedVacanciesService;
@@ -85,6 +89,7 @@ namespace SelfService.Api.Controllers
             _appsInCompensationStageService = appsInCompensationStageService;
             _appsInFinalApprovalStageService = appsInFinalApprovalStageService;
             _appsInHandoverRequestService = appsInHandoverRequestService;
+            _configuration = configuration;
 
         }
         [AllowAnonymous]
@@ -106,11 +111,12 @@ namespace SelfService.Api.Controllers
 
         #region open vacancy card
 
-        [AllowAnonymous]
         [HttpPost("get-opened-vacancies")]
         [ProducesResponseType(typeof(GetFilterOpenedVacanciesResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllOpenedVacanciesList(GetFilterOpenedVacanciesRequest model)
         {
+            var userEmail = GetUserClaimByValue("user");
+            model.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _openedVacanciesService.GetFilterOpenedVacanciesList(model);
             return Ok(new ApiResponse(result));
         }

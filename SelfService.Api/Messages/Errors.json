@@ -288,5 +288,10 @@
     "Message_ID": "ERR_INT_53",
     "Message_Description_EN": "Please Review Data in the attached file",
     "Message_Description_AR": "من فضلك راجع البيانات المدخلة"
+  },
+  {
+    "Message_ID": "ERR_INT_54",
+    "Message_Description_EN": "You have no permission",
+    "Message_Description_AR": "ليس له سماحيه"
   }
 ]

@@ -32,6 +32,7 @@ namespace SelfService.Domain.DTO.JobInternal
         public string UserEmail { get; set; }
 
 
+
     }
 
     public class EdcationList

@@ -43,10 +43,12 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
         private readonly IJobVacancyRepository _jobVacancyRepository;
         private readonly IMapper _mapper;
         private readonly Language _language;
+        private readonly IEmployeeProfileRepository _empProfileRepository;
 
         public OpenedVacanciesService(
             IJobVacancyRepository jobVacancyRepository,
-            IMapper mapper
+            IMapper mapper,
+            IEmployeeProfileRepository empProfileRepository
             ) 
         {
             _jobVacancyRepository = jobVacancyRepository;
@@ -54,7 +56,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
             _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
               ? Language.En
               : Language.Ar;
-
+            _empProfileRepository = empProfileRepository;
         }
 
         #region Statistics Data
@@ -151,50 +153,76 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
         #endregion
 
         #region Data from db
-
+        // HiringManager
+        //HRBP
+        //Recruiter
+        //GMOfHiring
+        //DeputyGovernorofHiring
+        //Academy
+        //Security
+        //Compensation team
+        //compensation director
+        //GM of talent & performance
+        //Deputy governor of HC ==>EMSDeputyGovernorHR
+        //governor
         public async Task<ServiceOutput> GetFilterOpenedVacanciesList(GetFilterOpenedVacanciesRequest model)
         {
             try
             {
-                var (totalCount, data) = await _jobVacancyRepository.FindPagedAsync(PredicateBuilderFunctionForOpenedVacanciesRequest(model),
-                orderBy: src => src.OrderByDescending(el => el.CreatedDate),
-                skip: (int)model.Skip,
-                take: (int)model.Take);
+                var rolesForOpenedVacancies = new List<string>()
+            {
+                PendingOnForLiveDashboard.HiringManager,
+                PendingOnForLiveDashboard.HRBP,
+                PendingOnForLiveDashboard.Recruiter,
+                PendingOnForLiveDashboard.GMOfHiringManager,
+                PendingOnForLiveDashboard.DeputyGovernorOfHiringManager
+            };
 
-                var openedVacanciesResponseList = (from item in data
-                select new GetFilterOpenedVacanciesResponse
+               if (PendingOnForLiveDashboard.HiringManager== model.RoleCode)
                 {
-                    Id = item.Id,
-                    Code = item.Code,
-                    Position = item.JobTitleCode != null ?
-                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                    ? item.Code + " - " + item.JobTitleEN
-                    : item.Code + " - " + item.JobTitleAR
-                    : null,
+                    var (totalCount, data) = await _jobVacancyRepository.FindPagedAsync(PredicateBuilderFunctionForOpenedVacanciesRequest(model),
+                                  orderBy: src => src.OrderByDescending(el => el.CreatedDate),
+                                  skip: (int)model.Skip,
+                                  take: (int)model.Take);
+                    var openedVacanciesResponseList = (from item in data
+                                                       select new GetFilterOpenedVacanciesResponse
+                                                       {
+                                                           Id = item.Id,
+                                                           Code = item.Code,
+                                                           Position = item.JobTitleCode != null ?
+                                                           Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                           ? item.Code + " - " + item.JobTitleEN
+                                                           : item.Code + " - " + item.JobTitleAR
+                                                           : null,
 
-                    SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                    ? item.SectorEN : item.SectorAR,
+                                                           SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                           ? item.SectorEN : item.SectorAR,
 
-                    GeneralDepartment = 
-                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                    ? item.GeneralDepartmentEN : item.GeneralDepartmentAR,
+                                                           GeneralDepartment =
+                                                           Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                           ? item.GeneralDepartmentEN : item.GeneralDepartmentAR,
 
-                    Department = 
-                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                    ? item.DepartmentEN : item.DepartmentAR,
+                                                           Department =
+                                                           Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                           ? item.DepartmentEN : item.DepartmentAR,
 
-                    StartDate =
-                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                    ? item.StartDate.Value.ToString("dd MMM yyyy") :
-                    item.StartDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE")),
+                                                           StartDate =
+                                                           Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                           ? item.StartDate.Value.ToString("dd MMM yyyy") :
+                                                           item.StartDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE")),
 
-                    Location = 
-                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                    ? item.LocationEN : item.LocationAR }).ToList();
+                                                           Location =
+                                                           Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                           ? item.LocationEN : item.LocationAR
+                                                       }).ToList();
 
-                return GetPaginatedResponse(openedVacanciesResponseList, totalCount, Convert.ToInt32(Math.Ceiling((double)totalCount / model.Take)));
+                    return GetPaginatedResponse(openedVacanciesResponseList, totalCount, Convert.ToInt32(Math.Ceiling((double)totalCount / model.Take)));
 
+                }
+              
+                return GetResponse(null, "ERR_INT_54", false);
             }
+        
             catch (Exception)
             {
                 return GetResponse(null, "ERR_INT_01", false);
@@ -258,12 +286,35 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
         #endregion
 
         #region predicate
-
+        
         private Expression<Func<JobVacancy, bool>> PredicateBuilderFunctionForOpenedVacanciesRequest(GetFilterOpenedVacanciesRequest filter)
         {
+            var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<JobVacancy>(true);
             predicate = predicate.And(item => item.RequestStatusId == (int)Status.New);
+            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
+            predicate = predicate.And(x => (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
+               ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+               (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+               (x.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+               (x.SectionCode == null && emp.SectionCode == null) ||
+               (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
+
+              ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+              (x.UnitCode == null && emp.UnitCode == null) ||
+              (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels
+              );
             if (filter == null)
                 return predicate;
 

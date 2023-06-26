@@ -406,5 +406,30 @@ namespace SelfService.Services.Services.EMS
             return GetResponse(data);
         }
         //#endregion
+        public async Task<ServiceOutput> GetUserRoleForLiveDashboard(string userId)
+        {
+            var roles = new List<string>()
+            {
+                PendingOnForLiveDashboard.HiringManager,
+                PendingOnForLiveDashboard.HRBP,
+                PendingOnForLiveDashboard.Recruiter,
+                PendingOnForLiveDashboard.GMOfHiringManager,
+                PendingOnForLiveDashboard.DeputyGovernorOfHiringManager,
+                PendingOnForLiveDashboard.ZatcaAcademy,
+                PendingOnForLiveDashboard.SecurityUnit,
+                PendingOnForLiveDashboard.EMSCompensation,
+                PendingOnForLiveDashboard.EMSCompensationTeamManager,
+                PendingOnForLiveDashboard.EMSGMTalentManagementAndPerformance,
+                PendingOnForLiveDashboard.EMSDeputyGovernorHR,
+                PendingOnForLiveDashboard.Governor
+            };
+            foreach (var role in roles)
+            {
+                var roleMembers = await _emsRepository.GetRoleMembers(role);
+                if (roleMembers != null && roleMembers.Count() > 0 && roleMembers.Contains(userId))
+                    return GetResponse(role);
+            }
+            return GetResponse(null, null, false);
+        }
     }
 }

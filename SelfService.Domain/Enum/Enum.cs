@@ -141,5 +141,19 @@ namespace SelfService.Domain.Enum
         Longitude=8,
         Latitude=9
     }
-
+    public static class PendingOnForLiveDashboard
+    {
+        public static string HiringManager = "HiringManager";
+        public static string HRBP = "HRBP";
+        public static string Recruiter = "Recruiter";
+        public static string GMOfHiringManager = "GMOfHiringManager";
+        public static string DeputyGovernorOfHiringManager = "DeputyGovernorOfHiringManager";
+        public static string ZatcaAcademy = "ZatcaAcademy";
+        public static string SecurityUnit = "SecurityUnit";
+        public static string EMSCompensation = "EMSCompensation";
+        public static string EMSCompensationTeamManager = "EMSCompensationTeamManager";
+        public static string EMSGMTalentManagementAndPerformance = "EMSGMTalentManagementAndPerformance";
+        public static string EMSDeputyGovernorHR = "EMSDeputyGovernorHR";
+        public static string Governor = "GOVERNOR";
+ }
 }
