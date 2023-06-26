@@ -29,7 +29,7 @@ namespace SelfService.Services.Services.JobApplication.Dto
         public double? AssessmentResult { get; set; }
         public double? TotalScore
         {
-            get { return ((InternalJobScoring + SpecialCaseScoring + InterviewResult + AssessmentResult)); }
+            get { return ((InternalJobScoring + SpecialCaseScoring + (InterviewResult ?? 0) + (AssessmentResult ?? 0))); }
         }
         public bool? IsMatch { get; set; }
         [JsonProperty("rank")]

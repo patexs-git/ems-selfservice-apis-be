@@ -1273,9 +1273,9 @@ namespace SelfService.DAL.DataInitializer
                 {
                     Id = new Guid("29209be5-164c-4af3-9624-628176b62680"),
                     Name = "Clear",
-                    LabelAr = "نظيف",
+                    LabelAr = "لائق",
                     LabelEn = "Clear",
-                    ActionTakenLabelAr = "نظيف",
+                    ActionTakenLabelAr = "لائق",
                     ActionTakenLabelEn = "Clear",
                     IsCommentRequired = false,
                     IsFormValidateBeforeExecuteActionRequired = false,
@@ -1288,9 +1288,9 @@ namespace SelfService.DAL.DataInitializer
                 {
                     Id = new Guid("3ad1b789-fe2e-4b0f-b3a0-85a47f9b1065"),
                     Name = "Not Clear",
-                    LabelAr = "غير نظيف",
+                    LabelAr = "غير لائق",
                     LabelEn = "Not Clear",
-                    ActionTakenLabelAr = "غير نظيف",
+                    ActionTakenLabelAr = "غير لائق",
                     ActionTakenLabelEn = "Not Clear",
                     IsCommentRequired = false,
                     IsFormValidateBeforeExecuteActionRequired = false,

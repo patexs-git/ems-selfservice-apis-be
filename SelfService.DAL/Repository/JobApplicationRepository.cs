@@ -98,8 +98,8 @@ namespace SelfService.DAL.Repository
                 query = query.Where(a => a.JobCode == filterEntity.JobTitelId);
 
             if (filterEntity.Score != null && filterEntity.Score?.From != null && filterEntity.Score?.To != null)
-                query = query.Where(a => a.InternalJobScoring + a.SpecialCaseScoring > filterEntity.Score.From &&
-                    a.InternalJobScoring + a.SpecialCaseScoring <= filterEntity.Score.To);
+                query = query.Where(a => a.InternalJobScoring + a.SpecialCaseScoring >= filterEntity.Score.From &&
+                    a.InternalJobScoring + a.SpecialCaseScoring < filterEntity.Score.To);
 
             return (query.Count(), await query.Skip(filterEntity.Skip).Take(filterEntity.Take).ToListAsync());
         }

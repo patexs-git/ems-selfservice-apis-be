@@ -2911,7 +2911,7 @@ namespace SelfService.Services.Services.TasksService
                     }
                     await _jobVacancyRepository.UpdateAsync(job);
                 }
-                if (action.ActionCode == Domain.Enum.Action.SendBack && task.RequestPendingOn?.PendingOnCode == PendingOn.Recruiter)
+                if (action.ActionCode == Domain.Enum.Action.SendBack && task.RequestPendingOn?.PendingOnCode == PendingOn.HiringManager)
                 {
                     job.RecruiterMode = Entities.Enum.RecruiterMode.Screening;
                     await _jobVacancyRepository.UpdateAsync(job);
@@ -3228,7 +3228,7 @@ namespace SelfService.Services.Services.TasksService
                 return;
 
             jobApps = jobApps.OrderByDescending(a => a.InternalJobScoring + a.SpecialCaseScoring +
-                    a.InterviewResult ?? 0 + a.AssessmentResult ?? 0).ThenByDescending(a => a.TieBreakScoring);
+                    (a.InterviewResult ?? 0) + (a.AssessmentResult ?? 0)).ThenByDescending(a => a.TieBreakScoring);
 
             if (jobApps.Any(a => a.Rank == null))//ordering by rank in the first time
             {
