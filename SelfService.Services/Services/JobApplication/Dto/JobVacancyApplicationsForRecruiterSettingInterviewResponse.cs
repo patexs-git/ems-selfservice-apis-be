@@ -36,6 +36,8 @@ namespace SelfService.Services.Services.JobApplication.Dto
         {
             get { return (InternalJobScoring + SpecialCaseScoring); }
         }
+        [JsonProperty("isInterviewsDone")]
+        public bool? IsInterviewsDone { get; set; }
         [JsonProperty("isAssessmentDone")]
         public bool? IsAssessmentDone { get; set; }
         [JsonProperty("interviewRes")]

@@ -52,6 +52,8 @@ namespace SelfService.Services.Services.JobApplication
         private readonly Language _language;
         private readonly IEmployeesJobVacanciesRepository _employeesJobVacanciesRepository;
         private readonly IFileRepository _fileRepository;
+        private readonly IRepository<TaskAction> _taskActionRepository;
+
 
         public JobApplicationService(IUserCacheService userCacheService, IEMSRepository emsRepository, MicroServicesUrls microServicesUrls, ITaskRepository taskRepository, IJobApplicationAssessmentResultRepository jobApplicationAssessmentResultRepository,
             IJobApplicationRepository jobApplicationRepository, ITasksInternalService tasksInternalService, IJobApplicationInterviewQuestionsResultRepository jobApplicationInterviewQuestionsResultRepository,
@@ -77,6 +79,7 @@ namespace SelfService.Services.Services.JobApplication
              : Language.Ar;
             _employeesJobVacanciesRepository = employeesJobVacanciesRepository;
             _fileRepository = fileRepository;
+            _taskActionRepository = unitOfWork.GetRepository<IRepository<TaskAction>>();
         }
 
         /// <summary>
@@ -196,6 +199,11 @@ namespace SelfService.Services.Services.JobApplication
             if (!data.Any())
                 return GetResponse(null);
 
+            //display tie breake score if two or more applications equal in total score
+            var applicationsInSameTotalScore = data.Where(a => data.Exists(b => b.TotalScore == a.TotalScore && b.Id != a.Id));
+            var result = data.Except(applicationsInSameTotalScore);
+            result.ToList().ForEach(a => a.TieBreakScoring = null);
+
             var employeeProfileIds = jobApplications.Select(a => a.EmployeeProfileId);
             var employeesJobVacancies = await _employeesJobVacanciesRepository.FindAllAsync(ev => ev.JobVacancyId == jobApplications.First().JobVacancyId && employeeProfileIds.Contains(ev.EmployeeId));
             var tasks = await GetUserTasksPerApplications(userEmail, jobApplications.ToList());
@@ -288,6 +296,18 @@ namespace SelfService.Services.Services.JobApplication
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)
                 throw new YouxelException("Error Update Applications");
+
+            //remove send back action after recruiter screening
+            var task = await _taskRepository.FirstOrDefaultAsync(x => x.BpmTaskId == dto.BpmTaskId);
+            if(task != null)
+            {
+                var taskaction = await _taskActionRepository.FirstOrDefaultAsync(a => a.TaskId == task.Id && a.Action.ActionCode == Domain.Enum.Action.SendBack, null, src => src.Include(ta => ta.Action));
+                if (taskaction != null)
+                {
+                    _taskActionRepository.Delete(taskaction);
+                    await _unitOfWork.CommitAsync();
+                }
+            }
 
             return GetResponse(true);
         }

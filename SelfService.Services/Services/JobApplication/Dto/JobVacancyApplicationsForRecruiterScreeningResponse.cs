@@ -17,7 +17,7 @@ namespace SelfService.Services.Services.JobApplication.Dto
         [JsonProperty("spicialCaseScore")]
         public double SpecialCaseScoring { get; set; }
         [JsonProperty("tieBreakScore")]
-        public double TieBreakScoring { get; set; }
+        public double? TieBreakScoring { get; set; }
         [JsonProperty("totalScore")]
         public double TotalScore
         {

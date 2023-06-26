@@ -55,9 +55,12 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<RelativesDeclaration, GetRelativesDeclarationDto>()
                .ReverseMap();
 
-            CreateMap<JobApplication, JobVacancyApplicationsForRecruiterScreeningResponse>().ReverseMap();
+            CreateMap<JobApplication, JobVacancyApplicationsForRecruiterScreeningResponse>()
+                .ForMember(dest => dest.TieBreakScoring, opt => opt.MapFrom(src => src.TieBreakScoring == null ? null : (double?)Math.Round((double)src.TieBreakScoring, 2)))
+                .ReverseMap();
 
             CreateMap<JobApplication, JobVacancyApplicationsForRecruiterSettingInterview>()
+                .ForMember(dest => dest.IsInterviewsDone, opt => opt.MapFrom(src => src.InterviewResult != null))
                 .ForMember(dest => dest.IsAssessmentDone, opt => opt.MapFrom(src => src.AssessmentResult != null))
                 .ReverseMap();
 
