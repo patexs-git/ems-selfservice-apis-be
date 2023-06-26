@@ -1174,14 +1174,14 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("29209be5-164c-4af3-9624-628176b62680"),
                             ActionCode = "CLEAR",
-                            ActionTakenLabelAr = "نظيف",
+                            ActionTakenLabelAr = "لائق",
                             ActionTakenLabelEn = "Clear",
                             ButtonStyleCode = "PRIMARY",
                             IsAttachmentRequired = false,
                             IsCommentRequired = false,
                             IsFormValidateBeforeExecuteActionRequired = false,
                             IsLocalAction = false,
-                            LabelAr = "نظيف",
+                            LabelAr = "لائق",
                             LabelEn = "Clear",
                             Name = "Clear",
                             StyleCode = "GREEN"
@@ -1190,14 +1190,14 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("3ad1b789-fe2e-4b0f-b3a0-85a47f9b1065"),
                             ActionCode = "NOT_CLEAR",
-                            ActionTakenLabelAr = "غير نظيف",
+                            ActionTakenLabelAr = "غير لائق",
                             ActionTakenLabelEn = "Not Clear",
                             ButtonStyleCode = "SECONDARY",
                             IsAttachmentRequired = false,
                             IsCommentRequired = false,
                             IsFormValidateBeforeExecuteActionRequired = false,
                             IsLocalAction = false,
-                            LabelAr = "غير نظيف",
+                            LabelAr = "غير لائق",
                             LabelEn = "Not Clear",
                             Name = "Not Clear",
                             StyleCode = "RED"

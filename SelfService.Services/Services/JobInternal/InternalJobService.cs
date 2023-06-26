@@ -442,25 +442,25 @@ namespace SelfService.Services.Services.JobInternal
         {
             float relocationAllowanc = 0;
             var relocationAllowanceRepo = _relocationConfigurationsRepository.Get(x => x.LocationCode == jobVacancy.LocationId.ToString());
-            if(relocationAllowanceRepo!=null)
+
+            var relocationEmp = _relocationConfigurationsRepository.Get(x => x.LocationCode == locatEmpCode);
+
+            if (relocationAllowanceRepo != null && relocationEmp != null)
             {
-                var relocationEmp = _relocationConfigurationsRepository.Get(x => x.LocationCode == locatEmpCode);
-                if (relocationEmp!=null)
+                compansationData.KilosNumber = (float)CalulateKiloNumbersLocation((double)relocationAllowanceRepo.Latitude.Value, (double)relocationAllowanceRepo.Longitude.Value, (double)relocationEmp.Latitude.Value, (double)relocationEmp.Longitude.Value);
+                if (compansationData.KilosNumber >= 80)
                 {
-                    compansationData.KilosNumber = (float)CalulateKiloNumbersLocation((double)relocationAllowanceRepo.Latitude.Value, (double)relocationAllowanceRepo.Longitude.Value, (double)relocationEmp.Latitude.Value, (double)relocationEmp.Longitude.Value);
-                    if (compansationData.KilosNumber >= 80)
+                    relocationAllowanc = (compansationData.FutureBasicSalary * ((float)relocationAllowanceRepo.Percentage.Value / 100));
+                    if (relocationAllowanc > relocationAllowanceRepo.MaxsSlary)
                     {
-                        relocationAllowanc = (compansationData.FutureBasicSalary * ((float)relocationAllowanceRepo.Percentage.Value / 100));
-                        if (relocationAllowanc > relocationAllowanceRepo.MaxsSlary)
-                        {
-                            relocationAllowanc = relocationAllowanceRepo.MaxsSlary.Value;
-                        }
-                        if (relocationAllowanc < relocationAllowanceRepo.MinSalary)
-                        {
-                            relocationAllowanc = relocationAllowanceRepo.MinSalary.Value;
-                        }
+                        relocationAllowanc = relocationAllowanceRepo.MaxsSlary.Value;
+                    }
+                    if (relocationAllowanc < relocationAllowanceRepo.MinSalary)
+                    {
+                        relocationAllowanc = relocationAllowanceRepo.MinSalary.Value;
                     }
                 }
+
             }
 
             compansationData.FutureReaLocationAllowance= relocationAllowanc;
