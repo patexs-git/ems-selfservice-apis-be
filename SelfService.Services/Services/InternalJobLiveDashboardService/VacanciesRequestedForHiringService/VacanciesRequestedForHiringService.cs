@@ -148,9 +148,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                                                            Location = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                                     ? item.LocationEN : item.LocationAR,
 
-                                                           HiringManagerName = item.HiringMangerEmail.Substring(0, 10),
+                                                           HiringManagerName = item.HiringMangerEmail.Substring(0, item.HiringMangerEmail.IndexOf('@')),
 
-                                                           HRBPName = item.HRBPEmail.Substring(0, 10),
+
+                                                           HRBPName = item.HRBPEmail.Substring(0, item.HRBPEmail.IndexOf('@')),
                                                        }).ToList();
 
                 
