@@ -529,7 +529,7 @@ namespace SelfService.Services.Services.JobInternal
         private void GeRelocationAllowance(CompensationJobVacancyApplicationsDto compansationData, JobVacancy jobVacancy, string locatEmpCode)
         {
             float relocationAllowanc = 0;
-            var relocationAllowanceRepo = _relocationConfigurationsRepository.Get(x => x.LocationCode == jobVacancy.LocationId.ToString());
+            var relocationAllowanceRepo = _relocationConfigurationsRepository.Get(x => x.LocationCode == jobVacancy.LocationCode.ToString());
 
             var relocationEmp = _relocationConfigurationsRepository.Get(x => x.LocationCode == locatEmpCode);
 
