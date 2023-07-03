@@ -31,6 +31,5 @@ namespace SelfService.Integration.Repositories.EMSRepository
         Task<List<EmployeeProfileResponse>>  getEmployeeProfile();
         Task<bool> WithdrawRequest(TerminateProcessBody terminateProcessBody, string requestOrder, string businessServiceName);
         Task<bool> RejectJobApplication(RejectJobApplicationBody rejectJobApplicationBody);
-
     }
 }

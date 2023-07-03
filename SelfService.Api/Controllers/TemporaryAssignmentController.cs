@@ -2,8 +2,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SelfService.Api.Controllers.Base;
-using SelfService.Services.InternalServices.TemporaryAssignmentService;
 using SelfService.Services.InternalServices.TemporaryAssignmentService.DTO;
+using SelfService.Services.Services.TemporaryAssignmentService;
 using System.Net;
 using System.Threading.Tasks;
 using Youxel.Responses;
