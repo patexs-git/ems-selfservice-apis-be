@@ -21,20 +21,18 @@ using Youxel.Dtos.UserManager;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore.Query;
 using SelfService.Domain.DTO.EmsReport;
-using SelfService.Services.Services.EMSReport.Enum;
+using SelfService.Services.Helpers.EMS.EMSReport;
 
 namespace SelfService.DAL.Repository
 {
     public class RequestRepository : Repository<Request>, IIRequestRepository
     {
-        private readonly IRepository<Request> _repository;
         private DbContext _context;
-        private SelfServiceDbContext _selfServiceDbContext;
-        public RequestRepository(DbContext dbContext, IRepository<Request> repository, DbContext context, SelfServiceDbContext selfServiceDbContext) : base(dbContext)
+        public RequestRepository(DbContext context) : base(context)
         {
-            _repository = repository;
+            
             _context = context;
-            _selfServiceDbContext = selfServiceDbContext;
+           
         }
 
         public IIncludableQueryable<Request, RequestStatus> GetRequestsForInternalJobPosting(InternalJobPostingDto dto)

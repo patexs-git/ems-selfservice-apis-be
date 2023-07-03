@@ -9,272 +9,175 @@ namespace SelfService.Domain.DTO.EmsReport
     {
         [JsonProperty("requestNo")]
         public string RequestOrder { get; set; }
-        
         [JsonProperty("requestStatusEn")]
         public string NameEn { get; set; }
         [JsonProperty("requestStatusAr")]
         public string NameAr { get; set; }
-
         [JsonProperty("pendingOnRole")]
         public Guid? RequestPendingOnId { get; set; }
-        
         [JsonProperty("requesterEmail")]
         public string CreatedByEmail { get; set; }
-        
         [JsonProperty("createdByNameEn")]
         public string CreatedByNameEn { get; set; }
-        
         [JsonProperty("createdByName")]
         public string CreatedByNameAr { get; set; }
-
         [JsonProperty("requestDate")]
         public DateTime CreatedDate { get; set; }
-
-        // --------------------------------------------------
-       
-       
-
         [JsonProperty("sectorCode")]
         public int? SectorId { get; set; }
-        
         [JsonProperty("sectorNameEn")]
         public string SectorEN { get; set; }
-        
         [JsonProperty("sectorNameAr")]
         public string SectorAR { get; set; }
-        
         [JsonProperty("generalDepartmentCode")]
         public int? GeneralDepartmentId { get; set; }
-        
         [JsonProperty("generalDepartmentEn")]
         public string GeneralDepartmentEN { get; set; }
-        
         [JsonProperty("generalDepartmentAr")]
         public string GeneralDepartmentAR { get; set; }
-        
         [JsonProperty("locationCode")]
         public int? LocationId { get; set; }
-        
         [JsonProperty("locationAr")]
         public string LocationAR { get; set; }
-        
         [JsonProperty("locationEn")]
         public string LocationEN { get; set; }
-        
         [JsonProperty("payGrade")]
         public int Grade { get; set; }
-
-        // --------------------------------------
         [JsonProperty("applicantRequestId")]
-        public string applicantRequestId { get; set; }
-
+        public string ApplicantRequestId { get; set; }
         [JsonProperty("employeeId")]
         public string EmployeeCode { get; set; }
         [JsonProperty("employeeNameEn")]
         public string EmployeeNameEn { get; set; }
         [JsonProperty("employeeNameAr")]
         public string EmployeeNameAr { get; set; }
-
-        // the  job of Requester
         [JsonProperty("jobCode")]
         public string Code { get; set; }
         [JsonProperty("jobTitle")]
         public string Title { get; set; }
         [JsonProperty("applicantJobCode")]
-        public int? applicantJobCode { get; set; }
+        public int? ApplicantJobCode { get; set; }
         [JsonProperty("applicantJobTitle")]
-        public int? applicantJobTitle { get; set; }
+        public int? ApplicantJobTitle { get; set; }
         [JsonProperty("applicantLocation")]
-        public int? applicantLocation { get; set; }
-
-        // -----------Missing-----------
+        public int? ApplicantLocation { get; set; }
         [JsonProperty("sectorDeputyship")]
-        public string sectorDeputyship { get; set; }
-         [JsonProperty("generaldepartment")]
-        public string generaldepartment { get; set; }
-         [JsonProperty("location")]
-        public string location { get; set; }
-         [JsonProperty("internalJobScore ")]
-        public double? internalJobScore { get; set; }
-         [JsonProperty("specialCaseScore")]
-        public double? specialCaseScore { get; set; }
-         [JsonProperty("assessment")]
-        public double? assessment { get; set; }
-         [JsonProperty("interview")]
-        public double? interview { get; set; }
-         [JsonProperty("totalScore")]
-        public double? totalScore { get; set; }
-         [JsonProperty("match")]
-        public double? match { get; set; }
-         [JsonProperty("reasonForNotSelecting")]
-        public string reasonForNotSelecting { get; set; }
-         [JsonProperty("rank")]
-        public int? rank { get; set; }
-         [JsonProperty("rankReason")]
-        public string rankReason { get; set; }
-         [JsonProperty("yearsOfExperience")]
-        public int yearsOfExperience { get; set; }
-         [JsonProperty("jobGrade")]
-        public string jobGrade { get; set; }
-         [JsonProperty("specialization")]
-        public string specialization { get; set; }
-         [JsonProperty("competencies")]
-        public string competencies { get; set; }
-         [JsonProperty("qualification")]
-        public string qualification { get; set; }
-         [JsonProperty("linkedInProfile")]
-        public string linkedInProfile { get; set; } 
+        public string SectorDeputyship { get; set; }
+        [JsonProperty("generaldepartment")]
+        public string GeneralDepartment { get; set; }
+        [JsonProperty("location")]
+        public string Location { get; set; }
+        [JsonProperty("internalJobScore ")]
+        public double? InternalJobScore { get; set; }
+        [JsonProperty("specialCaseScore")]
+        public double? SpecialCaseScore { get; set; }
+        [JsonProperty("assessment")]
+        public double? Assessment { get; set; }
+        [JsonProperty("interview")]
+        public double? Interview { get; set; }
+        [JsonProperty("totalScore")]
+        public double? TotalScore { get; set; }
+        [JsonProperty("match")]
+        public double? Match { get; set; }
+        [JsonProperty("reasonForNotSelecting")]
+        public string ReasonForNotSelecting { get; set; }
+        [JsonProperty("rank")]
+        public int? Rank { get; set; }
+        [JsonProperty("rankReason")]
+        public string RankReason { get; set; }
+        [JsonProperty("yearsOfExperience")]
+        public int YearsOfExperience { get; set; }
+        [JsonProperty("jobGrade")]
+        public string JobGrade { get; set; }
+        [JsonProperty("specialization")]
+        public string Specialization { get; set; }
+        [JsonProperty("competencies")]
+        public string Competencies { get; set; }
+        [JsonProperty("qualification")]
+        public string Qualification { get; set; }
+        [JsonProperty("linkedInProfile")]
+        public string LinkedInProfile { get; set; }
         [JsonProperty("hasRelatives")]
-        public bool hasRelatives { get; set; }
-        // --------------------------
-
-
-
-        [JsonProperty("hiringManagerActionAr")] 
-        public string hiringManagerActionAr { get; set; }
+        public bool HasRelatives { get; set; }
+        [JsonProperty("hiringManagerActionAr")]
+        public string HiringManagerActionAr { get; set; }
         [JsonProperty("hiringManagerActionEn")]
-        public string hiringManagerActionEn { get; set; }
-
+        public string HiringManagerActionEn { get; set; }
         [JsonProperty("hiringManagerActionNote")]
-        public string hiringManagerActionNote { get; set; }
-
+        public string HiringManagerActionNote { get; set; }
         [JsonProperty("hiringManagerActionDate")]
-        public DateTime? hiringManagerActionDate { get; set; }
-
-
-        //// ----------------------------------------
-
+        public DateTime? HiringManagerActionDate { get; set; }
         [JsonProperty("hrbpActionAr")]
-        public string hrbpActionAr { get; set; }
-
+        public string HrbpActionAr { get; set; }
         [JsonProperty("hrbpActionEn")]
-        public string hrbpActionEn { get; set; }
-
+        public string HrbpActionEn { get; set; }
         [JsonProperty("hrbpActionNote")]
-        public string hrbpActionNote { get; set; }
-
+        public string HrbpActionNote { get; set; }
         [JsonProperty("hrbpActionDate")]
-        public DateTime? hrbpActionDate { get; set; }
-
-
-        //// ----------------------------------------
-
+        public DateTime? HrbpActionDate { get; set; }
         [JsonProperty("recruiterActionAr")]
-        public string recruiterActionAr { get; set; }
-
+        public string RecruiterActionAr { get; set; }
         [JsonProperty("recruiterActionEn")]
-        public string recruiterActionEn { get; set; }
-
+        public string RecruiterActionEn { get; set; }
         [JsonProperty("recruiterActionNote")]
-        public string recruiterActionNote { get; set; }
-
+        public string RecruiterActionNote { get; set; }
         [JsonProperty("recruiterActionDate")]
-        public DateTime? recruiterActionDate { get; set; }
-
-
-        //// ----------------------------------------
-
+        public DateTime? RecruiterActionDate { get; set; }
         [JsonProperty("gMOfHiringActionActionAr")]
-        public string gMOfHiringActionActionAr { get; set; }
-
+        public string GMOfHiringActionActionAr { get; set; }
         [JsonProperty("gMOfHiringActionActionEn")]
-        public string gMOfHiringActionActionEn { get; set; }
-
+        public string GMOfHiringActionActionEn { get; set; }
         [JsonProperty("gMOfHiringActionActionNote")]
-        public string gMOfHiringActionActionNote { get; set; }
-
+        public string GMOfHiringActionActionNote { get; set; }
         [JsonProperty("gMOfHiringActionActionDate")]
-        public DateTime? gMOfHiringActionActionDate { get; set; }
-
-
-        //// ----------------------------------------
-
-        
+        public DateTime? GMOfHiringActionActionDate { get; set; }
         [JsonProperty("securityTeamActionActionAr")]
-        public string securityTeamActionActionAr { get; set; }
-
+        public string SecurityTeamActionActionAr { get; set; }
         [JsonProperty("securityTeamActionActionEn")]
-        public string securityTeamActionActionEn { get; set; }
-
+        public string SecurityTeamActionActionEn { get; set; }
         [JsonProperty("securityTeamActionActionNote")]
-        public string securityTeamActionActionNote { get; set; }
-
+        public string SecurityTeamActionActionNote { get; set; }
         [JsonProperty("securityTeamActionActionDate")]
-        public DateTime? securityTeamActionActionDate { get; set; }
-
-
-        //// ----------------------------------------
-
+        public DateTime? SecurityTeamActionActionDate { get; set; }
         [JsonProperty("compensationTeamActionActionAr")]
-        public string compensationTeamActionActionAr { get; set; }
-
+        public string CompensationTeamActionActionAr { get; set; }
         [JsonProperty("compensationTeamActionActionEn")]
-        public string compensationTeamActionActionEn { get; set; }
-
+        public string CompensationTeamActionActionEn { get; set; }
         [JsonProperty("compensationTeamActionActionNote")]
-        public string compensationTeamActionActionNote { get; set; }
-
+        public string CompensationTeamActionActionNote { get; set; }
         [JsonProperty("compensationTeamActionActionDate")]
-        public DateTime? compensationTeamActionActionDate { get; set; }
-
-
-        //// ----------------------------------------
-
+        public DateTime? CompensationTeamActionActionDate { get; set; }
         [JsonProperty("compensationManagerActionActionAr")]
-        public string compensationManagerActionActionAr { get; set; }
-
+        public string CompensationManagerActionActionAr { get; set; }
         [JsonProperty("compensationManagerActionActionEn")]
-        public string compensationManagerActionActionEn { get; set; }
-
+        public string CompensationManagerActionActionEn { get; set; }
         [JsonProperty("compensationManagerActionActionNote")]
-        public string compensationManagerActionActionNote { get; set; }
-
+        public string CompensationManagerActionActionNote { get; set; }
         [JsonProperty("compensationManagerActionActionDate")]
-        public DateTime? compensationManagerActionActionDate { get; set; }
-
-
-        //// ----------------------------------------
-
+        public DateTime? CompensationManagerActionActionDate { get; set; }
         [JsonProperty("gMOfTalentPerformanceActionActionAr")]
-        public string gMOfTalentPerformanceActionActionAr { get; set; }
-
+        public string GMOfTalentPerformanceActionActionAr { get; set; }
         [JsonProperty("gMOfTalentPerformanceActionActionEn")]
-        public string gMOfTalentPerformanceActionActionEn { get; set; }
-
+        public string GMOfTalentPerformanceActionActionEn { get; set; }
         [JsonProperty("gMOfTalentPerformanceActionActionNote")]
-        public string gMOfTalentPerformanceActionActionNote { get; set; }
-
+        public string GMOfTalentPerformanceActionActionNote { get; set; }
         [JsonProperty("gMOfTalentPerformanceActionActionDate")]
-        public DateTime? gMOfTalentPerformanceActionActionDate { get; set; }
-
-
-        //// ----------------------------------------
-
+        public DateTime? GMOfTalentPerformanceActionActionDate { get; set; }
         [JsonProperty("deputyGovernorActionActionAr")]
-        public string deputyGovernorActionActionAr { get; set; }
-
+        public string DeputyGovernorActionActionAr { get; set; }
         [JsonProperty("deputyGovernorActionActionEn")]
-        public string deputyGovernorActionActionEn { get; set; }
-
+        public string DeputyGovernorActionActionEn { get; set; }
         [JsonProperty("deputyGovernorActionActionNote")]
-        public string deputyGovernorActionActionNote { get; set; }
-
+        public string DeputyGovernorActionActionNote { get; set; }
         [JsonProperty("deputyGovernorActionActionDate")]
-        public DateTime? deputyGovernorActionActionDate { get; set; }
-
-
-        //// ----------------------------------------
-
+        public DateTime? DeputyGovernorActionActionDate { get; set; }
         [JsonProperty("governorActionActionAr")]
-        public string governorActionActionAr { get; set; }
-
+        public string GovernorActionActionAr { get; set; }
         [JsonProperty("governorActionActionEn")]
-        public string governorActionActionEn { get; set; }
-
+        public string GovernorActionActionEn { get; set; }
         [JsonProperty("governorActionActionNote")]
-        public string governorActionActionNote { get; set; }
-
+        public string GovernorActionActionNote { get; set; }
         [JsonProperty("governorActionActionDate")]
-        public DateTime? governorActionActionDate { get; set; }
+        public DateTime? GovernorActionActionDate { get; set; }
     }
 }

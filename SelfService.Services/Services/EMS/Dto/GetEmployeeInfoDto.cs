@@ -28,5 +28,9 @@ namespace SelfService.Services.Services.EMS.Dto
         public string LivingStatus { get; set; }
         public string MaritalStatus { get; set; }
         public string PositionId { get; set; }
+        public string LastYearPerformance { get; set; }
+        public string YearBeforePerformance { get; set; }
+        public string ManagerId { get; set; }
+        public string JobCode { get; set; }
     }
 }

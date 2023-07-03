@@ -10,7 +10,6 @@ using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.EntityFramework;
 using Youxel.UnitOfWork;
-using SelfService.Services.Services.EMSReport.Enum;
 using System.Linq;
 using System.Transactions;
 using Microsoft.EntityFrameworkCore;
@@ -30,8 +29,8 @@ namespace SelfService.Services.Services.EMSReport
             _mapper = mapper;
             _requestRepository = requestRepository;
         }
-      
-        public ServiceOutput GetRequestsForLogReport_InternalJobPosting(InternalJobPostingDto dto)
+
+        public ServiceOutput GetRequestsForLogReportInternalJobPosting(InternalJobPostingDto dto)
         {
             var Result = _requestRepository.GetRequestsForInternalJobPosting(dto);
             var Mapping = Result.Select(x => new InternalJobPostingOutDto()
@@ -58,152 +57,134 @@ namespace SelfService.Services.Services.EMSReport
                 Title = x.JobVacancy.Title,
                 EmployeeNameEn = x.CreatedForNameEn,
                 EmployeeNameAr = x.CreatedForNameAr,
-
-                internalJobScore = x.JobApplication.InternalJobScoring,
-                specialCaseScore = x.JobApplication.SpecialCaseScoring,
-                assessment = x.JobApplication.AssessmentResult,
-                interview = x.JobApplication.InterviewResult,
-
-                totalScore = (x.JobApplication.InternalJobScoring == null ? (double?)0 : x.JobApplication.InternalJobScoring)
-                            + (x.JobApplication.SpecialCaseScoring == null ? (double?)0 : x.JobApplication.SpecialCaseScoring)
-                            + (x.JobApplication.AssessmentResult == null ? (double?)0 : x.JobApplication.AssessmentResult)
-                            + (x.JobApplication.InterviewResult == null ? (double?)0 : x.JobApplication.InterviewResult),
-
-                match = x.JobApplication.ProfileMatchingResult,
-                reasonForNotSelecting = x.JobApplication.ReasonForChangingRank,
-                rank = x.JobApplication.Rank,
-                rankReason = x.JobApplication.ReasonForChangingRank,
-                yearsOfExperience = x.JobVacancy.Yearsofexperience,
-                jobGrade = x.JobApplication.JobGrade,
+                InternalJobScore = x.JobApplication.InternalJobScoring,
+                SpecialCaseScore = x.JobApplication.SpecialCaseScoring,
+                Assessment = x.JobApplication.AssessmentResult,
+                Interview = x.JobApplication.InterviewResult,
+                TotalScore = (x.JobApplication.InternalJobScoring == null ? (double?)0 : x.JobApplication.InternalJobScoring)
+                    + (x.JobApplication.SpecialCaseScoring == null ? (double?)0 : x.JobApplication.SpecialCaseScoring)
+                    + (x.JobApplication.AssessmentResult == null ? (double?)0 : x.JobApplication.AssessmentResult)
+                    + (x.JobApplication.InterviewResult == null ? (double?)0 : x.JobApplication.InterviewResult),
+                Match = x.JobApplication.ProfileMatchingResult,
+                ReasonForNotSelecting = x.JobApplication.ReasonForChangingRank,
+                Rank = x.JobApplication.Rank,
+                RankReason = x.JobApplication.ReasonForChangingRank,
+                YearsOfExperience = x.JobVacancy.Yearsofexperience,
+                JobGrade = x.JobApplication.JobGrade,
                 //specialization = x.JobApplication.SpecialCaseScoring
-                competencies = x.JobApplication.Competency,
-                qualification = x.JobApplication.Qualification,
-                linkedInProfile = x.JobApplication.LinkedInLink,
-                hasRelatives = x.JobApplication.HasRelatives,
-
-                // 1
-                hiringManagerActionAr = x.Tasks
+                Competencies = x.JobApplication.Competency,
+                Qualification = x.JobApplication.Qualification,
+                LinkedInProfile = x.JobApplication.LinkedInLink,
+                HasRelatives = x.JobApplication.HasRelatives,
+                HiringManagerActionAr = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.HiringManager && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
-                hiringManagerActionEn = x.Tasks
+                HiringManagerActionEn = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.HiringManager && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelEn,
-                hiringManagerActionNote = x.Tasks
+                HiringManagerActionNote = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.HiringManager && t.IsCompleted)
                     .FirstOrDefault().Comment,
-                hiringManagerActionDate = x.Tasks
+                HiringManagerActionDate = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.HiringManager && t.IsCompleted)
                     .FirstOrDefault().CreatedDate,
-                // 2
-                hrbpActionAr = x.Tasks
+                HrbpActionAr = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
-                hrbpActionEn = x.Tasks
+                HrbpActionEn = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelEn,
-                hrbpActionNote = x.Tasks
+                HrbpActionNote = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
                     .FirstOrDefault().Comment,
-                hrbpActionDate = x.Tasks
+                HrbpActionDate = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
                     .FirstOrDefault().CreatedDate,
-                // 3
-                recruiterActionAr = x.Tasks
+                RecruiterActionAr = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
-                recruiterActionEn = x.Tasks
+                RecruiterActionEn = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelEn,
-                recruiterActionNote = x.Tasks
+                RecruiterActionNote = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && t.IsCompleted)
                     .FirstOrDefault().Comment,
-                recruiterActionDate = x.Tasks
+                RecruiterActionDate = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && t.IsCompleted)
                     .FirstOrDefault().CreatedDate,
-                // 4 
-                deputyGovernorActionActionAr = x.Tasks
+                DeputyGovernorActionActionAr = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
-                deputyGovernorActionActionEn = x.Tasks
+                DeputyGovernorActionActionEn = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelEn,
-                deputyGovernorActionActionNote = x.Tasks
+                DeputyGovernorActionActionNote = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR && t.IsCompleted)
                     .FirstOrDefault().Comment,
-                deputyGovernorActionActionDate = x.Tasks
+                DeputyGovernorActionActionDate = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR && t.IsCompleted)
                     .FirstOrDefault().CreatedDate,
-                // 5 
-                governorActionActionAr = x.Tasks
+                GovernorActionActionAr = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.Governor && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
-                governorActionActionEn = x.Tasks
+                GovernorActionActionEn = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.Governor && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelEn,
-                governorActionActionNote = x.Tasks
+                GovernorActionActionNote = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.Governor && t.IsCompleted)
                     .FirstOrDefault().Comment,
-                governorActionActionDate = x.Tasks
+                GovernorActionActionDate = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.Governor && t.IsCompleted)
                     .FirstOrDefault().CreatedDate,
-                // 6 
-                securityTeamActionActionAr = x.Tasks
+                SecurityTeamActionActionAr = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.SecurityUnit && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
-                securityTeamActionActionEn = x.Tasks
+                SecurityTeamActionActionEn = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.SecurityUnit && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelEn,
-                securityTeamActionActionNote = x.Tasks
+                SecurityTeamActionActionNote = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.SecurityUnit && t.IsCompleted)
                     .FirstOrDefault().Comment,
-                securityTeamActionActionDate = x.Tasks
+                SecurityTeamActionActionDate = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.SecurityUnit && t.IsCompleted)
                     .FirstOrDefault().CreatedDate,
-                // 7 
-                compensationTeamActionActionAr = x.Tasks
+                CompensationTeamActionActionAr = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
-                compensationTeamActionActionEn = x.Tasks
+                CompensationTeamActionActionEn = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelEn,
-                compensationTeamActionActionNote = x.Tasks
+                CompensationTeamActionActionNote = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation && t.IsCompleted)
                     .FirstOrDefault().Comment,
-                compensationTeamActionActionDate = x.Tasks
+                CompensationTeamActionActionDate = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation && t.IsCompleted)
                     .FirstOrDefault().CreatedDate,
-                // 8 
-                compensationManagerActionActionAr = x.Tasks
+                CompensationManagerActionActionAr = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.MANAGER && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
-                compensationManagerActionActionEn = x.Tasks
+                CompensationManagerActionActionEn = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.MANAGER && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelEn,
-                compensationManagerActionActionNote = x.Tasks
+                CompensationManagerActionActionNote = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.MANAGER && t.IsCompleted)
                     .FirstOrDefault().Comment,
-                compensationManagerActionActionDate = x.Tasks
+                CompensationManagerActionActionDate = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.MANAGER && t.IsCompleted)
                     .FirstOrDefault().CreatedDate,
-                // 9 
-                gMOfTalentPerformanceActionActionAr = x.Tasks
+                GMOfTalentPerformanceActionActionAr = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGMTalentManagementAndPerformance && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
-                gMOfTalentPerformanceActionActionEn = x.Tasks
+                GMOfTalentPerformanceActionActionEn = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGMTalentManagementAndPerformance && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelEn,
-                gMOfTalentPerformanceActionActionNote = x.Tasks
+                GMOfTalentPerformanceActionActionNote = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGMTalentManagementAndPerformance && t.IsCompleted)
                     .FirstOrDefault().Comment,
-                gMOfTalentPerformanceActionActionDate = x.Tasks
+                GMOfTalentPerformanceActionActionDate = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGMTalentManagementAndPerformance && t.IsCompleted)
                     .FirstOrDefault().CreatedDate,
-                // 10 
-
             });
-
-
-            // 
             return GetResponse(Mapping.ToList());
         }
     }

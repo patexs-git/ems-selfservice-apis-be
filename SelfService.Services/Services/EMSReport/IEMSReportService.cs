@@ -9,6 +9,6 @@ namespace SelfService.Services.Services.EMSReport
 {
     public interface IEMSReportService
     {
-        ServiceOutput GetRequestsForLogReport_InternalJobPosting(InternalJobPostingDto dto);
+        ServiceOutput GetRequestsForLogReportInternalJobPosting(InternalJobPostingDto dto);
     }
 }

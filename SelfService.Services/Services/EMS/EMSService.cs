@@ -37,10 +37,17 @@ namespace SelfService.Services.Services.EMS
         public async Task<ServiceOutput> GetEmployeeInfoById(string id)
         {
             var employeeInfo = await _emsRepository.GetEmployeeInfoById(id);
+            var vacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(employeeInfo.PositionId);
             if (employeeInfo == null)
                 return GetResponse(null, null, false);
-
+            var LatestEmployeeRating = await _emsRepository.GetLatestEmployeeRating(id);
+            var SecondLastRating = await _emsRepository.GetSecondLatestRating(id);
             var data = _mapper.Map<EmployeeInfo, GetEmployeeInfoDto>(employeeInfo);
+            data.LastYearPerformance = SecondLastRating.ratingDetails.Rating;
+            data.YearBeforePerformance = LatestEmployeeRating.ratingDetails.Rating;
+            data.ManagerId = vacancyJobInfo.ManagerId;
+            data.JobCode = vacancyJobInfo.JobCode;
+
             return GetResponse(data);
         }
 

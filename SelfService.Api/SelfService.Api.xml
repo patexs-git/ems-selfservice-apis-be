@@ -489,6 +489,13 @@
             <param name="id"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetEmployeeJobInfo(System.String)">
+            <summary>
+            Get Employee Information By Id (Portal JWT - Calling BPM)
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.EMSController.GetLocationInfo(System.String)">
             <summary>
             Get Location Information By Id (Portal JWT - Calling BPM)

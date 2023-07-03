@@ -27,10 +27,10 @@ namespace SelfService.Api.Controllers
         /// <param name="id"></param>
         /// <returns></returns>
         [AllowAnonymous]
-        [HttpGet("Get-Requests-For-Internal-Job-Posting")]
+        [HttpGet("get-requests-for-internal-job-posting")]
         public IActionResult GetRequestsForInternalJobPosting([FromQuery] InternalJobPostingDto dto)
         {
-            var Response = _eMSReportService.GetRequestsForLogReport_InternalJobPosting(dto);
+            var Response = _eMSReportService.GetRequestsForLogReportInternalJobPosting(dto);
             return Ok(new ApiResponse(Response));
         }
     }

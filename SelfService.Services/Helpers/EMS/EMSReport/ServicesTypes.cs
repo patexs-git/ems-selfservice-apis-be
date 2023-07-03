@@ -1,4 +1,8 @@
-﻿namespace SelfService.Services.Services.EMSReport.Enum
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace SelfService.Services.Helpers.EMS.EMSReport
 {
     public static class ServicesTypes
     {
