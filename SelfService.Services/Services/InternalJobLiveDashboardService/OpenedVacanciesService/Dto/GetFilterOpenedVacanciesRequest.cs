@@ -24,7 +24,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
         [JsonProperty("search")]
         public string Search { get; set; }
         [JsonProperty("role")]
-        public string RoleCode { get; set; }
+        public  string RoleCode { get; set; }
         [JsonIgnore]
         public string UserEmail { get; set; }
 

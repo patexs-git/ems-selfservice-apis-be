@@ -141,19 +141,19 @@ namespace SelfService.Domain.Enum
         Longitude=8,
         Latitude=9
     }
-    public static class PendingOnForLiveDashboard
+    public  class PendingOnForLiveDashboard
     {
-        public static string HiringManager = "HiringManager";
-        public static string HRBP = "HRBP";
-        public static string Recruiter = "Recruiter";
-        public static string GMOfHiringManager = "GMOfHiringManager";
-        public static string DeputyGovernorOfHiringManager = "DeputyGovernorOfHiringManager";
-        public static string ZatcaAcademy = "ZatcaAcademy";
-        public static string SecurityUnit = "SecurityUnit";
-        public static string EMSCompensation = "EMSCompensation";
-        public static string EMSCompensationTeamManager = "EMSCompensationTeamManager";
-        public static string EMSGMTalentManagementAndPerformance = "EMSGMTalentManagementAndPerformance";
-        public static string EMSDeputyGovernorHR = "EMSDeputyGovernorHR";
-        public static string Governor = "GOVERNOR";
+        public const string HiringManager = "HiringManager";
+        public const string HRBP = "HRBP";
+        public const string Recruiter = "Recruiter";
+        public const string GMOfHiringManager = "GMOfHiringManager";
+        public const string DeputyGovernorOfHiringManager = "DeputyGovernorOfHiringManager";
+        public const string ZatcaAcademy = "ZatcaAcademy";
+        public const string SecurityUnit = "SecurityUnit";
+        public const string EMSCompensation = "EMSCompensation";
+        public const string EMSCompensationTeamManager = "EMSCompensationTeamManager";
+        public const string EMSGMTalentManagementAndPerformance = "EMSGMTalentManagementAndPerformance";
+        public const string EMSDeputyGovernorHR = "EMSDeputyGovernorHR";
+        public const string Governor = "GOVERNOR";
  }
 }
