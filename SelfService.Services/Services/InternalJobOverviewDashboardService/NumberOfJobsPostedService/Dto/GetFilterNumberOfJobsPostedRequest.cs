@@ -29,8 +29,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
         public DateTime? EndDatePostingFrom { get; set; }
 
         [JsonProperty("status")]
-        public string Status { get; set; }
-
+        public int? Status { get; set; }
         // search fileds 
         [JsonProperty("search")]
         public string Search { get; set; }
