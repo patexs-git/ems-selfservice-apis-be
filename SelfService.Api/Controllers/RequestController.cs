@@ -308,6 +308,18 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
+
+        [HttpPost("initiate-transfer-process-request/{serviceId}")]
+        public async Task<IActionResult> InitiateTransferProcessRequest(Guid serviceId, [FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            payload.CreatedForUsername = string.IsNullOrEmpty(payload.CreatedForUsername) ? null : payload.CreatedForUsername + _configuration["MailDomainName"];
+            var platform = Request.Headers["Platform"].ToString();
+            var result = await _requestService.InitiateTransferProcessRequest(serviceId, userEmail, payload, Language, platform);
+            return Ok(new ApiResponse(result));
+        }
+
         /// <summary>
         /// Update Request (BPM Basic Authentication)
         /// </summary>

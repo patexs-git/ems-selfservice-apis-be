@@ -416,7 +416,7 @@ namespace SelfService.Api.Extensions
         {
             internalServices.AddScoped<ISpecialCircuTransferRequestInternalServices, SpecialCircuTransferRequestInternalServices>();
             internalServices.AddScoped<ITasksInternalService, TasksInternalService>();
-            internalServices.AddScoped<ITemporaryAssignmentService, TemporaryAssignmentService>();
+            internalServices.AddScoped<ITemporaryAssignmentInternalService, TemporaryAssignmentInternalService>();
         }
 
         /// <summary>

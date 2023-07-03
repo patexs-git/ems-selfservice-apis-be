@@ -2055,8 +2055,6 @@ namespace SelfService.DAL.DataInitializer
             PendingOnCode = "Approver"
             },
 
-
-
             new RequestPendingOn
             {
             Id = new Guid("0a603e5a-3c04-4905-9eeb-a2005ab2183a"),
@@ -4498,6 +4496,77 @@ namespace SelfService.DAL.DataInitializer
             NameAr = "فريق تنفيذ امتياز العمليات الأمنية",
             NameEn = "Security Operation Privilege Execution Team",
             PendingOnCode = "ExecutionTeam_Sec_Operation_Privilege"
+            },
+              ///new pendingOn codes for tranfer process request
+            new RequestPendingOn
+            {
+            Id = new Guid("68d4fc1a-8c61-4b60-b4e4-765dbb534317"),
+            NameAr = " المدير الحالي",
+            NameEn = "Current Manager",
+            PendingOnCode = "EMSCurrentManager"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("e87a4ef2-f141-4db9-925d-32d8f838a2df"),
+            NameAr = "المدير الثاني (الحالي)",
+            NameEn = "Second Manager (Current)",
+            PendingOnCode = "EMSSecondManager"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("de838741-44d9-44bd-aa39-80e6c2e681cb"),
+            NameAr = "فريق تخطيط القوى العاملة",
+            NameEn = "OD Team",
+            PendingOnCode = "EMSODTeam"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("ce2f82e8-1f1f-4c07-9174-6ba95f620057"),
+            NameAr = "مدير ادارة تخطيط القوى العاملة",
+            NameEn = "OD Director",
+            PendingOnCode = "EMSODDirector"
+            },
+             new RequestPendingOn
+            {
+            Id = new Guid("d7aebd7d-c0b7-4ed0-b123-e52f624306b0"),
+            NameAr = "مدير إدارة شركاء الأعمال",
+            NameEn = "HRBP Director",
+            PendingOnCode = "EMSHRBusinessPartnerDirector"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("44c46ad7-3279-4e2f-8199-d14ffd9c0439"),
+            NameAr = " المدير الجديد - مدير عام الإدارة الجديدة",
+            NameEn = "Future Manager - GM Future BU",
+            PendingOnCode = "EMSFutureManagerGMBU"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("e0c9da67-993f-4fe6-b8f7-29b6277b16b6"),
+            NameAr = "مدير إدارة التعويضات",
+            NameEn = "Compensation director",
+            PendingOnCode = "EMSCompensationDirector"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("03248026-8edd-4794-ab07-b9929be63c0a"),
+            NameAr = "وكيل المحافظ للقطاع الحالي",
+            NameEn = "Deputy Governor of Current Sector",
+            PendingOnCode = "EMSDeputyGovernerCurrentSector"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("02bc4e52-6448-4a03-9e11-4a201d604750"),
+            NameAr = "وكيل المحافظ للقطاع الجديد",
+            NameEn = "Deputy Governor of New Sector",
+            PendingOnCode = "EMSDeputyGovernerFutureSector"
+            },
+             new RequestPendingOn
+            {
+            Id = new Guid("4b3a8f2a-7b73-47e6-830a-f15ce30f6676"),
+            NameAr = "المحافظ",
+            NameEn = "Governor",
+            PendingOnCode = "EMSGoverner"
             }
             };
 
