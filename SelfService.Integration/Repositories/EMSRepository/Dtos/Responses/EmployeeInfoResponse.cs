@@ -83,5 +83,17 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
         public string MaritalStatusAr { get; set; }
         [JsonProperty("positionID")]
         public string PositionId { get; set; }
+
+        [JsonProperty("lastYearPerformance")]
+        public string LastYearPerformance { get; set; }
+
+        [JsonProperty("yearBeforePerformance")]
+        public string YearBeforePerformance { get; set; }
+
+        [JsonProperty("lineManager")]
+        public string  LineManager { get; set; }
+        [JsonProperty("jobCode")]
+        public string JobCode { get; set; }
+      
     }
 }

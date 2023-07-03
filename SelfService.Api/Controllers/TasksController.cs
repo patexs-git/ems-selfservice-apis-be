@@ -440,7 +440,13 @@ namespace SelfService.Api.Controllers
         //    var result = await _tasksService.BulkApproval(tasks, actionId, GetUserData(), Language);
         //    return Success(result);
         //}
-
-
+        [HttpPost("execute-action-process-transfer")]
+        public async Task<IActionResult> ExecuteActionProcessTransfer([FromBody] ExecuteActionDto dto)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"]; ;
+            var ex = await _tasksService.ExecuteActionProcessTransfer(dto, userEmail, Language);
+            return Ok(new ApiResponse(ex));
+        }
     }
 }

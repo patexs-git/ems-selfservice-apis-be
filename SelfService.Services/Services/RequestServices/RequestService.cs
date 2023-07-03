@@ -31,6 +31,7 @@ using SelfService.Integration.Repositories.UserRepository.Dtos;
 using SelfService.Services.Common.Dtos;
 using SelfService.Services.Helpers.DateHelper;
 using SelfService.Services.InternalServices.SpecialCircuTransferRequestInternalServices;
+using SelfService.Services.InternalServices.TemporaryAssignmentService;
 using SelfService.Services.Profiler.MappingProfiles;
 using SelfService.Services.Services.EMS.Enum;
 using SelfService.Services.Services.JobApplication.DomainEvents.JobApplicationCreated;
@@ -48,6 +49,7 @@ using ServiceStack;
 using System;
 using System.Collections.Generic;
 using System.Dynamic;
+using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading;
@@ -77,7 +79,8 @@ namespace SelfService.Services.Services.RequestServices
             , ITrainingBudgetService trainingBudgetService, IOracleRepository oracleRepository
             , ISpecialCircuTransferRequestInternalServices specialCircuTransferRequestInternalServices,
             IAdminDashboardRequestRepository adminDashboardRequestRepository, IJobApplicationRepository jobApplicationRepository, IEMSRepository emsRepository,
-            IGeneralSettingsConfigRepository generalSettingsConfigRepository, IDomainEventManager domainEventManager, ISelfServiceValidation selfServiceValidation)
+            IGeneralSettingsConfigRepository generalSettingsConfigRepository, IDomainEventManager domainEventManager, ISelfServiceValidation selfServiceValidation,
+            ITemporaryAssignmentInternalService temporaryAssignmentInternalService)
         {
             _uow = unitOfWork;
             _mapper = mapper;
@@ -109,7 +112,8 @@ namespace SelfService.Services.Services.RequestServices
             _specialCircuTransferRequestInternalServices = specialCircuTransferRequestInternalServices;
             _emsRepository = emsRepository;
             _adminDashboardRequestRepository = _uow.GetRepository<IAdminDashboardRequestRepository>();
-            _jobApplicationRepository = _uow.GetRepository<IJobApplicationRepository>(); ;
+            _jobApplicationRepository = _uow.GetRepository<IJobApplicationRepository>();
+            _temporaryAssignmentInternalService = temporaryAssignmentInternalService;
         }
 
         #region private fields
@@ -143,6 +147,7 @@ namespace SelfService.Services.Services.RequestServices
         private readonly IAdminDashboardRequestRepository _adminDashboardRequestRepository;
         private readonly IJobApplicationRepository _jobApplicationRepository;
         private readonly IJobVacancyRepository _jobVaccancyRepository;
+        private readonly ITemporaryAssignmentInternalService _temporaryAssignmentInternalService;
 
         #endregion
 
@@ -2799,9 +2804,17 @@ namespace SelfService.Services.Services.RequestServices
                     //if (userRequest != null)
                     //    return GetResponse(null, "ERR_EMS_Internal_39", false);
                 }
+                string startdate = payload.Payload[1].value[0]["fromDate"];
+                string enddate = payload.Payload[1].value[0]["toDate"];
+                var countofdayscheck = await _temporaryAssignmentInternalService.CheckCountOfWorkingDays(DateTime.ParseExact(startdate, "dd/MM/yyyy", CultureInfo.InvariantCulture), DateTime.ParseExact(enddate, "dd/MM/yyyy", CultureInfo.InvariantCulture));
+                if (!countofdayscheck)
+                {
+                    var message = SystemMessages.GetErrorMessage("ERR_INT_05");
+                    throw new YouxelException(message);
+                }
                 string foremplyeeId = payload.Payload[1].value[0]["emplyeeId"];
-                var numberofrequestforEmployee = await _requestRepository.GetAllAsync(x => x.CreatedForEmpId == foremplyeeId && x.IsCompleted == true);
-                if (numberofrequestforEmployee.Count() > 3)
+                var numberofrequestforEmployee = await  _temporaryAssignmentInternalService.CheckOnEmpolyeeNumberOfTransfer(foremplyeeId);
+                if (!numberofrequestforEmployee)
                 {
                     var message = SystemMessages.GetErrorMessage("ERR_INT_05");
                     throw new YouxelException(message);
@@ -3773,5 +3786,158 @@ namespace SelfService.Services.Services.RequestServices
             return await _domainEventManager.DispatchDomainEvents();
         }
         #endregion
+
+
+
+
+
+        /// <summary>
+        ///     Initiate Transfer Process Request
+        /// </summary>
+        /// <param name="serviceId"></param>
+        /// <param name="userEmail"></param>
+        /// <param name="payload"></param>
+        /// <param name="languageCode"></param>
+        /// <param name="leaveRequestId"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> InitiateTransferProcessRequest(Guid serviceId, string userEmail,
+            InitiateRequestDtoRoot payload, Language languageCode, string platform, string leaveRequestId = null)
+        {
+            try
+            {
+                var service = await _serviceRepository.GetAsync(a => a.Id == serviceId, x => x.VisibilityManagements);
+                var validate = await _serviceValidator.Validate(service);
+                string requestedBy = string.Empty;
+                if (!validate.Item1)
+                {
+                    throw new Exception(validate.Item2);
+                }
+                var p = new InitiateRequestPayload
+                {
+                    Payload = payload.Payload
+                };
+
+                var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+
+                _logger.LogError("requester data At initiating Request" + JsonConvert.SerializeObject(createdUserDetails));
+                if (createdUserDetails == null)
+                {
+                    throw new Exception("Requester user is not found");
+                }
+
+                /* Add validation "user can't submit more than 3 requests in a minute" */
+                string userId = userEmail.Split('@')[0];
+                var numberOfRequestsPerMinute = (await _requestRepository.FindAllSelectAsync(s => new
+                {
+                    CreatedDate = s.CreatedDate
+                }, x => x.ServiceId == serviceId && x.UserId == userId && x.CreatedDate.Date == DateTime.UtcNow.Date && x.CreatedDate.Hour == DateTime.UtcNow.Hour))
+                .OrderByDescending(x => x.CreatedDate).Take(3).ToList();
+                if (numberOfRequestsPerMinute.Count == 3)
+                {
+                    var minuteDiffernace = (numberOfRequestsPerMinute[0].CreatedDate - numberOfRequestsPerMinute[2].CreatedDate).Minutes;
+                    var minuteDiffernaceNow = (DateTime.UtcNow - numberOfRequestsPerMinute[0].CreatedDate).Minutes;
+                    if (minuteDiffernace == 0 && minuteDiffernaceNow == 0)
+                    {
+                        throw new YouxelException("Requester user can't submit more than 3 requests in a minute");
+                    }
+                }
+
+                var createdForUserDetails =
+                    payload.OnBehalf != null && payload.OnBehalf == true && payload.CreatedForUsername != null
+                        ? await _userCacheService.RestoreUserFromCache(payload.CreatedForUsername, languageCode)
+                        : null;
+                //Sent request on behalf with selected user details as a creator
+                if ((payload.OnBehalfReplace != null && payload.OnBehalfReplace == true) && (payload.OnBehalf != null && payload.OnBehalf == true))
+                {
+                    createdUserDetails = createdForUserDetails;
+                    requestedBy = userEmail;
+                }
+                var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
+
+                var employeeData = GetEmployeeData(createdUserDetails);
+
+                var requestDto = new AddRequestDto
+                {
+                    OnBehalf = payload.OnBehalf,
+                    Employee = createdUserDetails,
+                    CreatedByEmployee = createdForUserDetails,
+                    SubmittedRowDataJson = JsonConvert.SerializeObject(payload.Payload),
+                    ServiceId = serviceId
+                };
+                var request = _mapper.Map<Request>(requestDto);
+                request.FormCode = payload.FormCode;
+                request.RequestOrder = service.ServiceRequestPrefix + "-" +
+                                       _requestRepository.GetNextSequenceValue("RequestSequence");
+                request.FormVersion = payload.FormVersion;
+                request.LeaveRequestId = leaveRequestId;
+                request.ServiceVersionNumber = service.VersionNumber;
+                var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, service, userProfileDetails, languageCode, request.RequestOrder, false, requestedBy);
+
+                request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
+                request.Platform = platform;
+                request.RequestedBy = requestedBy;
+                request.IsWithdrawal = payload.isWithdrawal == "TRUE";
+                var entity = await _requestRepository.AddAsync(request);
+
+                var affectedRows = await _uow.CommitAsync();
+
+                if (affectedRows <= 0) throw new YouxelException("Error Adding Request");
+
+                if (entity == null) throw new Exception("Request Not Added To Database");
+
+                var fileIds = await AddRequestSubmittedAttachment(entity.Id, payload, employeeData);
+
+                if (service.IsBpmAttachmentRequired)
+                    if (fileIds.Count > 0)
+                    {
+                        var attachments = await GetAttachmentsBase64(fileIds);
+                        var bpmAttachments = new List<BpmInitiateAttachmentDto>();
+                        attachments.ForEach(e =>
+                        {
+                            var att = new BpmInitiateAttachmentDto
+                            {
+                                FileName = e.AttachmentName,
+                                FileContent = e.AttachmentContent
+                            };
+                            bpmAttachments.Add(att);
+                        });
+                        var at = p.Payload.FirstOrDefault(x => x.name == "attachments");
+                        if (at != null)
+                            at.value = JsonConvert.DeserializeObject<List<dynamic>>(
+                                JsonConvert.SerializeObject(bpmAttachments));
+                    }
+
+                var bpmResult = await _bpmRepository.InitiateBpmRequest(service, userProfileDetails, languageCode, p,
+                    entity.RequestOrder, false, requestedBy);
+
+                if (!bpmResult)
+                {
+                    await _requestMonitorRepository.AddAsync(new RequestsMonitor()
+                    {
+                        RequestId = entity.Id,
+                        RequestOrder = entity.RequestOrder,
+                        NumberOfRetry = 0,
+                        Status = "1"
+                    });
+                    await _uow.CommitAsync();
+                    _logger.LogError(" initiating Request Response" + JsonConvert.SerializeObject(p));
+                    var message = SystemMessages.GetErrorMessage("ERR_INT_06");
+                    throw new YouxelException(message);
+                }
+
+                return GetResponse(request.RequestOrder);
+            }
+            catch (YouxelException message)
+            {
+                throw new YouxelException(message.Message);
+            }
+            catch (Exception e)
+            {
+                _logger.LogError("Error At initiating Request" + JsonConvert.SerializeObject(e.Message));
+                var message = SystemMessages.GetErrorMessage("ERR_INT_05");
+                throw new YouxelException(message);
+            }
+        }
+
     }
 }

@@ -56,6 +56,8 @@ namespace SelfService.Domain.IntegrationUrls
 
         public string EMSWithdrawApplicationUrl => _emsVacancy + _configuration["ExternalServicesEndPoints:EMS:WithdrawApplication"];
         public string EMSRejectApplicationUrl => _emsVacancy + _configuration["ExternalServicesEndPoints:EMS:RejectApplication"];
+        public string EMSLatestEmployeeRatingUrl => _emsVacancy + _configuration["ExternalServicesEndPoints:EMS:LatestRating"];
+        public string EMSSecondLatestEmployeeRatingUrl => _emsVacancy + _configuration["ExternalServicesEndPoints:EMS:SecondLatestRating"];
         public string BpmGetRoleMembersUrl =>
    _bpmBaseUrl + _configuration["ExternalServicesEndPoints:Bpm:GetRoleMembers"];
         public string GetMainCategoryServicesList =>

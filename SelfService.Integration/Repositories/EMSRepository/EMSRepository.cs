@@ -277,6 +277,19 @@ namespace SelfService.Integration.Repositories.EMSRepository
             return true;
         }
 
+
+        //public async Task<EmployeeRatingDetailsResponse> GetLatestEmployeeRating(string employeeId)
+        //{
+        //    var url = string.Concat(_externalServicesUrls.EMSLatestEmployeeRatingUrl, employeeId);
+        //    var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSResponse<EmployeeRatingDetailsResponse>>(url, Method.GET, "Administrator", "manage");
+        //    if (!IsValidResponse(result))
+        //        return null;
+
+        //    return result.Response;
+        //}
+
+
+
         #endregion
 
 

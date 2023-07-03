@@ -277,6 +277,19 @@ namespace SelfService.Services.Services.RequestServices
         /// <param name="entity"></param>
         /// <returns></returns>
         Task<ServiceOutput> ResubmitTransferSpecialCircumstancesRequest(string userEmail, InitiateRequestDtoRoot payload);
+
+        /// <summary>
+        /// Initiate Transfer Process Request
+        /// </summary>
+        /// <param name="serviceId"></param>
+        /// <param name="userEmails"></param>
+        /// <param name="payload"></param>
+        /// <param name="languageCode"></param>
+        /// <param name="leaveRequestId"></param>
+        /// <param name="platform"></param>
+        /// <returns></returns>
+        Task<ServiceOutput> InitiateTransferProcessRequest(Guid serviceId, string userEmails, InitiateRequestDtoRoot payload,
+            Language languageCode, string platform, string leaveRequestId = null);
         Task<ServiceOutput> ResubmitTemporaryAssignmentRequest(string userEmail, InitiateRequestDtoRoot payload);
     }
 }
