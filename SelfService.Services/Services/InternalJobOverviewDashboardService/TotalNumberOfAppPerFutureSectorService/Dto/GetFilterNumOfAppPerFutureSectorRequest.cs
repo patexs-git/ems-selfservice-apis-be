@@ -27,8 +27,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
         public DateTime? StartDatePostingFrom { get; set; }
 
         [JsonProperty("status")]
-        public string Status { get; set; }
-
+        public int? Status { get; set; }
         // search fileds 
         [JsonProperty("search")]
         public string Search { get; set; }

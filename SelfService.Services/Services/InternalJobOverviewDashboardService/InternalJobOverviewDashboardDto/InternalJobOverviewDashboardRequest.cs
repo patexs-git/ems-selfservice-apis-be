@@ -15,6 +15,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Inte
         public DateTime? StartDatePostingFrom { get; set; }
 
         [JsonProperty("status")]
-        public string Status { get; set; }
+        public int? Status { get; set; }
     }
 }
