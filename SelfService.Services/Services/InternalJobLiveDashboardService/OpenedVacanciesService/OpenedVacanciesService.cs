@@ -171,23 +171,23 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
             {
                 switch (model.RoleCode)
                 {
-                    case PendingOnForLiveDashboard.HiringManager:
+                    case PendingOnVacancyLiveDashboard.HiringManager:
                         Tuple<List<GetFilterOpenedVacanciesResponse>, int> dataHiringManager =await GetOpenedVacanciesForHiringManager(model);
                         return GetPaginatedResponse(dataHiringManager.Item1, dataHiringManager.Item2, Convert.ToInt32(Math.Ceiling((double)dataHiringManager.Item2 / model.Take)));
                         break;
-                    case PendingOnForLiveDashboard.HRBP:
+                    case PendingOnVacancyLiveDashboard.HRBP:
                         Tuple<List<GetFilterOpenedVacanciesResponse>, int> dataHRBP = await GetOpenedVacanciesForHRBP(model);
                         return GetPaginatedResponse(dataHRBP.Item1, dataHRBP.Item2, Convert.ToInt32(Math.Ceiling((double)dataHRBP.Item2 / model.Take)));
                         break;
-                    case PendingOnForLiveDashboard.Recruiter:
+                    case PendingOnVacancyLiveDashboard.Recruiter:
                         Tuple<List<GetFilterOpenedVacanciesResponse>, int> dataRecruiter = await GetOpenedVacanciesForRecruiter(model);
                         return GetPaginatedResponse(dataRecruiter.Item1, dataRecruiter.Item2, Convert.ToInt32(Math.Ceiling((double)dataRecruiter.Item2 / model.Take)));
                         break;
-                    case PendingOnForLiveDashboard.GMOfHiringManager:
+                    case PendingOnVacancyLiveDashboard.GMOfHiringManager:
                         Tuple<List<GetFilterOpenedVacanciesResponse>, int> dataGMOfHiringManager = await GetOpenedVacanciesForGMOfHiringManager(model);
                         return GetPaginatedResponse(dataGMOfHiringManager.Item1, dataGMOfHiringManager.Item2, Convert.ToInt32(Math.Ceiling((double)dataGMOfHiringManager.Item2 / model.Take)));
                         break;
-                    case PendingOnForLiveDashboard.DeputyGovernorOfHiringManager:
+                    case PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager:
                         Tuple<List<GetFilterOpenedVacanciesResponse>, int> dataDeputyGovernorOfHiringManager = await GetOpenedVacanciesForDeputyGovernorOfHiringManager(model);
                         return GetPaginatedResponse(dataDeputyGovernorOfHiringManager.Item1, dataDeputyGovernorOfHiringManager.Item2, Convert.ToInt32(Math.Ceiling((double)dataDeputyGovernorOfHiringManager.Item2 / model.Take)));
                         break;

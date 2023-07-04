@@ -141,7 +141,7 @@ namespace SelfService.Domain.Enum
         Longitude=8,
         Latitude=9
     }
-    public  class PendingOnForLiveDashboard
+    public  class PendingOnVacancyLiveDashboard
     {
         public const string HiringManager = "HiringManager";
         public const string HRBP = "HRBP";
@@ -156,17 +156,5 @@ namespace SelfService.Domain.Enum
         public const string EMSDeputyGovernorHR = "EMSDeputyGovernorHR";
         public const string Governor = "GOVERNOR";
  }
-    public enum PendingOnVacancyLiveDashboard
-    {
-        HiringManager ,
-        HRBP,
-        Recruiter ,
-        GMOfHiringManager,
-        DeputyGovernorOfHiringManager ,
-        ZatcaAcademy ,
-        SecurityUnit ,
-        EMSCompensationTeamManager ,
-        EMSGMTalentManagementAndPerformance ,
-        GOVERNOR
-    }
+   
 }
