@@ -37,6 +37,14 @@ namespace SelfService.Services.Services.EMS
         public async Task<ServiceOutput> GetEmployeeInfoById(string id)
         {
             var employeeInfo = await _emsRepository.GetEmployeeInfoById(id);
+            if (employeeInfo == null)
+                return GetResponse(null, null, false);
+            var data = _mapper.Map<EmployeeInfo, GetEmployeeInfoDto>(employeeInfo);
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetEmployeeJobInfoById(string id)
+        {
+            var employeeInfo = await _emsRepository.GetEmployeeInfoById(id);
             var vacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(employeeInfo.PositionId);
             if (employeeInfo == null)
                 return GetResponse(null, null, false);
@@ -47,7 +55,6 @@ namespace SelfService.Services.Services.EMS
             data.YearBeforePerformance = LatestEmployeeRating.ratingDetails.Rating;
             data.ManagerId = vacancyJobInfo.ManagerId;
             data.JobCode = vacancyJobInfo.JobCode;
-
             return GetResponse(data);
         }
 

@@ -45,7 +45,7 @@ namespace SelfService.Api.Controllers
         [HttpGet("get-employee-job-info/{id}")]
         public async Task<IActionResult> GetEmployeeJobInfo(string id)
         {
-            var employeeInfo = await _emsService.GetEmployeeInfoById(id);
+            var employeeInfo = await _emsService.GetEmployeeJobInfoById(id);
             return Ok(new ApiResponse(employeeInfo));
         }
 
