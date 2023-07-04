@@ -156,4 +156,17 @@ namespace SelfService.Domain.Enum
         public const string EMSDeputyGovernorHR = "EMSDeputyGovernorHR";
         public const string Governor = "GOVERNOR";
  }
+    public enum PendingOnVacancyLiveDashboard
+    {
+        HiringManager ,
+        HRBP,
+        Recruiter ,
+        GMOfHiringManager,
+        DeputyGovernorOfHiringManager ,
+        ZatcaAcademy ,
+        SecurityUnit ,
+        EMSCompensationTeamManager ,
+        EMSGMTalentManagementAndPerformance ,
+        GOVERNOR
+    }
 }
