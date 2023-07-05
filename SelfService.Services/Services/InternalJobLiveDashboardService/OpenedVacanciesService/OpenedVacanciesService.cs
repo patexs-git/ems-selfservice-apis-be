@@ -189,7 +189,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
                 return GetResponse(null, "ERR_INT_01", false);
             }
         }
-
         public async Task<ServiceOutput> ExportAllOpenedVacanciesList(ExcelReportOpenedVacanciesRequest model)
         {
             try
@@ -236,7 +235,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
                 return GetResponse(null, "ERR_INT_01", false);
             }
         }
-
         public async Task<ServiceOutput> CustomExportAllOpenedVacanciesList(CustomExportAllOpenedVacanciesRequest model)
         {
             try
@@ -285,8 +283,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
                 return GetResponse(null, "ERR_EMS_51", false);
             }
         }
-
-
         #endregion
 
         #region private method
