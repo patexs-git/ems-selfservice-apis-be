@@ -44,17 +44,13 @@ namespace SelfService.Services.Services.EMS
         }
         public async Task<ServiceOutput> GetEmployeeJobInfoById(string id)
         {
-            var employeeInfo = await _emsRepository.GetEmployeeInfoById(id);
-            var vacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(employeeInfo.PositionId);
-            if (employeeInfo == null)
+            var data = new EmployeeJobInfoResponse();
+            data.EmployeeInfo = await _emsRepository.GetEmployeeInfoById(id);
+            if (data.EmployeeInfo == null)
                 return GetResponse(null, null, false);
-            var LatestEmployeeRating = await _emsRepository.GetLatestEmployeeRating(id);
-            var SecondLastRating = await _emsRepository.GetSecondLatestRating(id);
-            var data = _mapper.Map<EmployeeInfo, GetEmployeeInfoDto>(employeeInfo);
-            data.LastYearPerformance = SecondLastRating.ratingDetails.Rating;
-            data.YearBeforePerformance = LatestEmployeeRating.ratingDetails.Rating;
-            data.ManagerId = vacancyJobInfo.ManagerId;
-            data.JobCode = vacancyJobInfo.JobCode;
+            data.VacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(data.EmployeeInfo.PositionId);
+            data.SecondLastRating = await _emsRepository.GetLatestEmployeeRating(id);
+            data.LatestEmployeeRating = await _emsRepository.GetSecondLatestRating(id);
             return GetResponse(data);
         }
 
