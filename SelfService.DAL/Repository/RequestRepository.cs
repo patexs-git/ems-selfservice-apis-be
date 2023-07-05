@@ -19,16 +19,44 @@ using SelfService.Domain.DTO.UserDetails;
 using SelfService.Domain.DTO.Filter;
 using Youxel.Dtos.UserManager;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore.Query;
+using SelfService.Domain.DTO.EmsReport;
+using SelfService.Services.Helpers.EMS.EMSReport;
 
 namespace SelfService.DAL.Repository
 {
     public class RequestRepository : Repository<Request>, IIRequestRepository
     {
-
-        public RequestRepository(DbContext dbContext) : base(dbContext)
+        private DbContext _context;
+        public RequestRepository(DbContext context) : base(context)
         {
+            
+            _context = context;
+           
         }
 
-
+        public IIncludableQueryable<Request, RequestStatus> GetRequestsForInternalJobPosting(InternalJobPostingDto dto)
+        {
+            var InternalJobPostingGuid = new Guid(ServicesTypes.InternalJobPosting);
+            var Query = _context.Set<Request>()
+                .Where(x => x.ServiceId.Equals(InternalJobPostingGuid) && x.CreatedDate > dto.DateFrom && x.CreatedDate < dto.DateTo);
+            if (!String.IsNullOrEmpty(dto.EmployeeEmail))
+            {
+                Query.Where(x => x.CreatedByEmail.Equals(dto.EmployeeEmail));
+            }
+            if (dto.Status != null)
+            {
+                Query.Where(x => dto.Status.Contains(x.StatusId));
+            }
+            var Result = Query
+                .Include(x => x.JobVacancy)
+                    .ThenInclude(x => x.JobApplications)
+                .Include(x => x.Tasks)
+                    .ThenInclude(x => x.TakenAction)
+                .Include(x => x.Tasks)
+                    .ThenInclude(x => x.RequestPendingOn)
+                .Include(x => x.Status);
+            return Result;
+        }
     }
 }
