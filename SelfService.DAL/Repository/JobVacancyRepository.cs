@@ -206,20 +206,6 @@ namespace SelfService.DAL.Repository
             return JobAppCustomList;
         }
 
-        public async Task<List<dynamic>> CustomOpenedVacanciesExport(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest)
-        {
-            string quertString = "new {" + string.Join(",", customeExportAllOpenedVacanciesRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => (!customeExportAllOpenedVacanciesRequest.CreatedDateFrom.HasValue || x.CreatedDate.Value.Date >= customeExportAllOpenedVacanciesRequest.CreatedDateFrom.Value.Date) &&
-                   (!customeExportAllOpenedVacanciesRequest.CreatedDateTo.HasValue || x.CreatedDate.Value.Date <= customeExportAllOpenedVacanciesRequest.CreatedDateTo.Value.Date) &&
-                   (!customeExportAllOpenedVacanciesRequest.Position.Any() || (customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleEN) || customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleAR))) &&
-                   (!customeExportAllOpenedVacanciesRequest.Location.Any() || (customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationEN) || customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationAR))) &&
-                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.New)
-
-            ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-        }
-
         public async Task<List<dynamic>> CustomVacanciesRequestedForHiringExport(CustomExportVacanciesRequestedForHiringRequest customeExportVacanciesRequestedForHiringRequest)
         {
             string quertString = "new {" + string.Join(",", customeExportVacanciesRequestedForHiringRequest.dataCustomeLst) + "}";
@@ -259,6 +245,193 @@ namespace SelfService.DAL.Repository
                     (customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateTo == null || (x.EndDatePosting.Value.Date <= customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateTo.Value.Date)) &&
                     (!customeAppsInRecruiterScreeningStageRequest.Position.Any() || (customeAppsInRecruiterScreeningStageRequest.Position.Contains(x.JobTitleEN) || customeAppsInRecruiterScreeningStageRequest.Position.Contains(x.JobTitleAR))) &&
                     (!customeAppsInRecruiterScreeningStageRequest.Location.Any() || (customeAppsInRecruiterScreeningStageRequest.Location.Contains(x.LocationEN) || customeAppsInRecruiterScreeningStageRequest.Location.Contains(x.LocationAR)))
+
+            ).Select(quertString).ToDynamicList();
+
+            return JobAppCustomList;
+        }
+
+        public async Task<List<dynamic>> CustomOpenedVacanciesExportForHiringManager(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest)
+        {
+            var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportAllOpenedVacanciesRequest.UserEmail).FirstOrDefault();
+
+            string quertString = "new {" + string.Join(",", customeExportAllOpenedVacanciesRequest.dataCustomeLst) + "}";
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
+                   x.RequestPendingOn.PendingOnCode == customeExportAllOpenedVacanciesRequest.RoleCode &&
+                   (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
+
+               ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+               (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+               (x.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+               (x.SectionCode == null && emp.SectionCode == null) ||
+               (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
+              ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+              (x.UnitCode == null && emp.UnitCode == null) ||
+              (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
+                  && (!customeExportAllOpenedVacanciesRequest.CreatedDateFrom.HasValue || x.CreatedDate.Value.Date >= customeExportAllOpenedVacanciesRequest.CreatedDateFrom.Value.Date) &&
+                   (!customeExportAllOpenedVacanciesRequest.CreatedDateTo.HasValue || x.CreatedDate.Value.Date <= customeExportAllOpenedVacanciesRequest.CreatedDateTo.Value.Date) &&
+                   (!customeExportAllOpenedVacanciesRequest.Position.Any() || (customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleEN) || customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleAR))) &&
+                   (!customeExportAllOpenedVacanciesRequest.Location.Any() || (customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationEN) || customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationAR))) &&
+                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.New)
+
+            ).Select(quertString).ToDynamicList();
+
+            return JobAppCustomList;
+        }
+
+        public async Task<List<dynamic>> CustomOpenedVacanciesExportForHRBP(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest)
+        {
+            var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportAllOpenedVacanciesRequest.UserEmail).FirstOrDefault();
+
+            string quertString = "new {" + string.Join(",", customeExportAllOpenedVacanciesRequest.dataCustomeLst) + "}";
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
+                   x.RequestPendingOn.PendingOnCode == customeExportAllOpenedVacanciesRequest.RoleCode &&
+                   (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
+
+               ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+               (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+               (x.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+               (x.SectionCode == null && emp.SectionCode == null) ||
+               (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
+              ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+              (x.UnitCode == null && emp.UnitCode == null) ||
+              (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
+                  && (!customeExportAllOpenedVacanciesRequest.CreatedDateFrom.HasValue || x.CreatedDate.Value.Date >= customeExportAllOpenedVacanciesRequest.CreatedDateFrom.Value.Date) &&
+                   (!customeExportAllOpenedVacanciesRequest.CreatedDateTo.HasValue || x.CreatedDate.Value.Date <= customeExportAllOpenedVacanciesRequest.CreatedDateTo.Value.Date) &&
+                   (!customeExportAllOpenedVacanciesRequest.Position.Any() || (customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleEN) || customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleAR))) &&
+                   (!customeExportAllOpenedVacanciesRequest.Location.Any() || (customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationEN) || customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationAR))) &&
+                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.New)
+
+            ).Select(quertString).ToDynamicList();
+
+            return JobAppCustomList;
+        }
+        public async Task<List<dynamic>> CustomOpenedVacanciesExportForRecruiter(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest)
+        {
+            var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportAllOpenedVacanciesRequest.UserEmail).FirstOrDefault();
+
+            string quertString = "new {" + string.Join(",", customeExportAllOpenedVacanciesRequest.dataCustomeLst) + "}";
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
+                   x.RequestPendingOn.PendingOnCode == customeExportAllOpenedVacanciesRequest.RoleCode &&
+                   (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
+
+               ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+               (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+               (x.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+               (x.SectionCode == null && emp.SectionCode == null) ||
+               (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
+              ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+              (x.UnitCode == null && emp.UnitCode == null) ||
+              (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
+                  && (!customeExportAllOpenedVacanciesRequest.CreatedDateFrom.HasValue || x.CreatedDate.Value.Date >= customeExportAllOpenedVacanciesRequest.CreatedDateFrom.Value.Date) &&
+                   (!customeExportAllOpenedVacanciesRequest.CreatedDateTo.HasValue || x.CreatedDate.Value.Date <= customeExportAllOpenedVacanciesRequest.CreatedDateTo.Value.Date) &&
+                   (!customeExportAllOpenedVacanciesRequest.Position.Any() || (customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleEN) || customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleAR))) &&
+                   (!customeExportAllOpenedVacanciesRequest.Location.Any() || (customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationEN) || customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationAR))) &&
+                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.New)
+
+            ).Select(quertString).ToDynamicList();
+
+            return JobAppCustomList;
+        }
+        public async Task<List<dynamic>> CustomOpenedVacanciesExportForGMOfHiringManager(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest)
+        {
+            var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportAllOpenedVacanciesRequest.UserEmail).FirstOrDefault();
+
+            string quertString = "new {" + string.Join(",", customeExportAllOpenedVacanciesRequest.dataCustomeLst) + "}";
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
+                   x.RequestPendingOn.PendingOnCode == customeExportAllOpenedVacanciesRequest.RoleCode &&
+                   (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
+
+               ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+               (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+               (x.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+               (x.SectionCode == null && emp.SectionCode == null) ||
+               (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
+              ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+              (x.UnitCode == null && emp.UnitCode == null) ||
+              (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
+                  && (!customeExportAllOpenedVacanciesRequest.CreatedDateFrom.HasValue || x.CreatedDate.Value.Date >= customeExportAllOpenedVacanciesRequest.CreatedDateFrom.Value.Date) &&
+                   (!customeExportAllOpenedVacanciesRequest.CreatedDateTo.HasValue || x.CreatedDate.Value.Date <= customeExportAllOpenedVacanciesRequest.CreatedDateTo.Value.Date) &&
+                   (!customeExportAllOpenedVacanciesRequest.Position.Any() || (customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleEN) || customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleAR))) &&
+                   (!customeExportAllOpenedVacanciesRequest.Location.Any() || (customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationEN) || customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationAR))) &&
+                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.New)
+
+            ).Select(quertString).ToDynamicList();
+
+            return JobAppCustomList;
+        }
+        public async Task<List<dynamic>> CustomOpenedVacanciesExportForDeputyGovernorOfHiringManager(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest)
+        {
+            var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportAllOpenedVacanciesRequest.UserEmail).FirstOrDefault();
+
+            string quertString = "new {" + string.Join(",", customeExportAllOpenedVacanciesRequest.dataCustomeLst) + "}";
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
+                   x.RequestPendingOn.PendingOnCode == customeExportAllOpenedVacanciesRequest.RoleCode &&
+                   (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
+
+               ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+               (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+               (x.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+               (x.SectionCode == null && emp.SectionCode == null) ||
+               (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
+              ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+              (x.UnitCode == null && emp.UnitCode == null) ||
+              (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
+                  && (!customeExportAllOpenedVacanciesRequest.CreatedDateFrom.HasValue || x.CreatedDate.Value.Date >= customeExportAllOpenedVacanciesRequest.CreatedDateFrom.Value.Date) &&
+                   (!customeExportAllOpenedVacanciesRequest.CreatedDateTo.HasValue || x.CreatedDate.Value.Date <= customeExportAllOpenedVacanciesRequest.CreatedDateTo.Value.Date) &&
+                   (!customeExportAllOpenedVacanciesRequest.Position.Any() || (customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleEN) || customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleAR))) &&
+                   (!customeExportAllOpenedVacanciesRequest.Location.Any() || (customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationEN) || customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationAR))) &&
+                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.New)
 
             ).Select(quertString).ToDynamicList();
 

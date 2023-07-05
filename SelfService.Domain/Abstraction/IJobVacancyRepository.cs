@@ -19,9 +19,14 @@ namespace SelfService.Domain.Abstraction
 
         Task<List<dynamic>> CustomNumberOfPostedJobsExport(CustomExcelNumberOfPostedJobsRequest customeExportNumberOfPostedJobsRequest);
         Task<List<dynamic>> CustomNumberOfPositionsClosedExport(CustomNumberOfPositionsClosedRequest customeExportNumberOfPositionsClosedRequest);
-        Task<List<dynamic>> CustomOpenedVacanciesExport(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest);
         Task<List<dynamic>> CustomVacanciesRequestedForHiringExport(CustomExportVacanciesRequestedForHiringRequest customeExportVacanciesRequestedForHiringRequest);
         Task<List<dynamic>> CustomVacanciesPostedExport(CustomExportVacanciesPostedRequest customeExportVacanciesPostedRequest);
         Task<List<dynamic>> CustomAppsInRecruiterScreeningStageExport(CustomExportAppsInRecruiterScreeningStageRequest customeAppsInRecruiterScreeningStageRequest);
+        Task<List<dynamic>> CustomOpenedVacanciesExportForHiringManager(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest);
+        Task<List<dynamic>> CustomOpenedVacanciesExportForHRBP(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest);
+        Task<List<dynamic>> CustomOpenedVacanciesExportForRecruiter(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest);
+        Task<List<dynamic>> CustomOpenedVacanciesExportForGMOfHiringManager(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest);
+        Task<List<dynamic>> CustomOpenedVacanciesExportForDeputyGovernorOfHiringManager(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest);
+
     }
 }

@@ -126,6 +126,8 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExportExcelOpenedVacanciesList([FromBody] ExcelReportOpenedVacanciesRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _openedVacanciesService.ExportAllOpenedVacanciesList(filter);
 
             return Ok(new ApiResponse(result));
@@ -136,6 +138,8 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> CustomExportAllOpenedVacanciesList([FromBody] CustomExportAllOpenedVacanciesRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _openedVacanciesService.CustomExportAllOpenedVacanciesList(filter);
 
             return Ok(new ApiResponse(result));
