@@ -194,8 +194,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
             try
             {
                 var OpenedVacanciesList = new List<List<ExcelReportOpenedVacanciesResponse>>();
-                var data = await _jobVacancyRepository.FindAllAsync(PredicateBuilderFunctionForOpenedVacanciesExcelReport(model),
-                orderBy: src => src.OrderByDescending(el => el.CreatedDate));
 
                 List<ExcelReportOpenedVacanciesResponse> OpenedVacanciesResponse = null;
                 switch (model.RoleCode)

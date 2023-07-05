@@ -152,6 +152,8 @@ namespace SelfService.Api.Controllers
         [ProducesResponseType(typeof(GetFilterVacanciesReqForHiringResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllVacanciesRequestedForHiring(GetFilterVacanciesReqForHiringRequest model)
         {
+            var userEmail = GetUserClaimByValue("user");
+            model.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _vacanciesRequestedForHiringService.GetAllVacanciesRequestedForHiringList(model);
             return Ok(new ApiResponse(result));
         }
@@ -161,6 +163,8 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExportExcelVacanciesRequestedForHiring([FromBody] ExcelReportVacanciesReqForHiringRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _vacanciesRequestedForHiringService.ExportAllVacanciesRequestedForHiringList(filter);
 
             return Ok(new ApiResponse(result));
@@ -171,6 +175,8 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> CustomExportVacanciesRequestedForHiring([FromBody] CustomExportVacanciesRequestedForHiringRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _vacanciesRequestedForHiringService.CustomExportVacanciesRequestedForHiring(filter);
 
             return Ok(new ApiResponse(result));
