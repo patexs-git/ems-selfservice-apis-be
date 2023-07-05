@@ -7,6 +7,7 @@ namespace SelfService.Services.Services.EMS
     public interface IEMSService
     {
         Task<ServiceOutput> GetEmployeeInfoById(string id);
+        Task<ServiceOutput> GetEmployeeJobInfoById(string id);
         Task<ServiceOutput> GetLocationInfoById(string id);
         Task<ServiceOutput> GetVacancyJobInfoByPositionId(string positionId);
         Task<ServiceOutput> GetCompensationInfoByEmployeeId(string employeeId);
