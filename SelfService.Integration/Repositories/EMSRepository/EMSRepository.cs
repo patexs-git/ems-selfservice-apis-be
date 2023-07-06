@@ -296,20 +296,20 @@ namespace SelfService.Integration.Repositories.EMSRepository
         }
         #endregion
 
-        public async Task<EmployeeRatingDetailsResponse> GetLatestEmployeeRating(string employeeId)
+        public async Task<EmployeeLatestRatingResponse> GetLatestEmployeeRating(string employeeId)
         {
             // {{baseUrl}}/LatestRating/:employeeId
             // "http://tstemswmbpm01.myzatca.gov.sa:5555/rad/EMSInternalVacancyExternalServices.REST:EMSVacancy/LatestRating/984" /LatestRating/:employeeId
             var url = string.Concat(_externalServicesUrls.EMSLatestEmployeeRatingUrl, employeeId);
-            var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSResponse<EmployeeRatingDetailsResponse>>(url, Method.GET, "Administrator", "manage");
+            var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSResponse<EmployeeLatestRatingResponse>>(url, Method.GET, "Administrator", "manage");
             if (!IsValidResponse(result))
                 return null;
             return result.Response;
         }
-        public async Task<EmployeeRatingDetailsResponse> GetSecondLatestRating(string employeeId)
+        public async Task<EmployeeSecondLatestRatingResponse> GetSecondLatestRating(string employeeId)
         {
             var url = string.Concat(_externalServicesUrls.EMSSecondLatestEmployeeRatingUrl, employeeId);
-            var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSResponse<EmployeeRatingDetailsResponse>>(url, Method.GET, "Administrator", "manage");
+            var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSResponse<EmployeeSecondLatestRatingResponse>>(url, Method.GET, "Administrator", "manage");
             if (!IsValidResponse(result))
                 return null;
             return result.Response;

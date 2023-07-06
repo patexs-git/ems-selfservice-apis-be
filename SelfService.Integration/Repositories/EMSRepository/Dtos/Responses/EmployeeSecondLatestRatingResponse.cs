@@ -2,12 +2,12 @@
 
 namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
 {
-    public class EmployeeRatingDetailsResponse
+    public class EmployeeSecondLatestRatingResponse
     {
         [JsonProperty("ratingDetails")]
-        public RatingDetails RatingDetails { get; set; }
+        public RatingDetail RatingDetails { get; set; }
     }
-    public class RatingDetails
+    public class RatingDetail
     {
         [JsonProperty("rating")]
         public string Rating { get; set; }
@@ -17,8 +17,6 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
         public string EndDate { get; set; }
         [JsonProperty("startDate")]
         public string StartDate { get; set; }
-        [JsonProperty("latestRating")]
-        public string LatestRating { get; set; }
         [JsonProperty("secondLatestRating")]
         public string SecondLatestRating { get; set; }
     }
