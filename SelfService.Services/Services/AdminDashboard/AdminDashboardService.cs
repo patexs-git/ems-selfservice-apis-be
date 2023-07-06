@@ -394,10 +394,7 @@ namespace SelfService.Services.Services.AdminDashboard
             //var data = _mapper.Map<IEnumerable<AdminDashboardRequestList>, IEnumerable<ExcelAdminDashboardDto>>(query);
             //    return GetResponse(data);
             //}
-            //catch (Exception ex)
-            //{
-            //    throw;
-            //}
+           
         }
         public async Task<ServiceOutput> GovExcelExportWithFilter(AdminDashboardGovernorRequestFilterDto filter)
         {
