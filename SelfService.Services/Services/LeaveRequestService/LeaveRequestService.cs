@@ -76,7 +76,7 @@ namespace SelfService.Services.Services.LeaveRequestService
             {
                 var sapDto = await MapToAddSapObject(dto);
 
-                if (sapDto.leaveType == "7001") // Study Exam Leave type
+                if (sapDto.leaveType == "7001" && _configuration["EnvironmentSS:Environment"] == "NonProduction") // Study Exam Leave type
                 {
                     var isValidStudyExamLeaveResponse = await _leaveIntegrationRepository.IsValidStudyExamLeave(employee.PersonId, sapDto.startDate, sapDto.endDate);
                     if (isValidStudyExamLeaveResponse?.Result?.IsValid != true)
