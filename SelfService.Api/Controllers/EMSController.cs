@@ -38,6 +38,18 @@ namespace SelfService.Api.Controllers
         }
 
         /// <summary>
+        /// Get Employee Information By Id (Portal JWT - Calling BPM)
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet("get-employee-job-info/{id}")]
+        public async Task<IActionResult> GetEmployeeJobInfo(string id)
+        {
+            var employeeInfo = await _emsService.GetEmployeeJobInfoById(id);
+            return Ok(new ApiResponse(employeeInfo));
+        }
+
+        /// <summary>
         /// Get Location Information By Id (Portal JWT - Calling BPM)
         /// </summary>
         /// <param name="id"></param>

@@ -314,5 +314,24 @@ namespace SelfService.Integration.Repositories.EMSRepository
                 language: requestLanguage, requestId: requestId);
         }
         #endregion
+
+        public async Task<EmployeeLatestRatingResponse> GetLatestEmployeeRating(string employeeId)
+        {
+            // {{baseUrl}}/LatestRating/:employeeId
+            // "http://tstemswmbpm01.myzatca.gov.sa:5555/rad/EMSInternalVacancyExternalServices.REST:EMSVacancy/LatestRating/984" /LatestRating/:employeeId
+            var url = string.Concat(_externalServicesUrls.EMSLatestEmployeeRatingUrl, employeeId);
+            var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSResponse<EmployeeLatestRatingResponse>>(url, Method.GET, "Administrator", "manage");
+            if (!IsValidResponse(result))
+                return null;
+            return result.Response;
+        }
+        public async Task<EmployeeSecondLatestRatingResponse> GetSecondLatestRating(string employeeId)
+        {
+            var url = string.Concat(_externalServicesUrls.EMSSecondLatestEmployeeRatingUrl, employeeId);
+            var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSResponse<EmployeeSecondLatestRatingResponse>>(url, Method.GET, "Administrator", "manage");
+            if (!IsValidResponse(result))
+                return null;
+            return result.Response;
+        }
     }
 }

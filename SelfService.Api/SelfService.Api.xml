@@ -519,6 +519,13 @@
             <param name="id"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EMSController.GetEmployeeJobInfo(System.String)">
+            <summary>
+            Get Employee Information By Id (Portal JWT - Calling BPM)
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.EMSController.GetLocationInfo(System.String)">
             <summary>
             Get Location Information By Id (Portal JWT - Calling BPM)
@@ -658,6 +665,16 @@
             <summary>
             Get Grades (Portal JWT - Calling BPM)
             </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EmsReportController.#ctor(SelfService.Services.Services.EMSReport.IEMSReportService)">
+            <inheritdoc />
+        </member>
+        <member name="M:SelfService.Api.Controllers.EmsReportController.GetRequestsForInternalJobPosting(SelfService.Domain.DTO.EmsReport.InternalJobPostingDto)">
+            <summary>
+            Get Requests For Internal Job Posting
+            </summary>
+            <param name="id"></param>
             <returns></returns>
         </member>
         <member name="M:SelfService.Api.Controllers.GeneralSettingsConfigController.#ctor(SelfService.Services.Services.GeneralSettingsConfigService.IGeneralSettingsConfigService)">
