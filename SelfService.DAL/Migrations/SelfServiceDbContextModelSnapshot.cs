@@ -1233,6 +1233,22 @@ namespace SelfService.DAL.Migrations
                             LabelEn = "Send Back To Recruiter",
                             Name = "Send Back To Recruiter",
                             StyleCode = "ORANGE"
+                        },
+                        new
+                        {
+                            Id = new Guid("e52b07a1-7637-4b70-9184-afdd1d5b4b34"),
+                            ActionCode = "REPUBLISH",
+                            ActionTakenLabelAr = "تم إعادة نشر الطلب",
+                            ActionTakenLabelEn = "Re-Published",
+                            ButtonStyleCode = "PRIMARY",
+                            IsAttachmentRequired = false,
+                            IsCommentRequired = false,
+                            IsFormValidateBeforeExecuteActionRequired = false,
+                            IsLocalAction = false,
+                            LabelAr = "إعادة النشر",
+                            LabelEn = "Re-Publish",
+                            Name = "Re-Publish",
+                            StyleCode = "GREEN"
                         });
                 });
 
@@ -7675,7 +7691,7 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("f5e0eabf-145b-4818-9004-9a1c3591bfe9"),
                             NameAr = "المدير المباشر",
-                            NameEn = "DirectManager",
+                            NameEn = "Direct Manager",
                             PendingOnCode = "DirectManager"
                         },
                         new
@@ -7726,6 +7742,13 @@ namespace SelfService.DAL.Migrations
                             NameAr = "فريق تنفيذ امتياز العمليات الأمنية",
                             NameEn = "Security Operation Privilege Execution Team",
                             PendingOnCode = "ExecutionTeam_Sec_Operation_Privilege"
+                        },
+                        new
+                        {
+                            Id = new Guid("d840b154-6692-411a-b862-9df3b23e928a"),
+                            NameAr = "استفسار فريق التنفيذ في البوابة",
+                            NameEn = "INQUIRY PORTAL EXECITION TEAM",
+                            PendingOnCode = "INQUIRYPORTALExecutionTeam"
                         },
                         new
                         {

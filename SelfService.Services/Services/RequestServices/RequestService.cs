@@ -1638,8 +1638,18 @@ namespace SelfService.Services.Services.RequestServices
             var entity = await _requestRepository.FirstOrDefaultAsync(x => x.RequestOrder == dto.RequestId
             , include: src => src.Include(c => c.Service).ThenInclude(c => c.Category.Parent));
             if (entity == null) throw new EntityNotFoundException(dto.RequestId);
-            if ((entity.Service.CategoryId == new Guid("2a5e474f-b319-4f00-8908-6ea092668778") || entity.Service.Category.ParentId == new Guid("2a5e474f-b319-4f00-8908-6ea092668778"))
-               && entity.RequestCompletedDate.HasValue && (DateTime.Now - entity.RequestCompletedDate.Value).TotalDays > 3) throw new YouxelException((_language == Language.En) ? "Cann't reopen this request after 3 days from completion date " : "لا يمكن فتح هذا الطلب بعد 3 أيام من تاريخ الإغلاق");
+
+            if (_configuration["EnvironmentSS:Environment"] == "NonProduction")
+            {
+                if ((entity.Service.CategoryId == new Guid("f2322ff4-c1ff-4f29-3596-08daa527dfa3") || entity.Service.Category.ParentId == new Guid("2a5e474f-b319-4f00-8908-6ea092668778"))
+              && entity.RequestCompletedDate.HasValue && (DateTime.Now - entity.RequestCompletedDate.Value).TotalMinutes > 15) throw new YouxelException((_language == Language.En) ? "Cann't reopen this request after 15 minutes from completion date " : "لا يمكن فتح هذا الطلب بعد 15 دقيقة من تاريخ الإغلاق");
+            }
+            else
+            {
+                if ((entity.Service.CategoryId == new Guid("f2322ff4-c1ff-4f29-3596-08daa527dfa3") || entity.Service.Category.ParentId == new Guid("2a5e474f-b319-4f00-8908-6ea092668778"))
+              && entity.RequestCompletedDate.HasValue && (DateTime.Now - entity.RequestCompletedDate.Value).TotalDays > 3) throw new YouxelException((_language == Language.En) ? "Cann't reopen this request after 3 days from completion date " : "لا يمكن فتح هذا الطلب بعد 3 أيام من تاريخ الإغلاق");
+            }
+           
             var employee = await GetEmployeeData(userEmail);
             await AddRequestComment(entity, dto.Comment, employee);
             entity.IsReopenAllowed = false;
@@ -1655,13 +1665,21 @@ namespace SelfService.Services.Services.RequestServices
                 BpmProcessId = entity.BpmProcessId.ToString()
             };
 
-            var bpmResult = await _bpmRepository.ReopenRequest(reopenBodyDto, entity.RequestOrder);
+            var bpmResult = false;
+
+            try
+            {
+                bpmResult = await _bpmRepository.ReopenRequest(reopenBodyDto, entity.RequestOrder);
+            }
+
+            catch(Exception ex)
             {
                 entity.IsReopenAllowed = true;
                 await _requestRepository.UpdateAsync(entity);
                 await _uow.CommitAsync();
                 throw new YouxelException("Bpm-Error : Error Opening Request In Bpm");
             }
+
             if (!bpmResult)
 
                 // for mobile to hide reopen section
@@ -3938,6 +3956,20 @@ namespace SelfService.Services.Services.RequestServices
                 throw new YouxelException(message);
             }
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     }
 }
