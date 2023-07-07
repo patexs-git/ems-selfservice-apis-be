@@ -110,7 +110,7 @@ namespace SelfService.Api.Controllers
         }
 
         #region open vacancy card
-
+        [AllowAnonymous]
         [HttpPost("get-opened-vacancies")]
         [ProducesResponseType(typeof(GetFilterOpenedVacanciesResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllOpenedVacanciesList(GetFilterOpenedVacanciesRequest model)
@@ -189,6 +189,8 @@ namespace SelfService.Api.Controllers
         [ProducesResponseType(typeof(GetFilterVacanciesPostedResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllVacanciesPosted(GetFilterVacanciesPostedRequest model)
         {
+            var userEmail = GetUserClaimByValue("user");
+            model.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _vacanciesPostedService.GetFilterVacanciesPostedList(model);
             return Ok(new ApiResponse(result));
         }
@@ -198,6 +200,8 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExportExcelVacanciesPosted([FromBody] ExcelReportVacanciesPostedRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _vacanciesPostedService.ExportAllVacanciesPostedList(filter);
 
             return Ok(new ApiResponse(result));
@@ -206,8 +210,9 @@ namespace SelfService.Api.Controllers
         [AllowAnonymous]
         [HttpPost("custom-export-vacancies-posted")]
         public async Task<IActionResult> CustomExportVacanciesPosted([FromBody] CustomExportVacanciesPostedRequest filter)
-
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _vacanciesPostedService.CustomExportVacanciesPosted(filter);
 
             return Ok(new ApiResponse(result));

@@ -19,7 +19,6 @@ namespace SelfService.Domain.Abstraction
 
         Task<List<dynamic>> CustomNumberOfPostedJobsExport(CustomExcelNumberOfPostedJobsRequest customeExportNumberOfPostedJobsRequest);
         Task<List<dynamic>> CustomNumberOfPositionsClosedExport(CustomNumberOfPositionsClosedRequest customeExportNumberOfPositionsClosedRequest);
-        Task<List<dynamic>> CustomVacanciesPostedExport(CustomExportVacanciesPostedRequest customeExportVacanciesPostedRequest);
         Task<List<dynamic>> CustomAppsInRecruiterScreeningStageExport(CustomExportAppsInRecruiterScreeningStageRequest customeAppsInRecruiterScreeningStageRequest);
         Task<List<dynamic>> CustomOpenedVacanciesExportForHiringManager(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest);
         Task<List<dynamic>> CustomOpenedVacanciesExportForHRBP(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest);
@@ -31,6 +30,10 @@ namespace SelfService.Domain.Abstraction
         Task<List<dynamic>> CustomVacanciesRequestedForHiringExportForRecruiter(CustomExportVacanciesRequestedForHiringRequest customeExportVacanciesRequestedForHiringRequest);
         Task<List<dynamic>> CustomVacanciesRequestedForHiringExportForGMOfHiringManager(CustomExportVacanciesRequestedForHiringRequest customeExportVacanciesRequestedForHiringRequest);
         Task<List<dynamic>> CustomVacanciesRequestedForHiringExportForDeputyGovernorOfHiringManager(CustomExportVacanciesRequestedForHiringRequest customeExportVacanciesRequestedForHiringRequest);
-
+        Task<List<dynamic>> CustomVacanciesPostedExportForHiringManager(CustomExportVacanciesPostedRequest customeExportVacanciesPostedRequest);
+        Task<List<dynamic>> CustomVacanciesPostedExportForHRBP(CustomExportVacanciesPostedRequest customeExportVacanciesPostedRequest);
+        Task<List<dynamic>> CustomVacanciesPostedExportForRecruiter(CustomExportVacanciesPostedRequest customeExportVacanciesPostedRequest);
+        Task<List<dynamic>> CustomVacanciesPostedExportForGMOfHiringManager(CustomExportVacanciesPostedRequest customeExportVacanciesPostedRequest);
+        Task<List<dynamic>> CustomVacanciesPostedExportForDeputyGovernorOfHiringManager(CustomExportVacanciesPostedRequest customeExportVacanciesPostedRequest);
     }
 }
