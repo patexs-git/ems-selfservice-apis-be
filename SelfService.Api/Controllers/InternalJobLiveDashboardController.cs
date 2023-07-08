@@ -226,6 +226,8 @@ namespace SelfService.Api.Controllers
         [ProducesResponseType(typeof(GetFilterJobApplicationsResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllJobApplications(GetFilterJobApplicationsRequest model)
         {
+            var userEmail = GetUserClaimByValue("user");
+            model.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _jobAppsService.GetFilterJobApplicationsList(model);
             return Ok(new ApiResponse(result));
         }
@@ -235,8 +237,9 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExportExcelJobApplications([FromBody] ExcelReportJobApplicationsRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _jobAppsService.ExportAllJobApplicationsList(filter);
-
             return Ok(new ApiResponse(result));
         }
 
@@ -245,8 +248,9 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> CustomExportJobApplications([FromBody] CustomExportJobApplicationsRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _jobAppsService.CustomExportJobApplications(filter);
-
             return Ok(new ApiResponse(result));
         }
 
