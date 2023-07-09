@@ -7,6 +7,7 @@ using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
 using SelfService.Services.Services.EMS.Dto;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -416,7 +417,38 @@ namespace SelfService.Services.Services.EMS
             return GetResponse(data);
         }
         //#endregion
+        public async Task<ServiceOutput> GetUserRoleForLiveDashboard(string userId)
+        {
+            try
+            {
+                var roles = new List<string>()
+            {
+                PendingOnVacancyLiveDashboard.HiringManager,
+                PendingOnVacancyLiveDashboard.HRBP,
+                PendingOnVacancyLiveDashboard.Recruiter,
+                PendingOnVacancyLiveDashboard.GMOfHiringManager,
+                PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager,
+                PendingOnVacancyLiveDashboard.ZatcaAcademy,
+                PendingOnVacancyLiveDashboard.SecurityUnit,
+                PendingOnVacancyLiveDashboard.EMSCompensation,
+                PendingOnVacancyLiveDashboard.EMSCompensationTeamManager,
+                PendingOnVacancyLiveDashboard.EMSGMTalentManagementAndPerformance,
+                PendingOnVacancyLiveDashboard.EMSDeputyGovernorHR,
+                PendingOnVacancyLiveDashboard.Governor
+            };
+                foreach (var role in roles)
+                {
+                    var roleMembers = await _emsRepository.GetRoleMembers(role);
+                    if (roleMembers != null && roleMembers.Count() > 0 && roleMembers.Contains(userId))
+                        return GetResponse(role);
+                }
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_INT_55", false);
+            }
 
-      
+        }
     }
 }

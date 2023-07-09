@@ -18,5 +18,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
 
         [JsonProperty("screeningStartDateTo")]
         public DateTime? ScreeningStartDateTo { get; set; }
+        [JsonProperty("role")]
+        public string RoleCode { get; set; }
+        [JsonIgnore]
+        public string UserEmail { get; set; }
     }
 }
