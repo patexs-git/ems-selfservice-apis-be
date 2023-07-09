@@ -635,8 +635,31 @@ namespace SelfService.DAL.Repository
         }
         public async Task<List<dynamic>> CustomAppsInCurrentManagerApprovalStageExportForHRBP(CustomExportAppsInCurrentManagerApprovalStageRequest customExcelAppsInCurrentManagerApprovalStageRequest)
         {
+            var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInCurrentManagerApprovalStageRequest.UserEmail).FirstOrDefault();
+
             string quertString = "new {" + string.Join(",", customExcelAppsInCurrentManagerApprovalStageRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (!customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationFrom.HasValue || x.CreatedDate.Value.Date >= customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationFrom.Value.Date) &&
+            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => x.RequestPendingOn.PendingOnCode == customExcelAppsInCurrentManagerApprovalStageRequest.RoleCode &&
+                   (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+               ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && x.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
+               (x.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.JobVacancy.DevisionCode != null && emp.DevisionCode != null && x.JobVacancy.DevisionCode == emp.DevisionCode) ||
+               (x.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.JobVacancy.SectionCode != null && emp.SectionCode != null && x.JobVacancy.SectionCode == emp.SectionCode) ||
+               (x.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
+               (x.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
+              ((x.JobVacancy.UnitCode != null && emp.UnitCode != null && x.JobVacancy.UnitCode == emp.UnitCode) ||
+              (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
+              (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
+
+            && (!customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationFrom.HasValue || x.CreatedDate.Value.Date >= customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationFrom.Value.Date) &&
                    (!customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationTo.HasValue || x.CreatedDate.Value.Date <= customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationTo.Value.Date) &&
 
                    (!customExcelAppsInCurrentManagerApprovalStageRequest.Position.Any() || (customExcelAppsInCurrentManagerApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInCurrentManagerApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
