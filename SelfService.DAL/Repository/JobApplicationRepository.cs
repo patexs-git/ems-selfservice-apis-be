@@ -359,21 +359,6 @@ namespace SelfService.DAL.Repository
             return JobAppCustomList;
 
         }
-
-        public async Task<List<dynamic>> CustomAppsInCurrentManagerApprovalStageExport(CustomExportAppsInCurrentManagerApprovalStageRequest customExcelAppsInCurrentManagerApprovalStageRequest)
-        {
-            string quertString = "new {" + string.Join(",", customExcelAppsInCurrentManagerApprovalStageRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (!customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationFrom.HasValue || x.CreatedDate.Value.Date >= customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationFrom.Value.Date) &&
-                   (!customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationTo.HasValue || x.CreatedDate.Value.Date <= customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationTo.Value.Date) &&
-
-                   (!customExcelAppsInCurrentManagerApprovalStageRequest.Position.Any() || (customExcelAppsInCurrentManagerApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInCurrentManagerApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInCurrentManagerApprovalStageRequest.Location.Any() || (customExcelAppsInCurrentManagerApprovalStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInCurrentManagerApprovalStageRequest.Location.Contains(x.JobVacancy.LocationAR)))
-
-            ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-
-        }
         public async Task<List<dynamic>> CustomExportRecruitersNameAppsInInterviewStageExport(CustomExportRecruitersNameAppsInInterviewStageRequest customExcelRecruitersNameAppsInInterviewStageRequest)
         {
             string quertString = "new {" + string.Join(",", customExcelRecruitersNameAppsInInterviewStageRequest.dataCustomeLst) + "}";
@@ -648,6 +633,21 @@ namespace SelfService.DAL.Repository
             return JobAppCustomList;
 
         }
+        public async Task<List<dynamic>> CustomAppsInCurrentManagerApprovalStageExportForHRBP(CustomExportAppsInCurrentManagerApprovalStageRequest customExcelAppsInCurrentManagerApprovalStageRequest)
+        {
+            string quertString = "new {" + string.Join(",", customExcelAppsInCurrentManagerApprovalStageRequest.dataCustomeLst) + "}";
+            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (!customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationFrom.HasValue || x.CreatedDate.Value.Date >= customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationFrom.Value.Date) &&
+                   (!customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationTo.HasValue || x.CreatedDate.Value.Date <= customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationTo.Value.Date) &&
+
+                   (!customExcelAppsInCurrentManagerApprovalStageRequest.Position.Any() || (customExcelAppsInCurrentManagerApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInCurrentManagerApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
+                   (!customExcelAppsInCurrentManagerApprovalStageRequest.Location.Any() || (customExcelAppsInCurrentManagerApprovalStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInCurrentManagerApprovalStageRequest.Location.Contains(x.JobVacancy.LocationAR)))
+
+            ).Select(quertString).ToDynamicList();
+
+            return JobAppCustomList;
+
+        }
+
         #endregion
     }
 }

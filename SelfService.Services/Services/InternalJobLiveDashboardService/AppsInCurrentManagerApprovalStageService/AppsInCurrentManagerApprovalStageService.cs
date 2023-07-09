@@ -30,13 +30,15 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
     {
         private readonly IJobApplicationRepository _jobApplicationRepository;
         private readonly Language _language;
+        private readonly IEmployeeProfileRepository _empProfileRepository;
 
-        public AppsInCurrentManagerApprovalStageService(IJobApplicationRepository jobApplicationRepository)
+        public AppsInCurrentManagerApprovalStageService(IJobApplicationRepository jobApplicationRepository, IEmployeeProfileRepository empProfileRepository)
         {
             _jobApplicationRepository = jobApplicationRepository;
             _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
               ? Language.En
               : Language.Ar;
+            _empProfileRepository = empProfileRepository;
         }
         public async Task<ServiceOutput> ExportAllAppsInCurrentManagerApprovalStageList(ExcelReportAppsInCurrentManagerRequest model)
         {
@@ -44,62 +46,13 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
             {
                 var AppsInCurrentManagerList = new List<List<ExcelReportAppsInCurrentManagerResponse>>();
 
-                var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInCurrentManagerApprovalStageExcelReport(model),
-                include: src => src.Include(j => j.JobVacancy),
-                orderBy: src => src.OrderByDescending(el => el.CreatedDate));
-
-                var AppsInCurrentManagerRequest = (from item in data
-                                              select new ExcelReportAppsInCurrentManagerResponse
-                                              {
-                                                  Position = item.JobVacancy.JobTitleCode != null ?
-                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                       ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                       : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                       : null,
-
-                                                  SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                    ? item.JobVacancy.SectorEN : item.JobVacancy.SectorAR,
-
-                                                  Location =
-                                                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                    ? item.JobVacancy.LocationEN : item.JobVacancy.LocationAR,
-
-                                                  Employee = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                    ? item.EmployeeCode + " - " + item.EmployeeNameEn
-                                                    : item.EmployeeCode + " - " + item.EmployeeNameAr,
-
-                                                  ManagerName =
-                                                  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                  ? item.ManagerNameEn
-                                                  : item.ManagerNameAr,
-
-                                                  CurrentSectorDeputyShip =
-                                                  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                  ? item.SectorEn
-                                                  : item.SectorAr,
-
-                                                  CurrentGeneralDepartment =
-                                                  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                  ? item.GeneralDepartmentEn
-                                                  : item.GeneralDepartmentAr,
-
-                                                  CurrentLocation =
-                                                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                    ? item.LocationEn
-                                                    : item.LocationAr,
-
-                                                  DateOfApplication =
-                                                      item.CreatedDate.HasValue ?
-                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                      ? item.CreatedDate.Value.ToString("dd MMM yyyy") :
-                                                      item.CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
-                                                      : null,
-
-                                                  SLAStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                    ? item.SlaStatusEn : item.SlaStatusAr,
-                                              }).ToList();
-
-
+                List<ExcelReportAppsInCurrentManagerResponse> AppsInCurrentManagerRequest = null;
+                switch (model.RoleCode)
+                {
+                    case PendingOnVacancyLiveDashboard.HRBP:
+                        AppsInCurrentManagerRequest = await GetAllManagersNameAppsInCurrentManagerApprovalStageListForHRBP(model);
+                        break;
+                }
                 AppsInCurrentManagerList.Add(AppsInCurrentManagerRequest);
                 if (AppsInCurrentManagerList[0].Count() > 0)
                 {
@@ -121,75 +74,20 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
         {
             try
             {
-                var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInCurrentManagerApprovalStageRequest(model),
-                    include: src => src.Include(j => j.JobVacancy),
-                    orderBy: src => src.OrderByDescending(el => el.CreatedDate),
-                    skip: (int)model.Skip,
-                    take: (int)model.Take);
-
-                var AppsInCurrentManagerList = (from item in data
-                                                select new GetFilterAppsInCurrentManagerResponse
-                                                {
-                                                    Id = item.Id,
-                                                    VacancyId = item.JobVacancy.Id,
-                                                    Code = item.JobVacancy.Code,
-
-                                                    Position = item.JobVacancy.JobTitleCode != null ?
-                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                       ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                       : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                       : null,
-
-                                                    SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                    ? item.JobVacancy.SectorEN : item.JobVacancy.SectorAR,
-
-                                                    Location =
-                                                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                    ? item.JobVacancy.LocationEN : item.JobVacancy.LocationAR,
-
-                                                    Employee = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                    ? item.EmployeeCode + " - " + item.EmployeeNameEn
-                                                    : item.EmployeeCode + " - " + item.EmployeeNameAr,
-
-                                                  ManagerName =
-                                                  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                  ? item.ManagerNameEn
-                                                  : item.ManagerNameAr,
-
-                                                CurrentSectorDeputyShip =
-                                                  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                  ? item.SectorEn
-                                                  : item.SectorAr,
-
-                                                 CurrentGeneralDepartment =
-                                                  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                  ? item.GeneralDepartmentEn
-                                                  : item.GeneralDepartmentAr,
-
-                                                    CurrentLocation =
-                                                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                    ? item.LocationEn
-                                                    : item.LocationAr,
-
-                                                    DateOfApplication =
-                                                      item.CreatedDate.HasValue ?
-                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                      ? item.CreatedDate.Value.ToString("dd MMM yyyy") :
-                                                      item.CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
-                                                      : null,
-
-                                                    SLAStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                    ? item.SlaStatusEn : item.SlaStatusAr,
-                                                }).ToList();
-
-                return GetPaginatedResponse(AppsInCurrentManagerList, totalCount, Convert.ToInt32(Math.Ceiling((double)totalCount / model.Take)));
+                switch (model.RoleCode)
+                {
+                    case PendingOnVacancyLiveDashboard.HRBP:
+                        AppsInCurrentManager dataHRBP = await GetFilterAppsInCurrentManagerListForHRBP(model);
+                        return GetPaginatedResponse(dataHRBP.Data, dataHRBP.Count, Convert.ToInt32(Math.Ceiling((double)dataHRBP.Count / model.Take)));
+                        break;
+                }
+                return GetResponse(null, "ERR_INT_54", false);
             }
             catch (Exception ex)
             {
                 return GetResponse(null, "ERR_INT_01", false);
             }
         }
-
         public async Task<ServiceOutput> GetAllManagersNameAppsInCurrentManagerApprovalStageList()
         {
             try
@@ -214,7 +112,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
             }
 
         }
-
         public async Task<ServiceOutput> GetAllEmployeesNameAppsInCurrentManagerApprovalStageList()
         {
             try
@@ -239,15 +136,73 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
             }
 
         }
+        public async Task<ServiceOutput> CustomExportAppsInCurrentManagerApprovalStageList(CustomExportAppsInCurrentManagerApprovalStageRequest model)
+        {
+            try
+            {
+                if (model.NumColom.Count == 0)
+                    return GetResponse(null, "ERR_EMS_52", false);
+                var dBDictionaryValue = LiveDashboardCustomData.GetAppsInCurrentManagerApprovalStageExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
+                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
+                List<dynamic> data = null;
+                switch (model.RoleCode)
+                {
+                    case PendingOnVacancyLiveDashboard.HRBP:
+                        data = await _jobApplicationRepository.CustomAppsInCurrentManagerApprovalStageExportForHRBP(model);
+                        break;
+                }
+                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+
+                List<string> header = _language == Language.En ?
+                    LiveDashboardCustomData.GetAppsInCurrentManagerApprovalStageCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
+                    LiveDashboardCustomData.GetAppsInCurrentManagerApprovalStageCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "AppsInCurrentManagerApprovalStage", header.ToArray(), colNamesLst.ToArray());
+                if (requestsExcelSheet != null)
+                {
+                    return GetResponse(requestsExcelSheet);
+                }
+
+                return GetResponse(null, "ERR_EMS_50", false);
+            }
+
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
+        }
 
         #region predicate
 
         private Expression<Func<Entities.Entities.JobApplication, bool>> PredicateAppsInCurrentManagerApprovalStageRequest(GetFilterAppsInCurrentManagerRequest filter)
         {
+            var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
             predicate = predicate.And(item =>
-            item.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER); 
+            item.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER);
+            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
+            predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
+               ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && x.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
+               (x.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.JobVacancy.DevisionCode != null && emp.DevisionCode != null && x.JobVacancy.DevisionCode == emp.DevisionCode) ||
+               (x.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.JobVacancy.SectionCode != null && emp.SectionCode != null && x.JobVacancy.SectionCode == emp.SectionCode) ||
+               (x.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
+               (x.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
+
+              ((x.JobVacancy.UnitCode != null && emp.UnitCode != null && x.JobVacancy.UnitCode == emp.UnitCode) ||
+              (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
+              (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels
+              );
             if (filter == null)
                 return predicate;
 
@@ -310,9 +265,32 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
 
         private Expression<Func<Entities.Entities.JobApplication, bool>> PredicateAppsInCurrentManagerApprovalStageExcelReport(ExcelReportAppsInCurrentManagerRequest filter)
         {
+            var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
             predicate = predicate.And(item =>
             item.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER);
+            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
+            predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+               ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && x.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
+               (x.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.JobVacancy.DevisionCode != null && emp.DevisionCode != null && x.JobVacancy.DevisionCode == emp.DevisionCode) ||
+               (x.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.JobVacancy.SectionCode != null && emp.SectionCode != null && x.JobVacancy.SectionCode == emp.SectionCode) ||
+               (x.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
+               (x.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
+
+              ((x.JobVacancy.UnitCode != null && emp.UnitCode != null && x.JobVacancy.UnitCode == emp.UnitCode) ||
+              (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
+              (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels
+              );
 
             if (filter == null)
                 return predicate;
@@ -336,35 +314,130 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
 
         #endregion
 
-        public async Task<ServiceOutput> CustomExportAppsInCurrentManagerApprovalStageList(CustomExportAppsInCurrentManagerApprovalStageRequest model)
+        #region private method
+        private async Task<AppsInCurrentManager> GetFilterAppsInCurrentManagerListForHRBP(GetFilterAppsInCurrentManagerRequest model)
         {
-            try
-            {
-                if (model.NumColom.Count == 0)
-                    return GetResponse(null, "ERR_EMS_52", false);
-                var dBDictionaryValue = LiveDashboardCustomData.GetAppsInCurrentManagerApprovalStageExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
-                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
-                var data = await _jobApplicationRepository.CustomAppsInCurrentManagerApprovalStageExport(model);
-                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+            var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInCurrentManagerApprovalStageRequest(model),
+               include: src => src.Include(j => j.JobVacancy),
+               orderBy: src => src.OrderByDescending(el => el.CreatedDate),
+               skip: (int)model.Skip,
+               take: (int)model.Take);
 
-                List<string> header = _language == Language.En ?
-                    LiveDashboardCustomData.GetAppsInCurrentManagerApprovalStageCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
-                    LiveDashboardCustomData.GetAppsInCurrentManagerApprovalStageCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+            var AppsInCurrentManagerList = (from item in data
+                                            select new GetFilterAppsInCurrentManagerResponse
+                                            {
+                                                Id = item.Id,
+                                                VacancyId = item.JobVacancy.Id,
+                                                Code = item.JobVacancy.Code,
 
-                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "AppsInCurrentManagerApprovalStage", header.ToArray(), colNamesLst.ToArray());
-                if (requestsExcelSheet != null)
-                {
-                    return GetResponse(requestsExcelSheet);
-                }
+                                                Position = item.JobVacancy.JobTitleCode != null ?
+                                                   Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                   ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
+                                                   : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
+                                                   : null,
 
-                return GetResponse(null, "ERR_EMS_50", false);
-            }
+                                                SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.JobVacancy.SectorEN : item.JobVacancy.SectorAR,
 
-            catch (Exception)
-            {
-                return GetResponse(null, "ERR_EMS_51", false);
-            }
+                                                Location =
+                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.JobVacancy.LocationEN : item.JobVacancy.LocationAR,
+
+                                                Employee = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.EmployeeCode + " - " + item.EmployeeNameEn
+                                                : item.EmployeeCode + " - " + item.EmployeeNameAr,
+
+                                                ManagerName =
+                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                              ? item.ManagerNameEn
+                                              : item.ManagerNameAr,
+
+                                                CurrentSectorDeputyShip =
+                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                              ? item.SectorEn
+                                              : item.SectorAr,
+
+                                                CurrentGeneralDepartment =
+                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                              ? item.GeneralDepartmentEn
+                                              : item.GeneralDepartmentAr,
+
+                                                CurrentLocation =
+                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.LocationEn
+                                                : item.LocationAr,
+
+                                                DateOfApplication =
+                                                  item.CreatedDate.HasValue ?
+                                                  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                  ? item.CreatedDate.Value.ToString("dd MMM yyyy") :
+                                                  item.CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
+                                                  : null,
+
+                                                SLAStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.SlaStatusEn : item.SlaStatusAr,
+                                            }).ToList();
+            return new AppsInCurrentManager { Count = totalCount, Data = AppsInCurrentManagerList };
         }
+        private async Task<List<ExcelReportAppsInCurrentManagerResponse>> GetAllManagersNameAppsInCurrentManagerApprovalStageListForHRBP(ExcelReportAppsInCurrentManagerRequest model)
+        {
+            var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInCurrentManagerApprovalStageExcelReport(model),
+                              include: src => src.Include(j => j.JobVacancy),
+                              orderBy: src => src.OrderByDescending(el => el.CreatedDate));
+            var AppsInCurrentManagerRequest = (from item in data
+                                               select new ExcelReportAppsInCurrentManagerResponse
+                                               {
+                                                   Position = item.JobVacancy.JobTitleCode != null ?
+                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                        ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
+                                                        : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
+                                                        : null,
+
+                                                   SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                     ? item.JobVacancy.SectorEN : item.JobVacancy.SectorAR,
+
+                                                   Location =
+                                                     Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                     ? item.JobVacancy.LocationEN : item.JobVacancy.LocationAR,
+
+                                                   Employee = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                     ? item.EmployeeCode + " - " + item.EmployeeNameEn
+                                                     : item.EmployeeCode + " - " + item.EmployeeNameAr,
+
+                                                   ManagerName =
+                                                   Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                   ? item.ManagerNameEn
+                                                   : item.ManagerNameAr,
+
+                                                   CurrentSectorDeputyShip =
+                                                   Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                   ? item.SectorEn
+                                                   : item.SectorAr,
+
+                                                   CurrentGeneralDepartment =
+                                                   Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                   ? item.GeneralDepartmentEn
+                                                   : item.GeneralDepartmentAr,
+
+                                                   CurrentLocation =
+                                                     Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                     ? item.LocationEn
+                                                     : item.LocationAr,
+
+                                                   DateOfApplication =
+                                                       item.CreatedDate.HasValue ?
+                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                       ? item.CreatedDate.Value.ToString("dd MMM yyyy") :
+                                                       item.CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
+                                                       : null,
+
+                                                   SLAStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                     ? item.SlaStatusEn : item.SlaStatusAr,
+                                               }).ToList();
+            return AppsInCurrentManagerRequest;
+        }
+
+        #endregion
 
 
     }

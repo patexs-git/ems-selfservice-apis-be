@@ -262,6 +262,8 @@ namespace SelfService.Api.Controllers
         [ProducesResponseType(typeof(GetFilterAppsInCurrentManagerResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAppsInCurrentManagerApprovalStage(GetFilterAppsInCurrentManagerRequest model)
         {
+            var userEmail = GetUserClaimByValue("user");
+            model.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInCurrentManagerApprovalStageService.GetFilterAppsInCurrentManagerApprovalStageList(model);
             return Ok(new ApiResponse(result));
         }
@@ -287,6 +289,8 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExportAllAppsInCurrentManagerApprovalStage([FromBody] ExcelReportAppsInCurrentManagerRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInCurrentManagerApprovalStageService.ExportAllAppsInCurrentManagerApprovalStageList(filter);
 
             return Ok(new ApiResponse(result));
@@ -297,6 +301,8 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> CustomExportAppsInCurrentManagerApprovalStageList([FromBody] CustomExportAppsInCurrentManagerApprovalStageRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInCurrentManagerApprovalStageService.CustomExportAppsInCurrentManagerApprovalStageList(filter);
 
             return Ok(new ApiResponse(result));
