@@ -315,6 +315,8 @@ namespace SelfService.Api.Controllers
         [ProducesResponseType(typeof(GetFilterAppsInRecruiterScreeningStgResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAppsInRecruiterScreeningStageStage(GetFilterAppsInRecruiterScreeningStgRequest model)
         {
+            var userEmail = GetUserClaimByValue("user");
+            model.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInRecruiterScreeningStageService.GetFilterAppsInRecruiterScreeningStageList(model);
             return Ok(new ApiResponse(result));
         }
@@ -324,6 +326,8 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExportAllAppsInRecruiterScreeningStageStage([FromBody] ExcelReportAppsInRecruiterScreeningStgRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInRecruiterScreeningStageService.ExportAllAppsInRecruiterScreeningStageList(filter);
 
             return Ok(new ApiResponse(result));
@@ -334,6 +338,8 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> CustomExportAppsInRecruiterScreeningStageStage([FromBody] CustomExportAppsInRecruiterScreeningStageRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInRecruiterScreeningStageService.CustomExportAppsInRecruiterScreeningStage(filter);
 
             return Ok(new ApiResponse(result));

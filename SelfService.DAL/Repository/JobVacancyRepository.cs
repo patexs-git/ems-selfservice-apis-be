@@ -206,20 +206,6 @@ namespace SelfService.DAL.Repository
             return JobAppCustomList;
         }
 
-   
-        public async Task<List<dynamic>> CustomAppsInRecruiterScreeningStageExport(CustomExportAppsInRecruiterScreeningStageRequest customeAppsInRecruiterScreeningStageRequest)
-        {
-            string quertString = "new {" + string.Join(",", customeAppsInRecruiterScreeningStageRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => (customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateFrom == null || (x.EndDatePosting.Value.Date >= customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateFrom.Value.Date)) &&
-                    (customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateTo == null || (x.EndDatePosting.Value.Date <= customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateTo.Value.Date)) &&
-                    (!customeAppsInRecruiterScreeningStageRequest.Position.Any() || (customeAppsInRecruiterScreeningStageRequest.Position.Contains(x.JobTitleEN) || customeAppsInRecruiterScreeningStageRequest.Position.Contains(x.JobTitleAR))) &&
-                    (!customeAppsInRecruiterScreeningStageRequest.Location.Any() || (customeAppsInRecruiterScreeningStageRequest.Location.Contains(x.LocationEN) || customeAppsInRecruiterScreeningStageRequest.Location.Contains(x.LocationAR)))
-
-            ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-        }
-
         public async Task<List<dynamic>> CustomOpenedVacanciesExportForHiringManager(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest)
         {
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportAllOpenedVacanciesRequest.UserEmail).FirstOrDefault();
@@ -257,7 +243,6 @@ namespace SelfService.DAL.Repository
 
             return JobAppCustomList;
         }
-
         public async Task<List<dynamic>> CustomOpenedVacanciesExportForHRBP(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest)
         {
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportAllOpenedVacanciesRequest.UserEmail).FirstOrDefault();
@@ -791,5 +776,78 @@ namespace SelfService.DAL.Repository
 
             return JobAppCustomList;
         }
+        public async Task<List<dynamic>> CustomAppsInRecruiterScreeningStageExportForHRBP(CustomExportAppsInRecruiterScreeningStageRequest customeAppsInRecruiterScreeningStageRequest)
+        {
+            var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeAppsInRecruiterScreeningStageRequest.UserEmail).FirstOrDefault();
+
+            string quertString = "new {" + string.Join(",", customeAppsInRecruiterScreeningStageRequest.dataCustomeLst) + "}";
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeAppsInRecruiterScreeningStageRequest.RoleCode &&
+                   (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
+
+               ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+               (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+               (x.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+               (x.SectionCode == null && emp.SectionCode == null) ||
+               (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
+              ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+              (x.UnitCode == null && emp.UnitCode == null) ||
+              (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
+
+            && (customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateFrom == null || (x.EndDatePosting.Value.Date >= customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateFrom.Value.Date)) &&
+                    (customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateTo == null || (x.EndDatePosting.Value.Date <= customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateTo.Value.Date)) &&
+                    (!customeAppsInRecruiterScreeningStageRequest.Position.Any() || (customeAppsInRecruiterScreeningStageRequest.Position.Contains(x.JobTitleEN) || customeAppsInRecruiterScreeningStageRequest.Position.Contains(x.JobTitleAR))) &&
+                    (!customeAppsInRecruiterScreeningStageRequest.Location.Any() || (customeAppsInRecruiterScreeningStageRequest.Location.Contains(x.LocationEN) || customeAppsInRecruiterScreeningStageRequest.Location.Contains(x.LocationAR)))
+
+            ).Select(quertString).ToDynamicList();
+
+            return JobAppCustomList;
+        }
+        public async Task<List<dynamic>> CustomAppsInRecruiterScreeningStageExportForRecruiter(CustomExportAppsInRecruiterScreeningStageRequest customeAppsInRecruiterScreeningStageRequest)
+        {
+            var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeAppsInRecruiterScreeningStageRequest.UserEmail).FirstOrDefault();
+
+            string quertString = "new {" + string.Join(",", customeAppsInRecruiterScreeningStageRequest.dataCustomeLst) + "}";
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeAppsInRecruiterScreeningStageRequest.RoleCode &&
+                   (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
+
+               ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+               (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+               (x.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+               (x.SectionCode == null && emp.SectionCode == null) ||
+               (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
+              ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+              (x.UnitCode == null && emp.UnitCode == null) ||
+              (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
+
+            && (customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateFrom == null || (x.EndDatePosting.Value.Date >= customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateFrom.Value.Date)) &&
+                    (customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateTo == null || (x.EndDatePosting.Value.Date <= customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateTo.Value.Date)) &&
+                    (!customeAppsInRecruiterScreeningStageRequest.Position.Any() || (customeAppsInRecruiterScreeningStageRequest.Position.Contains(x.JobTitleEN) || customeAppsInRecruiterScreeningStageRequest.Position.Contains(x.JobTitleAR))) &&
+                    (!customeAppsInRecruiterScreeningStageRequest.Location.Any() || (customeAppsInRecruiterScreeningStageRequest.Location.Contains(x.LocationEN) || customeAppsInRecruiterScreeningStageRequest.Location.Contains(x.LocationAR)))
+
+            ).Select(quertString).ToDynamicList();
+
+            return JobAppCustomList;
+        }
+
     }
 }

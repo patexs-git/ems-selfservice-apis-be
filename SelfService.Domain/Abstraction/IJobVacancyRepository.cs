@@ -19,7 +19,6 @@ namespace SelfService.Domain.Abstraction
 
         Task<List<dynamic>> CustomNumberOfPostedJobsExport(CustomExcelNumberOfPostedJobsRequest customeExportNumberOfPostedJobsRequest);
         Task<List<dynamic>> CustomNumberOfPositionsClosedExport(CustomNumberOfPositionsClosedRequest customeExportNumberOfPositionsClosedRequest);
-        Task<List<dynamic>> CustomAppsInRecruiterScreeningStageExport(CustomExportAppsInRecruiterScreeningStageRequest customeAppsInRecruiterScreeningStageRequest);
         Task<List<dynamic>> CustomOpenedVacanciesExportForHiringManager(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest);
         Task<List<dynamic>> CustomOpenedVacanciesExportForHRBP(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest);
         Task<List<dynamic>> CustomOpenedVacanciesExportForRecruiter(CustomExportAllOpenedVacanciesRequest customeExportAllOpenedVacanciesRequest);
@@ -35,5 +34,8 @@ namespace SelfService.Domain.Abstraction
         Task<List<dynamic>> CustomVacanciesPostedExportForRecruiter(CustomExportVacanciesPostedRequest customeExportVacanciesPostedRequest);
         Task<List<dynamic>> CustomVacanciesPostedExportForGMOfHiringManager(CustomExportVacanciesPostedRequest customeExportVacanciesPostedRequest);
         Task<List<dynamic>> CustomVacanciesPostedExportForDeputyGovernorOfHiringManager(CustomExportVacanciesPostedRequest customeExportVacanciesPostedRequest);
+        Task<List<dynamic>> CustomAppsInRecruiterScreeningStageExportForHRBP(CustomExportAppsInRecruiterScreeningStageRequest customeAppsInRecruiterScreeningStageRequest);
+        Task<List<dynamic>> CustomAppsInRecruiterScreeningStageExportForRecruiter(CustomExportAppsInRecruiterScreeningStageRequest customeAppsInRecruiterScreeningStageRequest);
+
     }
 }
