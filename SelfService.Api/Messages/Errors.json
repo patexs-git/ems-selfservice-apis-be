@@ -291,7 +291,12 @@
   },
   {
     "Message_ID": "ERR_INT_54",
-    "Message_Description_EN": "You have no permission",
-    "Message_Description_AR": "ليس له سماحيه"
+    "Message_Description_EN": "You are not authorized to view this report",
+    "Message_Description_AR": "غير مسموح لك استعراض بيانات هذا التقرير"
+  },
+  {
+    "Message_ID": "ERR_INT_55",
+    "Message_Description_EN": "User Role was not identified",
+    "Message_Description_AR": "لم يتم التعرف على صلاحيات المستخدم"
   }
 ]
