@@ -47,11 +47,14 @@ namespace SelfService.Services.Services.EMS
         {
             var data = new EmployeeJobInfoResponse();
             data.EmployeeInfo = await _emsRepository.GetEmployeeInfoById(id);
+            
             if (data.EmployeeInfo == null)
                 return GetResponse(null, null, false);
+            
             data.VacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(data.EmployeeInfo.PositionId);
-            data.SecondLastRating = await _emsRepository.GetLatestEmployeeRating(id);
-            data.LatestEmployeeRating = await _emsRepository.GetSecondLatestRating(id);
+            data.SecondLastRating = await _emsRepository.GetSecondLatestRating(id);
+            data.LatestEmployeeRating = await _emsRepository.GetLatestEmployeeRating(id);
+            
             return GetResponse(data);
         }
 
