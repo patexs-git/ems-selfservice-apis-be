@@ -34,5 +34,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
         // search fileds 
         [JsonProperty("search")]
         public string Search { get; set; }
+        [JsonProperty("role")]
+        public string RoleCode { get; set; }
+        [JsonIgnore]
+        public string UserEmail { get; set; }
     }
 }
