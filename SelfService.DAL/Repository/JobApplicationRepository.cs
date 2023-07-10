@@ -359,21 +359,6 @@ namespace SelfService.DAL.Repository
             return JobAppCustomList;
 
         }
-        public async Task<List<dynamic>> CustomExportAppsInBusinessLineApprovalStage(CustomExportAppsInBusinessLineApprovalStageRequest customExcelAppsInBusinessLineApprovalStageRequest)
-        {
-            string quertString = "new {" + string.Join(",", customExcelAppsInBusinessLineApprovalStageRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
-                   //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
-                   //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
-                   (!customExcelAppsInBusinessLineApprovalStageRequest.Position.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInBusinessLineApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInBusinessLineApprovalStageRequest.Location.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInBusinessLineApprovalStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
-
-            ).Select(quertString).ToDynamicList();
-
-            return JobAppCustomList;
-
-        }
         public async Task<List<dynamic>> CustomAppsInSecurityClearanceStageExport(CustomExportAppsInSecurityClearanceStageRequest customExcelAppsInSecurityClearanceStageRequest)
         {
             string quertString = "new {" + string.Join(",", customExcelAppsInSecurityClearanceStageRequest.dataCustomeLst) + "}";
@@ -894,6 +879,80 @@ namespace SelfService.DAL.Repository
             ).Select(quertString).ToDynamicList();
 
             return JobAppCustomList;
+        }
+        public async Task<List<dynamic>> CustomExportAppsInBusinessLineApprovalStageForHRBP(CustomExportAppsInBusinessLineApprovalStageRequest customExcelAppsInBusinessLineApprovalStageRequest)
+        {
+            var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInBusinessLineApprovalStageRequest.UserEmail).FirstOrDefault();
+            string quertString = "new {" + string.Join(",", customExcelAppsInBusinessLineApprovalStageRequest.dataCustomeLst) + "}";
+            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+                     //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
+                     //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
+                     x.RequestPendingOn.PendingOnCode == customExcelAppsInBusinessLineApprovalStageRequest.RoleCode &&
+                   (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+               ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && x.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
+               (x.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.JobVacancy.DevisionCode != null && emp.DevisionCode != null && x.JobVacancy.DevisionCode == emp.DevisionCode) ||
+               (x.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.JobVacancy.SectionCode != null && emp.SectionCode != null && x.JobVacancy.SectionCode == emp.SectionCode) ||
+               (x.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
+               (x.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
+              ((x.JobVacancy.UnitCode != null && emp.UnitCode != null && x.JobVacancy.UnitCode == emp.UnitCode) ||
+              (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
+              (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
+
+           && (!customExcelAppsInBusinessLineApprovalStageRequest.Position.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInBusinessLineApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
+                   (!customExcelAppsInBusinessLineApprovalStageRequest.Location.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInBusinessLineApprovalStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
+                   (!customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
+
+            ).Select(quertString).ToDynamicList();
+
+            return JobAppCustomList;
+
+        }
+        public async Task<List<dynamic>> CustomExportAppsInBusinessLineApprovalStageForRecruiter(CustomExportAppsInBusinessLineApprovalStageRequest customExcelAppsInBusinessLineApprovalStageRequest)
+        {
+            var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInBusinessLineApprovalStageRequest.UserEmail).FirstOrDefault();
+            string quertString = "new {" + string.Join(",", customExcelAppsInBusinessLineApprovalStageRequest.dataCustomeLst) + "}";
+            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+                     //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
+                     //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
+                     x.RequestPendingOn.PendingOnCode == customExcelAppsInBusinessLineApprovalStageRequest.RoleCode &&
+                   (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+               ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && x.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
+               (x.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.JobVacancy.DevisionCode != null && emp.DevisionCode != null && x.JobVacancy.DevisionCode == emp.DevisionCode) ||
+               (x.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.JobVacancy.SectionCode != null && emp.SectionCode != null && x.JobVacancy.SectionCode == emp.SectionCode) ||
+               (x.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
+               (x.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
+              ((x.JobVacancy.UnitCode != null && emp.UnitCode != null && x.JobVacancy.UnitCode == emp.UnitCode) ||
+              (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
+              (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
+
+           && (!customExcelAppsInBusinessLineApprovalStageRequest.Position.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInBusinessLineApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
+                   (!customExcelAppsInBusinessLineApprovalStageRequest.Location.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInBusinessLineApprovalStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
+                   (!customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
+
+            ).Select(quertString).ToDynamicList();
+
+            return JobAppCustomList;
+
         }
 
         #endregion
