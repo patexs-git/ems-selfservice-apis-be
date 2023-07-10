@@ -352,6 +352,8 @@ namespace SelfService.Api.Controllers
         [ProducesResponseType(typeof(GetFilterAppsInInterviewStageResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAppsInInterviewStage(GetFilterAppsInInterviewStageRequest model)
         {
+            var userEmail = GetUserClaimByValue("user");
+            model.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInInterviewStageService.GetFilterAppsInInterviewStageList(model);
             return Ok(new ApiResponse(result));
         }
@@ -369,6 +371,8 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExportAllAppsInInterviewStage([FromBody] ExcelReportAppsInInterviewStageRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInInterviewStageService.ExportAllAppsInInterviewStageList(filter);
 
             return Ok(new ApiResponse(result));
@@ -379,6 +383,8 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> CustomExportRecruitersNameAppsInInterviewStage([FromBody] CustomExportRecruitersNameAppsInInterviewStageRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInInterviewStageService.CustomExportRecruitersNameAppsInInterviewStage(filter);
 
             return Ok(new ApiResponse(result));
