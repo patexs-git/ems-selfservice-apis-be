@@ -392,21 +392,23 @@ namespace SelfService.Api.Controllers
 
         #endregion
         #region appsInAssesmentStage
-
         [AllowAnonymous]
         [HttpPost("get-apps-in-assessment-stage")]
         [ProducesResponseType(typeof(GetFilterAppsInAssessmentStageResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAppsInAssesmentStage(GetFilterAppsInAssessmentStageRequest model)
         {
+            var userEmail = GetUserClaimByValue("user");
+            model.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInAssessmentStageService.GetFilterAppsInAssessmentStageList(model);
             return Ok(new ApiResponse(result));
         }
-
         [AllowAnonymous]
         [HttpPost("export-apps-in-assessment-stage")]
         public async Task<IActionResult> ExportAllAppsInAssesmentStage([FromBody] ExcelReportAppsInAssessmentStageRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInAssessmentStageService.ExportAllAppsInAssessmentStageList(filter);
 
             return Ok(new ApiResponse(result));
@@ -416,11 +418,12 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> CustomExportAppsInAssessmentStage([FromBody] CustomExportAppsInAssessmentStageRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInAssessmentStageService.CustomExportAppsInAssessmentStage(filter);
 
             return Ok(new ApiResponse(result));
         }
-
         #endregion
 
         #region appsInBusinessLineApprovalStage
