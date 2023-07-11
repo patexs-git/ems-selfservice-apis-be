@@ -498,6 +498,8 @@ namespace SelfService.Api.Controllers
         [ProducesResponseType(typeof(GetFilterAppsInCompensationStageResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAppsInCompensationStage(GetFilterAppsInCompensationStageRequest model)
         {
+            var userEmail = GetUserClaimByValue("user");
+            model.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInCompensationStageService.GetFilterAppsInCompensationStageList(model);
             return Ok(new ApiResponse(result));
         }
@@ -505,8 +507,9 @@ namespace SelfService.Api.Controllers
         [AllowAnonymous]
         [HttpPost("export-apps-in-Compensation-stage")]
         public async Task<IActionResult> ExportAllAppsInCompensationStage([FromBody] ExcelReportAppsInCompensationStageRequest filter)
-
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInCompensationStageService.ExportAllAppsInCompensationStageList(filter);
 
             return Ok(new ApiResponse(result));
@@ -515,8 +518,9 @@ namespace SelfService.Api.Controllers
         [AllowAnonymous]
         [HttpPost("custom-apps-in-Compensation-stage")]
         public async Task<IActionResult> CustomExportAppsInCompensationStage([FromBody] CustomExportAppsInCompensationStageRequest filter)
-
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInCompensationStageService.CustomExportAppsInCompensationStage(filter);
 
             return Ok(new ApiResponse(result));
