@@ -233,14 +233,168 @@ namespace SelfService.Services.Services.AdminDashboard
         {
             try
             {
-                var query = await _adminDashboardRequestRepository.GetAllAsyncWithFilter(filter);
-                var data = _mapper.Map<IEnumerable<AdminDashboardRequestList>, IEnumerable<ExcelAdminDashboardDto>>(query);
-                return GetResponse(data);
+                var result = await _adminDashboardRequestRepository.GetAllAsyncWithFilter(filter);
+
+                List<GovExcelExportDto> Requests = new List<GovExcelExportDto>();
+                if (result != null && result.Any())
+                {
+                    // need to refactor code
+
+                    foreach (var item in result)
+                    {
+
+                        var ExportDto = _mapper.Map<GovExcelExportDto>(item);
+
+                        ExportDto.StatusEn = item.Request.Status.NameEn;
+                        ExportDto.StatusAr = item.Request.Status.NameAr;
+                        ExportDto.PendingOnAr = item.Request.RequestPendingOn.NameAr;
+                        ExportDto.PendingOnEn = item.Request.RequestPendingOn.NameEn;
+                        ExportDto.Email = item.Request.CreatedByEmail;
+
+                        var orderTask = item.Request.Tasks.OrderByDescending(x => x.CreatedDate);
+                        var mobility = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityTeam);
+                        if (mobility != null)
+                        {
+                            ExportDto.ActionMobilityAr = mobility.TakenAction?.ActionTakenLabelAr;
+                            ExportDto.ActionMobilityEn = mobility?.TakenAction?.ActionTakenLabelEn;
+                            ExportDto.ActionMobilityNote = mobility?.Comment;
+                            ExportDto.ActionMobilityDate = mobility?.CompletionDate;
+                        }
+
+                        var Medical = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.EMSMedicalInsurance);
+                        if (Medical != null)
+                        {
+                            var data = JsonConvert.DeserializeObject<InitiateRequestDtoRoot>(Medical.TaskSubmittedRowDataJson);
+                            ExportDto.ActionMedicalAr = Medical.TakenAction?.ActionTakenLabelAr;
+                            ExportDto.ActionMedicalEn = Medical.TakenAction?.ActionTakenLabelEn;
+                            ExportDto.ActionMedicalNote = Medical.Comment;
+                            ExportDto.ActionMedicalDate = Medical.CompletionDate;
+                            ExportDto.MedicalRecommendation = data.Payload.Any() && data.Payload.FirstOrDefault(x => x.name == "new_Recommendation").value.Any() ?
+                                                                data.Payload.FirstOrDefault(x => x.name == "new_Recommendation")?.value[0] : "";
+
+                        }
+
+                        var SpecialCircumstances = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.EMSSpecialCircumstancesGroup);
+                        if (SpecialCircumstances != null)
+                        {
+                            ExportDto.ActionSpecialCircumstancesAr = SpecialCircumstances.TakenAction?.ActionTakenLabelAr;
+                            ExportDto.ActionSpecialCircumstancesEn = SpecialCircumstances.TakenAction?.ActionTakenLabelEn;
+                            ExportDto.ActionSpecialCircumstancesDate = SpecialCircumstances.CompletionDate;
+                            ExportDto.ActionSpecialCircumstancesNote = SpecialCircumstances.Comment;
+                            //  ExportDto.Score = 0;
+                        }
+
+                        var HRBusinessPartner = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner);
+                        if (HRBusinessPartner != null)
+                        {
+                            var data = JsonConvert.DeserializeObject<InitiateRequestDtoRoot>(HRBusinessPartner.TaskSubmittedRowDataJson);
+                            ExportDto.ActionHRBusinessPartnerAr = HRBusinessPartner.TakenAction?.ActionTakenLabelAr;
+                            ExportDto.ActionHRBusinessPartnerEn = HRBusinessPartner.TakenAction?.ActionTakenLabelEn;
+                            ExportDto.ActionHRBusinessPartnerDate = HRBusinessPartner.CompletionDate;
+                            ExportDto.ActionHRBusinessPartnerNote = HRBusinessPartner.Comment;
+                            ExportDto.ActionHRBusinessPartnerDataEnter = data.Payload.Any() ? PrepareForm(data) : "";
+                            //ExportDto.ActionHRBusinessPartnerDataEnter = data.Payload.Any() ? string.Join(Environment.NewLine, data.Payload.Select(x =>
+                            //{
+                            //    var nameprop = x.name;
+                            //    return string.Join(Environment.NewLine, new Dictionary<string, string>
+                            //             {
+                            //  { nameprop, x.value.Any() ? string.Join(",", x.value) : "" }
+                            //              });
+                            //})) : "";
+                            //JsonConvert.DeserializeObject<object>(HRBusinessPartner.TaskSubmittedRowDataJson).ToString();
+
+
+
+                        }
+
+
+                        var Compensation = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation);
+                        if (Compensation != null)
+                        {
+                            ExportDto.ActionCompensationAr = Compensation.TakenAction?.ActionTakenLabelAr;
+                            ExportDto.ActionCompensationEn = Compensation.TakenAction?.ActionTakenLabelEn;
+                            ExportDto.ActionCompensationDate = Compensation.CompletionDate;
+                            ExportDto.ActionCompensationNote = Compensation.Comment;
+                        }
+
+
+
+                        var Payroll = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.EMSPayroll);
+                        if (Payroll != null)
+                        {
+
+                            ExportDto.ActionPayrollAr = Payroll.TakenAction?.ActionTakenLabelAr;
+                            ExportDto.ActionPayrollEn = Payroll.TakenAction?.ActionTakenLabelEn;
+                            ExportDto.ActionPayrollDate = Payroll.CompletionDate;
+                            ExportDto.ActionPayrollNote = Payroll.Comment;
+                        }
+
+
+                        var MobilityDirector = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityDirector);
+                        if (MobilityDirector != null)
+                        {
+
+                            ExportDto.ActionMobilityDirectorAr = MobilityDirector.TakenAction?.ActionTakenLabelAr;
+                            ExportDto.ActionMobilityDirectorEn = MobilityDirector.TakenAction?.ActionTakenLabelEn;
+                            ExportDto.ActionMobilityDirectorDate = MobilityDirector.CompletionDate;
+                            ExportDto.ActionMobilityDirectorNote = MobilityDirector.Comment;
+
+
+                        }
+
+
+                        var GMTalentManagement = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.EMSGMTalentManagementAndPerformance);
+                        if (GMTalentManagement != null)
+                        {
+                            ExportDto.ActionGMTalentManagementAr = GMTalentManagement.TakenAction?.ActionTakenLabelAr;
+                            ExportDto.ActionGMTalentManagementEn = GMTalentManagement.TakenAction?.ActionTakenLabelEn;
+                            ExportDto.ActionGMTalentManagementNote = GMTalentManagement.Comment;
+                            ExportDto.ActionGMTalentManagementDate = GMTalentManagement.CompletionDate;
+                        }
+
+
+                        var DeputyGovernor = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR);
+                        if (DeputyGovernor != null)
+                        {
+                            ExportDto.ActionDeputyGovernorHRAr = DeputyGovernor.TakenAction?.ActionTakenLabelAr;
+                            ExportDto.ActionDeputyGovernorHREn = DeputyGovernor.TakenAction?.ActionTakenLabelEn;
+                            ExportDto.ActionDeputyGovernorHRDate = DeputyGovernor.CompletionDate;
+                            ExportDto.ActionDeputyGovernorHRNote = DeputyGovernor.Comment;
+                        }
+
+
+                        var Gaverner = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.Governor);
+                        if (Gaverner != null)
+                        {
+                            ExportDto.ActionGavernerAr = Gaverner.TakenAction?.ActionTakenLabelAr;
+                            ExportDto.ActionGavernerEn = Gaverner.TakenAction?.ActionTakenLabelEn;
+                            ExportDto.ActionGavernerDate = Gaverner.CompletionDate;
+                            ExportDto.ActionGavernerNote = Gaverner.Comment;
+                        }
+
+
+
+
+                        Requests.Add(ExportDto);
+
+
+
+
+                    }
+
+                    return GetResponse(Requests);
+                }
+                return GetResponse(null, "SUCCESS_14");
             }
             catch (Exception ex)
             {
                 throw;
             }
+
+            //var data = _mapper.Map<IEnumerable<AdminDashboardRequestList>, IEnumerable<ExcelAdminDashboardDto>>(query);
+            //    return GetResponse(data);
+            //}
+           
         }
         public async Task<ServiceOutput> GovExcelExportWithFilter(AdminDashboardGovernorRequestFilterDto filter)
         {
