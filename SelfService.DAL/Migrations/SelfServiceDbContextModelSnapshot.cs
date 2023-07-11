@@ -2742,6 +2742,39 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("FieldPortAllowanceConfigurations");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.GeneralConfiguration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("MaxNoAssignmentsPerYear")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxPercentagePerDept")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinGrade")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NoDaysBeforeEnd")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GeneralConfiguration");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("795753f0-7909-452b-af93-9be9e411c308"),
+                            MaxNoAssignmentsPerYear = 3,
+                            MaxPercentagePerDept = 3,
+                            MinGrade = 15,
+                            NoDaysBeforeEnd = 3
+                        });
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.GeneralSettingsConfigurations", b =>
                 {
                     b.Property<Guid>("Id")
@@ -7898,6 +7931,41 @@ namespace SelfService.DAL.Migrations
                             NameAr = "المحافظ",
                             NameEn = "Governor",
                             PendingOnCode = "EMSGoverner"
+                        },
+                        new
+                        {
+                            Id = new Guid("4b3a8f2a-7b73-47e6-830a-f15ce30f6677"),
+                            NameAr = "المدير العام لشركاء الأعمال",
+                            NameEn = "HRBP GM",
+                            PendingOnCode = "HRBPGM"
+                        },
+                        new
+                        {
+                            Id = new Guid("4b3a8f2a-7b73-47e6-830a-f15ce30f6678"),
+                            NameAr = "وكيل المحافظ للقطاع الحالي",
+                            NameEn = "Deputy Governor of Current Sector",
+                            PendingOnCode = "CurrentDeputyViceGov"
+                        },
+                        new
+                        {
+                            Id = new Guid("4b3a8f2a-7b73-47e6-830a-f15ce30f6679"),
+                            NameAr = "وكيل المحافظ للقطاع الجديد",
+                            NameEn = "Deputy Governor of New Sector",
+                            PendingOnCode = "FutureDeputyViceGov"
+                        },
+                        new
+                        {
+                            Id = new Guid("4b3a8f2a-7b73-47e6-830a-f15ce30f6688"),
+                            NameAr = "وكيل المحافظ لرأس المال البشري",
+                            NameEn = "Deputy Governor of HC",
+                            PendingOnCode = "DeputyGovHC"
+                        },
+                        new
+                        {
+                            Id = new Guid("4b3a8f2a-7b73-47e6-830a-f135ce30f668"),
+                            NameAr = "المدير العام لشركاء الأعمال",
+                            NameEn = "HRBP GM",
+                            PendingOnCode = "EMSHRBusinessPartnerGM"
                         });
                 });
 
@@ -8208,6 +8276,173 @@ namespace SelfService.DAL.Migrations
                             IsDeleted = false,
                             SLARequirementDetails = ""
                         });
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.SavingDeduction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CompletionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmployeeDepartment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeJobTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("InvestType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("InvestTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("LastActionRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("LastActionUpdateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("LastEffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastRatioPercentage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MasterRequestStatus")
+                        .HasColumnType("nvarchar(120)")
+                        .HasMaxLength(120);
+
+                    b.Property<string>("RatioPercentage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RequestStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(120)")
+                        .HasMaxLength(120);
+
+                    b.Property<DateTime?>("SubmitionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("TemporaryStopDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("TemporaryStopMonthsNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("TemporaryStopdeductionEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("WithdrawDeductionEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("WithdrawReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("WithdrawTerminationDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LastActionRequestId");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.ToTable("SavingDeductions");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.SavingDeductionAction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CompletionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RatioPercentage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RequestStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(120)")
+                        .HasMaxLength(120)
+                        .HasDefaultValue("Pending");
+
+                    b.Property<string>("RequestType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(120)")
+                        .HasMaxLength(120);
+
+                    b.Property<Guid>("SavingDeductionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("SubmitionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("TempStopEndFirstReminder")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("TempStopEndSecondReminder")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("TemporaryStopDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("TemporaryStopMonthsNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("TemporaryStopdeductionEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("WithdrawDeductionEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("WithdrawReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("WithdrawTerminationDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("SavingDeductionId");
+
+                    b.ToTable("SavingDeductionActions");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.ScoringEngineConfigurations", b =>
@@ -10125,6 +10360,34 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.Request", "Request")
                         .WithOne("SubmittedForm")
                         .HasForeignKey("SelfService.Entities.Entities.RequestSubmittedForms", "RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.SavingDeduction", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.Request", "LastActionRequest")
+                        .WithMany()
+                        .HasForeignKey("LastActionRequestId");
+
+                    b.HasOne("SelfService.Entities.Entities.Request", "Request")
+                        .WithOne("SavingDeduction")
+                        .HasForeignKey("SelfService.Entities.Entities.SavingDeduction", "RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.SavingDeductionAction", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.Request", "Request")
+                        .WithOne("SavingDeductionAction")
+                        .HasForeignKey("SelfService.Entities.Entities.SavingDeductionAction", "RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SelfService.Entities.Entities.SavingDeduction", "SavingDeduction")
+                        .WithMany("SavingDeductionActions")
+                        .HasForeignKey("SavingDeductionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

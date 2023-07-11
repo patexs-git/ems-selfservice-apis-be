@@ -2,7 +2,10 @@
 using SelfService.DAL.Configurations;
 using SelfService.DAL.DataInitializer;
 using SelfService.Entities;
+using SelfService.Entities.Consts;
 using SelfService.Entities.Entities;
+using SelfService.Entities.Enum;
+using System;
 using System.Xml.Linq;
 
 namespace SelfService.DAL.DataContext
@@ -22,7 +25,7 @@ namespace SelfService.DAL.DataContext
         }
 
         public virtual DbSet<EducationExpection> EducationExpections { get; set; }
-        public virtual DbSet<Action> Actions { get; set; }
+        public virtual DbSet<SelfService.Entities.Entities.Action> Actions { get; set; }
         public virtual DbSet<Category> Categories { get; set; }
         public virtual DbSet<Request> Requests { get; set; }
         public virtual DbSet<RequestActivity> RequestActivities { get; set; }
@@ -61,7 +64,7 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<ConsoleServiceGroup> ConsoleServiceGroup { get; set; }
         public virtual DbSet<ConsoleUserService> ConsoleUserServices { get; set; }
         public virtual DbSet<CommonService> CommonServices { get; set; }
-        public virtual DbSet<IRRequest>  IRRequests { get; set; }
+        public virtual DbSet<IRRequest> IRRequests { get; set; }
         public virtual DbSet<SystemConfigurations> SystemConfigurations { get; set; }
         public virtual DbSet<TR_Budget> TR_Budgets { get; set; }
         public virtual DbSet<TR_Course> TR_Courses { get; set; }
@@ -102,7 +105,10 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<FieldPortAllowanceConfigurations> FieldPortAllowanceConfigurations { get; set; }
         public virtual DbSet<Consultation> Consultations { get; set; }
         public virtual DbSet<Dependent> Dependent { get; set; }
+        public virtual DbSet<SavingDeduction> SavingDeductions { get; set; }
+        public virtual DbSet<SavingDeductionAction> SavingDeductionActions { get; set; }
         public virtual DbSet<TemporaryAssignmentConfiguration> TemporaryAssignmentConfigurations { get; set; }
+        public virtual DbSet<GeneralConfiguration> GeneralConfiguration { get; set; }
 
         //#region Internal Job live dashboard
         //public virtual DbSet<OpenedVacanciesList> OpenedVacancies { get; set; }
@@ -148,6 +154,9 @@ namespace SelfService.DAL.DataContext
             modelBuilder.ApplyConfiguration(new EntrancePermissionsRequestCheckingTimesConfig());
             modelBuilder.ApplyConfiguration(new DelegationsConfig());
             modelBuilder.ApplyConfiguration(new EmployeeEvaluationConfig());
+            modelBuilder.ApplyConfiguration(new SavingDeductionConfig());
+            modelBuilder.ApplyConfiguration(new SavingDeductionActionConfig());
+
             modelBuilder.Entity<TR_Course>().Property(x => x.Id).HasDefaultValueSql("NEWID()");
             modelBuilder.Entity<TR_Budget>().Property(x => x.Id).HasDefaultValueSql("NEWID()");
             modelBuilder.Entity<TR_Courses_History>().Property(x => x.Id).HasDefaultValueSql("NEWID()");
@@ -185,9 +194,21 @@ namespace SelfService.DAL.DataContext
 
 
 
+
+            modelBuilder.Entity<Request>()
+                    .HasOne(r => r.SavingDeduction)
+                    .WithOne(s => s.Request)
+                    .HasForeignKey<SavingDeduction>(s => s.RequestId);
+
+            modelBuilder.Entity<Request>()
+                    .HasOne(r => r.SavingDeductionAction)
+                    .WithOne(s => s.Request)
+                    .HasForeignKey<SavingDeductionAction>(s => s.RequestId);
+
+
             #region SeedData
 
-            modelBuilder.Entity<Action>().HasData(_dataInitializer.SeedActions());
+            modelBuilder.Entity<SelfService.Entities.Entities.Action>().HasData(_dataInitializer.SeedActions());
             modelBuilder.Entity<RequestStatus>().HasData(_dataInitializer.SeedStatuses());
             modelBuilder.Entity<RequestPendingOn>().HasData(_dataInitializer.SeedRequestPendingOns());
             modelBuilder.Entity<RequestActivityType>().HasData(_dataInitializer.SeedRequestActivityTypes());
@@ -213,7 +234,7 @@ namespace SelfService.DAL.DataContext
 
             //===================================Phaase3=====================================
             modelBuilder.Entity<TemporaryAssignmentConfiguration>().HasData(_dataInitializer.SeedTemporaryAssignmentConfiguration());
-            
+            modelBuilder.Entity<GeneralConfiguration>().HasData(_dataInitializer.SeedGeneralConfiguration());
             #endregion SeedData
             base.OnModelCreating(modelBuilder);
         }

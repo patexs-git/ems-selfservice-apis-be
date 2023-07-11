@@ -15,7 +15,7 @@ namespace SelfService.Domain.IntegrationUrls
         private readonly string _templateBaseUrl;
         private readonly string _businessServiceBaseUrl;
         private readonly string _oracleServiceBaseUrl;
-
+        private readonly string _listOfValuesBaseUrl;
         public MicroServicesUrls(IConfiguration configuration)
         {
             _configuration = configuration;
@@ -27,6 +27,7 @@ namespace SelfService.Domain.IntegrationUrls
             _templateBaseUrl = _configuration["MicroServicesBaseUrls:Template"];
             _businessServiceBaseUrl = _configuration["MicroServicesBaseUrls:BusinessService"];
             _oracleServiceBaseUrl = _configuration["MicroServicesBaseUrls:OracleService"];
+            _listOfValuesBaseUrl = _configuration["MicroServicesBaseUrls:ListOfValuesBaseUrl"];
         }
         /* Form Service Urls */
         public string _userManagerUrl => _configuration["MicroServicesBaseUrls:UserManagerService"];
@@ -87,6 +88,8 @@ namespace SelfService.Domain.IntegrationUrls
         public string NotificationInApp => _notificationBaseUrl +
                                           _configuration["MicroServicesEndPoints:NotificationService:NotificationInApp"];
 
+        public string SendGenericEmail => _notificationBaseUrl +
+                                          _configuration["MicroServicesEndPoints:NotificationService:SendGenericEmail"];
         public string SubmitSurvey => _configuration["GAZTMiddlewareServicesUrls:SubmitSurvey"];
 
         public string GetTemplateAsString => _templateBaseUrl +
@@ -108,5 +111,6 @@ namespace SelfService.Domain.IntegrationUrls
         public string UpdateSpecialCircumstancesTransferRequestStatusUrl => _oracleServiceBaseUrl + _configuration["MicroServicesEndPoints:OracleService:UpdateSpecialCircumstancesTransferRequestStatus"];
         public string UpdateMedicalRiskForSpecialCircumstancesTransferRequestUrl => _oracleServiceBaseUrl + _configuration["MicroServicesEndPoints:OracleService:UpdateMedicalRiskForSpecialCircumstancesTransferRequest"];
         public string AddTaskActionUrl => _oracleServiceBaseUrl + _configuration["MicroServicesEndPoints:OracleService:AddTaskAction"];
+        public string GetValuesByListCode => _listOfValuesBaseUrl + _configuration["MicroServicesEndPoints:ListOvVlauesService:GetValuesByListCode"];
     }
 }

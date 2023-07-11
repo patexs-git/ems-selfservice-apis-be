@@ -117,6 +117,10 @@ using SelfService.Services.Services.EmployeesJobVacancies;
 using SelfService.Services.Services.ConsultationService;
 using SelfService.Services.Services.DependentService;
 using SelfService.Services.InternalServices.TemporaryAssignmentService;
+using SelfService.Services.Services.SavingDeductionService;
+using SelfService.Services.Services.SavingDeductionActionsService;
+using SelfService.Services.Services.ExternalDataSharingService;
+using SelfService.Integration.Repositories.EDSRepository;
 
 namespace SelfService.Api.Extensions
 {
@@ -306,14 +310,13 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IEmployeeJobVacanciesMatching, EmployeeJobVacanciesMatching>();
             services.AddScoped<IJobVacancies, JobVacancies>();
             services.AddScoped<IEmployeeProfile, EmployeeProfile>();
-            
+
             services.AddScoped<IParamAppliedDuringSmartMatchJobConfigRepository, ParamAppliedDuringSmartMatchJobConfigRepository>();
             // HangFireService
             services.AddScoped<IRequestMonitorRepository, RequestMonitorRepository>();
             services.AddScoped<ISmartMatchDailyNotificationRepository, SmartMatchDailyNotificationRepository>();
-            services.AddScoped <ISmartMatchNotificationHistoryRepository, SmartMatchNotificationHistoryRepository> ();
-            services.AddScoped <IBitrixIntegrationRepository, BitrixIntegrationRepository> ();
-
+            services.AddScoped<ISmartMatchNotificationHistoryRepository, SmartMatchNotificationHistoryRepository>();
+            services.AddScoped<IBitrixIntegrationRepository, BitrixIntegrationRepository>();
             services.AddScoped<IConsultationRepository, ConsultationRepository>();
 
 
@@ -324,10 +327,15 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IFieldPortAllowanceConfigurationsRepository, FieldPortAllowanceConfigurationsRepository>();
             services.AddScoped<IDistantLocationConfigurationsRepository, DistantLocationConfigurationsRepository>();
             services.AddScoped<IJobApplicationCompensationDataRepository, JobApplicationCompensationDataRepository>();
-            services.AddScoped <IDependentRepository, DependentRepository> ();
-            services.AddScoped<ITemporaryAssignmentConfigurationRepository, TemporaryAssignmentConfigurationRepository> ();
+            services.AddScoped<IDependentRepository, DependentRepository>();
+            services.AddScoped<ISavingDeductionRepository, SavingDeductionRepository>();
+            services.AddScoped<ISavingDeductionActionsRepository, SavingDeductionActionRepository>();
+            services.AddScoped<IEmployeeEvaluationRepository, EmployeeEvaluationRepository>();
+            services.AddScoped<IEDSRepository, EDSRepository>();
+            services.AddScoped<ITemporaryAssignmentConfigurationRepository, TemporaryAssignmentConfigurationRepository>();
 
-
+            
+            services.AddScoped<IGeneralConfigurationRepository, GeneralConfigurationRepository>();
         }
 
         /// <summary>
@@ -393,6 +401,10 @@ namespace SelfService.Api.Extensions
             services.AddTransient<IEmployeesJobVacanciesService, EmployeesJobVacanciesService>();
             services.AddTransient<IConsultationService, ConsultationService>();
             services.AddTransient<IDependentService, DependentService>();
+            services.AddTransient<ISavingDeductionService, SavingDeductionService>();
+            services.AddTransient<ISavingDeductionActionService, SavingDeductionActionService>();
+            services.AddTransient<IExternalDataSharingService, ExternalDataSharingService>();
+
 
 
             // services.AddTransient<IHangFireService, HangFireService > ();

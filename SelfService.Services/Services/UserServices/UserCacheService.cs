@@ -44,7 +44,6 @@ namespace SelfService.Services.Services.UserServices
 
             return result;
         }
-
         //public async Task<string> RestorePersonId(string userEmail, Language languageCode)
         //{
 

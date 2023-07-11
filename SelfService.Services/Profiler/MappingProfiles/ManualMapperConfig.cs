@@ -24,7 +24,6 @@ namespace SelfService.Services.Profiler.MappingProfiles
             userProfile.UserAD.LineMangerEmail = employeeInfo?.UserProfileInfoAd?.Manager?.Mail;
             userProfile.UserAD.LineManagerFullName = employeeInfo?.UserProfileInfoAd?.Manager?.Cn;
             userProfile.UserAD.Domain = employeeInfo?.Domain;
-
             // Return Employee Info From ERP Based On Domain
              var domain = employeeInfo?.Domain ?? ZATCA;
             if (employeeInfo?.PersonId != null /*&& domain.ToLower() != Ga*/)

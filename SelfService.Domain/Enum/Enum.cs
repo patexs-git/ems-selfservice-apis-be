@@ -28,10 +28,11 @@ namespace SelfService.Domain.Enum
         Posted = 15,
         Requested = 18,
     }
+    
 
     public static class Action
     {
-        public static string PartiallyCompleted  = "PARTIALLY_COMPLETED";
+        public static string PartiallyCompleted = "PARTIALLY_COMPLETED";
         public static string Reopen = "REOPEN";
         public static string Updated = "UPDATED";
         public static string SendBack = "SENDBACK";

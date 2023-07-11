@@ -302,7 +302,7 @@ namespace SelfService.Services.Services.JobApplication
 
             //remove send back action after recruiter screening
             var task = await _taskRepository.FirstOrDefaultAsync(x => x.BpmTaskId == dto.BpmTaskId);
-            if(task != null)
+            if (task != null)
             {
                 var taskaction = await _taskActionRepository.FirstOrDefaultAsync(a => a.TaskId == task.Id && a.Action.ActionCode == Domain.Enum.Action.SendBack, null, src => src.Include(ta => ta.Action));
                 if (taskaction != null)
@@ -348,11 +348,11 @@ namespace SelfService.Services.Services.JobApplication
 
             bool canRecruiterApprove = true;
             if (jobApplications.First().JobVacancy?.Interview == true && jobApplications.First().JobVacancy?.Assessment == true)
-                canRecruiterApprove = jobApplications.Any(a => a.InterviewResult != null && a.AssessmentResult != null);
+                canRecruiterApprove = jobApplications.All(a => a.InterviewResult != null && a.AssessmentResult != null);
             else if (jobApplications.First().JobVacancy?.Interview == true)
-                canRecruiterApprove = jobApplications.Any(a => a.InterviewResult != null);
+                canRecruiterApprove = jobApplications.All(a => a.InterviewResult != null);
             else if (jobApplications.First().JobVacancy?.Assessment == true)
-                canRecruiterApprove = jobApplications.Any(a => a.AssessmentResult != null);
+                canRecruiterApprove = jobApplications.All(a => a.AssessmentResult != null);
             var responseData = new JobVacancyApplicationsForRecruiterSettingInterviewResponse
             {
                 HasJobVacancyInterview = jobApplications.First().JobVacancy?.Interview,

@@ -68,5 +68,17 @@ namespace SelfService.Integration.Repositories.NotificationRepository
             var result = await _restSharpContainer.SendBasicRequestWithCredentials<GenericGlobalResponse<object>>(url, Method.POST, _configuration["BasicAuth:UserName"], _configuration["BasicAuth:Password"], notificationInAppEmsServiceDto, headers);
             return result.Result.Data;
         }
+
+        public async Task<object> SendGenericEmailAsync(SendGenericEmailDto request)
+        {
+            var url = _urls.SendGenericEmail;
+            var headers = new Dictionary<string, string>()
+            {
+                {"languageCode",Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName},
+                {"platForm","Web"}
+            };
+            var result = await _restSharpContainer.SendBasicRequestWithCredentials<GenericGlobalResponse<object>>(url, Method.POST, _configuration["BasicAuth:UserName"], _configuration["BasicAuth:Password"], request, headers);
+            return result.Result.Data;
+        }
     }
 }

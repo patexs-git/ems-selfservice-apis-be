@@ -707,7 +707,7 @@ namespace SelfService.Services.Services.TasksService
                         var deserilized = PrepareForm(JsonConvert.DeserializeObject<InitiateRequestDto[]>(JsonConvert.SerializeObject(res[1].value)), userEmail);
 
 
-                        var url = _microServicesUrls.SetAdditionalFormData + "/" + "ProcessDocumentationRequest" + "/" + task.Request.RequestOrder;
+                        var url = _microServicesUrls.SetAdditionalFormData + "/" + "Organizationalexcellencedocumentationservicerequest" + "/" + task.Request.RequestOrder;
 
                         var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, deserilized).Result;
 
@@ -1243,7 +1243,7 @@ namespace SelfService.Services.Services.TasksService
                             url = _microServicesUrls.UpdateRequest + "?reportType=DevicesRequest";
 
                         else if (requestEntity.FormCode == "ProcessDocumentationRequestForm")
-                            url = _microServicesUrls.UpdateRequest + "?reportType=ProcessDocumentationRequest";
+                            url = _microServicesUrls.UpdateRequest + "?reportType=Organizationalexcellencedocumentationservicerequest";
 
                         else if (requestEntity.FormCode == "VendorInvoicePaymentForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=VendorInvoicePayment";
@@ -1459,7 +1459,7 @@ namespace SelfService.Services.Services.TasksService
                             url = _microServicesUrls.UpdateRequest + "?reportType=DevicesRequest";
 
                         else if (requestEntity.FormCode == "ProcessDocumentationRequestForm")
-                            url = _microServicesUrls.UpdateRequest + "?reportType=ProcessDocumentationRequest";
+                            url = _microServicesUrls.UpdateRequest + "?reportType=Organizationalexcellencedocumentationservicerequest";
 
                         else if (requestEntity.FormCode == "VendorInvoicePaymentForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=VendorInvoicePayment";
@@ -3282,6 +3282,62 @@ namespace SelfService.Services.Services.TasksService
             }
         }
         public async Task<ServiceOutput> ExecuteActionProcessTransfer(ExecuteActionDto dto, string userEmail, Language languageCode)
+        {
+            var employeeData = await GetEmployeeData(userEmail, languageCode);
+
+
+            employeeData.IsOwner = dto.IsOwner;
+            var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
+               src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
+            var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
+            var result = await UpdateTask(task, action, dto.Payload, employeeData);
+
+           
+            var additionalItem = new InitiateRequestDto();
+            additionalItem.id = "additionalDataEditableLevel";
+            additionalItem.name = "additionalDataEditableLevel";
+            additionalItem.value = new List<dynamic>();
+            additionalItem.value.Add(task.AdditionalDataEditableLevel);
+
+            var temp = dto.Payload.Payload.ToList();
+            temp.Add(additionalItem);
+            dto.Payload.Payload = temp.ToArray();
+
+            var prepareForm = PrepareForm(dto.Payload);
+            var prepareFormToJson =JsonConvert.SerializeObject(prepareForm);
+
+            if (result)
+            {
+                await AddTaskAttachment(dto.Attachments, task.Id);
+                var completeTaskBody = new CompleteTaskBody
+                {
+                    TaskId = dto.BpmTaskId,
+                    ProcessId = task.BpmProcessId.ToString(),
+                    ActionType = "Complete",
+                    UserAction = action.ActionCode,
+                    AssignTo = "",
+                    CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
+                    NextApproval = dto.NextApproval ?? String.Empty,
+                    UserComment = dto.UserComment,
+                    payload = prepareFormToJson
+                };
+                var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
+                if (!bpmResult)
+                    throw new Exception(languageCode == Language.En
+                        ? "can't execute action from bpm side'"
+                        : "لا يمكن تنفيذ هذا الاجراء");
+
+                task.IsCompleted = true;
+                task.CompletionDate = DateTime.UtcNow;
+                await _taskRepository.UpdateAsync(task);
+
+                await _uow.CommitAsync();
+                return GetResponse(true);
+            }
+
+            return GetResponse(false);
+        }
+         public async Task<ServiceOutput> ExecuteActionExceptionalTransfer(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
             var employeeData = await GetEmployeeData(userEmail, languageCode);
 

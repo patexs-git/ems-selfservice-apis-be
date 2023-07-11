@@ -31,7 +31,7 @@ namespace SelfService.DAL.Repository
         {
             var applications = _dbContext.Set<JobApplication>().Where(a => a.JobVacancyRequestOrder == dto.JobVacancyRequestOrder).AsQueryable();
             applications.Where(a => dto.SelectedApplicationIds.Contains(a.Id)).ForEach(a => a.IsRecruiterSelected = true);
-            applications.Where(a => !dto.SelectedApplicationIds.Contains(a.Id))
+            applications.Where(a => a.IsRecruiterSelected != true && !dto.SelectedApplicationIds.Contains(a.Id))
                 .ForEach(a => a.IsRecruiterSelected = false);
             foreach (var app in dto.UnselectedApplications)
             {
