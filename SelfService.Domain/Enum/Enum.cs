@@ -143,9 +143,10 @@ namespace SelfService.Domain.Enum
     }
     public  class PendingOnVacancyLiveDashboard
     {
-        public const string HiringManager = "HiringManager";
-        public const string HRBP = "HRBP";
         public const string Recruiter = "Recruiter";
+       
+        public const string HRBP = "HRBP";
+       
         public const string GMOfHiringManager = "GMOfHiringManager";
         public const string DeputyGovernorOfHiringManager = "DeputyGovernorOfHiringManager";
         public const string ZatcaAcademy = "ZatcaAcademy";
@@ -155,6 +156,7 @@ namespace SelfService.Domain.Enum
         public const string EMSGMTalentManagementAndPerformance = "EMSGMTalentManagementAndPerformance";
         public const string EMSDeputyGovernorHR = "EMSDeputyGovernorHR";
         public const string Governor = "GOVERNOR";
- }
+        public const string HiringManager = "HiringManager";
+    }
    
 }
