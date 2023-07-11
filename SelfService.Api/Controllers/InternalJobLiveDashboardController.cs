@@ -464,7 +464,6 @@ namespace SelfService.Api.Controllers
         }
         #endregion
         #region appsInSecurityClearanceStage
-
         [AllowAnonymous]
         [HttpPost("get-apps-in-security-clearance-stage")]
         [ProducesResponseType(typeof(GetFilterAppsInSecurityClearanceStageResponse), (int)HttpStatusCode.OK)]
