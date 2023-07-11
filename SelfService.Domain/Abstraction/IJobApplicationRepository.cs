@@ -34,7 +34,6 @@ namespace SelfService.Domain.Abstraction
         Task<List<dynamic>> CustumExportAllTotalNumberOfAppPerFutureLocation(CustomExcelNumOfApplPerFutureLocationRequest customExcelNumOfApplPerFutureLocationRequest);
         Task<List<dynamic>> CustumExportNumOfAppRejectedByCurrentManager(CustomExcelNumOfAppRejectedByCurrentManagerRequest customExcelNumOfAppRejectedByCurrentManagerRequest);
         Task<List<dynamic>> CustumExportNumOfRejectedAppByBusiness(CustomExcelNumOfRejectedAppByBusinessRequest customExcelNumOfRejectedAppByBusinessRequest);
-        Task<List<dynamic>> CustomAppsInSecurityClearanceStageExport(CustomExportAppsInSecurityClearanceStageRequest customExcelAppsInSecurityClearanceStageRequest);
         Task<List<dynamic>> CustomApproversNameAppsInFinalApprovalStageExport(CustomExportApproversNameAppsInFinalApprovalStageRequest customExcelAppsInSecurityClearanceStageRequest);
         Task<List<dynamic>> CustomExportAppsInCompensationStage(CustomExportAppsInCompensationStageRequest customExportAppsInCompensationStageRequest);
         Task<List<dynamic>> CustomJobApplicationsExportForHiringManager(CustomExportJobApplicationsRequest customExcelJobApplicationsRequest);
@@ -52,6 +51,9 @@ namespace SelfService.Domain.Abstraction
         Task<List<dynamic>> CustomAppsInAssessmentStageExportForEMSDeputyGovernorHR(CustomExportAppsInAssessmentStageRequest customExcelAppsInAssessmentStageRequest);
         Task<List<dynamic>> CustomExportAppsInBusinessLineApprovalStageForHRBP(CustomExportAppsInBusinessLineApprovalStageRequest customExcelAppsInBusinessLineApprovalStageRequest);
         Task<List<dynamic>> CustomExportAppsInBusinessLineApprovalStageForRecruiter(CustomExportAppsInBusinessLineApprovalStageRequest customExcelAppsInBusinessLineApprovalStageRequest);
+        Task<List<dynamic>> CustomAppsInSecurityClearanceStageExportForRecruiter(CustomExportAppsInSecurityClearanceStageRequest customExcelAppsInSecurityClearanceStageRequest);
+        Task<List<dynamic>> CustomAppsInSecurityClearanceStageExportForSecurity(CustomExportAppsInSecurityClearanceStageRequest customExcelAppsInSecurityClearanceStageRequest);
+
         #endregion
     }
 }
