@@ -70,6 +70,9 @@ namespace SelfService.Services.Profiler.MappingProfiles
             MapSmartMatchDailyNotification();
             MapSmartMatchNotificationHistory();
             MapDependentProfile();
+            MapSavingDeduction();
+            MapSavingDeductionAction();
+            MapGeneralConfiguration();
         }
     }
 }

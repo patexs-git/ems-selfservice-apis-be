@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading;
 using SelfService.Domain.DTO.Request;
 using SelfService.Domain.DTO.UserDetails;
+using SelfService.Entities.Consts;
 using SelfService.Entities.Entities;
 using SelfService.Integration.Repositories.OracleRepository.Dtos.SpecialCircumstancesTransferRequest;
 using SelfService.Services.Common.Dtos;
@@ -60,7 +61,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForMember(dest => dest.RequestId, opt => opt.MapFrom(src => src.RequestOrder))
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
                 //.ForMember(dest => dest.DaysRequested,
-                   // opt => opt.MapFrom(src => (DateTime.Now - src.CreatedDate).TotalDays))
+                // opt => opt.MapFrom(src => (DateTime.Now - src.CreatedDate).TotalDays))
                 .ForMember(dest => dest.CreatedDate, opt => opt.MapFrom(src => src.CreatedDate))
                 .ForMember(dest => dest.ModifiedDate, opt => opt.MapFrom(src => src.ModifiedDate))
                 //.ForMember(dest => dest.ServiceImage, opt => opt.MapFrom(src => src.Service.ImageUrl))
@@ -96,7 +97,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForPath(dest => dest.ViewForm, opt => opt.MapFrom(src => src.SubmittedRowDataJson))
                 .ReverseMap();
 
-            CreateMap<Request , Employee>()
+            CreateMap<Request, Employee>()
                 .ForPath(dest => dest.Name,
                     opt => opt.MapFrom(src =>
                         Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
@@ -139,11 +140,11 @@ namespace SelfService.Services.Profiler.MappingProfiles
                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                            ? src.CreatedByNameEn
                            : src.CreatedByNameAr))
-               .ForMember(dest => dest.Status, opt => opt.MapFrom(src => 
+               .ForMember(dest => dest.Status, opt => opt.MapFrom(src =>
                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                    ? src.Status.NameEn
                    : src.Status.NameAr))
-               
+
                .ForMember(dest => dest.RequestPendingOn, opt => opt.MapFrom(src =>
                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                        ? src.RequestPendingOn.NameEn
@@ -151,6 +152,16 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
 
                .ReverseMap();
+
+
+            CreateMap<Request, SavingDeductionRequestPagedList>()
+                    .ForMember(dest => dest.EmployeeId, opt => opt.MapFrom(src => src.CreatedByEmpId))
+                    .ForMember(dest => dest.SavingType, opt => opt.MapFrom(src =>
+                            src.SavingDeduction != null ?
+                                "New" : src.SavingDeductionAction.RequestType.ToString()))
+                    .ForMember(dest => dest.EffectiveDate, opt => opt.MapFrom(src => _GetEffecvieDate(src.SavingDeduction, src.SavingDeductionAction)))
+                .IncludeBase<Request, RequestPagedListInExcel>();
+
 
             CreateMap<AddRequestDto, Request>()
                 .ForMember(dest => dest.CreatedByEmail, opt => opt.MapFrom(src => src.Employee.Mail))
@@ -329,7 +340,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                             ? src.CreatedByNameEn
                             : src.CreatedByNameAr))
                 .ForPath(dest => dest.Employee.Domain,
-                    opt => opt.MapFrom(src =>src.CreatedByEmpDomain))
+                    opt => opt.MapFrom(src => src.CreatedByEmpDomain))
                 .ForPath(dest => dest.Employee.Department,
                     opt => opt.MapFrom(src =>
                         Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
@@ -392,6 +403,32 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<Request, UpdateSpecialCircumstancesTransferRequestDto>()
                    .ForMember(dest => dest.RequstOrder, opt => opt.MapFrom(src => src.RequestOrder))
                    .ReverseMap();
+        }
+
+        private string _GetEffecvieDate(SavingDeduction savingDeduction, SavingDeductionAction savingDeductionAction)
+        {
+            DateTime? effectiveDate= null;
+            if (savingDeduction != null)
+            {
+                effectiveDate = savingDeduction.EffectiveDate;
+            }
+            else if (savingDeductionAction != null)
+            {
+                switch (savingDeductionAction.RequestType)
+                {
+                    case Entities.Enum.SavingDeductionRequestType.UpdateTheRationPercentage:
+                    case Entities.Enum.SavingDeductionRequestType.ContinueTheProgram:
+                        effectiveDate = savingDeductionAction.EffectiveDate;
+                        break;
+                    case Entities.Enum.SavingDeductionRequestType.TemporaryStop:
+                        effectiveDate = savingDeductionAction.TemporaryStopDate;
+                        break;
+                    case Entities.Enum.SavingDeductionRequestType.Withdraw:
+                        effectiveDate = savingDeductionAction.WithdrawTerminationDate;
+                        break;
+                }
+            }
+            return effectiveDate == null ? "" : effectiveDate.Value.ToString(Constants.DateFormat);
         }
     }
 }

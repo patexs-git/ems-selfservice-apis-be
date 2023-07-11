@@ -29,6 +29,6 @@ namespace SelfService.DAL.DataInitializer
         List<SmartJobMatchingNotificationsConfigurations> SeedSmartJobMatchingNotificationsConfig();
         List<SLARequirementsConfigurations> SeedSLARequirementsConfig();
         List<TemporaryAssignmentConfiguration> SeedTemporaryAssignmentConfiguration();
-
+        List<GeneralConfiguration> SeedGeneralConfiguration();
     }
 }

@@ -4589,7 +4589,45 @@ namespace SelfService.DAL.DataInitializer
             NameAr = "المحافظ",
             NameEn = "Governor",
             PendingOnCode = "EMSGoverner"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("4b3a8f2a-7b73-47e6-830a-f15ce30f6677"),
+            NameAr = "المدير العام لشركاء الأعمال",
+            NameEn = "HRBP GM",
+            PendingOnCode = "HRBPGM"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("4b3a8f2a-7b73-47e6-830a-f15ce30f6678"),
+            NameAr = "وكيل المحافظ للقطاع الحالي",
+            NameEn = "Deputy Governor of Current Sector",
+            PendingOnCode = "CurrentDeputyViceGov"
+            },   
+            new RequestPendingOn
+            {
+            Id = new Guid("4b3a8f2a-7b73-47e6-830a-f15ce30f6679"),
+            NameAr = "وكيل المحافظ للقطاع الجديد",
+            NameEn = "Deputy Governor of New Sector",
+            PendingOnCode = "FutureDeputyViceGov"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("4b3a8f2a-7b73-47e6-830a-f15ce30f6688"),
+            NameAr = "وكيل المحافظ لرأس المال البشري",
+            NameEn = "Deputy Governor of HC",
+            PendingOnCode = "DeputyGovHC"
+            },
+            
+                new RequestPendingOn
+            {
+            Id = new Guid("4b3a8f2a-7b73-47e6-830a-f135ce30f668"),
+            NameAr = "المدير العام لشركاء الأعمال",
+            NameEn = "HRBP GM",
+            PendingOnCode = "EMSHRBusinessPartnerGM"
             }
+             
+            
             };
 
         }
@@ -5016,6 +5054,20 @@ namespace SelfService.DAL.DataInitializer
                     Id = new Guid("0faf71ed-b44d-4d14-b760-8cfada91f999"),
                     MaxWorkDayOfTransfer= 7,
                     MaxNumberOfTransfer = 5,
+                }
+            };
+        }
+        public List<GeneralConfiguration> SeedGeneralConfiguration()
+        {
+            return new List<GeneralConfiguration>
+            {
+                new GeneralConfiguration
+                {
+                    Id = new Guid ("795753f0-7909-452b-af93-9be9e411c308"),
+                    MinGrade = 15,
+                    MaxNoAssignmentsPerYear = 3,
+                    NoDaysBeforeEnd = 3,
+                    MaxPercentagePerDept = 3
                 }
             };
         }

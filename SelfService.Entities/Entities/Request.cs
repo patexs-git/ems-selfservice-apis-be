@@ -76,6 +76,9 @@ namespace SelfService.Entities.Entities
         public virtual ICollection<RequestComment> Comments { get; set; } = new Collection<RequestComment>();
         public virtual ICollection<Surveys> Surveys { get; set; } = new Collection<Surveys>();
         public bool IsImportant { get; set; }
+        public virtual SavingDeduction SavingDeduction { get; set; }
+        public virtual SavingDeductionAction SavingDeductionAction { get; set; }
+
         public virtual AdminDashboardRequestList AdminDashboardRequestList { get; set; }
 
         public virtual JobVacancy JobVacancy { get; set; }

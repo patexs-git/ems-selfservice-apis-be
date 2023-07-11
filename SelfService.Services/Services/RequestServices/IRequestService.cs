@@ -101,6 +101,18 @@ namespace SelfService.Services.Services.RequestServices
         /// <returns></returns>
         Task<ServiceOutput> InitiateTemporaryAssignmentRequest(Guid serviceId, string userEmail,
            InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
+        
+        /// <summary>
+        ///   Initiate Exceptional Transfer Request(bpm request id)
+        /// </summary>
+        /// <param name="serviceId"></param>
+        /// <param name="userEmail"></param>
+        /// <param name="payload"></param>
+        /// <param name="languageCode"></param>
+        /// <param name="leaveRequestId"></param>
+        /// <returns></returns>
+        Task<ServiceOutput> InitiateExceptionalTransferRequest(Guid serviceId, string userEmail,
+           InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
 
         /// <summary>
         ///    Initiate Job Vacancy Request(bpm request id)
@@ -277,6 +289,10 @@ namespace SelfService.Services.Services.RequestServices
         /// <param name="entity"></param>
         /// <returns></returns>
         Task<ServiceOutput> ResubmitTransferSpecialCircumstancesRequest(string userEmail, InitiateRequestDtoRoot payload);
+        //Task<ServiceOutput> GetPreviousRequestsForEducationAllowance(Guid ServiceId, string UserId);
+        Task<ServiceOutput> SendSavingDeductionEmailAsync(string requestOrder, bool isArrabic);
+        System.Threading.Tasks.Task SendTempStopWithdrawReminderEmailAsync(bool isArrabic);
+
 
         /// <summary>
         /// Initiate Transfer Process Request
@@ -291,5 +307,6 @@ namespace SelfService.Services.Services.RequestServices
         Task<ServiceOutput> InitiateTransferProcessRequest(Guid serviceId, string userEmails, InitiateRequestDtoRoot payload,
             Language languageCode, string platform, string leaveRequestId = null);
         Task<ServiceOutput> ResubmitTemporaryAssignmentRequest(string userEmail, InitiateRequestDtoRoot payload);
+        Task<ServiceOutput> ResubmitExceptionalTransferRequest(string userEmail, InitiateRequestDtoRoot payload, Request entity = null);
     }
 }

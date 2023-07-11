@@ -1,5 +1,6 @@
 ﻿using System;
 using Newtonsoft.Json;
+using SelfService.Entities.Consts;
 using SelfService.Entities.Entities;
 using SelfService.Services.Common.Dtos;
 using SelfService.Services.Services.SelfServicesService.Dto;
@@ -26,7 +27,7 @@ namespace SelfService.Services.Services.RequestServices.Dto
         public string LeaveRequestId { get; set; }
         public string ActiveBpmTaskId { get; set; }
         public bool IsImportant { get; set; }
-        public  ServiceDto ServiceDto { get; set; }
+        public ServiceDto ServiceDto { get; set; }
     }
 
     public class RequestPagedListInExcel
@@ -44,6 +45,12 @@ namespace SelfService.Services.Services.RequestServices.Dto
         public string RequestPendingOn { get; set; }
     }
 
+    public class SavingDeductionRequestPagedList : RequestPagedListInExcel
+    {
+        public string EmployeeId { get; set; }
+        public string SavingType { get; set; }
+        public string EffectiveDate { get; set; }
+    }
     public class ChangeHRPolicyRequestPagedList
     {
         public Guid Id { get; set; }
@@ -65,6 +72,4 @@ namespace SelfService.Services.Services.RequestServices.Dto
         public DateTime? CreatedDate { get; set; }
         public DateTime ModifiedDate { get; set; }
     }
-
-
 }
