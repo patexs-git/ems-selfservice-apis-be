@@ -97,7 +97,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
         {
             try
             {
-                var MyJobdata = new List<List<ExcelNumberOfJobsPostedResponse>>();
 
                 var MyJob = await _jobVacancyRepository.FindAllAsync(x => (filter.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
                     (filter.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
@@ -114,14 +113,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
                 var jobapplication = _mapper.Map<List<JobVacancy>, List<ExcelNumberOfJobsPostedResponse>>(MyJob.ToList());
 
-                MyJobdata.Add(jobapplication);
 
-                if (MyJobdata[0].Count() > 0)
+                if (MyJob.Count() > 0)
                 {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(MyJobdata, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
+
+                    return GetResponse(MyJob);
                 }
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 

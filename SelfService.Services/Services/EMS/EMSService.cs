@@ -426,9 +426,9 @@ namespace SelfService.Services.Services.EMS
             {
                 var roles = new List<string>()
             {
+                PendingOnVacancyLiveDashboard.Recruiter,
                 PendingOnVacancyLiveDashboard.HiringManager,
                 PendingOnVacancyLiveDashboard.HRBP,
-                PendingOnVacancyLiveDashboard.Recruiter,
                 PendingOnVacancyLiveDashboard.GMOfHiringManager,
                 PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager,
                 PendingOnVacancyLiveDashboard.ZatcaAcademy,

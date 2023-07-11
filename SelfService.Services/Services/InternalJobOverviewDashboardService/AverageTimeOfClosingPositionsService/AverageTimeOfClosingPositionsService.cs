@@ -87,7 +87,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
         {
             try
             {
-                var MyJobdata = new List<List<ExcelAverageTimeOfClosingPositionsResponse>>();
 
                 var MyJob = await _jobApplicationRepository.FindAllAsync(x => (filter.ClosingDateFrom == null || (x.JobVacancy.ClosingDate.Value.Date >= filter.ClosingDateFrom.Value.Date)) &&
                    (filter.ClosingDateTo == null || (x.JobVacancy.ClosingDate.Value.Date <= filter.ClosingDateTo.Value.Date)) &&
@@ -103,14 +102,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
 
                 var jobapplication = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<ExcelAverageTimeOfClosingPositionsResponse>>(MyJob.ToList());
 
-                MyJobdata.Add(jobapplication);
 
-                if (MyJobdata[0].Count() > 0)
+                if (MyJob.Count() > 0)
                 {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(MyJobdata, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
+
+                    return GetResponse(MyJob);
                 }
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 
