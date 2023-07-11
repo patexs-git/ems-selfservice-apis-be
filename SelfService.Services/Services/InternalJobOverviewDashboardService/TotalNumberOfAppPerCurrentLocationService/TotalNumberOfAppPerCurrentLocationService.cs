@@ -92,7 +92,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
         {
             try
             {
-                var MyJobdata = new List<List<ExcelNumOfAppPerCurrentLocationResponse>>();
 
                 var MyJob = await _jobApplicationRepository.FindAllAsync(x => (filter.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= filter.ApplicationDateFrom.Value.Date)) &&
                    (filter.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= filter.ApplicationDateTo.Value.Date)) &&
@@ -108,14 +107,10 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
 
                 var jobApplication = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<ExcelNumOfAppPerCurrentLocationResponse>>(MyJob.ToList());
 
-                MyJobdata.Add(jobApplication);
-
-                if (MyJobdata[0].Count() > 0)
+                if (MyJob.Count() > 0)
                 {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(MyJobdata, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
+
+                    return GetResponse(MyJob);
                 }
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 
