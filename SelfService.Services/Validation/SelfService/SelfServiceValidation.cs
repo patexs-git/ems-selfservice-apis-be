@@ -182,7 +182,7 @@ namespace SelfService.Services.Validation.SelfService
             if (service.Id.ToString().ToLower() == "5968efb1-c2ab-4034-81ee-5838231f8b46".ToLower())
             {
                 // check employee budget...
-                var employeeBudget =  _trainingBudgetRepository.GetEmployeeTrainingBudget(createdUserDetails.MailNickname.ToLower()).Result;
+                var employeeBudget =  _trainingBudgetRepository.GetEmployeeTrainingBudget(createdUserDetails?.MailNickname.ToLower()).Result;
                 if (employeeBudget is null)
                     return false;
             }
@@ -267,14 +267,14 @@ namespace SelfService.Services.Validation.SelfService
             {
                 if (value == VisibilityStaticValues.VisibilityDefaultValue) return true;
                 var users = value.Split(',').Select(t => t.ToLower()).ToList();
-                return users.Any(t => t.ToLower() == createdUserDetails.MailNickname.ToLower());
+                return users.Any(t => t.ToLower() == createdUserDetails?.MailNickname.ToLower());
             } 
 
             bool ValidateBlackListEmployee(string value)
             {
                 if (value == VisibilityStaticValues.VisibilityBlackListDefaultValue) return true;
                 var users = value.Split(',').Select(t => t.ToLower()).ToList();
-                return !users.Any(t => t.ToLower() == createdUserDetails.MailNickname.ToLower());
+                return !users.Any(t => t.ToLower() == createdUserDetails?.MailNickname.ToLower());
             }
 
             bool ValidateWhiteListEmployee(string value)
@@ -313,7 +313,7 @@ namespace SelfService.Services.Validation.SelfService
                             if (ValidateEmployee(visibility.VisibilityValue)) continue;
                             return false;
                         case VisibilityManagementEnum.API:
-                            if (ValidateAPIAsync(createdUserDetails.UserProfileInfoAd.Mail, visibility.VisibilityValue).Result) continue;
+                            if (ValidateAPIAsync(createdUserDetails?.UserProfileInfoAd.Mail, visibility.VisibilityValue).Result) continue;
                             return false;
                         case VisibilityManagementEnum.BlackList:
                             if (ValidateBlackListEmployee(visibility.VisibilityValue)) continue;

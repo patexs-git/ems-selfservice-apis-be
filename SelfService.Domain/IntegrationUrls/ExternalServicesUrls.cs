@@ -79,6 +79,8 @@ namespace SelfService.Domain.IntegrationUrls
             _bpmBaseUrl + _configuration["ExternalServicesEndPoints:Bpm:requestPerStatus"];
         public string BpmMainServiceSummary =>
             _bpmBaseUrl + _configuration["ExternalServicesEndPoints:Bpm:BpmMainServiceSummary"];
+        public string EmsBpmGetHolidays =>
+    _bpmBaseUrl + _configuration["ExternalServicesEndPoints:EMS:GetHolidays"];
 
     }
 }

@@ -10,5 +10,7 @@ namespace SelfService.Integration.Repositories.NotificationRepository
         Task<object> SendEmailWithTemplate(SendDelegateMailRequest request);
         Task<object> SendEmailTemplate(SendEmailTemplateDto sendEmail);
         Task<object> SendNotificationInAppEmsService(NotificationInAppEmsServiceDto notificationInAppEmsServiceDto);
+        Task<object> SendGenericEmailAsync(SendGenericEmailDto request);
+
     }
 }

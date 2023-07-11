@@ -12,11 +12,7 @@ using SelfService.Services.Services.RequestServices;
 using SelfService.Services.Services.RequestServices.Dto;
 using SelfService.Services.Services.RequestServices.Dto.Bpm;
 using SelfService.Services.Services.TasksService.Dto;
-using System;
-using System.Threading.Tasks;
-using Youxel;
 using Youxel.BaseServices.Models;
-using Youxel.Dtos.RequestAndResponse;
 using Youxel.Responses;
 using Youxel.Helpers;
 using SelfService.Api.Controllers.Base;
@@ -633,6 +629,39 @@ namespace SelfService.Api.Controllers
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"];
             return Ok(new ApiResponse(await _requestService.ResubmitTemporaryAssignmentRequest(userEmail, payload)));
+        }
+
+        [HttpPost("initiate-exceptional-transfer-request/{serviceId}")]
+        public async Task<IActionResult> ExceptionalTransfer (Guid serviceId, [FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            payload.CreatedForUsername = string.IsNullOrEmpty(payload.CreatedForUsername) ? null : payload.CreatedForUsername + _configuration["MailDomainName"]; ;
+            var result = await _requestService.InitiateExceptionalTransferRequest(serviceId, userEmail, payload, Language);
+            return Ok(new ApiResponse(result));
+        }
+        //[HttpGet("SendSavingDeductionEmail/{requestOrder}")]
+        [HttpPost("SendSavingDeductionEmail")]
+
+        [Authorize(AuthenticationSchemes = "BasicAuthentication")]
+
+        //[AllowAnonymous]
+        public async Task<IActionResult> SendSavingDeductionEmailAsync(string requestOrder)
+        {
+            
+            var res = await _requestService.SendSavingDeductionEmailAsync(requestOrder, Language == Language.Ar);
+
+            ServiceOutput result = new ServiceOutput() { Result = new Result() { Data = res }, Success = true };
+            return Ok(new ApiResponse(result));
+        }
+
+        [HttpPost("resubmit-exceptional-transfer-request")]
+        public async Task<IActionResult> ResubmitExceptionalTransfer ( [FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            var result = await _requestService.ResubmitExceptionalTransferRequest( userEmail, payload);
+            return Ok(new ApiResponse(result));
         }
     }
 

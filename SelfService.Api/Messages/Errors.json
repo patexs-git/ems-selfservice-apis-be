@@ -268,5 +268,20 @@
     "Message_ID": "ERR_INT_53",
     "Message_Description_EN": "Please Review Data in the attached file",
     "Message_Description_AR": "من فضلك راجع البيانات المدخلة"
+  },
+  {
+    "Message_ID": "ERR_INT_54",
+    "Message_Description_EN": "The duration of temporary assignment exceeded max no of work days allowed ",
+    "Message_Description_AR": "فترة المهمة المؤقتة تجاوزت عدد الأيام المسموح بها"
+  },
+  {
+    "Message_ID": "ERR_INT_55",
+    "Message_Description_EN": "This employee was exceeded max no of times for temporary assignment for current year",
+    "Message_Description_AR": "خطأ, هذا الموظف قد تخطى عدد المرات المسموح بها للمهام المؤقتة في العام الحالي"
+  },
+  {
+    "Message_ID": "ERR_INT_56",
+    "Message_Description_EN": "There is another active transfer request for the same employee",
+    "Message_Description_AR": "يوجد طلب نقل فعال لهذا الموظف"
   }
 ]

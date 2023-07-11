@@ -1306,6 +1306,67 @@
             <param name="payload"></param>
             <returns></returns>
         </member>
+        <member name="T:SelfService.Api.Controllers.SavingDeductionController">
+            <summary>
+            SavingDeductions Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SavingDeductionController.#ctor(SelfService.Integration.Repositories.SavingDeductionLookupRepository.ISavingDeductionLookupRepository,SelfService.Services.Services.SavingDeductionService.ISavingDeductionService,SelfService.Services.Services.UserServices.IUserCacheService,Microsoft.Extensions.Configuration.IConfiguration,SelfService.Services.Services.RequestServices.IRequestService)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SavingDeductionController.GetSavingBankInvestment">
+            <summary>
+            Get All Investments
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SavingDeductionController.GetSavingBankRequestType">
+            <summary>
+            Get All Request Types
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SavingDeductionController.GetSavingBankRatioPercentage">
+            <summary>
+            Get All Ratio Percentages
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SavingDeductionController.GetSavingBankReasonForWithdraw">
+            <summary>
+            Get All Reasons For Withdraw
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SavingDeductionController.UpdateSavingDeductionDecision(SelfService.Services.Services.TrainingBudgetService.Dto.UpdateSavingDeductionsDecision)">
+            <summary>
+            Used By BPM to Update SavingDeduction Approve or reject (Basic Authorization)
+            </summary>
+            <param name="updateEmployeeRequestBudget"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SavingDeductionController.GetSavingDeductionItem">
+            <summary>
+            Used to get current employee SavingDeduction info including validation over request types
+            </summary>
+            <param name="GetSavingDeductionItem"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SavingDeductionController.GetPreviousSavingDeductionAsync(System.String)">
+            <summary>
+            Used get before last approved saving deduction request before passed request Orderd
+            </summary>
+            <param name="requestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SavingDeductionController.ProcessTempStopRequests">
+            <summary>
+            Process Requests Schedule
+            </summary>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.ScoringEngineConfigController.#ctor(SelfService.Services.Services.ScoringEngineConfig.IScoringEngineConfigService)">
             <summary>
             Constructor

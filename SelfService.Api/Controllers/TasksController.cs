@@ -448,5 +448,13 @@ namespace SelfService.Api.Controllers
             var ex = await _tasksService.ExecuteActionProcessTransfer(dto, userEmail, Language);
             return Ok(new ApiResponse(ex));
         }
+        [HttpPost("execute-action-exceptional-transfer")]
+        public async Task<IActionResult> ExecuteActionExceptionalTransfer([FromBody] ExecuteActionDto dto)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"]; ;
+            var ex = await _tasksService.ExecuteActionExceptionalTransfer(dto, userEmail, Language);
+            return Ok(new ApiResponse(ex));
+        }
     }
 }

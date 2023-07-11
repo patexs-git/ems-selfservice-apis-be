@@ -8,7 +8,5 @@ namespace SelfService.Services.Services.UserServices
     {
         Task<EmployeeInfoDto> RestoreUserFromCache(string userEmail, Language languageCode);
         //Task<string> RestorePersonId(string userEmail, Language languageCode);
-
-
     }
 }

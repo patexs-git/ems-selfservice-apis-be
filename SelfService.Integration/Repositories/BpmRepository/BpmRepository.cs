@@ -35,6 +35,8 @@ using Youxel.Helpers.Regex;
 using Youxel.BaseServices.Models;
 using RestSharp.Extensions;
 using ServiceStack;
+using SelfService.Entities.Consts;
+using System.Reflection.Metadata;
 
 namespace SelfService.Integration.Repositories.BpmRepository
 {
@@ -76,7 +78,7 @@ namespace SelfService.Integration.Repositories.BpmRepository
 
 
             var dto = PrepareInitiateBpmRequestDto(payload, service, userDetails, lang, requestOrder, isResubmit, requestedBy);
-
+            LogWriter1.LogWrite(JsonConvert.SerializeObject( dto), "InitiateBpmRequest", "requestOrder: "+ requestOrder);
             var root = new InitiateRequestRootRequest
             {
                 ProvisionServiceRq = dto
@@ -248,15 +250,15 @@ namespace SelfService.Integration.Repositories.BpmRepository
                 _logger.LogError("Bpm-ERROR: GetDelegatedTasks Api Returns " + JsonConvert.SerializeObject(result));
                 return null;
             }
-        } 
-        
-        
+        }
+
+
         public async Task<bool> GetPrivateCommentsaAailabilityPerUser(string userName)
         {
             var result =
-                await _restSharpContainer.SendBasicRequest<IsWithListForPrivateComments>(_externalServicesUrls.BpmPrivateCommentsWhiteListURL+userName,Method.GET);
+                await _restSharpContainer.SendBasicRequest<IsWithListForPrivateComments>(_externalServicesUrls.BpmPrivateCommentsWhiteListURL + userName, Method.GET);
 
-            return result?.IsWhiteListed?.ToLower() == "true";  
+            return result?.IsWhiteListed?.ToLower() == "true";
         }
 
         /// <summary>
@@ -320,14 +322,14 @@ namespace SelfService.Integration.Repositories.BpmRepository
         {
             var requester = "";
             if (!string.IsNullOrEmpty(userEmail))
-            try
-            {
-                requester = Regex.GetUserId(userEmail);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Bpm-ERROR: Get Task Assignee for user {userEmail} with error :{ex.InnerException}");
-            }
+                try
+                {
+                    requester = Regex.GetUserId(userEmail);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"Bpm-ERROR: Get Task Assignee for user {userEmail} with error :{ex.InnerException}");
+                }
             var body = new GetTaskListAssigneeBody
             {
                 TasksIdList = tasksIds,
@@ -459,11 +461,11 @@ namespace SelfService.Integration.Repositories.BpmRepository
                 CompleteTaskRq = completeTaskRq
             };
             var taskStatus = completeTaskBody.UserAction == "SUSPEND" ? "suspended" : "active";
-            var url = "?taskId="+completeTaskBody.TaskId+"&taskStatus="+ taskStatus;
+            var url = "?taskId=" + completeTaskBody.TaskId + "&taskStatus=" + taskStatus;
             //_logger.LogInformation("Bpm-INFO: Complete Task Payload" + JsonConvert.SerializeObject(root));
             var result =
                 await _restSharpContainer.SendBasicRequest<CompleteTaskResponse>(
-                    _externalServicesUrls.BpmSuspendResumeTask+url, Method.POST, "{}");
+                    _externalServicesUrls.BpmSuspendResumeTask + url, Method.POST, "{}");
 
             if (result?.Status?.ToLower() != "success")
                 throw new YouxelException($"Bpm Error - CompleteTask: {result?.ErrorDescription}");
@@ -559,7 +561,7 @@ namespace SelfService.Integration.Repositories.BpmRepository
 
 
         public ProvisionServiceRq PrepareInitiateBpmRequestDto(InitiateRequestPayload payload, Service service,
-            UserProfileDto userDetails, Language lang, string requestOrder, bool isResubmit,string requestedBy)
+            UserProfileDto userDetails, Language lang, string requestOrder, bool isResubmit, string requestedBy)
         {
             var additionalObjects = new List<AdditionalInfo>();
             var additionalInfo = new AdditionalInfo
@@ -607,7 +609,9 @@ namespace SelfService.Integration.Repositories.BpmRepository
 
             request.Body.User = userDetails.UserERP;
             request.Body.UserAd = userDetails.UserAD;
-            request.Body.OnBehalf = new OnBehalf {RequestBy= requestedBy };
+            request.Body.OnBehalf = new OnBehalf { RequestBy = requestedBy };
+            //Console.Clear();
+            //Console.WriteLine(JsonConvert.SerializeObject(request));
 
             return request;
         }
@@ -751,7 +755,7 @@ namespace SelfService.Integration.Repositories.BpmRepository
 
             return result;
         }
-       
+
 
         public async Task<DashboardRequestsPerTeamResponse> GetMyTeamRequestsWithStatus(DashboardRequestsBodyWithStatusId requestsBodyWithStatusId)
         {
@@ -811,6 +815,9 @@ namespace SelfService.Integration.Repositories.BpmRepository
                 StatusId = input.StatusId.HasValue ? input.StatusId.ToString() : null,
                 FromDate = input.FromDate.ToString("yyyy-MM-dd"),
                 ToDate = input.ToDate.AddDays(1).Date.ToString("yyyy-MM-dd"),
+               //PendingOnId = String.IsNullOrEmpty(input.PendingOnId) ? null : input.PendingOnId,
+               //EmployeeId = String.IsNullOrEmpty(input.EmployeeId) ? null : input.EmployeeId,
+
             };
             if (!String.IsNullOrEmpty(inputToBpm.ServiceId))
             {
