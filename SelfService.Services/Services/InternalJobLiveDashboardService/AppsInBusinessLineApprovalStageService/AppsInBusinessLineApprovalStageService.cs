@@ -28,7 +28,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
         private readonly IJobApplicationRepository _jobApplicationRepository;
         private readonly Language _language;
         private readonly IEmployeeProfileRepository _empProfileRepository;
-
         public AppsInBusinessLineApprovalStageService(IJobApplicationRepository jobApplicationRepository, IEmployeeProfileRepository empProfileRepository)
         {
             _jobApplicationRepository = jobApplicationRepository;
