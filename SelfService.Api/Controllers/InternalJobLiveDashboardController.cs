@@ -534,6 +534,8 @@ namespace SelfService.Api.Controllers
         [ProducesResponseType(typeof(GetFilterAppsInFinalApprovalStageResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAppsInFinalApprovalStage(GetFilterAppsInFinalApprovalStageRequest model)
         {
+            var userEmail = GetUserClaimByValue("user");
+            model.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInFinalApprovalStageService.GetFilterAppsInFinalApprovalStageList(model);
             return Ok(new ApiResponse(result));
         }
@@ -543,6 +545,8 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExportAllAppsInFinalApprovalStage([FromBody] ExcelReportAppsInFinalApprovalStageRequest filter)
 
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInFinalApprovalStageService.ExportAllAppsInFinalApprovalStageList(filter);
 
             return Ok(new ApiResponse(result));
@@ -559,8 +563,9 @@ namespace SelfService.Api.Controllers
         [AllowAnonymous]
         [HttpPost("custom-apps-in-final-approval-stage")]
         public async Task<IActionResult> CustomExportApproversNameAppsInFinalApprovalStage([FromBody] CustomExportApproversNameAppsInFinalApprovalStageRequest filter)
-
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _appsInFinalApprovalStageService.CustomExportApproversNameAppsInFinalApprovalStage(filter);
 
             return Ok(new ApiResponse(result));

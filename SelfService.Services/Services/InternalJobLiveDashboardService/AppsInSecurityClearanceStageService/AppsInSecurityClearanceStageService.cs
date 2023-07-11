@@ -278,7 +278,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
 
         #endregion
 
-
         #region private method
         private async Task<AppsInSecurityClearanceStage> GetFilterAppsInSecurityClearanceStageListForRecruiter(GetFilterAppsInSecurityClearanceStageRequest model)
         {
