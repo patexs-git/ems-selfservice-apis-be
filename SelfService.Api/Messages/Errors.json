@@ -313,5 +313,10 @@
     "Message_ID": "ERR_INT_56",
     "Message_Description_EN": "There is another active transfer request for the same employee",
     "Message_Description_AR": "يوجد طلب نقل فعال لهذا الموظف"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_50",
+    "Message_Description_EN": "You have already withdrawn this request before",
+    "Message_Description_AR": "لقد قمت بسحب هذا الطلب من قبل"
   }
 ]

@@ -2933,6 +2933,11 @@ namespace SelfService.Services.Services.TasksService
                         await _jobApplicationRepository.UpdateAsync(firstCandidate);
                     }
                 }
+                if (action.ActionCode == Domain.Enum.Action.Approve && task.RequestPendingOn?.PendingOnCode == PendingOn.Governor)
+                {
+                    job.ToBeRecruited = false;
+                    await _jobVacancyRepository.UpdateAsync(job);
+                }
                 await _uow.CommitAsync();
 
                 return GetResponse(true);
