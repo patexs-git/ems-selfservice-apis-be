@@ -2148,6 +2148,12 @@ namespace SelfService.Services.Services.RequestServices
         {
             var entity = await _requestRepository.GetAsync(x => x.RequestOrder == dto.RequestId, r => r.Service);
             if (entity == null) throw new EntityNotFoundException(dto.RequestId);
+            var application = await _jobApplicationRepository.GetAsync(c => c.RequestId == entity.Id);
+            if (application == null) throw new EntityNotFoundException(dto.RequestId);
+
+            if(application.IsWithdrawal)
+                return GetResponse(null, "ERR_EMS_Internal_50", false);
+
             var employee = await GetEmployeeData(email);
             await AddRequestComment(entity, "Request Withdrawn | تم إلغاء الطلب", employee);
 
@@ -2170,9 +2176,7 @@ namespace SelfService.Services.Services.RequestServices
             await _uow.CommitAsync();
             await AddSystemTask(entity, employee, dto.Comment, Action.Withdraw);
 
-            //update job application
-            var application = await _jobApplicationRepository.GetAsync(c => c.RequestId == entity.Id);
-            if (application == null) throw new EntityNotFoundException(dto.RequestId);
+            //update job application           
             application.IsWithdrawal = true;
             application.RequestStatusId = status.Id;
             application.RequestPendingOnId = pendingOnEntity.Id;

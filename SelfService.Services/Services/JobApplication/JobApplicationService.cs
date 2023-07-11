@@ -408,6 +408,7 @@ namespace SelfService.Services.Services.JobApplication
                         app.NewRank = ++app.NewRank;
             }
 
+            jobApps.FirstOrDefault(a => a.Id == dto.Id).ReasonForChangingRank = dto.ReasonForChangingRank;
             _jobApplicationRepository.UpdateRange(jobApps);
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)
