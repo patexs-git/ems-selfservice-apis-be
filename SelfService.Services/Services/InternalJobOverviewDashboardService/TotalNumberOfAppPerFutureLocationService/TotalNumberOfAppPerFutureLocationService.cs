@@ -108,10 +108,10 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
 
                 var jobApplication = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<ExcelNumOfAppPerFutureLocationResponse>>(MyJob.ToList());
 
-                if (MyJob.Count() > 0)
+                if (jobApplication.Count() > 0)
                 {
 
-                    return GetResponse(MyJob);
+                    return GetResponse(jobApplication);
                 }
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 

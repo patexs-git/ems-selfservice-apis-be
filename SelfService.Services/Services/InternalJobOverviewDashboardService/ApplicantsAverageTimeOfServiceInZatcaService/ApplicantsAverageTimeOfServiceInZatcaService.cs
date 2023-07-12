@@ -16,6 +16,8 @@ using SelfService.Domain.DTO.AppsInHandoverRequestDto;
 using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard;
 using SelfService.Domain.DTO.OverviewDashboardDto;
+using SelfService.Entities.Entities;
+using SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsService.Dto;
 
 namespace SelfService.Services.Services.InternalJobOverviewDashboardService.ApplicantsAverageTimeOfServiceInZatcaService
 {
@@ -108,10 +110,10 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Appl
                 var jobApplication = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<ExcelApplicantsAvgTimeOfServiceInZatcaResponse>>(MyJob.ToList());
 
 
-                if (MyJob.Count() > 0)
+                if (jobApplication.Count() > 0)
                 {
 
-                    return GetResponse(MyJob);
+                    return GetResponse(jobApplication);
                 }
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 

@@ -5,6 +5,7 @@ using SelfService.Domain.DTO.OverviewDashboardDto;
 using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
 using SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard;
+using SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsService.Dto;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.AverageTimeOfClosingPositionsService.Dto;
 using System;
 using System.Collections.Generic;
@@ -103,10 +104,10 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
                 var jobapplication = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<ExcelAverageTimeOfClosingPositionsResponse>>(MyJob.ToList());
 
 
-                if (MyJob.Count() > 0)
+                if (jobapplication.Count() > 0)
                 {
 
-                    return GetResponse(MyJob);
+                    return GetResponse(jobapplication);
                 }
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 

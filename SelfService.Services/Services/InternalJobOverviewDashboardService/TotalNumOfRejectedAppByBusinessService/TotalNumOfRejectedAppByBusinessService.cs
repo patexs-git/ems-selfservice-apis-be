@@ -101,7 +101,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Appl
                    (filter.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= filter.ApplicationDateTo.Value.Date)) &&
                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.JobTitleCode)) &&
                    (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationCode))&&
-                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Rejected && x.RequestPendingOn.PendingOnCode == SelfService.Domain.Enum.PendingOn.HiringManager),
+                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Rejected && x.RequestPendingOn.PendingOnCode != SelfService.Domain.Enum.PendingOn.DIRECTMANAGER),
                    include:
                 src => src.Include(ta => ta.Request)
                 .Include(ta => ta.RequestStatus)
@@ -111,10 +111,10 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Appl
 
                 var jobApplication = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<ExcelTotalNumOfRejectedAppByBusinessResponse>>(MyJob.ToList());
 
-                if (MyJob.Count() > 0)
+                if (jobApplication.Count() > 0)
                 {
 
-                    return GetResponse(MyJob);
+                    return GetResponse(jobApplication);
                 }
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 

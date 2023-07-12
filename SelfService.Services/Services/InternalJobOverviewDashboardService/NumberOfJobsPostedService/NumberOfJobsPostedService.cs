@@ -114,10 +114,10 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                 var jobapplication = _mapper.Map<List<JobVacancy>, List<ExcelNumberOfJobsPostedResponse>>(MyJob.ToList());
 
 
-                if (MyJob.Count() > 0)
+                if (jobapplication.Count() > 0)
                 {
 
-                    return GetResponse(MyJob);
+                    return GetResponse(jobapplication);
                 }
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 
