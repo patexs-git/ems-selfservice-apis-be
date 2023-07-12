@@ -214,15 +214,11 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
                         OpenedVacanciesResponse = await ExportAllOpenedVacanciesListForDeputyGovernorOfHiringManager(model);
                         break;
                 }
-                OpenedVacanciesList.Add(OpenedVacanciesResponse);
 
-                if (OpenedVacanciesList[0].Count() > 0)
+                if (OpenedVacanciesList.Count() > 0)
                 {
-                    var AppsInSecurityClearanceStageExcelSheet = ExcelGeneratorEngine.CreateExcel(OpenedVacanciesList, _language);
-                    var sheet = AppsInSecurityClearanceStageExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-
-                    return GetResponse(sheetBase64);
+                
+                    return GetResponse(OpenedVacanciesList);
                 }
 
                 return GetResponse(null, "SUCCESS_14");
