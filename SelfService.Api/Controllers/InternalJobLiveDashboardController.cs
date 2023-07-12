@@ -93,9 +93,9 @@ namespace SelfService.Api.Controllers
 
         }
         [AllowAnonymous]
-        [HttpGet("get-internal-jobs-cards-count")]
+        [HttpGet("get-internal-jobs-cards-count/{role}")]
         [ProducesResponseType(typeof(InternalJobLiveDashboardListCounts), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllCountsList()
+        public async Task<IActionResult> GetAllCountsList(string role)
         {
             var result = await _internalJobLiveDashboardService.GetAllCardsLiveDashboardCounts();
             return Ok(new ApiResponse(result));
