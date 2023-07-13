@@ -549,7 +549,8 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInCurrentManagerApprovalStageRequest.UserEmail).FirstOrDefault();
 
             string quertString = "new {" + string.Join(",", customExcelAppsInCurrentManagerApprovalStageRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => x.RequestPendingOn.PendingOnCode == customExcelAppsInCurrentManagerApprovalStageRequest.RoleCode &&
+            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => 
+              x.RequestPendingOn.PendingOnCode == customExcelAppsInCurrentManagerApprovalStageRequest.RoleCode &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
                (x.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||

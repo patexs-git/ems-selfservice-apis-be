@@ -491,7 +491,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
         private int GetAppsInCurrentManagerApprovalStageCount(string role, EmployeeProfile emp)
         {
             int jobApplicationsCount = _jobApplicationRepository.GetAll(el => el.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER
-              && el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+              //&& el.RequestPendingOn.PendingOnCode == role 
+              && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
              ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
              (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
              (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
