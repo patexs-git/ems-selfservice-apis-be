@@ -12,5 +12,6 @@ namespace SelfService.Integration.Repositories.OracleRepository
         Task<OracleCommonResponse> UpdateSpecialCircumstancesTransferRequest(UpdateSpecialCircumstancesTransferRequestDto dto);
         Task<bool> UpdateSpecialCircumstancesTransferRequestStatus(UpdateSpecialCircumstancesTransferRequestStatusDto dto);
         Task<bool> UpdateMedicalRiskForSpecialCircumstancesTransferRequest(UpdateMedicalRiskForSpecialCircumstancesTransferRequestDto dto);
+        Task<bool> UpdateScoreForSpecialCircumstancesTransferRequest(UpdateScoreForSpecialCircumstancesTransferRequestDto dto);
     }
 }

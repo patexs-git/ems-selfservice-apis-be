@@ -1,4 +1,5 @@
 ﻿using SelfService.Domain.DTO.AdminDashboard;
+using SelfService.Integration.Repositories.OracleRepository.Dtos.SpecialCircumstancesTransferRequest;
 using SelfService.Services.Services.AdminDashboard.Dto;
 using System.Threading.Tasks;
 using Youxel.BaseServices.Models;
@@ -27,6 +28,6 @@ namespace SelfService.Services.Services.AdminDashboard
         Task<ServiceOutput> GetStatistics();
         Task<ServiceOutput> GetStatisticsForGovernor();
         Task<ServiceOutput> GovExcelExportWithFilter(AdminDashboardGovernorRequestFilterDto filter);
-
+        Task<ServiceOutput> UpdateScoreForAdminDashboardRequestAsync(UpdateScoreForSpecialCircumstancesTransferRequestDto dto);
     }
 }

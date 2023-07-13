@@ -577,6 +577,24 @@ namespace SelfService.Services.Services.AdminDashboard
             }
 
         }
+        public async Task<ServiceOutput> UpdateScoreForAdminDashboardRequestAsync(UpdateScoreForSpecialCircumstancesTransferRequestDto dto)
+        {
+            var transferRequest = await _adminDashboardRequestRepository.GetAsync(r => r.RequestOrder == dto.RequestOrder);
+            if (transferRequest is null)
+                throw new YouxelException("Transfer Request For Special Circumstances Not Found!");
+
+            transferRequest.Score = dto.Score;
+            await _adminDashboardRequestRepository.UpdateAsync(transferRequest);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                throw new YouxelException("Error Updating Transfer Request For Special Circumstances");
+
+            var result = await _oracleRepository.UpdateScoreForSpecialCircumstancesTransferRequest(dto);
+            if(!result)
+                throw new YouxelException("Error Updating Transfer Request For Special Circumstances");
+
+            return GetResponse(true);
+        }
         #region Helper
 
         private string PrepareForm(InitiateRequestDtoRoot payload)

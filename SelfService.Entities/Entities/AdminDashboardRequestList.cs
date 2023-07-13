@@ -63,6 +63,7 @@ namespace SelfService.Entities.Entities
         public string MedicalRiskStatusName { get; set; }
         public string RejectionReason { get; set; }
         public string VacantPositionId { get; set; }
+        public string Score { get; set; }
 
         //Navigation
         public Guid RequestId { get; set; }
