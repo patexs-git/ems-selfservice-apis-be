@@ -142,22 +142,21 @@ namespace SelfService.Domain.Enum
         Longitude=8,
         Latitude=9
     }
-    public  class PendingOnVacancyLiveDashboard
+    public class PendingOnVacancyLiveDashboard
     {
-        public const string Recruiter = "Recruiter";
-       
-        public const string HRBP = "HRBP";
-       
-        public const string GMOfHiringManager = "GMOfHiringManager";
-        public const string DeputyGovernorOfHiringManager = "DeputyGovernorOfHiringManager";
+        public const string Recruiter = "Recruiter";       
         public const string ZatcaAcademy = "ZatcaAcademy";
         public const string SecurityUnit = "SecurityUnit";
         public const string EMSCompensation = "EMSCompensation";
-        public const string EMSCompensationTeamManager = "EMSCompensationTeamManager";
         public const string EMSGMTalentManagementAndPerformance = "EMSGMTalentManagementAndPerformance";
         public const string EMSDeputyGovernorHR = "EMSDeputyGovernorHR";
-        public const string Governor = "GOVERNOR";
+
         public const string HiringManager = "HiringManager";
+        public const string GMOfHiringManager = "GMOfHiringManager";
+        public const string DeputyGovernorOfHiringManager = "DeputyGovernorOfHiringManager";
+        public const string EMSCompensationTeamManager = "EMSCompensationTeamManager";
+        public const string Governor = "GOVERNOR";
+        public const string HRBP = "HRBP";       
     }
    
 }
