@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using SelfService.Domain.DTO.AdminDashboard;
+using SelfService.Integration.Repositories.OracleRepository.Dtos.SpecialCircumstancesTransferRequest;
 using SelfService.Services.Services.AdminDashboard;
 using SelfService.Services.Services.AdminDashboard.Dto;
 using System.Net;
@@ -102,6 +103,13 @@ namespace SelfService.Api.Controllers
         {
             var result = await _adminDashboardService.ExportRequestsForAdminDashboard(filter);
 
+            return Ok(new ApiResponse(result));
+        }
+
+        [HttpPost("update-score-for-admin-dashboard-checklist-req")]
+        public async Task<IActionResult> UpdateScoreAdminDashboardtRequest([FromBody] UpdateScoreForSpecialCircumstancesTransferRequestDto dto)
+        {
+            var result = await _adminDashboardService.UpdateScoreForAdminDashboardRequestAsync(dto);
             return Ok(new ApiResponse(result));
         }
     }

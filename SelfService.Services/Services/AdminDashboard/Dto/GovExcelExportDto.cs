@@ -210,6 +210,7 @@ namespace SelfService.Services.Services.AdminDashboard.Dto
         public string ActionGavernerNote { get; set; }
         [JsonProperty("actionGavernerDate")]
         public DateTime? ActionGavernerDate { get; set; }
+        public string Score { get; set; }
 
     }
 }

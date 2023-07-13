@@ -1394,6 +1394,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("ResidenceNumber")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Score")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SpecialCaseCategoryKey")
                         .HasColumnType("nvarchar(max)");
 
