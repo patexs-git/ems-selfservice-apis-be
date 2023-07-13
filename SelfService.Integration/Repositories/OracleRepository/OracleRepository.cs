@@ -111,5 +111,20 @@ namespace SelfService.Integration.Repositories.OracleRepository
 
             return result;
         }
+
+        public async Task<bool> UpdateScoreForSpecialCircumstancesTransferRequest(UpdateScoreForSpecialCircumstancesTransferRequestDto dto)
+        {
+            var url = _microServicesUrls.UpdateSpecialCircumstancesTransferRequestScoreUrl;
+
+            var headers = new Dictionary<string, string>()
+            {
+                {"languageCode",Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName},
+                {"platForm","Web"}
+            };
+
+            var result = await _restSharpContainer.SendRequest<OracleCommonResponse>(url, Method.POST, dto, null, headers);
+
+            return result?.Result?.Data != null;
+        }
     }
 }
