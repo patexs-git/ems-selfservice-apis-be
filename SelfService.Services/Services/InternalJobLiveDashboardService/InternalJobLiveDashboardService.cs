@@ -1,4 +1,8 @@
-﻿using SelfService.Domain.Abstraction;
+﻿using Microsoft.EntityFrameworkCore;
+using MoreLinq;
+using SelfService.Domain.Abstraction;
+using SelfService.Domain.Enum;
+using SelfService.Entities.Entities;
 using SelfService.Services.Services.InternalJobLiveDashboardService.Dto;
 using System.Linq;
 using System.Linq.Dynamic.Core;
@@ -7,11 +11,8 @@ using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.Dtos;
-using Status = SelfService.Domain.Enum.Status;
 using PendingOn = SelfService.Domain.Enum.PendingOn;
-using MoreLinq;
-using SelfService.Domain.Enum;
-using SelfService.Entities.Entities;
+using Status = SelfService.Domain.Enum.Status;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService
 {
@@ -38,7 +39,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
 
         public async Task<ServiceOutput> GetAllPositions()
         {
-            var data = _jobVacancyRepository.GetAll().Where(x => x.JobTitleCode != null).DistinctBy(x => x.JobTitleCode).ToList();
+            var data = (await _jobVacancyRepository.FindAllAsync(x => x.JobTitleCode != null)).DistinctBy(x => x.JobTitleCode).ToList();
 
             var positionList = (from item in data
                                 select new PositionListResponse
@@ -58,53 +59,39 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 case PendingOnVacancyLiveDashboard.HiringManager:
                     InternalJobLiveDashboardListCounts countHiringManager = await GetAllCardsLiveDashboardCountsForHiringManager(userEmail);
                     return GetResponse(countHiringManager);
-                    break;
                 case PendingOnVacancyLiveDashboard.HRBP:
                     InternalJobLiveDashboardListCounts countHRBP = await GetAllCardsLiveDashboardCountsForHRBP(userEmail);
                     return GetResponse(countHRBP);
-                    break;
                 case PendingOnVacancyLiveDashboard.Recruiter:
                     InternalJobLiveDashboardListCounts countRecruiter = await GetAllCardsLiveDashboardCountsForRecruiter(userEmail);
                     return GetResponse(countRecruiter);
-                    break;
                 case PendingOnVacancyLiveDashboard.GMOfHiringManager:
                     InternalJobLiveDashboardListCounts countGMOfHiringManager = await GetAllCardsLiveDashboardCountsForGMOfHiringManager(userEmail);
                     return GetResponse(countGMOfHiringManager);
-                    break;
                 case PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager:
                     InternalJobLiveDashboardListCounts countDeputyGovernorOfHiringManager = await GetAllCardsLiveDashboardCountsForDeputyGovernorOfHiringManager(userEmail);
                     return GetResponse(countDeputyGovernorOfHiringManager);
-                    break;
                 case PendingOnVacancyLiveDashboard.ZatcaAcademy:
                     InternalJobLiveDashboardListCounts countZatcaAcademy = await GetAllCardsLiveDashboardCountsForZatcaAcademy(userEmail);
                     return GetResponse(countZatcaAcademy);
-                    break;
                 case PendingOnVacancyLiveDashboard.SecurityUnit:
                     InternalJobLiveDashboardListCounts countSecurity = await GetAllCardsLiveDashboardCountsForSecurity(userEmail);
                     return GetResponse(countSecurity);
-                    break;
                 case PendingOnVacancyLiveDashboard.EMSCompensation:
                     InternalJobLiveDashboardListCounts countCompensation = await GetAllCardsLiveDashboardCountsForCompensation(userEmail);
                     return GetResponse(countCompensation);
-                    break;
                 case PendingOnVacancyLiveDashboard.EMSCompensationTeamManager:
                     InternalJobLiveDashboardListCounts countCompensationTeamManager = await GetAllCardsLiveDashboardCountsForCompensationTeamManager(userEmail);
                     return GetResponse(countCompensationTeamManager);
-                    break;
                 case PendingOnVacancyLiveDashboard.EMSGMTalentManagementAndPerformance:
                     InternalJobLiveDashboardListCounts countGMTalentManagementAndPerformanc = await GetAllCardsLiveDashboardCountsForGMTalentManagementAndPerformance(userEmail);
                     return GetResponse(countGMTalentManagementAndPerformanc);
-                    break;
                 case PendingOnVacancyLiveDashboard.EMSDeputyGovernorHR:
                     InternalJobLiveDashboardListCounts countDeputyGovernorHR = await GetAllCardsLiveDashboardCountsForDeputyGovernorHR(userEmail);
                     return GetResponse(countDeputyGovernorHR);
-                    break;
                 case PendingOnVacancyLiveDashboard.Governor:
                     InternalJobLiveDashboardListCounts countGovernor = await GetAllCardsLiveDashboardCountsForGovernor(userEmail);
                     return GetResponse(countGovernor);
-                    break;
-
-
             }
             return GetResponse(null, "ERR_INT_54", false);
         }
@@ -115,20 +102,19 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == userEmail);
             var result = new InternalJobLiveDashboardListCounts()
             {
-                OpenedVacanciesCount = GetOpenedVacanciesCount(PendingOnVacancyLiveDashboard.HiringManager, emp),
-                VacanciesRequestedForHiringCount = GetVacanciesRequestedForHiringCount(PendingOnVacancyLiveDashboard.HiringManager, emp),
-                VacanciesPostedCount = GetVacanciesPostedCount(PendingOnVacancyLiveDashboard.HiringManager, emp),
-                JobApplicationsCount = GetJobApplicationsCount(PendingOnVacancyLiveDashboard.HiringManager, emp),
-                AppsInCurrentManagerApprovalStageCount= 0,
+                OpenedVacanciesCount = await GetOpenedVacanciesCount(PendingOnVacancyLiveDashboard.HiringManager, emp),
+                VacanciesRequestedForHiringCount = await GetVacanciesRequestedForHiringCount(PendingOnVacancyLiveDashboard.HiringManager, emp),
+                VacanciesPostedCount = await GetVacanciesPostedCount(PendingOnVacancyLiveDashboard.HiringManager, emp),
+                JobApplicationsCount = await GetJobApplicationsCount(PendingOnVacancyLiveDashboard.HiringManager, emp),
+                AppsInCurrentManagerApprovalStageCount = 0,
                 AppsInRecruiterScreeningStageCount = 0,
                 AppsInInterviewStageCount = 0,
-                AppsInAssesmentStageCount = GetAppsInAssesmentStageCount(PendingOnVacancyLiveDashboard.HiringManager, emp),
+                AppsInAssesmentStageCount = await GetAppsInAssesmentStageCount(PendingOnVacancyLiveDashboard.HiringManager, emp),
                 AppsInBusinessLineApprovalStageCount = 0,
                 AppsInSecurityClearanceStageCount = 0,
-                AppsInCompensationStageCount =0,
+                AppsInCompensationStageCount = 0,
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = _jobApplicationRepository.GetAll().Where(x => x.IsApplicationAccepted == true).Count()
-
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
             };
             return result;
         }
@@ -138,20 +124,19 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
 
             var result = new InternalJobLiveDashboardListCounts()
             {
-                OpenedVacanciesCount = GetOpenedVacanciesCount(PendingOnVacancyLiveDashboard.HRBP, emp),
-                VacanciesRequestedForHiringCount = GetVacanciesRequestedForHiringCount(PendingOnVacancyLiveDashboard.HRBP, emp),
-                VacanciesPostedCount = GetVacanciesPostedCount(PendingOnVacancyLiveDashboard.HRBP, emp),
-                JobApplicationsCount = GetJobApplicationsCount(PendingOnVacancyLiveDashboard.HRBP, emp),
-                AppsInCurrentManagerApprovalStageCount = GetAppsInCurrentManagerApprovalStageCount(PendingOnVacancyLiveDashboard.HRBP, emp),
-                AppsInRecruiterScreeningStageCount = GetAppsInRecruiterScreeningStageCount(PendingOnVacancyLiveDashboard.HRBP, emp),
-                AppsInInterviewStageCount = GetAppsInInterviewStageCount(PendingOnVacancyLiveDashboard.HRBP, emp),
+                OpenedVacanciesCount = await GetOpenedVacanciesCount(PendingOnVacancyLiveDashboard.HRBP, emp),
+                VacanciesRequestedForHiringCount = await GetVacanciesRequestedForHiringCount(PendingOnVacancyLiveDashboard.HRBP, emp),
+                VacanciesPostedCount = await GetVacanciesPostedCount(PendingOnVacancyLiveDashboard.HRBP, emp),
+                JobApplicationsCount = await GetJobApplicationsCount(PendingOnVacancyLiveDashboard.HRBP, emp),
+                AppsInCurrentManagerApprovalStageCount = await GetAppsInCurrentManagerApprovalStageCount(PendingOnVacancyLiveDashboard.HRBP, emp),
+                AppsInRecruiterScreeningStageCount = await GetAppsInRecruiterScreeningStageCount(PendingOnVacancyLiveDashboard.HRBP, emp),
+                AppsInInterviewStageCount = await GetAppsInInterviewStageCount(PendingOnVacancyLiveDashboard.HRBP, emp),
                 AppsInAssesmentStageCount = 0,
-                AppsInBusinessLineApprovalStageCount = GetAppsInBusinessLineApprovalStageCount(PendingOnVacancyLiveDashboard.HRBP, emp),
+                AppsInBusinessLineApprovalStageCount = await GetAppsInBusinessLineApprovalStageCount(PendingOnVacancyLiveDashboard.HRBP, emp),
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = 0,
-                AppsInFinalApprovalStageCount = GetAppsInFinalApprovalStageCount(PendingOnVacancyLiveDashboard.HRBP, emp),
-                HandoverRequestCount = _jobApplicationRepository.GetAll().Where(x => x.IsApplicationAccepted == true).Count()
-
+                AppsInFinalApprovalStageCount = await GetAppsInFinalApprovalStageCount(PendingOnVacancyLiveDashboard.HRBP, emp),
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
             };
             return result;
         }
@@ -161,20 +146,19 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
 
             var result = new InternalJobLiveDashboardListCounts()
             {
-                OpenedVacanciesCount = GetOpenedVacanciesCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
-                VacanciesRequestedForHiringCount = GetVacanciesRequestedForHiringCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
-                VacanciesPostedCount = GetVacanciesPostedCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
-                JobApplicationsCount = GetJobApplicationsCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
-                AppsInCurrentManagerApprovalStageCount = GetAppsInCurrentManagerApprovalStageCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
-                AppsInRecruiterScreeningStageCount = GetAppsInRecruiterScreeningStageCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
-                AppsInInterviewStageCount = GetAppsInInterviewStageCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
+                OpenedVacanciesCount = await GetOpenedVacanciesCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
+                VacanciesRequestedForHiringCount = await GetVacanciesRequestedForHiringCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
+                VacanciesPostedCount = await GetVacanciesPostedCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
+                JobApplicationsCount = await GetJobApplicationsCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
+                AppsInCurrentManagerApprovalStageCount = await GetAppsInCurrentManagerApprovalStageCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
+                AppsInRecruiterScreeningStageCount = await GetAppsInRecruiterScreeningStageCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
+                AppsInInterviewStageCount = await GetAppsInInterviewStageCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
                 AppsInAssesmentStageCount = 0,
-                AppsInBusinessLineApprovalStageCount = GetAppsInBusinessLineApprovalStageCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
+                AppsInBusinessLineApprovalStageCount = await GetAppsInBusinessLineApprovalStageCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = 0,
-                AppsInFinalApprovalStageCount = GetAppsInFinalApprovalStageCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
-                HandoverRequestCount = _jobApplicationRepository.GetAll().Where(x => x.IsApplicationAccepted == true).Count()
-
+                AppsInFinalApprovalStageCount = await GetAppsInFinalApprovalStageCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
             };
             return result;
         }
@@ -184,20 +168,19 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
 
             var result = new InternalJobLiveDashboardListCounts()
             {
-                OpenedVacanciesCount = GetOpenedVacanciesCount(PendingOnVacancyLiveDashboard.GMOfHiringManager, emp),
-                VacanciesRequestedForHiringCount = GetVacanciesRequestedForHiringCount(PendingOnVacancyLiveDashboard.GMOfHiringManager, emp),
-                VacanciesPostedCount = GetVacanciesPostedCount(PendingOnVacancyLiveDashboard.GMOfHiringManager, emp),
-                JobApplicationsCount = GetJobApplicationsCount(PendingOnVacancyLiveDashboard.GMOfHiringManager, emp),
+                OpenedVacanciesCount = await GetOpenedVacanciesCount(PendingOnVacancyLiveDashboard.GMOfHiringManager, emp),
+                VacanciesRequestedForHiringCount = await GetVacanciesRequestedForHiringCount(PendingOnVacancyLiveDashboard.GMOfHiringManager, emp),
+                VacanciesPostedCount = await GetVacanciesPostedCount(PendingOnVacancyLiveDashboard.GMOfHiringManager, emp),
+                JobApplicationsCount = await GetJobApplicationsCount(PendingOnVacancyLiveDashboard.GMOfHiringManager, emp),
                 AppsInCurrentManagerApprovalStageCount = 0,
                 AppsInRecruiterScreeningStageCount = 0,
-                AppsInInterviewStageCount =0 ,
-                AppsInAssesmentStageCount = GetAppsInAssesmentStageCount(PendingOnVacancyLiveDashboard.GMOfHiringManager, emp),
+                AppsInInterviewStageCount = 0,
+                AppsInAssesmentStageCount = await GetAppsInAssesmentStageCount(PendingOnVacancyLiveDashboard.GMOfHiringManager, emp),
                 AppsInBusinessLineApprovalStageCount = 0,
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = 0,
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = _jobApplicationRepository.GetAll().Where(x => x.IsApplicationAccepted == true).Count()
-
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
             };
             return result;
         }
@@ -207,20 +190,19 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
 
             var result = new InternalJobLiveDashboardListCounts()
             {
-                OpenedVacanciesCount = GetOpenedVacanciesCount(PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager, emp),
-                VacanciesRequestedForHiringCount = GetVacanciesRequestedForHiringCount(PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager, emp),
-                VacanciesPostedCount = GetVacanciesPostedCount(PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager, emp),
-                JobApplicationsCount = GetJobApplicationsCount(PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager, emp),
+                OpenedVacanciesCount = await GetOpenedVacanciesCount(PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager, emp),
+                VacanciesRequestedForHiringCount = await GetVacanciesRequestedForHiringCount(PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager, emp),
+                VacanciesPostedCount = await GetVacanciesPostedCount(PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager, emp),
+                JobApplicationsCount = await GetJobApplicationsCount(PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager, emp),
                 AppsInCurrentManagerApprovalStageCount = 0,
                 AppsInRecruiterScreeningStageCount = 0,
                 AppsInInterviewStageCount = 0,
-                AppsInAssesmentStageCount = GetAppsInAssesmentStageCount(PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager, emp),
+                AppsInAssesmentStageCount = await GetAppsInAssesmentStageCount(PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager, emp),
                 AppsInBusinessLineApprovalStageCount = 0,
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = 0,
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = _jobApplicationRepository.GetAll().Where(x => x.IsApplicationAccepted == true).Count()
-
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
             };
             return result;
         }
@@ -233,17 +215,16 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 OpenedVacanciesCount = 0,
                 VacanciesRequestedForHiringCount = 0,
                 VacanciesPostedCount = 0,
-                JobApplicationsCount =0,
+                JobApplicationsCount = 0,
                 AppsInCurrentManagerApprovalStageCount = 0,
                 AppsInRecruiterScreeningStageCount = 0,
                 AppsInInterviewStageCount = 0,
-                AppsInAssesmentStageCount = GetAppsInAssesmentStageCount(PendingOnVacancyLiveDashboard.ZatcaAcademy, emp),
+                AppsInAssesmentStageCount = await GetAppsInAssesmentStageCount(PendingOnVacancyLiveDashboard.ZatcaAcademy, emp),
                 AppsInBusinessLineApprovalStageCount = 0,
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = 0,
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = _jobApplicationRepository.GetAll().Where(x => x.IsApplicationAccepted == true).Count()
-
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
             };
             return result;
         }
@@ -262,11 +243,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInInterviewStageCount = 0,
                 AppsInAssesmentStageCount = 0,
                 AppsInBusinessLineApprovalStageCount = 0,
-                AppsInSecurityClearanceStageCount = GetAppsInSecurityClearanceStageCount(PendingOnVacancyLiveDashboard.SecurityUnit, emp),
+                AppsInSecurityClearanceStageCount = await GetAppsInSecurityClearanceStageCount(PendingOnVacancyLiveDashboard.SecurityUnit, emp),
                 AppsInCompensationStageCount = 0,
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = _jobApplicationRepository.GetAll().Where(x => x.IsApplicationAccepted == true).Count()
-
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
             };
             return result;
         }
@@ -285,11 +265,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInInterviewStageCount = 0,
                 AppsInAssesmentStageCount = 0,
                 AppsInBusinessLineApprovalStageCount = 0,
-                AppsInSecurityClearanceStageCount =0,
-                AppsInCompensationStageCount = GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.EMSCompensation, emp),
+                AppsInSecurityClearanceStageCount = 0,
+                AppsInCompensationStageCount = await GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.EMSCompensation, emp),
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = _jobApplicationRepository.GetAll().Where(x => x.IsApplicationAccepted == true).Count()
-
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
             };
             return result;
         }
@@ -309,10 +288,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInAssesmentStageCount = 0,
                 AppsInBusinessLineApprovalStageCount = 0,
                 AppsInSecurityClearanceStageCount = 0,
-                AppsInCompensationStageCount = GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.EMSCompensationTeamManager, emp),
+                AppsInCompensationStageCount = await GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.EMSCompensationTeamManager, emp),
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = _jobApplicationRepository.GetAll().Where(x => x.IsApplicationAccepted == true).Count()
-
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
             };
             return result;
         }
@@ -329,13 +307,12 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInCurrentManagerApprovalStageCount = 0,
                 AppsInRecruiterScreeningStageCount = 0,
                 AppsInInterviewStageCount = 0,
-                AppsInAssesmentStageCount = GetAppsInAssesmentStageCount(PendingOnVacancyLiveDashboard.EMSGMTalentManagementAndPerformance, emp),
+                AppsInAssesmentStageCount = await GetAppsInAssesmentStageCount(PendingOnVacancyLiveDashboard.EMSGMTalentManagementAndPerformance, emp),
                 AppsInBusinessLineApprovalStageCount = 0,
                 AppsInSecurityClearanceStageCount = 0,
-                AppsInCompensationStageCount = GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.EMSGMTalentManagementAndPerformance, emp),
+                AppsInCompensationStageCount = await GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.EMSGMTalentManagementAndPerformance, emp),
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = _jobApplicationRepository.GetAll().Where(x => x.IsApplicationAccepted == true).Count()
-
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
             };
             return result;
         }
@@ -352,13 +329,12 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInCurrentManagerApprovalStageCount = 0,
                 AppsInRecruiterScreeningStageCount = 0,
                 AppsInInterviewStageCount = 0,
-                AppsInAssesmentStageCount = GetAppsInAssesmentStageCount(PendingOnVacancyLiveDashboard.EMSDeputyGovernorHR, emp),
+                AppsInAssesmentStageCount = await GetAppsInAssesmentStageCount(PendingOnVacancyLiveDashboard.EMSDeputyGovernorHR, emp),
                 AppsInBusinessLineApprovalStageCount = 0,
                 AppsInSecurityClearanceStageCount = 0,
-                AppsInCompensationStageCount = GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.EMSDeputyGovernorHR, emp),
+                AppsInCompensationStageCount = await GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.EMSDeputyGovernorHR, emp),
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = _jobApplicationRepository.GetAll().Where(x => x.IsApplicationAccepted == true).Count()
-
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
             };
             return result;
         }
@@ -378,313 +354,314 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInAssesmentStageCount = 0,
                 AppsInBusinessLineApprovalStageCount = 0,
                 AppsInSecurityClearanceStageCount = 0,
-                AppsInCompensationStageCount = GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.Governor, emp),
+                AppsInCompensationStageCount = await GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.Governor, emp),
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = _jobApplicationRepository.GetAll().Where(x => x.IsApplicationAccepted == true).Count()
-
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
             };
             return result;
         }
 
-        private int GetOpenedVacanciesCount(string role, EmployeeProfile emp) {
-            int openedVacanciesCount = _jobVacancyRepository.GetAll().Where(el => el.RequestStatusId == (int)Status.New
-             && el.RequestPendingOn.PendingOnCode == role && (el.SectorCode != null && emp.SectorCode != null && el.SectorCode == emp.SectorCode) && // end sector condition 
-            ((el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
-            (el.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
-            (el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+        private async Task<int> GetOpenedVacanciesCount(string role, EmployeeProfile emp)
+        {
+            int openedVacanciesCount = (await _jobVacancyRepository.FindAllAsync(el => el.RequestStatusId == (int)Status.New &&
+                el.RequestPendingOn.PendingOnCode == role &&
+                (el.SectorCode != null && emp.SectorCode != null && el.SectorCode == emp.SectorCode) && // end sector condition 
+                ((el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                (el.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                (el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
 
-            ((el.DepartmentCode != null && emp.DepartmentCode != null && el.DepartmentCode == emp.DepartmentCode) ||
-            (el.DepartmentCode == null && emp.DepartmentCode == null) ||
-            (el.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+                ((el.DepartmentCode != null && emp.DepartmentCode != null && el.DepartmentCode == emp.DepartmentCode) ||
+                (el.DepartmentCode == null && emp.DepartmentCode == null) ||
+                (el.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
 
-            ((el.DevisionCode != null && emp.DevisionCode != null && el.DevisionCode == emp.DevisionCode) ||
-            (el.DevisionCode == null && emp.DevisionCode == null) ||
-            (el.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+                ((el.DevisionCode != null && emp.DevisionCode != null && el.DevisionCode == emp.DevisionCode) ||
+                (el.DevisionCode == null && emp.DevisionCode == null) ||
+                (el.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
 
-            ((el.SectionCode != null && emp.SectionCode != null && el.SectionCode == emp.SectionCode) ||
-            (el.SectionCode == null && emp.SectionCode == null) ||
-            (el.SectionCode != null && emp.SectionCode == null)) && // end section condition
+                ((el.SectionCode != null && emp.SectionCode != null && el.SectionCode == emp.SectionCode) ||
+                (el.SectionCode == null && emp.SectionCode == null) ||
+                (el.SectionCode != null && emp.SectionCode == null)) && // end section condition
 
-           ((el.UnitCode != null && emp.UnitCode != null && el.UnitCode == emp.UnitCode) ||
-           (el.UnitCode == null && emp.UnitCode == null) ||
-           (el.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
-           ).Count();
+               ((el.UnitCode != null && emp.UnitCode != null && el.UnitCode == emp.UnitCode) ||
+               (el.UnitCode == null && emp.UnitCode == null) ||
+               (el.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
+               , null, src => src.Include(j => j.RequestPendingOn))).Count();
             return openedVacanciesCount;
         }
-        private int GetVacanciesRequestedForHiringCount(string role, EmployeeProfile emp)
+        private async Task<int> GetVacanciesRequestedForHiringCount(string role, EmployeeProfile emp)
         {
-            int vacanciesRequestedForHiringCount = _jobVacancyRepository.GetAll().Where(el => el.RequestStatusId == (int)Status.Requested
-            && el.RequestPendingOn.PendingOnCode == role && (el.SectorCode != null && emp.SectorCode != null && el.SectorCode == emp.SectorCode) && // end sector condition 
-            ((el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
-            (el.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
-            (el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+            int vacanciesRequestedForHiringCount = (await _jobVacancyRepository.FindAllAsync(el => el.RequestStatusId == (int)Status.Requested
+                && el.RequestPendingOn.PendingOnCode == role && (el.SectorCode != null && emp.SectorCode != null && el.SectorCode == emp.SectorCode) && // end sector condition 
+                ((el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                (el.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                (el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
 
-            ((el.DepartmentCode != null && emp.DepartmentCode != null && el.DepartmentCode == emp.DepartmentCode) ||
-            (el.DepartmentCode == null && emp.DepartmentCode == null) ||
-            (el.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+                ((el.DepartmentCode != null && emp.DepartmentCode != null && el.DepartmentCode == emp.DepartmentCode) ||
+                (el.DepartmentCode == null && emp.DepartmentCode == null) ||
+                (el.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
 
-            ((el.DevisionCode != null && emp.DevisionCode != null && el.DevisionCode == emp.DevisionCode) ||
-            (el.DevisionCode == null && emp.DevisionCode == null) ||
-            (el.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+                ((el.DevisionCode != null && emp.DevisionCode != null && el.DevisionCode == emp.DevisionCode) ||
+                (el.DevisionCode == null && emp.DevisionCode == null) ||
+                (el.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
 
-            ((el.SectionCode != null && emp.SectionCode != null && el.SectionCode == emp.SectionCode) ||
-            (el.SectionCode == null && emp.SectionCode == null) ||
-            (el.SectionCode != null && emp.SectionCode == null)) && // end section condition
+                ((el.SectionCode != null && emp.SectionCode != null && el.SectionCode == emp.SectionCode) ||
+                (el.SectionCode == null && emp.SectionCode == null) ||
+                (el.SectionCode != null && emp.SectionCode == null)) && // end section condition
 
-           ((el.UnitCode != null && emp.UnitCode != null && el.UnitCode == emp.UnitCode) ||
-           (el.UnitCode == null && emp.UnitCode == null) ||
-           (el.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
-           ).Count();
+               ((el.UnitCode != null && emp.UnitCode != null && el.UnitCode == emp.UnitCode) ||
+               (el.UnitCode == null && emp.UnitCode == null) ||
+               (el.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
+           , null, src => src.Include(j => j.RequestPendingOn))).Count();
             return vacanciesRequestedForHiringCount;
         }
-        private int GetVacanciesPostedCount(string role, EmployeeProfile emp)
+        private async Task<int> GetVacanciesPostedCount(string role, EmployeeProfile emp)
         {
-            int vacanciesPostedCount = _jobVacancyRepository.GetAll(el => el.StartDatePosting.HasValue && el.EndDatePosting.HasValue && el.RequestStatusId == (int)Status.InProgress
-             && el.RequestPendingOn.PendingOnCode == role && (el.SectorCode != null && emp.SectorCode != null && el.SectorCode == emp.SectorCode) && // end sector condition 
-            ((el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
-            (el.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
-            (el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+            int vacanciesPostedCount = (await _jobVacancyRepository.FindAllAsync(el => el.StartDatePosting.HasValue && el.EndDatePosting.HasValue && el.RequestStatusId == (int)Status.InProgress
+                 && el.RequestPendingOn.PendingOnCode == role && (el.SectorCode != null && emp.SectorCode != null && el.SectorCode == emp.SectorCode) && // end sector condition 
+                ((el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                (el.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                (el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
 
-            ((el.DepartmentCode != null && emp.DepartmentCode != null && el.DepartmentCode == emp.DepartmentCode) ||
-            (el.DepartmentCode == null && emp.DepartmentCode == null) ||
-            (el.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+                ((el.DepartmentCode != null && emp.DepartmentCode != null && el.DepartmentCode == emp.DepartmentCode) ||
+                (el.DepartmentCode == null && emp.DepartmentCode == null) ||
+                (el.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
 
-            ((el.DevisionCode != null && emp.DevisionCode != null && el.DevisionCode == emp.DevisionCode) ||
-            (el.DevisionCode == null && emp.DevisionCode == null) ||
-            (el.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+                ((el.DevisionCode != null && emp.DevisionCode != null && el.DevisionCode == emp.DevisionCode) ||
+                (el.DevisionCode == null && emp.DevisionCode == null) ||
+                (el.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
 
-            ((el.SectionCode != null && emp.SectionCode != null && el.SectionCode == emp.SectionCode) ||
-            (el.SectionCode == null && emp.SectionCode == null) ||
-            (el.SectionCode != null && emp.SectionCode == null)) && // end section condition
+                ((el.SectionCode != null && emp.SectionCode != null && el.SectionCode == emp.SectionCode) ||
+                (el.SectionCode == null && emp.SectionCode == null) ||
+                (el.SectionCode != null && emp.SectionCode == null)) && // end section condition
 
-           ((el.UnitCode != null && emp.UnitCode != null && el.UnitCode == emp.UnitCode) ||
-           (el.UnitCode == null && emp.UnitCode == null) ||
-           (el.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
-           ).Count();
+               ((el.UnitCode != null && emp.UnitCode != null && el.UnitCode == emp.UnitCode) ||
+               (el.UnitCode == null && emp.UnitCode == null) ||
+               (el.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
+               , null, src => src.Include(j => j.RequestPendingOn))).Count();
             return vacanciesPostedCount;
         }
-        private int GetJobApplicationsCount(string role, EmployeeProfile emp)
+        private async Task<int> GetJobApplicationsCount(string role, EmployeeProfile emp)
         {
-           int jobApplicationsCount = _jobApplicationRepository.GetAll(el =>  el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
-            ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
-            (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
-            (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+            int jobApplicationsCount = (await _jobApplicationRepository.FindAllAsync(el => el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+                 ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                 (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                 (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
 
-            ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
-            (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
-            (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+                 ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
+                 (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
+                 (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
 
-            ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
-            (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
-            (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+                 ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
+                 (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
+                 (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
 
-            ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
-            (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
-            (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
+                 ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
+                 (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
+                 (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
 
-           ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
-           (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
-           (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
-           ).Count();
+                ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
+                (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
+                (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
+               , null, src => src.Include(j => j.RequestPendingOn))).Count();
             return jobApplicationsCount;
         }
-        private int GetAppsInCurrentManagerApprovalStageCount(string role, EmployeeProfile emp)
+        private async Task<int> GetAppsInCurrentManagerApprovalStageCount(string role, EmployeeProfile emp)
         {
-            int jobApplicationsCount = _jobApplicationRepository.GetAll(el => el.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER
-              //&& el.RequestPendingOn.PendingOnCode == role 
-              && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
-             ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
-             (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
-             (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+            int jobApplicationsCount = (await _jobApplicationRepository.FindAllAsync(el => el.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER
+                //&& el.RequestPendingOn.PendingOnCode == role 
+                && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+                ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
 
-             ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
-             (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
-             (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+                ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
+                (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
+                (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
 
-             ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
-             (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
-             (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+                ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
+                (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
+                (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
 
-             ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
-             (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
-             (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
+                ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
+                (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
+                (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
 
-            ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
-            (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
-            (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
-            ).Count();
+                ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
+                (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
+                (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
+                , null, src => src.Include(j => j.RequestPendingOn))).Count();
             return jobApplicationsCount;
         }
-        private int GetAppsInRecruiterScreeningStageCount(string role, EmployeeProfile emp)
+        private async Task<int> GetAppsInRecruiterScreeningStageCount(string role, EmployeeProfile emp)
         {
-            int appsInRecruiterScreeningStageCount = _jobVacancyRepository.GetAll().Where(el => el.ToBeRecruited == true
-            && el.RequestPendingOn.PendingOnCode == role && (el.SectorCode != null && emp.SectorCode != null && el.SectorCode == emp.SectorCode) && // end sector condition 
-            ((el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
-            (el.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
-            (el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
-            ((el.DepartmentCode != null && emp.DepartmentCode != null && el.DepartmentCode == emp.DepartmentCode) ||
-            (el.DepartmentCode == null && emp.DepartmentCode == null) ||
-            (el.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
-            ((el.DevisionCode != null && emp.DevisionCode != null && el.DevisionCode == emp.DevisionCode) ||
-            (el.DevisionCode == null && emp.DevisionCode == null) ||
-            (el.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
-            ((el.SectionCode != null && emp.SectionCode != null && el.SectionCode == emp.SectionCode) ||
-            (el.SectionCode == null && emp.SectionCode == null) ||
-            (el.SectionCode != null && emp.SectionCode == null)) && // end section condition
-           ((el.UnitCode != null && emp.UnitCode != null && el.UnitCode == emp.UnitCode) ||
-           (el.UnitCode == null && emp.UnitCode == null) ||
-           (el.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
-           ).Count();
+            int appsInRecruiterScreeningStageCount = (await _jobVacancyRepository.FindAllAsync(el => el.ToBeRecruited == true
+                && el.RequestPendingOn.PendingOnCode == role && (el.SectorCode != null && emp.SectorCode != null && el.SectorCode == emp.SectorCode) && // end sector condition 
+                ((el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                (el.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                (el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+                ((el.DepartmentCode != null && emp.DepartmentCode != null && el.DepartmentCode == emp.DepartmentCode) ||
+                (el.DepartmentCode == null && emp.DepartmentCode == null) ||
+                (el.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+                ((el.DevisionCode != null && emp.DevisionCode != null && el.DevisionCode == emp.DevisionCode) ||
+                (el.DevisionCode == null && emp.DevisionCode == null) ||
+                (el.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+                ((el.SectionCode != null && emp.SectionCode != null && el.SectionCode == emp.SectionCode) ||
+                (el.SectionCode == null && emp.SectionCode == null) ||
+                (el.SectionCode != null && emp.SectionCode == null)) && // end section condition
+                ((el.UnitCode != null && emp.UnitCode != null && el.UnitCode == emp.UnitCode) ||
+                (el.UnitCode == null && emp.UnitCode == null) ||
+                (el.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
+                , null, src => src.Include(j => j.RequestPendingOn))).Count();
             return appsInRecruiterScreeningStageCount;
         }
-        private int GetAppsInInterviewStageCount(string role, EmployeeProfile emp)
+        private async Task<int> GetAppsInInterviewStageCount(string role, EmployeeProfile emp)
         {
-            int appsInInterviewStageCount = _jobApplicationRepository.GetAll(el=>el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
-            ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
-            (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
-            (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+            int appsInInterviewStageCount = (await _jobApplicationRepository.FindAllAsync(el => el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+                ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
 
-            ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
-            (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
-            (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+                ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
+                (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
+                (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
 
-            ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
-            (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
-            (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+                ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
+                (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
+                (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
 
-            ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
-            (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
-            (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
+                ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
+                (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
+                (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
 
-           ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
-           (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
-           (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
-           ).Count();
+                ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
+                (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
+                (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
+                , null, src => src.Include(j => j.RequestPendingOn))).Count();
             return appsInInterviewStageCount;
         }
-        private int GetAppsInAssesmentStageCount(string role, EmployeeProfile emp)
+        private async Task<int> GetAppsInAssesmentStageCount(string role, EmployeeProfile emp)
         {
-            int appsInAssesmentStageCount = _jobApplicationRepository.GetAll(el => el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
-            ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
-            (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
-            (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+            int appsInAssesmentStageCount = (await _jobApplicationRepository.FindAllAsync(el => el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+                ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
 
-            ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
-            (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
-            (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+                ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
+                (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
+                (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
 
-            ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
-            (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
-            (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+                ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
+                (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
+                (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
 
-            ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
-            (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
-            (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
+                ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
+                (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
+                (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
 
-           ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
-           (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
-           (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
-           ).Count();
+                ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
+                (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
+                (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
+                , null, src => src.Include(j => j.RequestPendingOn))).Count();
             return appsInAssesmentStageCount;
         }
-        private int GetAppsInBusinessLineApprovalStageCount(string role, EmployeeProfile emp)
+        private async Task<int> GetAppsInBusinessLineApprovalStageCount(string role, EmployeeProfile emp)
         {
-            int appsInBusinessLineApprovalStageCount = _jobApplicationRepository.GetAll(el => el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
-            ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
-            (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
-            (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+            int appsInBusinessLineApprovalStageCount = (await _jobApplicationRepository.FindAllAsync(el => el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+                ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
 
-            ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
-            (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
-            (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+                ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
+                (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
+                (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
 
-            ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
-            (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
-            (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+                ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
+                (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
+                (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
 
-            ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
-            (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
-            (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
+                ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
+                (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
+                (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
 
-           ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
-           (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
-           (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
-           ).Count();
+                ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
+                (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
+                (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
+                , null, src => src.Include(j => j.RequestPendingOn))).Count();
             return appsInBusinessLineApprovalStageCount;
         }
-        private int GetAppsInSecurityClearanceStageCount(string role, EmployeeProfile emp)
+        private async Task<int> GetAppsInSecurityClearanceStageCount(string role, EmployeeProfile emp)
         {
-            int appsInSecurityClearanceStageCount = _jobApplicationRepository.GetAll(el => el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
-            ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
-            (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
-            (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+            int appsInSecurityClearanceStageCount = (await _jobApplicationRepository.FindAllAsync(el => el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+                ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
 
-            ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
-            (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
-            (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+                ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
+                (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
+                (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
 
-            ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
-            (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
-            (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+                ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
+                (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
+                (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
 
-            ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
-            (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
-            (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
+                ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
+                (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
+                (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
 
-           ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
-           (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
-           (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
-           ).Count();
+                ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
+                (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
+                (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
+                , null, src => src.Include(j => j.RequestPendingOn))).Count();
             return appsInSecurityClearanceStageCount;
         }
-        private int GetAppsInCompensationStageCount(string role, EmployeeProfile emp)
+        private async Task<int> GetAppsInCompensationStageCount(string role, EmployeeProfile emp)
         {
-            int appsInCompensationStageCount = _jobApplicationRepository.GetAll(el => el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
-            ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
-            (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
-            (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+            int appsInCompensationStageCount = (await _jobApplicationRepository.FindAllAsync(el => el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+                ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
 
-            ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
-            (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
-            (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+                ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
+                (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
+                (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
 
-            ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
-            (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
-            (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+                ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
+                (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
+                (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
 
-            ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
-            (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
-            (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
+                ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
+                (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
+                (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
 
-           ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
-           (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
-           (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
-           ).Count();
+                ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
+                (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
+                (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
+                , null, src => src.Include(j => j.RequestPendingOn))).Count();
             return appsInCompensationStageCount;
         }
-        private int GetAppsInFinalApprovalStageCount(string role, EmployeeProfile emp)
+        private async Task<int> GetAppsInFinalApprovalStageCount(string role, EmployeeProfile emp)
         {
-            int appsInFinalApprovalStageCount = _jobApplicationRepository.GetAll(el => el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
-            ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
-            (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
-            (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+            int appsInFinalApprovalStageCount = (await _jobApplicationRepository.FindAllAsync(el => el.RequestPendingOn.PendingOnCode == role && (el.JobVacancy.SectorCode != null && emp.SectorCode != null && el.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+                ((el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                (el.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                (el.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
 
-            ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
-            (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
-            (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+                ((el.JobVacancy.DepartmentCode != null && emp.DepartmentCode != null && el.JobVacancy.DepartmentCode == emp.DepartmentCode) ||
+                (el.JobVacancy.DepartmentCode == null && emp.DepartmentCode == null) ||
+                (el.JobVacancy.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
 
-            ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
-            (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
-            (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+                ((el.JobVacancy.DevisionCode != null && emp.DevisionCode != null && el.JobVacancy.DevisionCode == emp.DevisionCode) ||
+                (el.JobVacancy.DevisionCode == null && emp.DevisionCode == null) ||
+                (el.JobVacancy.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
 
-            ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
-            (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
-            (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
+                ((el.JobVacancy.SectionCode != null && emp.SectionCode != null && el.JobVacancy.SectionCode == emp.SectionCode) ||
+                (el.JobVacancy.SectionCode == null && emp.SectionCode == null) ||
+                (el.JobVacancy.SectionCode != null && emp.SectionCode == null)) && // end section condition
 
-           ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
-           (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
-           (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
-           ).Count();
+                ((el.JobVacancy.UnitCode != null && emp.UnitCode != null && el.JobVacancy.UnitCode == emp.UnitCode) ||
+                (el.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
+                (el.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels)
+                , null, src => src.Include(j => j.RequestPendingOn))).Count();
             return appsInFinalApprovalStageCount;
         }
 
