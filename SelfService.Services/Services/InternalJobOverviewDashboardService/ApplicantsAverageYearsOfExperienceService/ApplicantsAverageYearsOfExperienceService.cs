@@ -107,10 +107,10 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Appl
                 var jobApplication = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<ExcelApplicantsAvgYearsOfExpResponse>>(MyJob.ToList());
 
 
-                if (MyJob.Count() > 0)
+                if (jobApplication.Count() > 0)
                 {
 
-                    return GetResponse(MyJob);
+                    return GetResponse(jobApplication);
                 }
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 
