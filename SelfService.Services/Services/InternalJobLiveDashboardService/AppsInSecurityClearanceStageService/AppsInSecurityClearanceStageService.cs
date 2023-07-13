@@ -5,14 +5,11 @@ using SelfService.Domain.DTO.LiveDashboardDto;
 using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
-using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAssessmentStageService.Dto;
-using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBusinessLineApprovalStageService.Dto;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSecurityClearanceStageService.Dto;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
@@ -21,7 +18,7 @@ using Youxel.Dtos;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSecurityClearanceStageService
 {
-    public class AppsInSecurityClearanceStageService:
+    public class AppsInSecurityClearanceStageService :
         ServiceResponse,
         IAppsInSecurityClearanceStageService
     {
@@ -41,7 +38,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
         {
             try
             {
-                var AppsInSecurityClearanceStageList = new List<List<ExcelReportAppsInSecurityClearanceStageResponse>>();
                 List<ExcelReportAppsInSecurityClearanceStageResponse> AppsInSecurityClearanceStageRequest = null;
                 switch (model.RoleCode)
                 {
@@ -53,16 +49,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
                         break;
                 }
 
-                AppsInSecurityClearanceStageList.Add(AppsInSecurityClearanceStageRequest);
-                if (AppsInSecurityClearanceStageList[0].Count() > 0)
-                {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(AppsInSecurityClearanceStageList, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
-                    //return GetResponse(AppsInSecurityClearanceStageList);
-                }
-                return GetResponse(null, "SUCCESS_14");
+                if (!AppsInSecurityClearanceStageRequest.Any())
+                    return GetResponse(null, "SUCCESS_14");
+
+                return GetResponse(AppsInSecurityClearanceStageRequest);
             }
 
             catch (Exception)
@@ -86,10 +76,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
                         AppsInSecurityClearanceStage dataSecurityUnit = await GetFilterAppsInSecurityClearanceStageListForSecurity(model);
                         return GetPaginatedResponse(dataSecurityUnit.Data, dataSecurityUnit.Count, Convert.ToInt32(Math.Ceiling((double)dataSecurityUnit.Count / model.Take)));
                         break;
-                    
+
                 }
                 return GetResponse(null, "ERR_INT_54", false);
-            
+
             }
             catch (Exception ex)
             {
@@ -109,7 +99,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
                 switch (model.RoleCode)
                 {
                     case PendingOnVacancyLiveDashboard.Recruiter:
-                        data =  await _jobApplicationRepository.CustomAppsInSecurityClearanceStageExportForRecruiter(model);
+                        data = await _jobApplicationRepository.CustomAppsInSecurityClearanceStageExportForRecruiter(model);
                         break;
                     case PendingOnVacancyLiveDashboard.SecurityUnit:
                         data = await _jobApplicationRepository.CustomAppsInSecurityClearanceStageExportForSecurity(model);

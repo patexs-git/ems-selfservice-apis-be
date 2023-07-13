@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
-using Newtonsoft.Json;
 using SelfService.Domain.DTO.AppsInHandoverRequestDto;
 using SelfService.Domain.DTO.LiveDashboardDto;
 using SelfService.Services.Services.InternalJobLiveDashboardService;
@@ -122,7 +120,7 @@ namespace SelfService.Api.Controllers
             var result = await _openedVacanciesService.GetFilterOpenedVacanciesList(model);
             return Ok(new ApiResponse(result));
         }
-        
+
         [AllowAnonymous]
         [HttpPost("export-opened-vacancies")]
         public async Task<IActionResult> ExportExcelOpenedVacanciesList([FromBody] ExcelReportOpenedVacanciesRequest filter)

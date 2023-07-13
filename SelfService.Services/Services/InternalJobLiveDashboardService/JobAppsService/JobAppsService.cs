@@ -1,21 +1,21 @@
-﻿using SelfService.Domain.Abstraction;
+﻿using LinqKit;
+using Microsoft.EntityFrameworkCore;
+using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Domain.Enum;
+using SelfService.Domain.Helpers;
+using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsService.Dto;
-using System.Linq;
 using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.Dtos;
-using System.Globalization;
-using LinqKit;
-using System.Linq.Expressions;
-using Microsoft.EntityFrameworkCore;
-using SelfService.Domain.Helpers;
-using System.Collections.Generic;
-using SelfService.Domain.DTO.LiveDashboardDto;
-using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
-using SelfService.Domain.Enum;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsService
 {
@@ -40,7 +40,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
         {
             try
             {
-                var JobApplicationsList = new List<List<ExcelReportJobApplicationsResponse>>();
                 List<ExcelReportJobApplicationsResponse> JobApplicationsRequest = null;
                 switch (model.RoleCode)
                 {
@@ -60,17 +59,11 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
                         JobApplicationsRequest = await ExcelReportJobApplicationsListForDeputyGovernorOfHiringManager(model);
                         break;
                 }
-          
-                JobApplicationsList.Add(JobApplicationsRequest);
-                if (JobApplicationsList[0].Count() > 0)
-                {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(JobApplicationsList, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
-                    //return GetResponse(JobApplicationsList);
-                }
-                return GetResponse(null, "SUCCESS_14");
+
+                if (!JobApplicationsRequest.Any())
+                    return GetResponse(null, "SUCCESS_14");
+
+                return GetResponse(JobApplicationsRequest);
             }
 
             catch (Exception)

@@ -1,5 +1,4 @@
 ﻿using LinqKit;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.LiveDashboardDto;
@@ -8,9 +7,7 @@ using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
 using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Services.InternalJobLiveDashboardService.VacanciesPostedService.Dto;
-using SelfService.Services.Services.InternalJobLiveDashboardService.VacanciesRequestedForHiringService.Dto;
 using ServiceStack;
-using ServiceStack.Script;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -45,8 +42,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
         {
             try
             {
-                var VacanciesPostedList = new List<List<ExcelReportVacanciesPostedResponse>>();
-
                 List<ExcelReportVacanciesPostedResponse> VacanciesPostedRequest = null;
                 switch (model.RoleCode)
                 {
@@ -67,16 +62,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                         break;
                 }
 
-                VacanciesPostedList.Add(VacanciesPostedRequest);
-                if (VacanciesPostedList[0].Count() > 0)
-                {
-                    var VacanciesPostedExcelSheet = ExcelGeneratorEngine.CreateExcel(VacanciesPostedList, _language);
-                    var sheet = VacanciesPostedExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
-                    //return GetResponse(VacanciesPostedList);
-                }
-                return GetResponse(null, "SUCCESS_14");
+                if (!VacanciesPostedRequest.Any())
+                    return GetResponse(null, "SUCCESS_14");
+
+                return GetResponse(VacanciesPostedRequest);
             }
 
             catch (Exception)

@@ -9,17 +9,15 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.Dtos;
-using static SelfService.Services.Services.JobApplication.JobApplicationService;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHandoverRequestService
 {
-  public  class AppsInHandoverRequestService: ServiceResponse, IAppsInHandoverRequestService
+    public class AppsInHandoverRequestService : ServiceResponse, IAppsInHandoverRequestService
     {
         private readonly IJobApplicationRepository _jobApplicationRepository;
         private readonly Language _language;
@@ -42,65 +40,65 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                     take: (int)model.Take);
 
                 var AppsInHandoverList = (from item in data
-                                                        select new AppsInHandoverResponse
-                                                        {
-                                                            Id = item.Id,
-                                                            VacancyId = item.JobVacancy.Id,
-                                                            Code = item.JobVacancy.Code,
-                                                            EmployeeWithCod = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.EmployeeCode + "-" + item.EmployeeNameEn
-                                                              : item.EmployeeCode + "-" + item.EmployeeNameAr,
+                                          select new AppsInHandoverResponse
+                                          {
+                                              Id = item.Id,
+                                              VacancyId = item.JobVacancy.Id,
+                                              Code = item.JobVacancy.Code,
+                                              EmployeeWithCod = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.EmployeeCode + "-" + item.EmployeeNameEn
+                                                : item.EmployeeCode + "-" + item.EmployeeNameAr,
 
-                                                            CurrentPosition = item.JobVacancy.JobTitleCode != null ?
-                                                               Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                               ? item.JobCode + " - " + item.JobTitleEn
-                                                               : item.JobCode + " - " + item.JobTitleAr
-                                                               : null,
+                                              CurrentPosition = item.JobVacancy.JobTitleCode != null ?
+                                                 Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                 ? item.JobCode + " - " + item.JobTitleEn
+                                                 : item.JobCode + " - " + item.JobTitleAr
+                                                 : null,
 
-                                                            CurrentSectorDeputyShip =
-                                                            Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                            ? item.SectorEn
-                                                            : item.SectorAr,
+                                              CurrentSectorDeputyShip =
+                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                              ? item.SectorEn
+                                              : item.SectorAr,
 
-                                                            CurrentGeneralDepartment =
-                                                               Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                            ? item.GeneralDepartmentEn
-                                                            : item.GeneralDepartmentAr,
+                                              CurrentGeneralDepartment =
+                                                 Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                              ? item.GeneralDepartmentEn
+                                              : item.GeneralDepartmentAr,
 
-                                                            CurrentLocation =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.LocationEn
-                                                              : item.LocationAr,
+                                              CurrentLocation =
+                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.LocationEn
+                                                : item.LocationAr,
 
-                                                            FuturePosition = item.JobVacancy.JobTitleCode != null ?
-                                                               Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                               ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                               : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                               : null,
+                                              FuturePosition = item.JobVacancy.JobTitleCode != null ?
+                                                 Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                 ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
+                                                 : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
+                                                 : null,
 
-                                                            FutureSectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.JobVacancy.SectorEN
-                                                              : item.JobVacancy.SectorAR,
+                                              FutureSectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.JobVacancy.SectorEN
+                                                : item.JobVacancy.SectorAR,
 
-                                                            FutureGeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.JobVacancy.GeneralDepartmentEN
-                                                              : item.JobVacancy.GeneralDepartmentAR,
+                                              FutureGeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.JobVacancy.GeneralDepartmentEN
+                                                : item.JobVacancy.GeneralDepartmentAR,
 
-                                                            FutureLocation =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.JobVacancy.LocationEN : item.JobVacancy.LocationAR,
-                                                            CurrentWith =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.CurrentTaskAssigneeNameEn : item.CurrentTaskAssigneeNameAr,
+                                              FutureLocation =
+                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.JobVacancy.LocationEN : item.JobVacancy.LocationAR,
+                                              CurrentWith =
+                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.CurrentTaskAssigneeNameEn : item.CurrentTaskAssigneeNameAr,
 
-                                                            HandoverDate =
-                                                                 item.HandoverDate.HasValue ?
-                                                                 Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                                 ? item.HandoverDate.Value.ToString("dd MMM yyyy") :
-                                                                 item.HandoverDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
-                                                                 : null,
+                                              HandoverDate =
+                                                   item.HandoverDate.HasValue ?
+                                                   Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                   ? item.HandoverDate.Value.ToString("dd MMM yyyy") :
+                                                   item.HandoverDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
+                                                   : null,
 
-                                                        }).ToList();
+                                          }).ToList();
 
                 return GetPaginatedResponse(AppsInHandoverList, totalCount, Convert.ToInt32(Math.Ceiling((double)totalCount / model.Take)));
             }
@@ -114,80 +112,73 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
         {
             try
             {
-                var appsInHandoverList = new List<List<ExcelReportAppsInHandoverResponse>>();
-
                 var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInHandoverRequestExcelReport(model),
                 include: src => src.Include(j => j.JobVacancy),
                 orderBy: src => src.OrderByDescending(el => el.CreatedDate));
 
                 var appsInHandoverRequest = (from item in data
-                                                           select new ExcelReportAppsInHandoverResponse
-                                                           {
-                                                               EmployeeWithCod = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.EmployeeCode + "-" + item.EmployeeNameEn
-                                                              : item.EmployeeCode + "-" + item.EmployeeNameAr,
+                                             select new ExcelReportAppsInHandoverResponse
+                                             {
+                                                 EmployeeWithCod = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.EmployeeCode + "-" + item.EmployeeNameEn
+                                                : item.EmployeeCode + "-" + item.EmployeeNameAr,
 
-                                                               CurrentPosition = item.JobVacancy.JobTitleCode != null ?
-                                                               Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                               ? item.JobCode + " - " + item.JobTitleEn
-                                                               : item.JobCode + " - " + item.JobTitleAr
-                                                               : null,
+                                                 CurrentPosition = item.JobVacancy.JobTitleCode != null ?
+                                                 Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                 ? item.JobCode + " - " + item.JobTitleEn
+                                                 : item.JobCode + " - " + item.JobTitleAr
+                                                 : null,
 
-                                                               CurrentSectorDeputyShip =
-                                                            Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                            ? item.SectorEn
-                                                            : item.SectorAr,
+                                                 CurrentSectorDeputyShip =
+                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                              ? item.SectorEn
+                                              : item.SectorAr,
 
-                                                               CurrentGeneralDepartment =
-                                                               Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                            ? item.GeneralDepartmentEn
-                                                            : item.GeneralDepartmentAr,
+                                                 CurrentGeneralDepartment =
+                                                 Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                              ? item.GeneralDepartmentEn
+                                              : item.GeneralDepartmentAr,
 
-                                                               CurrentLocation =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.LocationEn
-                                                              : item.LocationAr,
+                                                 CurrentLocation =
+                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.LocationEn
+                                                : item.LocationAr,
 
-                                                               FuturePosition = item.JobVacancy.JobTitleCode != null ?
-                                                               Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                               ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                               : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                               : null,
+                                                 FuturePosition = item.JobVacancy.JobTitleCode != null ?
+                                                 Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                 ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
+                                                 : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
+                                                 : null,
 
-                                                               FutureSectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.JobVacancy.SectorEN
-                                                              : item.JobVacancy.SectorAR,
+                                                 FutureSectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.JobVacancy.SectorEN
+                                                : item.JobVacancy.SectorAR,
 
-                                                               FutureGeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.JobVacancy.GeneralDepartmentEN
-                                                              : item.JobVacancy.GeneralDepartmentAR,
+                                                 FutureGeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.JobVacancy.GeneralDepartmentEN
+                                                : item.JobVacancy.GeneralDepartmentAR,
 
-                                                               FutureLocation =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.JobVacancy.LocationEN : item.JobVacancy.LocationAR,
-                                                               CurrentWith =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.CurrentTaskAssigneeNameEn : item.CurrentTaskAssigneeNameAr,
-                                                               HandoverDate =
-                                                                 item.HandoverDate.HasValue ?
-                                                                 Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                                 ? item.HandoverDate.Value.ToString("dd MMM yyyy") :
-                                                                 item.HandoverDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
-                                                                 : null,
-
-
-                                                           }).ToList();
+                                                 FutureLocation =
+                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.JobVacancy.LocationEN : item.JobVacancy.LocationAR,
+                                                 CurrentWith =
+                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.CurrentTaskAssigneeNameEn : item.CurrentTaskAssigneeNameAr,
+                                                 HandoverDate =
+                                                   item.HandoverDate.HasValue ?
+                                                   Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                   ? item.HandoverDate.Value.ToString("dd MMM yyyy") :
+                                                   item.HandoverDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
+                                                   : null,
 
 
-                appsInHandoverList.Add(appsInHandoverRequest);
-                if (appsInHandoverList[0].Count() > 0)
-                {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(appsInHandoverList, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
-                }
-                return GetResponse(null, "SUCCESS_14");
+                                             }).ToList();
+
+
+                if (!appsInHandoverRequest.Any())
+                    return GetResponse(null, "SUCCESS_14");
+
+                return GetResponse(appsInHandoverRequest);
             }
 
             catch (Exception)
@@ -200,7 +191,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
         {
             try
             {
-                if(model.NumColom.Count==0)
+                if (model.NumColom.Count == 0)
                     return GetResponse(null, "ERR_EMS_52", false);
                 var dBDictionaryValue = LiveDashboardCustomData.GetHandoverCustomExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
                 model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
@@ -219,12 +210,12 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                     return GetResponse(requestsExcelSheet);
                 }
 
-                return GetResponse(null, "ERR_EMS_50",false);
+                return GetResponse(null, "ERR_EMS_50", false);
             }
 
             catch (Exception)
             {
-                return GetResponse(null, "ERR_EMS_51",false);
+                return GetResponse(null, "ERR_EMS_51", false);
             }
         }
 
@@ -234,12 +225,12 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
         private Expression<Func<Entities.Entities.JobApplication, bool>> PredicateAppsInHandoverRequest(AppsInHandoverRequest filter)
         {
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
-          
+
             predicate = predicate.And(item => item.IsApplicationAccepted == true);
 
             if (filter == null)
                 return predicate;
-            if (filter.Position !=null && filter.Position.Any())
+            if (filter.Position != null && filter.Position.Any())
                 predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleCode));
 
 
@@ -249,14 +240,14 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
             if (filter.Location.Any())
                 predicate = predicate.And(item => filter.Location.Contains(item.JobVacancy.LocationCode));
 
-            if (filter.DateOfHandoverFrom.HasValue) 
+            if (filter.DateOfHandoverFrom.HasValue)
                 predicate = predicate.And(item => item.HandoverDate.Value.Date >= filter.DateOfHandoverFrom.Value.Date);
             if (filter.ApproverName.Any())
                 predicate = predicate.And(item => filter.ApproverName.Contains(item.CurrentTaskAssigneeUserId));
 
-            if (filter.DateOfHandoverTo.HasValue) 
+            if (filter.DateOfHandoverTo.HasValue)
                 predicate = predicate.And(item => item.HandoverDate.Value.Date <= filter.DateOfHandoverTo.Value.Date);
-          
+
             if (!string.IsNullOrWhiteSpace(filter.Search))
                 predicate = predicate.And(item => item.JobVacancy.Title.Contains(filter.Search)
                 || item.JobVacancy.JobTitleEN.Contains(filter.Search)
