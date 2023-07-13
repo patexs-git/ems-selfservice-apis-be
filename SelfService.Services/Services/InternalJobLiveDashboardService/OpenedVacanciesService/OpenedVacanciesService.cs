@@ -1,35 +1,22 @@
 ﻿using AutoMapper;
 using LinqKit;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Query;
-using RestSharp.Extensions;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.LiveDashboardDto;
-using SelfService.Domain.DTO.OverviewDashboardDto;
 using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
 using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
-using SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard;
-using SelfService.Services.Services.AdminDashboard.Dto;
 using SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVacanciesService.Dto;
-using SelfService.Services.Services.JobInternal.DTO;
-using SelfService.Services.Services.SelfServicesService.Dto;
-using ServiceStack.Script;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.Dtos;
-using Youxel.Entities;
-using Youxel.EntityFramework;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using Status = SelfService.Domain.Enum.Status;
 
 
@@ -49,7 +36,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
             IJobVacancyRepository jobVacancyRepository,
             IMapper mapper,
             IEmployeeProfileRepository empProfileRepository
-            ) 
+            )
         {
             _jobVacancyRepository = jobVacancyRepository;
             _mapper = mapper;
@@ -158,9 +145,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
             try
             {
                 switch (model.RoleCode)
-                            {
+                {
                     case PendingOnVacancyLiveDashboard.HiringManager:
-                        Tuple<List<GetFilterOpenedVacanciesResponse>, int> dataHiringManager =await GetOpenedVacanciesForHiringManager(model);
+                        Tuple<List<GetFilterOpenedVacanciesResponse>, int> dataHiringManager = await GetOpenedVacanciesForHiringManager(model);
                         return GetPaginatedResponse(dataHiringManager.Item1, dataHiringManager.Item2, Convert.ToInt32(Math.Ceiling((double)dataHiringManager.Item2 / model.Take)));
                         break;
                     case PendingOnVacancyLiveDashboard.HRBP:
@@ -180,10 +167,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
                         return GetPaginatedResponse(dataDeputyGovernorOfHiringManager.Item1, dataDeputyGovernorOfHiringManager.Item2, Convert.ToInt32(Math.Ceiling((double)dataDeputyGovernorOfHiringManager.Item2 / model.Take)));
                         break;
                 }
-              
+
                 return GetResponse(null, "ERR_INT_54", false);
             }
-        
+
             catch (Exception)
             {
                 return GetResponse(null, "ERR_INT_01", false);
@@ -193,13 +180,11 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
         {
             try
             {
-                var OpenedVacanciesList = new List<List<ExcelReportOpenedVacanciesResponse>>();
-
                 List<ExcelReportOpenedVacanciesResponse> OpenedVacanciesResponse = null;
                 switch (model.RoleCode)
                 {
                     case PendingOnVacancyLiveDashboard.HiringManager:
-                        OpenedVacanciesResponse =await ExportAllOpenedVacanciesListForHiringManager(model);
+                        OpenedVacanciesResponse = await ExportAllOpenedVacanciesListForHiringManager(model);
                         break;
                     case PendingOnVacancyLiveDashboard.HRBP:
                         OpenedVacanciesResponse = await ExportAllOpenedVacanciesListForHRBP(model);
@@ -214,21 +199,13 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
                         OpenedVacanciesResponse = await ExportAllOpenedVacanciesListForDeputyGovernorOfHiringManager(model);
                         break;
                 }
-                OpenedVacanciesList.Add(OpenedVacanciesResponse);
 
-                if (OpenedVacanciesList[0].Count() > 0)
-                {
-                    var AppsInSecurityClearanceStageExcelSheet = ExcelGeneratorEngine.CreateExcel(OpenedVacanciesList, _language);
-                    var sheet = AppsInSecurityClearanceStageExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
+                if (!OpenedVacanciesResponse.Any())
+                    return GetResponse(null, "SUCCESS_14");
 
-                    return GetResponse(sheetBase64);
-                }
-
-                return GetResponse(null, "SUCCESS_14");
-
+                return GetResponse(OpenedVacanciesResponse);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return GetResponse(null, "ERR_INT_01", false);
             }
@@ -489,30 +466,30 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
             var data = await _jobVacancyRepository.FindAllAsync(PredicateBuilderFunctionForOpenedVacanciesExcelReport(model),
              orderBy: src => src.OrderByDescending(el => el.CreatedDate));
             List<ExcelReportOpenedVacanciesResponse> OpenedVacanciesResponse = (from item in data
-                                       select new ExcelReportOpenedVacanciesResponse
-                                       {
-                                           Position = item.JobTitleCode != null ?
-                                           Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                           ? item.Code + " - " + item.JobTitleEN
-                                           : item.Code + " - " + item.JobTitleAR
-                                           : null,
+                                                                                select new ExcelReportOpenedVacanciesResponse
+                                                                                {
+                                                                                    Position = item.JobTitleCode != null ?
+                                                                                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                                    ? item.Code + " - " + item.JobTitleEN
+                                                                                    : item.Code + " - " + item.JobTitleAR
+                                                                                    : null,
 
-                                           SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                           ? item.SectorEN : item.SectorAR,
+                                                                                    SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                                    ? item.SectorEN : item.SectorAR,
 
-                                           GeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                           ? item.GeneralDepartmentEN : item.GeneralDepartmentAR,
+                                                                                    GeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                                    ? item.GeneralDepartmentEN : item.GeneralDepartmentAR,
 
-                                           Department = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                           ? item.DepartmentEN : item.DepartmentAR,
+                                                                                    Department = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                                    ? item.DepartmentEN : item.DepartmentAR,
 
-                                           StartDate =
-                                           Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                           ? item.StartDate.Value.ToString("dd MMM yyyy") : item.StartDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE")),
+                                                                                    StartDate =
+                                                                                    Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                                    ? item.StartDate.Value.ToString("dd MMM yyyy") : item.StartDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE")),
 
-                                           Location = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                    ? item.LocationEN : item.LocationAR
-                                       }).ToList();
+                                                                                    Location = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                                             ? item.LocationEN : item.LocationAR
+                                                                                }).ToList();
             return OpenedVacanciesResponse;
 
         }
@@ -691,7 +668,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
                 predicate = predicate.And(item => item.StartDate.Value.Date >= filter.CreatedDateFrom.Value);
 
             if (filter.CreatedDateTo.HasValue)
-                    predicate = predicate.And(item => item.StartDate.Value.Date <= filter.CreatedDateTo.Value);
+                predicate = predicate.And(item => item.StartDate.Value.Date <= filter.CreatedDateTo.Value);
             // search actions
             if (!string.IsNullOrWhiteSpace(filter.Search))
                 predicate = predicate.And(item => item.Title.Contains(filter.Search)
@@ -699,13 +676,13 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
                || item.JobTitleAR.Contains(filter.Search)
                 || item.Code.Contains(filter.Search)
                 || item.LocationAR.Contains(filter.Search)
-                || item.LocationEN.Contains(filter.Search) 
-                || item.SectorAR.Contains(filter.Search) 
-                || item.SectorEN.Contains(filter.Search) 
-                || item.GeneralDepartmentAR.Contains(filter.Search) 
-                || item.GeneralDepartmentEN.Contains(filter.Search) 
-                || item.DepartmentAR.Contains(filter.Search) 
-                || item.DepartmentEN.Contains(filter.Search) 
+                || item.LocationEN.Contains(filter.Search)
+                || item.SectorAR.Contains(filter.Search)
+                || item.SectorEN.Contains(filter.Search)
+                || item.GeneralDepartmentAR.Contains(filter.Search)
+                || item.GeneralDepartmentEN.Contains(filter.Search)
+                || item.DepartmentAR.Contains(filter.Search)
+                || item.DepartmentEN.Contains(filter.Search)
                 );
 
             return predicate;
@@ -761,6 +738,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
         #endregion
 
 
-      
+
     }
 }

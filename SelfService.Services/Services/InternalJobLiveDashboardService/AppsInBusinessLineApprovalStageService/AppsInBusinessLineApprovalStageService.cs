@@ -5,13 +5,11 @@ using SelfService.Domain.DTO.LiveDashboardDto;
 using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
-using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAssessmentStageService.Dto;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBusinessLineApprovalStageService.Dto;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
@@ -62,7 +60,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
         {
             try
             {
-                var AppsInBusinessLineApprovalStgList = new List<List<ExcelReportAppsInBusinessLineApprovalStgResponse>>();
                 List<ExcelReportAppsInBusinessLineApprovalStgResponse> AppsInBusinessLineApprovalStgRequest = null;
                 switch (model.RoleCode)
                 {
@@ -73,16 +70,11 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
                         AppsInBusinessLineApprovalStgRequest = await ExcelReportAppsInBusinessLineApprovalStgForHRBP(model);
                         break;
                 }
-                AppsInBusinessLineApprovalStgList.Add(AppsInBusinessLineApprovalStgRequest);
-                if (AppsInBusinessLineApprovalStgList[0].Count() > 0)
-                {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(AppsInBusinessLineApprovalStgList, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
-                    //return GetResponse(AppsInBusinessLineApprovalStgList);
-                }
-                return GetResponse(null, "SUCCESS_14");
+
+                if (!AppsInBusinessLineApprovalStgRequest.Any())
+                    return GetResponse(null, "SUCCESS_14");
+
+                return GetResponse(AppsInBusinessLineApprovalStgRequest);
             }
 
             catch (Exception)
@@ -98,7 +90,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
                     return GetResponse(null, "ERR_EMS_52", false);
                 var dBDictionaryValue = LiveDashboardCustomData.GetAppsInBusinessLineApprovalStageExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
                 model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
-                 List <dynamic> data = null;
+                List<dynamic> data = null;
                 switch (model.RoleCode)
                 {
                     case PendingOnVacancyLiveDashboard.Recruiter:

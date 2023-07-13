@@ -18,7 +18,7 @@ using Youxel.Dtos;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCompensationStageService
 {
-    public class AppsInCompensationStageService:
+    public class AppsInCompensationStageService :
         ServiceResponse,
         IAppsInCompensationStageService
     {
@@ -38,8 +38,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         {
             try
             {
-                var AppsInCompensationStageList = new List<List<ExcelReportAppsInCompensationStageResponse>>();
-
                 List<ExcelReportAppsInCompensationStageResponse> AppsInCompensationStageRequest = null;
                 switch (model.RoleCode)
                 {
@@ -56,16 +54,11 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
                         AppsInCompensationStageRequest = await ExcelReportAppsInCompensationStageListForGovernor(model);
                         break;
                 }
-                AppsInCompensationStageList.Add(AppsInCompensationStageRequest);
-                if (AppsInCompensationStageList[0].Count() > 0)
-                {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(AppsInCompensationStageList, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
-                    //return GetResponse(AppsInCompensationStageList);
-                }
-                return GetResponse(null, "SUCCESS_14");
+
+                if (!AppsInCompensationStageRequest.Any())
+                    return GetResponse(null, "SUCCESS_14");
+
+                return GetResponse(AppsInCompensationStageRequest);
             }
 
             catch (Exception)
@@ -550,10 +543,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         }
         private async Task<List<ExcelReportAppsInCompensationStageResponse>> ExcelReportAppsInCompensationStageListForEMSCompensation(ExcelReportAppsInCompensationStageRequest model)
         {
-         var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInCompensationStageRequestExcelReport(model),
-        include: src => src.Include(j => j.JobVacancy)
-        //orderBy: src => src.OrderByDescending(el => el.CreatedDate)
-        );
+            var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInCompensationStageRequestExcelReport(model),
+           include: src => src.Include(j => j.JobVacancy)
+           //orderBy: src => src.OrderByDescending(el => el.CreatedDate)
+           );
             var AppsInCompensationStageRequest = (from item in data
                                                   select new ExcelReportAppsInCompensationStageResponse
                                                   {

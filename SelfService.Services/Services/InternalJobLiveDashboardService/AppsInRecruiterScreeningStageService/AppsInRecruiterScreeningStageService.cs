@@ -1,11 +1,15 @@
 ﻿using LinqKit;
-using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
+using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRecruiterScreeningStageService.Dto;
+using ServiceStack;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading;
@@ -13,12 +17,6 @@ using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.Dtos;
-using System.Globalization;
-using ServiceStack;
-using MoreLinq;
-using SelfService.Domain.DTO.LiveDashboardDto;
-using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
-using SelfService.Domain.Enum;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRecruiterScreeningStageService
 {
@@ -83,7 +81,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
             {
                 switch (model.RoleCode)
                 {
-                   
+
                     case PendingOnVacancyLiveDashboard.HRBP:
                         AppsInRecruiterScreeningStage dataHRBP = await GetFilterAppsInRecruiterScreeningStageListForHRBP(model);
                         return GetPaginatedResponse(dataHRBP.Data, dataHRBP.Count, Convert.ToInt32(Math.Ceiling((double)dataHRBP.Count / model.Take)));
@@ -92,7 +90,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
                         AppsInRecruiterScreeningStage dataRecruiter = await GetFilterAppsInRecruiterScreeningStageListForRecruiter(model);
                         return GetPaginatedResponse(dataRecruiter.Data, dataRecruiter.Count, Convert.ToInt32(Math.Ceiling((double)dataRecruiter.Count / model.Take)));
                         break;
-                    
+
                 }
                 return GetResponse(null, "ERR_INT_54", false);
             }
@@ -106,30 +104,22 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
         {
             try
             {
-                var AppsInRecruiterScreeningStgList = new List<List<ExcelReportAppsInRecruiterScreeningStgResponse>>();
                 List<ExcelReportAppsInRecruiterScreeningStgResponse> AppsInRecruiterScreeningStgRequest = null;
                 switch (model.RoleCode)
                 {
-                    
+
                     case PendingOnVacancyLiveDashboard.HRBP:
                         AppsInRecruiterScreeningStgRequest = await ExportAllAppsInRecruiterScreeningStageListForHRBP(model);
                         break;
                     case PendingOnVacancyLiveDashboard.Recruiter:
                         AppsInRecruiterScreeningStgRequest = await ExportAllAppsInRecruiterScreeningStageListForRecruiter(model);
                         break;
-                   
                 }
 
-                AppsInRecruiterScreeningStgList.Add(AppsInRecruiterScreeningStgRequest);
-                if (AppsInRecruiterScreeningStgList[0].Count() > 0)
-                {
-                    var AppsInRecruiterScreeningStgExcelSheet = ExcelGeneratorEngine.CreateExcel(AppsInRecruiterScreeningStgList, _language);
-                    var sheet = AppsInRecruiterScreeningStgExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
-                    //return GetResponse(AppsInRecruiterScreeningStgList);
-                }
-                return GetResponse(null, "SUCCESS_14");
+                if (!AppsInRecruiterScreeningStgRequest.Any())
+                    return GetResponse(null, "SUCCESS_14");
+
+                return GetResponse(AppsInRecruiterScreeningStgRequest);
             }
             catch (Exception)
             {

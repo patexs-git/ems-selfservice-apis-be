@@ -1,14 +1,12 @@
 ﻿using LinqKit;
 using Microsoft.EntityFrameworkCore;
 using MoreLinq;
-using RestSharp.Extensions;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.LiveDashboardDto;
 using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCurrentManagerApprovalStageService.Dto;
-using SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsService.Dto;
 using ServiceStack;
 using System;
 using System.Collections.Generic;
@@ -44,8 +42,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
         {
             try
             {
-                var AppsInCurrentManagerList = new List<List<ExcelReportAppsInCurrentManagerResponse>>();
-
                 List<ExcelReportAppsInCurrentManagerResponse> AppsInCurrentManagerRequest = null;
                 switch (model.RoleCode)
                 {
@@ -53,16 +49,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
                         AppsInCurrentManagerRequest = await GetAllManagersNameAppsInCurrentManagerApprovalStageListForHRBP(model);
                         break;
                 }
-                AppsInCurrentManagerList.Add(AppsInCurrentManagerRequest);
-                if (AppsInCurrentManagerList[0].Count() > 0)
-                {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(AppsInCurrentManagerList, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
-                    //return GetResponse(AppsInCurrentManagerList);
-                }
-                return GetResponse(null, "SUCCESS_14");
+                if (!AppsInCurrentManagerRequest.Any())
+                    return GetResponse(null, "SUCCESS_14");
+
+                return GetResponse(AppsInCurrentManagerRequest);
             }
 
             catch (Exception)
@@ -101,7 +91,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
                                                              ManagerNameAr = item.ManagerNameAr,
                                                              ManagerEmail = item.ManagerEmail,
                                                          }).ToList().DistinctBy(el => el.ManagerNameAr).DistinctBy(el => el.ManagerNameEn);
-               
+
                 ManagerNmAppsInCurrentManagerList = ManagerNmAppsInCurrentManagerList == null ? new List<ManagersNameListResponse>() : ManagerNmAppsInCurrentManagerList;
 
                 return GetResponse(ManagerNmAppsInCurrentManagerList);
@@ -180,7 +170,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
             predicate = predicate.And(item =>
             item.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER);
-           // predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
+            // predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -226,7 +216,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
                 || filter.ManagerName.Contains(item.ManagerNameAr));
 
             if (filter.EmployeeName.Any())
-                predicate = predicate.And(item => filter.EmployeeName.Contains(item.EmployeeNameEn) 
+                predicate = predicate.And(item => filter.EmployeeName.Contains(item.EmployeeNameEn)
                 || filter.EmployeeName.Contains(item.EmployeeNameAr));
 
 
@@ -269,7 +259,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
             predicate = predicate.And(item =>
             item.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER);
-          //  predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
+            //  predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
                (x.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||

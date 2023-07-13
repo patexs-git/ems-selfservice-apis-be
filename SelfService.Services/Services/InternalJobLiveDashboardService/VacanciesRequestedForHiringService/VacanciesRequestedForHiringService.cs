@@ -2,28 +2,22 @@
 using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.LiveDashboardDto;
-using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
+using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
-using SelfService.Integration.Repositories.UserRepository.Dtos;
-using SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVacanciesService;
-using SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVacanciesService.Dto;
+using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Services.InternalJobLiveDashboardService.VacanciesRequestedForHiringService.Dto;
-using ServiceStack.Script;
-using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.Dtos;
 using Status = SelfService.Domain.Enum.Status;
-using SelfService.Domain.Enum;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.VacanciesRequestedForHiringService
 {
@@ -43,11 +37,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
               : Language.Ar;
             _empProfileRepository = empProfileRepository;
         }
-        public async Task<ServiceOutput> ExportAllVacanciesRequestedForHiringList (ExcelReportVacanciesReqForHiringRequest model)
+        public async Task<ServiceOutput> ExportAllVacanciesRequestedForHiringList(ExcelReportVacanciesReqForHiringRequest model)
         {
             try
             {
-                var VacanciesReqForHiringList = new List<List<ExcelReportVacanciesReqForHiringResponse>>();
                 List<ExcelReportVacanciesReqForHiringResponse> VacanciesReqForHiringResponse = null;
                 switch (model.RoleCode)
                 {
@@ -68,16 +61,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                         break;
                 }
 
-                VacanciesReqForHiringList.Add(VacanciesReqForHiringResponse);
-                if (VacanciesReqForHiringList[0].Count() > 0)
-                {
-                    var VacanciesRequestedForHiringExcelSheet = ExcelGeneratorEngine.CreateExcel(VacanciesReqForHiringList, _language);
-                    var sheet = VacanciesRequestedForHiringExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
-                }
-                return GetResponse(null, "SUCCESS_14");
+                if (!VacanciesReqForHiringResponse.Any())
+                    return GetResponse(null, "SUCCESS_14");
 
+                return GetResponse(VacanciesReqForHiringResponse);
             }
             catch (Exception)
             {
@@ -151,7 +138,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                         data = await _jobVacancyRepository.CustomVacanciesRequestedForHiringExportForDeputyGovernorOfHiringManager(model);
                         break;
                 }
-             //   data = await _jobVacancyRepository.CustomVacanciesRequestedForHiringExport(model);
+                //   data = await _jobVacancyRepository.CustomVacanciesRequestedForHiringExport(model);
                 List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
 
                 List<string> header = _language == Language.En ?
@@ -334,7 +321,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                                                        HRBPName = item.HRBPEmail.Substring(0, 10),
                                                    }).ToList();
 
-            return new VacanciesReqForHiring { Count= totalCount, Data= VacanciesRequestedForHiringList } ;
+            return new VacanciesReqForHiring { Count = totalCount, Data = VacanciesRequestedForHiringList };
         }
         private async Task<VacanciesReqForHiring> GetAllVacanciesRequestedForHiringListForHRBP(GetFilterVacanciesReqForHiringRequest model)
         {
@@ -514,7 +501,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
         }
         private async Task<List<ExcelReportVacanciesReqForHiringResponse>> ExportAllVacanciesRequestedForHiringListForHiringManager(ExcelReportVacanciesReqForHiringRequest model)
         {
-           
+
             var data = await _jobVacancyRepository.FindAllAsync(PredicateBuilderFunctionForVacanciesRequestedForHiringExcelReport(model),
             include: src => src.Include(r => r.Request).Include(p => p.RequestPendingOn),
             orderBy: src => src.OrderByDescending(el => el.Request.CreatedDate));

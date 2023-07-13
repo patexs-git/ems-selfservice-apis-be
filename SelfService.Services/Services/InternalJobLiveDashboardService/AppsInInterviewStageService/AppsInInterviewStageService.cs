@@ -1,7 +1,15 @@
-﻿using LinqKit;
+﻿using AutoMapper;
+using LinqKit;
 using Microsoft.EntityFrameworkCore;
+using MoreLinq;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Domain.Enum;
+using SelfService.Domain.Helpers;
+using SelfService.Entities.Entities;
+using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInInterviewStageService.Dto;
+using ServiceStack;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,15 +19,6 @@ using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.Dtos;
-using SelfService.Domain.Helpers;
-using SelfService.Entities.Entities;
-using ServiceStack;
-using SelfService.Services.Services.EMS.Dto;
-using AutoMapper;
-using MoreLinq;
-using SelfService.Domain.DTO.LiveDashboardDto;
-using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
-using SelfService.Domain.Enum;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInInterviewStageService
 {
@@ -66,7 +65,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
         {
             try
             {
-                var AppsInInterviewStageList = new List<List<ExcelReportAppsInInterviewStageResponse>>();
                 List<ExcelReportAppsInInterviewStageResponse> AppsInInterviewStageRequest = null;
                 switch (model.RoleCode)
                 {
@@ -74,15 +72,11 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
                         AppsInInterviewStageRequest = await ExcelReportAppsInInterviewStageForRecruiter(model);
                         break;
                 }
-                AppsInInterviewStageList.Add(AppsInInterviewStageRequest);
-                if (AppsInInterviewStageList[0].Count() > 0)
-                {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(AppsInInterviewStageList, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
-                }
-                return GetResponse(null, "SUCCESS_14");
+
+                if (!AppsInInterviewStageRequest.Any())
+                    return GetResponse(null, "SUCCESS_14");
+
+                return GetResponse(AppsInInterviewStageRequest);
             }
 
             catch (Exception)
@@ -99,8 +93,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
 
                 var dBDictionaryValue = LiveDashboardCustomData.GetAppsInInterviewStageExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
                 model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
-               
-                List < dynamic > data = null;
+
+                List<dynamic> data = null;
                 switch (model.RoleCode)
                 {
                     case PendingOnVacancyLiveDashboard.Recruiter:

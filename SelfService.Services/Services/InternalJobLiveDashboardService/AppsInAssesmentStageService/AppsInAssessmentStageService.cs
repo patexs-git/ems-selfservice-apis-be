@@ -1,6 +1,5 @@
 ﻿using LinqKit;
 using Microsoft.EntityFrameworkCore;
-using RestSharp.Extensions;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.LiveDashboardDto;
 using SelfService.Domain.Enum;
@@ -12,7 +11,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
@@ -21,7 +19,7 @@ using Youxel.Dtos;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAssessmentStageService
 {
-    public class AppsInAssessmentStageService:
+    public class AppsInAssessmentStageService :
         ServiceResponse,
         IAppsInAssessmentStageService
     {
@@ -80,8 +78,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAs
         {
             try
             {
-                var AppsInAssessmentStageList = new List<List<ExcelReportAppsInAssessmentStageResponse>>();
-
                 List<ExcelReportAppsInAssessmentStageResponse> AppsInAssessmentStageRequest = null;
                 switch (model.RoleCode)
                 {
@@ -104,16 +100,11 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAs
                         AppsInAssessmentStageRequest = await ExcelReportAppsInAssessmentStageForEMSDeputyGovernorHR(model);
                         break;
                 }
-                AppsInAssessmentStageList.Add(AppsInAssessmentStageRequest);
-                if (AppsInAssessmentStageList[0].Count() > 0)
-                {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(AppsInAssessmentStageList, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
-                    //return GetResponse(AppsInAssessmentStageList);
-                }
-                return GetResponse(null, "SUCCESS_14");
+
+                if (!AppsInAssessmentStageRequest.Any())
+                    return GetResponse(null, "SUCCESS_14");
+
+                return GetResponse(AppsInAssessmentStageRequest);
             }
 
             catch (Exception)
@@ -234,7 +225,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAs
             //search action
             if (!string.IsNullOrWhiteSpace(filter.Search))
                 predicate = predicate.And(item =>
-                item.JobVacancy.Title.Contains(filter.Search)||
+                item.JobVacancy.Title.Contains(filter.Search) ||
                  item.JobVacancy.JobTitleEN.Contains(filter.Search)
                 || item.JobVacancy.JobTitleAR.Contains(filter.Search)
                 || item.JobVacancy.Code.Contains(filter.Search)

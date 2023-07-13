@@ -5,7 +5,6 @@ using SelfService.Domain.DTO.LiveDashboardDto;
 using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
-using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCurrentManagerApprovalStageService.Dto;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFinalApprovalStageService.Dto;
 using System;
 using System.Collections.Generic;
@@ -19,7 +18,7 @@ using Youxel.Dtos;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFinalApprovalStageService
 {
-    public class AppsInFinalApprovalStageService:
+    public class AppsInFinalApprovalStageService :
         ServiceResponse,
         IAppsInFinalApprovalStageService
     {
@@ -60,7 +59,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
         {
             try
             {
-                var AppsInFinalApprovalStageList = new List<List<ExcelReportAppsInFinalApprovalStageResponse>>();
                 List<ExcelReportAppsInFinalApprovalStageResponse> AppsInFinalApprovalStageRequest = null;
                 switch (model.RoleCode)
                 {
@@ -71,16 +69,11 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
                         AppsInFinalApprovalStageRequest = await ExportAllAppsInFinalApprovalStageListForHRBP(model);
                         break;
                 }
-                AppsInFinalApprovalStageList.Add(AppsInFinalApprovalStageRequest);
-                if (AppsInFinalApprovalStageList[0].Count() > 0)
-                {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(AppsInFinalApprovalStageList, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
-                    //return GetResponse(AppsInFinalApprovalStageList);
-                }
-                return GetResponse(null, "SUCCESS_14");
+
+                if (!AppsInFinalApprovalStageRequest.Any())
+                    return GetResponse(null, "SUCCESS_14");
+
+                return GetResponse(AppsInFinalApprovalStageRequest);
             }
 
             catch (Exception)
@@ -103,7 +96,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
                                                              //ApproverNameAr = item.ApproverNameAr,
                                                              //ApproverEmail = item.ApproverEmail,
                                                          }).ToList();
-                                                         //DistinctBy(el => el.ApproverNameAr).DistinctBy(el => el.ApproverNameEn);
+                //DistinctBy(el => el.ApproverNameAr).DistinctBy(el => el.ApproverNameEn);
 
                 return GetResponse(ApproverNmAppsInFinalApprovalList);
             }
