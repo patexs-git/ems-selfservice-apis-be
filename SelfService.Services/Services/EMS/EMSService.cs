@@ -427,16 +427,17 @@ namespace SelfService.Services.Services.EMS
                 var roles = new List<string>()
             {
                 PendingOnVacancyLiveDashboard.Recruiter,
+                PendingOnVacancyLiveDashboard.ZatcaAcademy,
+                PendingOnVacancyLiveDashboard.SecurityUnit,
+                PendingOnVacancyLiveDashboard.EMSCompensation,
+                PendingOnVacancyLiveDashboard.EMSGMTalentManagementAndPerformance,
+                PendingOnVacancyLiveDashboard.EMSDeputyGovernorHR,
+
                 PendingOnVacancyLiveDashboard.HiringManager,
                 PendingOnVacancyLiveDashboard.HRBP,
                 PendingOnVacancyLiveDashboard.GMOfHiringManager,
                 PendingOnVacancyLiveDashboard.DeputyGovernorOfHiringManager,
-                PendingOnVacancyLiveDashboard.ZatcaAcademy,
-                PendingOnVacancyLiveDashboard.SecurityUnit,
-                PendingOnVacancyLiveDashboard.EMSCompensation,
                 PendingOnVacancyLiveDashboard.EMSCompensationTeamManager,
-                PendingOnVacancyLiveDashboard.EMSGMTalentManagementAndPerformance,
-                PendingOnVacancyLiveDashboard.EMSDeputyGovernorHR,
                 PendingOnVacancyLiveDashboard.Governor
             };
                 foreach (var role in roles)
