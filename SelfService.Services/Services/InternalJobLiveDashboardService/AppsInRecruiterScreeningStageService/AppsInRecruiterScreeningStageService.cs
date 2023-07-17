@@ -172,7 +172,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
             predicate = predicate.And(item =>
             ////item.ToBeRecruited ??
             item.ToBeRecruited == true);
-            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
             predicate = predicate.And(x => (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -229,7 +228,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
             //.FirstOrDefault));
             //item.ToBeRecruited ??
             //item.ToBeRecruited == true);
-            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
             predicate = predicate.And(x => (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||

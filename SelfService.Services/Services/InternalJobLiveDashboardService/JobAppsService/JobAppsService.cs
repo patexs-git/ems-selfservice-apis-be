@@ -163,7 +163,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
         {
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
-            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -242,7 +241,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
         {
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
-            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||

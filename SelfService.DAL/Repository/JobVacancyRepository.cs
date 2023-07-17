@@ -212,7 +212,6 @@ namespace SelfService.DAL.Repository
 
             string quertString = "new {" + string.Join(",", customeExportAllOpenedVacanciesRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
-                   x.RequestPendingOn.PendingOnCode == customeExportAllOpenedVacanciesRequest.RoleCode &&
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -249,7 +248,6 @@ namespace SelfService.DAL.Repository
 
             string quertString = "new {" + string.Join(",", customeExportAllOpenedVacanciesRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
-                   x.RequestPendingOn.PendingOnCode == customeExportAllOpenedVacanciesRequest.RoleCode &&
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -286,7 +284,6 @@ namespace SelfService.DAL.Repository
 
             string quertString = "new {" + string.Join(",", customeExportAllOpenedVacanciesRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
-                   x.RequestPendingOn.PendingOnCode == customeExportAllOpenedVacanciesRequest.RoleCode &&
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -323,7 +320,6 @@ namespace SelfService.DAL.Repository
 
             string quertString = "new {" + string.Join(",", customeExportAllOpenedVacanciesRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
-                   x.RequestPendingOn.PendingOnCode == customeExportAllOpenedVacanciesRequest.RoleCode &&
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -360,7 +356,6 @@ namespace SelfService.DAL.Repository
 
             string quertString = "new {" + string.Join(",", customeExportAllOpenedVacanciesRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
-                   x.RequestPendingOn.PendingOnCode == customeExportAllOpenedVacanciesRequest.RoleCode &&
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -395,7 +390,7 @@ namespace SelfService.DAL.Repository
         {
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportVacanciesRequestedForHiringRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customeExportVacanciesRequestedForHiringRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeExportVacanciesRequestedForHiringRequest.RoleCode &&
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -432,7 +427,7 @@ namespace SelfService.DAL.Repository
         {
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportVacanciesRequestedForHiringRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customeExportVacanciesRequestedForHiringRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeExportVacanciesRequestedForHiringRequest.RoleCode &&
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => 
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -469,7 +464,7 @@ namespace SelfService.DAL.Repository
         {
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportVacanciesRequestedForHiringRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customeExportVacanciesRequestedForHiringRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeExportVacanciesRequestedForHiringRequest.RoleCode &&
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -506,7 +501,7 @@ namespace SelfService.DAL.Repository
         {
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportVacanciesRequestedForHiringRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customeExportVacanciesRequestedForHiringRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeExportVacanciesRequestedForHiringRequest.RoleCode &&
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => 
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -543,7 +538,7 @@ namespace SelfService.DAL.Repository
         {
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportVacanciesRequestedForHiringRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customeExportVacanciesRequestedForHiringRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeExportVacanciesRequestedForHiringRequest.RoleCode &&
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -581,7 +576,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportVacanciesPostedRequest.UserEmail).FirstOrDefault();
 
             string quertString = "new {" + string.Join(",", customeExportVacanciesPostedRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeExportVacanciesPostedRequest.RoleCode &&
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -621,7 +616,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportVacanciesPostedRequest.UserEmail).FirstOrDefault();
 
             string quertString = "new {" + string.Join(",", customeExportVacanciesPostedRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeExportVacanciesPostedRequest.RoleCode &&
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -661,7 +656,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportVacanciesPostedRequest.UserEmail).FirstOrDefault();
 
             string quertString = "new {" + string.Join(",", customeExportVacanciesPostedRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeExportVacanciesPostedRequest.RoleCode &&
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -701,9 +696,8 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportVacanciesPostedRequest.UserEmail).FirstOrDefault();
 
             string quertString = "new {" + string.Join(",", customeExportVacanciesPostedRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeExportVacanciesPostedRequest.RoleCode &&
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => 
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
-
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
                (x.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
                (x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
@@ -741,7 +735,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeExportVacanciesPostedRequest.UserEmail).FirstOrDefault();
 
             string quertString = "new {" + string.Join(",", customeExportVacanciesPostedRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeExportVacanciesPostedRequest.RoleCode &&
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => 
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -781,7 +775,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeAppsInRecruiterScreeningStageRequest.UserEmail).FirstOrDefault();
 
             string quertString = "new {" + string.Join(",", customeAppsInRecruiterScreeningStageRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeAppsInRecruiterScreeningStageRequest.RoleCode &&
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => 
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -817,7 +811,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeAppsInRecruiterScreeningStageRequest.UserEmail).FirstOrDefault();
 
             string quertString = "new {" + string.Join(",", customeAppsInRecruiterScreeningStageRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => x.RequestPendingOn.PendingOnCode == customeAppsInRecruiterScreeningStageRequest.RoleCode &&
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => 
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
