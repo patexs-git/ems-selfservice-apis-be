@@ -4474,7 +4474,7 @@ namespace SelfService.DAL.DataInitializer
             {
             Id = new Guid("f030864a-3a04-4109-860e-9ffd17428d9b"),
             NameAr = "شريك الأعمال",
-            NameEn = "Assigned HR Business Partner",
+            NameEn = "HR Business Partner",
             PendingOnCode = "AssignedHRBusinessPartner"
             },
             new RequestPendingOn
@@ -4590,6 +4590,34 @@ namespace SelfService.DAL.DataInitializer
             NameEn = "Governor",
             PendingOnCode = "EMSGoverner"
             },
+             new RequestPendingOn
+            {
+            Id = new Guid("a9891ed7-490f-470c-a172-d93ce87003ff"),
+            NameAr = "وكيل المحافظ لرأس المال البشري",
+            NameEn = "Human Capital Deputy Governor",
+            PendingOnCode = "HumanCapitalDeputyGovernor"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("021f0267-f223-443a-991d-9acf395f9e6d"),
+            NameAr = "مدير عام عمليات رأس المال البشري",
+            NameEn = "Human Capital Operational General Manager",
+            PendingOnCode = "HCOperationalGeneralManager"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("c268898b-17a9-4265-9ae8-ee1ffa205a24"),
+            NameAr = "فريق البنية التحتية",
+            NameEn = "Infrastructure Team",
+            PendingOnCode = "InfrastructureTeam"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("1a1009e1-9ef1-4582-846e-a92a74d62c5d"),
+            NameAr = " أخصائي دعم الفني لتقنية المعلومات أول",
+            NameEn = "IT Support Senior Specialist",
+            PendingOnCode = "ITSupportSeniorSpecialist"
+            },
             new RequestPendingOn
             {
             Id = new Guid("4b3a8f2a-7b73-47e6-830a-f15ce30f6677"),
@@ -4603,7 +4631,7 @@ namespace SelfService.DAL.DataInitializer
             NameAr = "وكيل المحافظ للقطاع الحالي",
             NameEn = "Deputy Governor of Current Sector",
             PendingOnCode = "CurrentDeputyViceGov"
-            },   
+            },
             new RequestPendingOn
             {
             Id = new Guid("4b3a8f2a-7b73-47e6-830a-f15ce30f6679"),
@@ -4618,16 +4646,13 @@ namespace SelfService.DAL.DataInitializer
             NameEn = "Deputy Governor of HC",
             PendingOnCode = "DeputyGovHC"
             },
-            
-                new RequestPendingOn
+            new RequestPendingOn
             {
             Id = new Guid("4b3a8f2a-7b73-47e6-830a-f135ce30f668"),
             NameAr = "المدير العام لشركاء الأعمال",
             NameEn = "HRBP GM",
             PendingOnCode = "EMSHRBusinessPartnerGM"
             }
-             
-            
             };
 
         }
