@@ -7741,7 +7741,7 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("f030864a-3a04-4109-860e-9ffd17428d9b"),
                             NameAr = "شريك الأعمال",
-                            NameEn = "Assigned HR Business Partner",
+                            NameEn = "HR Business Partner",
                             PendingOnCode = "AssignedHRBusinessPartner"
                         },
                         new
@@ -7855,6 +7855,34 @@ namespace SelfService.DAL.Migrations
                             NameAr = "المحافظ",
                             NameEn = "Governor",
                             PendingOnCode = "EMSGoverner"
+                        },
+                        new
+                        {
+                            Id = new Guid("a9891ed7-490f-470c-a172-d93ce87003ff"),
+                            NameAr = "وكيل المحافظ لرأس المال البشري",
+                            NameEn = "Human Capital Deputy Governor",
+                            PendingOnCode = "HumanCapitalDeputyGovernor"
+                        },
+                        new
+                        {
+                            Id = new Guid("021f0267-f223-443a-991d-9acf395f9e6d"),
+                            NameAr = "مدير عام عمليات رأس المال البشري",
+                            NameEn = "Human Capital Operational General Manager",
+                            PendingOnCode = "HCOperationalGeneralManager"
+                        },
+                        new
+                        {
+                            Id = new Guid("c268898b-17a9-4265-9ae8-ee1ffa205a24"),
+                            NameAr = "فريق البنية التحتية",
+                            NameEn = "Infrastructure Team",
+                            PendingOnCode = "InfrastructureTeam"
+                        },
+                        new
+                        {
+                            Id = new Guid("1a1009e1-9ef1-4582-846e-a92a74d62c5d"),
+                            NameAr = " أخصائي دعم الفني لتقنية المعلومات أول",
+                            NameEn = "IT Support Senior Specialist",
+                            PendingOnCode = "ITSupportSeniorSpecialist"
                         },
                         new
                         {

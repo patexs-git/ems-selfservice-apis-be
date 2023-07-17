@@ -1279,6 +1279,15 @@ namespace SelfService.Services.Services.RequestServices
 
             if (entity == null) throw new BusinessException("ERR_Internal_031");
             var requestDto = _mapper.Map<Request, RequestDetailDto>(entity);
+
+
+            var task = await _taskRepository.FirstOrDefaultAsync(t => t.RequestId == requestDto.RequestId && t.AdditionalDataEditableLevel != null);
+            if (task != null)
+            {
+                requestDto.AdditionalDataEditableLevel = task.AdditionalDataEditableLevel;
+            }
+
+
             var request = new ViewFormRequest
             {
                 FormCode = entity.FormCode,

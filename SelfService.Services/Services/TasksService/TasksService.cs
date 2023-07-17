@@ -1182,6 +1182,8 @@ namespace SelfService.Services.Services.TasksService
                     || requestEntity.FormCode == "NonRenewalOfAContractForm" || requestEntity.FormCode == "DependentsForm")
                 {
 
+
+
                     var root = new UpdateRequestStatusDto
                     {
                         RequestOrder = requestEntity.RequestOrder,
@@ -1190,6 +1192,7 @@ namespace SelfService.Services.Services.TasksService
                         NextApprover = dto?.NextApprover,
                         CurrentApprover = dto?.CurrentApprover,
                         PendingOn = dto?.PendingOn,
+                        PendingOnName = _language == Language.Ar ? pendingOnEntity?.NameAr : pendingOnEntity?.NameEn,
                         RequesterName = requestEntity.UserId,
                         RequesterRoleEn = requestEntity.CreatedByJobTitleEn,
                         RequesterRoleAr = requestEntity.CreatedByJobTitleAr,

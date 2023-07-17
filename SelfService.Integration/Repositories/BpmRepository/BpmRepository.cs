@@ -95,8 +95,7 @@ namespace SelfService.Integration.Repositories.BpmRepository
                 return false;
             }
 
-            return result.Status.ToLower() == "success";
-
+            return result?.Status?.ToLower() == "success";
         }
 
         /// <summary>
