@@ -2163,6 +2163,12 @@ namespace SelfService.Services.Services.RequestServices
             if(application.IsWithdrawal)
                 return GetResponse(null, "ERR_EMS_Internal_50", false);
 
+            if (application.RequestStatusId == (int?)Domain.Enum.Status.Rejected)
+                return GetResponse(null, "ERR_EMS_Internal_51", false);
+
+            if (application.RequestStatusId == (int?)Domain.Enum.Status.Completed || entity.IsCompleted == true)
+                return GetResponse(null, "ERR_EMS_Internal_52", false);
+
             var employee = await GetEmployeeData(email);
             await AddRequestComment(entity, "Request Withdrawn | تم إلغاء الطلب", employee);
 

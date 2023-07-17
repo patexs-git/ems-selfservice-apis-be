@@ -217,6 +217,8 @@ namespace SelfService.Services.Services.JobApplication
                 application.BpmTaskId = (tasks.FirstOrDefault(a => a.RequestId == jobApp.RequestId))?.BpmTaskId;
                 application.IsOwner = (tasks.FirstOrDefault(a => a.RequestId == jobApp.RequestId))?.IsOwner;
             }
+
+            totalCount -= data.Count(a => a.BpmTaskId == null);
             data.RemoveAll(a => a.BpmTaskId == null);
             return GetPaginatedResponse(data, totalCount, totalCount / filter.Take);
         }
@@ -491,7 +493,7 @@ namespace SelfService.Services.Services.JobApplication
         {
             var jobApplications = await _jobApplicationRepository.GetjobVacancyApplicationsOrderByNewRank(jobVacancyRequestOrder);
             if (jobApplications?.Count() <= 1)
-                return GetResponse(null, "ERR_EMS_Internal_47", false);
+                return GetResponse(null);
 
             jobApplications.RemoveAt(0);
             var data = _mapper.Map<List<GetOtherJobApplicationsDto>>(jobApplications);
