@@ -28,9 +28,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
         [JsonProperty("endDtPstFromDate")]
         public DateTime? EndDatePostingFrom { get; set; }
 
-        [JsonProperty("isOpen")]
-        public bool? IsOpen { get; set; }
-
+        [JsonProperty("status")]
+        public int? Status { get; set; }
         // search fileds 
         [JsonProperty("search")]
         public string Search { get; set; }

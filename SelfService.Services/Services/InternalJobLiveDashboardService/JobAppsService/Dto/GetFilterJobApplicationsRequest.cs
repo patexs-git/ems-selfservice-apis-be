@@ -12,10 +12,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
         public int Take { get; set; }
 
         [JsonProperty("position")]
-        public List<int?> Position { get; set; }
+        public List<string> Position { get; set; }
 
         [JsonProperty("sector")]
-        public List<int?> Sector { get; set; }
+        public List<string> Sector { get; set; }
 
         [JsonProperty("dateOfAppFrom")]
         public DateTime? DateOfApplicationFrom { get; set; }
@@ -32,5 +32,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsS
         // search fileds 
         [JsonProperty("search")]
         public string Search { get; set; }
+        [JsonProperty("role")]
+        public string RoleCode { get; set; }
+        [JsonIgnore]
+        public string UserEmail { get; set; }
     }
 }

@@ -24,25 +24,25 @@ namespace SelfService.Domain.DTO.EmsReport
         [JsonProperty("requestDate")]
         public DateTime CreatedDate { get; set; }
         [JsonProperty("sectorCode")]
-        public int? SectorId { get; set; }
+        public string SectorId { get; set; }
         [JsonProperty("sectorNameEn")]
         public string SectorEN { get; set; }
         [JsonProperty("sectorNameAr")]
         public string SectorAR { get; set; }
         [JsonProperty("generalDepartmentCode")]
-        public int? GeneralDepartmentId { get; set; }
+        public string GeneralDepartmentId { get; set; }
         [JsonProperty("generalDepartmentEn")]
         public string GeneralDepartmentEN { get; set; }
         [JsonProperty("generalDepartmentAr")]
         public string GeneralDepartmentAR { get; set; }
         [JsonProperty("locationCode")]
-        public int? LocationId { get; set; }
+        public string LocationId { get; set; }
         [JsonProperty("locationAr")]
         public string LocationAR { get; set; }
         [JsonProperty("locationEn")]
         public string LocationEN { get; set; }
         [JsonProperty("payGrade")]
-        public int Grade { get; set; }
+        public string Grade { get; set; }
         [JsonProperty("applicantRequestId")]
         public string ApplicantRequestId { get; set; }
         [JsonProperty("employeeId")]

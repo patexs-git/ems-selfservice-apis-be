@@ -8,10 +8,10 @@ namespace SelfService.Domain.DTO.OverviewDashboardDto
     public class CustomExcelNumberOfPositionsFilledUsingJobPostingRequest
     {
         [JsonProperty("positnLst")]
-        public List<int> PositionList { get; set; }
+        public List<string> PositionList { get; set; }
 
         [JsonProperty("locationLst")]
-        public List<int> LocationList { get; set; }
+        public List<string> LocationList { get; set; }
 
         [JsonProperty("efctivDateToDate ")]
         public DateTime? EffectiveDateTo { get; set; }

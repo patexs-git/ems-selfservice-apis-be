@@ -223,22 +223,22 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
                 {1,new CustomExportColumDBDictionary {ColumName="EmployeeCode",QueryName="EmployeeCode"}},
                 {2,new CustomExportColumDBDictionary {ColumName="EmployeeNameEn",QueryName="EmployeeNameEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="EmployeeNameAr",QueryName="EmployeeNameAr"}},
-                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode"}},
-                {5,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
-                {6,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
-                {7,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
-                {8,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="SectorAr"}},
-                {9,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="LocationEn"}},
-                {10,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="LocationAr"}},
+                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {5,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
+                {6,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
+                {7,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
+                {8,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="JobVacancy.SectorAr as SectorAr"}},
+                {9,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="JobVacancy.LocationEn as LocationEn"}},
+                {10,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="JobVacancy.LocationAr as LocationAr"}},
 
-                {11,new CustomExportColumDBDictionary {ColumName="CurrenSectorEn",QueryName="SectorEn"}},
-                {12,new CustomExportColumDBDictionary  {ColumName="CurrentSectorAr",QueryName="SectorAr"}},
-                {13,new CustomExportColumDBDictionary {ColumName="CurrentLocationEn",QueryName="LocationEn"}},
-                {14,new CustomExportColumDBDictionary {ColumName="CurrentLocationAr",QueryName="LocationAr"}},
-                {15,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="SlaStatusEN"}},
-                {16,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="SlaStatusAR"}},
+                {11,new CustomExportColumDBDictionary {ColumName="CurrentSectorEn",QueryName="SectorEn as CurrentSectorEn"}},
+                {12,new CustomExportColumDBDictionary  {ColumName="CurrentSectorAr",QueryName="SectorAr as CurrentSectorAr"}},
+                {13,new CustomExportColumDBDictionary {ColumName="CurrentLocationEn",QueryName="LocationEn as CurrentLocationEn"}},
+                {14,new CustomExportColumDBDictionary {ColumName="CurrentLocationAr",QueryName="LocationAr as CurrentLocationAr"}},
+                {15,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="JobVacancy.SlaStatusEN as SlaStatusEN"}},
+                {16,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="JobVacancy.SlaStatusAR as SlaStatusAR"}},
 
-                {17,new CustomExportColumDBDictionary {ColumName="EndDatePosting",QueryName="EndDatePosting"}},
+                {17,new CustomExportColumDBDictionary {ColumName="EndDatePosting",QueryName="JobVacancy.EndDatePosting as EndDatePosting"}},
                 {18,new CustomExportColumDBDictionary  {ColumName="CreatedDate",QueryName="CreatedDate"}},
 
 
@@ -261,9 +261,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
              {"SectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
              {"LocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn=" Location(Ar)"} },
-             {"StartDate",new CustomExportColum{NameAr="تاريخ البدء",NameEn="Start Date"} },
 
-             {"CurrenSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
+             {"CurrentSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
              {"CurrentSectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
 
              {"CurrentLocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn="Current Location(En)"} },
@@ -285,18 +284,18 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
                 {1,new CustomExportColumDBDictionary {ColumName="EmployeeCode",QueryName="EmployeeCode"}},
                 {2,new CustomExportColumDBDictionary {ColumName="EmployeeNameEn",QueryName="EmployeeNameEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="EmployeeNameAr",QueryName="EmployeeNameAr"}},
-                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode"}},
-                {5,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
-                {6,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
-                {7,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
-                {8,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="SectorAr"}},
-                {9,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="LocationEn"}},
-                {10,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="LocationAr"}},
+                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {5,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
+                {6,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
+                {7,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
+                {8,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="JobVacancy.SectorAr as SectorAr"}},
+                {9,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="JobVacancy.LocationEn as LocationEn"}},
+                {10,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="JobVacancy.LocationAr as LocationAr"}},
 
-                {11,new CustomExportColumDBDictionary {ColumName="CurrenSectorEn",QueryName="SectorEn"}},
-                {12,new CustomExportColumDBDictionary  {ColumName="CurrentSectorAr",QueryName="SectorAr"}},
-                {13,new CustomExportColumDBDictionary {ColumName="CurrentLocationEn",QueryName="LocationEn"}},
-                {14,new CustomExportColumDBDictionary {ColumName="CurrentLocationAr",QueryName="LocationAr"}},
+                {11,new CustomExportColumDBDictionary {ColumName="CurrentSectorEn",QueryName="SectorEn as CurrentSectorEn"}},
+                {12,new CustomExportColumDBDictionary  {ColumName="CurrentSectorAr",QueryName="SectorAr as CurrentSectorAr"}},
+                {13,new CustomExportColumDBDictionary {ColumName="CurrentLocationEn",QueryName="LocationEn as CurrentLocationEn"}},
+                {14,new CustomExportColumDBDictionary {ColumName="CurrentLocationAr",QueryName="LocationAr as CurrentLocationAr"}},
                 {15,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="SlaStatusEN"}},
                 {16,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="SlaStatusAR"}},
 
@@ -321,9 +320,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
              {"SectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
              {"LocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn=" Location(Ar)"} },
-             {"StartDate",new CustomExportColum{NameAr="تاريخ البدء",NameEn="Start Date"} },
-
-             {"CurrenSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
+ 
+             {"CurrentSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
              {"CurrentSectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
 
              {"CurrentLocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn="Current Location(En)"} },
@@ -364,8 +362,9 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
                 {15,new CustomExportColumDBDictionary {ColumName="RecruiterNameEn",QueryName="RecruiterNameEn"}},
 
                 {16,new CustomExportColumDBDictionary {ColumName="EndDatePosting",QueryName="EndDatePosting"}},
-
                 {17,new CustomExportColumDBDictionary  {ColumName="CreatedDate",QueryName="CreatedDate"}},
+
+
 
             };
 
@@ -375,24 +374,30 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         public static Dictionary<string, CustomExportColum> GetAppsInRecruiterScreeningStageCustomExportHeadersDictionary()
         {
             return new Dictionary<string, CustomExportColum> {
-             {"JobCode",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
-             {"JobTitleEn",new CustomExportColum{NameAr="المنصب الحالي انجليزى",NameEn="Position Title(En)"} },
-             {"JobTitleAr",new CustomExportColum{NameAr="المنصب الحالي عربي",NameEn="Position Title(Ar)"} },
-             {"SectorEn",new CustomExportColum{NameAr="القطاع / الوكالة الحالية انجليزى",NameEn="Current Sector / Deputyship(En)"} },
-             {"SectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
-             {"LocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn=" Location(En)"} },
-             {"LocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn=" Location(Ar)"} },
-             {"StartDate",new CustomExportColum{NameAr="تاريخ البدء",NameEn="Start Date"} },
+            
 
-             {"CurrenSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
-             {"CurrentSectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
+                 {"JobCode",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
+                 {"JobTitleEn",new CustomExportColum{NameAr="المنصب الحالي انجليزى",NameEn="Position Title(En)"} },
+                 {"JobTitleAr",new CustomExportColum{NameAr="المنصب الحالي عربي",NameEn="Position Title(Ar)"} },
+                 {"SectorEn",new CustomExportColum{NameAr="القطاع / الوكالة الحالية انجليزى",NameEn="Current Sector / Deputyship(En)"} },
+                 {"SectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
+                 {"GeneralDepartmentEn",new CustomExportColum{NameAr="الإدارة العامة الحالية انجليزى",NameEn="Current General Department(En)"} },
+                 {"GeneralDepartmentAr",new CustomExportColum{NameAr="الإدارة العامة الحالية عربي",NameEn="Current General Department(Ar)"} },
+                 {"DepartmentAr",new CustomExportColum{NameAr="الإدارة الحالية انجليزى",NameEn="Department(En)"} },
+                 {"DepartmentEn",new CustomExportColum{NameAr="الإدارة الحالية عربي",NameEn="Department(Ar)"} },
+                 {"LocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn="Current Location(En)"} },
+                 {"LocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn="Current Location(Ar)"} },
 
-             {"CurrentLocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn="Current Location(En)"} },
-             {"CurrentLocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn="Current Location(Ar)"} },
-             {"CreatedDate",new CustomExportColum{NameAr="تاريخ بداية النشر",NameEn="Start Posting Date"} },
+                 {"SlaStatusEN",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(En)"} },
+                 {"SlaStatusAR",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(Ar)"} },
 
-             {"SlaStatusEN",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(En)"} },
-             {"SlaStatusAR",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(Ar)"} },
+                 {"RecruiterNameAr",new CustomExportColum{NameAr="اسم أخصائي التوظيف",NameEn="Recruiter Name (En)"} },
+                 {"RecruiterNameEn",new CustomExportColum{NameAr="اسم أخصائي التوظيف",NameEn="Recruiter Name(Ar)"} },
+
+                 {"EndDatePosting",new CustomExportColum{NameAr="تاريخ نهاية النشر",NameEn="End Posting Date (Ar)"} },
+                 {"CreatedDate",new CustomExportColum{NameAr="تاريخ بداية النشر",NameEn="Start Posting Date"} },
+
+
              };
         }
         #endregion
@@ -403,30 +408,32 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
 
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode"}},
-                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
-                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
-                {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
-                {5,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="SectorAr"}},
+                {1,new CustomExportColumDBDictionary {ColumName="EmployeeCode",QueryName="EmployeeCode"}},
+                {2,new CustomExportColumDBDictionary {ColumName="EmployeeNameEn",QueryName="EmployeeNameEn"}},
+                {3,new CustomExportColumDBDictionary {ColumName="EmployeeNameAr",QueryName="EmployeeNameAr"}},
 
-                {6,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEn",QueryName="GeneralDepartmentEn"}},
-                {7,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="GeneralDepartmentAr"}},
+                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {5,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
+                {6,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
+                {7,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
+                {8,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="JobVacancy.SectorAr as SectorAr"}},
+                {9,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="JobVacancy.LocationEn as LocationEn"}},
+                {10,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="JobVacancy.LocationAr as LocationAr"}},
 
-                {8,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="LocationEn"}},
-                {9,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="LocationAr"}},
+                {11,new CustomExportColumDBDictionary {ColumName="StartDate",QueryName="JobVacancy.StartDate as StartDate"}},
 
-                {10,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="DepartmentAr"}},
-                {11,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName="DepartmentEn"}},
+                {12,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="JobVacancy.SlaStatusEN as SlaStatusEN"}},
+                {13,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="JobVacancy.SlaStatusAR as SlaStatusAR"}},
 
-                {12,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="SlaStatusEN"}},
-                {13,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="SlaStatusAR"}},
+                {14,new CustomExportColumDBDictionary {ColumName="RecruiterNameAr",QueryName="JobVacancy.RecruiterNameAr as RecruiterNameAr"}},
+                {15,new CustomExportColumDBDictionary {ColumName="RecruiterNameEn",QueryName="JobVacancy.RecruiterNameEn as RecruiterNameEn"}},
 
-                {14,new CustomExportColumDBDictionary {ColumName="RecruiterNameAr",QueryName="RecruiterNameAr"}},
-                {15,new CustomExportColumDBDictionary {ColumName="RecruiterNameEn",QueryName="RecruiterNameEn"}},
+                {16,new CustomExportColumDBDictionary  {ColumName="CreatedDate",QueryName="CreatedDate"}},
 
-                {16,new CustomExportColumDBDictionary {ColumName="EndDatePosting",QueryName="EndDatePosting"}},
-
-                {17,new CustomExportColumDBDictionary  {ColumName="CreatedDate",QueryName="CreatedDate"}},
+                {17,new CustomExportColumDBDictionary {ColumName="CurrentSectorEn",QueryName="SectorEn as CurrentSectorEn"}},
+                {18,new CustomExportColumDBDictionary {ColumName="CurrentSectorAr",QueryName="SectorAr as CurrentSectorAr"}},
+                {19,new CustomExportColumDBDictionary {ColumName="CurrentLocationEn",QueryName="LocationEn as CurrentLocationEn"}},
+                {20,new CustomExportColumDBDictionary {ColumName="CurrentLocationAr",QueryName="LocationAr as CurrentLocationAr"}},
 
             };
 
@@ -436,24 +443,34 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         public static Dictionary<string, CustomExportColum> GetAppsInInterviewStageCustomExportHeadersDictionary()
         {
             return new Dictionary<string, CustomExportColum> {
+
+             {"EmployeeCode",new CustomExportColum{NameAr="كود الوظيفة",NameEn="Job Cod"} },
+             {"EmployeeNameEn",new CustomExportColum{NameAr=" الموظف",NameEn="Employee(En)"} },
+             {"EmployeeNameAr",new CustomExportColum{NameAr="المنصب الحالي (عربى)",NameEn="Employee(Ar)"} },
+
              {"JobCode",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
-             {"JobTitleEn",new CustomExportColum{NameAr="المنصب الحالي انجليزى",NameEn="Position Title(En)"} },
-             {"JobTitleAr",new CustomExportColum{NameAr="المنصب الحالي عربي",NameEn="Position Title(Ar)"} },
-             {"SectorEn",new CustomExportColum{NameAr="القطاع / الوكالة الحالية انجليزى",NameEn="Current Sector / Deputyship(En)"} },
-             {"SectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
-             {"LocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn=" Location(En)"} },
-             {"LocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn=" Location(Ar)"} },
+             {"JobTitleEn",new CustomExportColum{NameAr="المنصب انجليزى",NameEn="Position Title(En)"} },
+             {"JobTitleAr",new CustomExportColum{NameAr="المنصب عربي",NameEn="Position Title(Ar)"} },
+             {"SectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn=" Sector / Deputyship(En)"} },
+             {"SectorAr",new CustomExportColum{NameAr="القطاع / الوكالة عربي",NameEn=" Sector / Deputyship(Ar)"} },
+             {"LocationEn",new CustomExportColum{NameAr="الموقع انجليزي",NameEn=" Location(En)"} },
+             {"LocationAr",new CustomExportColum{NameAr="الموقع عربي",NameEn=" Location(Ar)"} },
              {"StartDate",new CustomExportColum{NameAr="تاريخ البدء",NameEn="Start Date"} },
 
-             {"CurrenSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
+             {"CurrentSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
              {"CurrentSectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
 
              {"CurrentLocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn="Current Location(En)"} },
              {"CurrentLocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn="Current Location(Ar)"} },
+
              {"CreatedDate",new CustomExportColum{NameAr="تاريخ بداية النشر",NameEn="Start Posting Date"} },
 
              {"SlaStatusEN",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(En)"} },
              {"SlaStatusAR",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(Ar)"} },
+
+             {"RecruiterNameAr",new CustomExportColum{NameAr="اسم أخصائي التوظيف",NameEn="Recruiter Name (En)"} },
+             {"RecruiterNameEn",new CustomExportColum{NameAr="اسم أخصائي التوظيف",NameEn="Recruiter Name(Ar)"} },
+
              };
         }
         #endregion
@@ -463,33 +480,36 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         {
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
+                {1,new CustomExportColumDBDictionary {ColumName="EmployeeCode",QueryName="EmployeeCode"}},
+                {2,new CustomExportColumDBDictionary {ColumName="EmployeeNameEn",QueryName="EmployeeNameEn"}},
+                {3,new CustomExportColumDBDictionary {ColumName="EmployeeNameAr",QueryName="EmployeeNameAr"}},
 
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode"}},
-                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
-                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
-                {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
-                {5,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="SectorAr"}},
+                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {5,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
+                {6,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
+                {7,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
+                {8,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="JobVacancy.SectorAr as SectorAr"}},
+                {9,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="JobVacancy.LocationEn as LocationEn"}},
+                {10,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="JobVacancy.LocationAr as LocationAr"}},
 
-                {6,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEn",QueryName="GeneralDepartmentEn"}},
-                {7,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="GeneralDepartmentAr"}},
 
-                {8,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="LocationEn"}},
-                {9,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="LocationAr"}},
 
-                {10,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="DepartmentAr"}},
-                {11,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName="DepartmentEn"}},
+                {11,new CustomExportColumDBDictionary {ColumName="CurrentSectorEn",QueryName="SectorEn as CurrentSectorEn"}},
+                {12,new CustomExportColumDBDictionary  {ColumName="CurrentSectorAr",QueryName="SectorAr as CurrentSectorAr"}},
+                {13,new CustomExportColumDBDictionary {ColumName="CurrentLocationEn",QueryName="LocationEn as CurrentLocationEn"}},
+                {14,new CustomExportColumDBDictionary {ColumName="CurrentLocationAr",QueryName="LocationAr as CurrentLocationAr"}},
+                {15,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="JobVacancy.SlaStatusEN as SlaStatusEN"}},
+                {16,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="JobVacancy.SlaStatusAR as SlaStatusAR"}},
 
-                {12,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="SlaStatusEN"}},
-                {13,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="SlaStatusAR"}},
+                {17,new CustomExportColumDBDictionary {ColumName="RecruiterNameAr",QueryName="JobVacancy.RecruiterNameAr as RecruiterNameAr"}},
+                {18,new CustomExportColumDBDictionary {ColumName="RecruiterNameEn",QueryName="JobVacancy.RecruiterNameEn as RecruiterNameEn"}},
 
-                {14,new CustomExportColumDBDictionary {ColumName="RecruiterNameAr",QueryName="RecruiterNameAr"}},
-                {15,new CustomExportColumDBDictionary {ColumName="RecruiterNameEn",QueryName="RecruiterNameEn"}},
+                {19,new CustomExportColumDBDictionary {ColumName="EndDatePosting",QueryName="JobVacancy.EndDatePosting as EndDatePosting"}},
 
-                {16,new CustomExportColumDBDictionary {ColumName="EndDatePosting",QueryName="EndDatePosting"}},
+                {20,new CustomExportColumDBDictionary  {ColumName="CreatedDate",QueryName="CreatedDate"}},
 
-                {17,new CustomExportColumDBDictionary  {ColumName="CreatedDate",QueryName="CreatedDate"}},
+                {21,new CustomExportColumDBDictionary  {ColumName="IsAssessmentDone",QueryName="JobVacancy.IsAssessmentDone as IsAssessmentDone"}},
 
-                {18,new CustomExportColumDBDictionary  {ColumName="IsAssessmentDone",QueryName="IsAssessmentDone"}},
 
             };
 
@@ -499,6 +519,10 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         public static Dictionary<string, CustomExportColum> GetAppsInAssessmentStageExportHeadersDictionary()
         {
             return new Dictionary<string, CustomExportColum> {
+             {"EmployeeCode",new CustomExportColum{NameAr="كود الوظيفة",NameEn="Job Cod"} },
+             {"EmployeeNameEn",new CustomExportColum{NameAr=" الموظف",NameEn="Employee(En)"} },
+             {"EmployeeNameAr",new CustomExportColum{NameAr="المنصب الحالي (عربى)",NameEn="Employee(Ar)"} },
+
              {"JobCode",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
              {"JobTitleEn",new CustomExportColum{NameAr="المنصب الحالي انجليزى",NameEn="Position Title(En)"} },
              {"JobTitleAr",new CustomExportColum{NameAr="المنصب الحالي عربي",NameEn="Position Title(Ar)"} },
@@ -506,9 +530,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
              {"SectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
              {"LocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn=" Location(Ar)"} },
-             {"StartDate",new CustomExportColum{NameAr="تاريخ البدء",NameEn="Start Date"} },
 
-             {"CurrenSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
+             {"CurrentSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
              {"CurrentSectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
 
              {"CurrentLocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn="Current Location(En)"} },
@@ -519,6 +542,10 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
              {"SlaStatusAR",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(Ar)"} },
 
              {"IsAssessmentDone",new CustomExportColum{NameAr="حالة التقييم",NameEn="Assessment status "} },
+             {"RecruiterNameAr",new CustomExportColum{NameAr="اسم أخصائي التوظيف",NameEn="Recruiter Name (En)"} },
+             {"RecruiterNameEn",new CustomExportColum{NameAr="اسم أخصائي التوظيف",NameEn="Recruiter Name(Ar)"} },
+
+             {"EndDatePosting",new CustomExportColum{NameAr="تاريخ نهاية النشر",NameEn="End Posting Date"} },
 
              };
         }
@@ -530,33 +557,33 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
 
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode"}},
-                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
-                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
-                {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
-                {5,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="SectorAr"}},
+                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
+                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
+                {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
+                {5,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="JobVacancy.SectorAr as SectorAr"}},
 
-                {6,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEn",QueryName="GeneralDepartmentEn"}},
-                {7,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="GeneralDepartmentAr"}},
+                {6,new CustomExportColumDBDictionary {ColumName="CurrentGeneralDepartmentEn",QueryName="GeneralDepartmentEn as CurrentGeneralDepartmentEn"}},
+                {7,new CustomExportColumDBDictionary {ColumName="CurrentGeneralDepartmentAr",QueryName="GeneralDepartmentAr as CurrentGeneralDepartmentAr"}},
 
-                {8,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="LocationEn"}},
-                {9,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="LocationAr"}},
+                {8,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEn",QueryName="JobVacancy.GeneralDepartmentEn as GeneralDepartmentEn"}},
+                {9,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="JobVacancy.GeneralDepartmentAr as GeneralDepartmentAr"}},
 
-                {10,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="DepartmentAr"}},
-                {11,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName="DepartmentEn"}},
+                {10,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="JobVacancy.LocationEn as LocationEn"}},
+                {11,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="JobVacancy.LocationAr as LocationAr"}},
 
-                {12,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="SlaStatusEN"}},
-                {13,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="SlaStatusAR"}},
+                {12,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="JobVacancy.SlaStatusEN as SlaStatusEN"}},
+                {13,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="JobVacancy.SlaStatusAR as SlaStatusAR"}},
 
-                {14,new CustomExportColumDBDictionary {ColumName="RecruiterNameAr",QueryName="RecruiterNameAr"}},
-                {15,new CustomExportColumDBDictionary {ColumName="RecruiterNameEn",QueryName="RecruiterNameEn"}},
+                {14,new CustomExportColumDBDictionary {ColumName="CurrentSectorEn",QueryName="SectorEn as CurrentSectorEn"}},
+                {15,new CustomExportColumDBDictionary  {ColumName="CurrentSectorAr",QueryName="SectorAr as CurrentSectorAr"}},
+                {16,new CustomExportColumDBDictionary {ColumName="CurrentLocationEn",QueryName="LocationEn as CurrentLocationEn"}},
+                {17,new CustomExportColumDBDictionary {ColumName="CurrentLocationAr",QueryName="LocationAr as CurrentLocationAr"}},
 
-                {16,new CustomExportColumDBDictionary {ColumName="EndDatePosting",QueryName="EndDatePosting"}},
+                {18,new CustomExportColumDBDictionary  {ColumName="CreatedDate",QueryName="CreatedDate"}},
 
-                {17,new CustomExportColumDBDictionary  {ColumName="CreatedDate",QueryName="CreatedDate"}},
-
-                {18,new CustomExportColumDBDictionary  {ColumName="ApproverNameEn",QueryName="ApproverNameEn"}},
-                {19,new CustomExportColumDBDictionary  {ColumName="ApproverNameAr",QueryName="ApproverNameAr"}},
+               // {19,new CustomExportColumDBDictionary  {ColumName="ApproverNameEn",QueryName="ApproverNameEn"}},
+               // {20,new CustomExportColumDBDictionary  {ColumName="ApproverNameAr",QueryName="ApproverNameAr"}},
 
             };
 
@@ -573,21 +600,28 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
              {"SectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
              {"LocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn=" Location(Ar)"} },
-             {"StartDate",new CustomExportColum{NameAr="تاريخ البدء",NameEn="Start Date"} },
 
-             {"CurrenSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
+             {"GeneralDepartmentEn",new CustomExportColum{NameAr="الإدارة العامة انجليزى",NameEn=" General Department(En)"} },
+             {"GeneralDepartmentAr",new CustomExportColum{NameAr="الإدارة العامة عربي",NameEn=" General Department(Ar)"} },
+
+             {"CurrentGeneralDepartmentEn",new CustomExportColum{NameAr="الإدارة العامة الحالية انجليزى",NameEn="Current General Department(En)"} },
+             {"CurrentGeneralDepartmentAr",new CustomExportColum{NameAr="الإدارة العامة الحالية عربي",NameEn="Current General Department(Ar)"} },
+
+
+             {"CurrentSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
              {"CurrentSectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
 
              {"CurrentLocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn="Current Location(En)"} },
              {"CurrentLocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn="Current Location(Ar)"} },
+
              {"CreatedDate",new CustomExportColum{NameAr="تاريخ بداية النشر",NameEn="Start Posting Date"} },
 
              {"SlaStatusEN",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(En)"} },
              {"SlaStatusAR",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(Ar)"} },
 
-             {"ApproverNameEn",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName(En) "} },
-             {"ApproverNameAr",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName (Ar)"} },
-
+             //{"ApproverNameEn",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName(En) "} },
+            // {"ApproverNameAr",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName (Ar)"} },
+ 
              };
         }
         #endregion
@@ -598,33 +632,45 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         {
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode"}},
-                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
-                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
-                {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
-                {5,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="SectorAr"}},
+                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
+                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
+                {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
+                {5,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="JobVacancy.SectorAr as SectorAr"}},
+                {6,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="JobVacancy.LocationEn as LocationEn"}},
+                {7,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="JobVacancy.LocationAr as LocationAr"}},
 
-                {6,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEn",QueryName="GeneralDepartmentEn"}},
-                {7,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="GeneralDepartmentAr"}},
+                {8,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEn",QueryName="JobVacancy.GeneralDepartmentEn as GeneralDepartmentEn"}},
+                {9,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="JobVacancy.GeneralDepartmentAr as GeneralDepartmentAr"}},
+                
 
-                {8,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="LocationEn"}},
-                {9,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="LocationAr"}},
+                {10,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="JobVacancy.DepartmentAr as DepartmentAr"}},
+                {11,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName="JobVacancy.DepartmentEn as DepartmentEn"}},
 
-                {10,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="DepartmentAr"}},
-                {11,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName="DepartmentEn"}},
+                {12,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="JobVacancy.SlaStatusEN as SlaStatusEN"}},
+                {13,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="JobVacancy.SlaStatusAR as SlaStatusAR"}},
 
-                {12,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="SlaStatusEN"}},
-                {13,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="SlaStatusAR"}},
+                {14,new CustomExportColumDBDictionary {ColumName="RecruiterNameAr",QueryName="JobVacancy.RecruiterNameAr as RecruiterNameAr"}},
+                {15,new CustomExportColumDBDictionary {ColumName="RecruiterNameEn",QueryName="JobVacancy.RecruiterNameEn as RecruiterNameEn"}},
 
-                {14,new CustomExportColumDBDictionary {ColumName="RecruiterNameAr",QueryName="RecruiterNameAr"}},
-                {15,new CustomExportColumDBDictionary {ColumName="RecruiterNameEn",QueryName="RecruiterNameEn"}},
-
-                {16,new CustomExportColumDBDictionary {ColumName="EndDatePosting",QueryName="EndDatePosting"}},
+                {16,new CustomExportColumDBDictionary {ColumName="EndDatePosting",QueryName="JobVacancy.EndDatePosting as EndDatePosting"}},
 
                 {17,new CustomExportColumDBDictionary  {ColumName="CreatedDate",QueryName="CreatedDate"}},
 
-                {18,new CustomExportColumDBDictionary  {ColumName="ApproverNameEn",QueryName="ApproverNameEn"}},
-                {19,new CustomExportColumDBDictionary  {ColumName="ApproverNameAr",QueryName="ApproverNameAr"}},
+              //  {18,new CustomExportColumDBDictionary  {ColumName="ApproverNameEn",QueryName="ApproverNameEn"}},
+               // {19,new CustomExportColumDBDictionary  {ColumName="ApproverNameAr",QueryName="ApproverNameAr"}},
+
+                {18,new CustomExportColumDBDictionary {ColumName="EmployeeCode",QueryName="EmployeeCode"}},
+                {19,new CustomExportColumDBDictionary {ColumName="EmployeeNameEn",QueryName="EmployeeNameEn"}},
+                {20,new CustomExportColumDBDictionary {ColumName="EmployeeNameAr",QueryName="EmployeeNameAr"}},
+
+                {21,new CustomExportColumDBDictionary {ColumName="CurrentSectorEn",QueryName="SectorEn as CurrentSectorEn"}},
+                {22,new CustomExportColumDBDictionary  {ColumName="CurrentSectorAr",QueryName="SectorAr as CurrentSectorAr"}},
+                {23,new CustomExportColumDBDictionary {ColumName="CurrentLocationEn",QueryName="LocationEn as CurrentLocationEn"}},
+                {24,new CustomExportColumDBDictionary {ColumName="CurrentLocationAr",QueryName="LocationAr as CurrentLocationAr"}},
+
+                {25,new CustomExportColumDBDictionary {ColumName="CurrentGeneralDepartmentEn",QueryName="GeneralDepartmentEn as CurrentGeneralDepartmentEn"}},
+                {26,new CustomExportColumDBDictionary {ColumName="CurrentGeneralDepartmentAr",QueryName="GeneralDepartmentAr as CurrentGeneralDepartmentAr"}},
 
             };
 
@@ -634,6 +680,10 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         public static Dictionary<string, CustomExportColum> GetAppsInSecurityClearanceStageExportHeadersDictionary()
         {
             return new Dictionary<string, CustomExportColum> {
+             {"EmployeeCode",new CustomExportColum{NameAr="كود الوظيفة",NameEn="Job Cod"} },
+             {"EmployeeNameEn",new CustomExportColum{NameAr=" الموظف",NameEn="Employee(En)"} },
+             {"EmployeeNameAr",new CustomExportColum{NameAr="المنصب الحالي (عربى)",NameEn="Employee(Ar)"} },
+
              {"JobCode",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
              {"JobTitleEn",new CustomExportColum{NameAr="المنصب الحالي انجليزى",NameEn="Position Title(En)"} },
              {"JobTitleAr",new CustomExportColum{NameAr="المنصب الحالي عربي",NameEn="Position Title(Ar)"} },
@@ -641,9 +691,16 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
              {"SectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
              {"LocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn=" Location(Ar)"} },
-             {"StartDate",new CustomExportColum{NameAr="تاريخ البدء",NameEn="Start Date"} },
 
-             {"CurrenSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
+             {"GeneralDepartmentEn",new CustomExportColum{NameAr="الإدارة العامة انجليزى",NameEn=" General Department(En)"} },
+             {"GeneralDepartmentAr",new CustomExportColum{NameAr="الإدارة العامة عربي",NameEn=" General Department(Ar)"} },
+
+             {"CurrentGeneralDepartmentEn",new CustomExportColum{NameAr="الإدارة العامة الحالية انجليزى",NameEn="Current General Department(En)"} },
+             {"CurrentGeneralDepartmentAr",new CustomExportColum{NameAr="الإدارة العامة الحالية عربي",NameEn="Current General Department(Ar)"} },
+
+             {"DepartmentAr",new CustomExportColum{NameAr="الإدارة الحالية انجليزى",NameEn="Department(En)"} },
+             {"DepartmentEn",new CustomExportColum{NameAr="الإدارة الحالية عربي",NameEn="Department(Ar)"} },
+             {"CurrentSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
              {"CurrentSectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
 
              {"CurrentLocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn="Current Location(En)"} },
@@ -652,9 +709,12 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
 
              {"SlaStatusEN",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(En)"} },
              {"SlaStatusAR",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(Ar)"} },
+             {"RecruiterNameAr",new CustomExportColum{NameAr="اسم أخصائي التوظيف",NameEn="Recruiter Name (En)"} },
+             {"RecruiterNameEn",new CustomExportColum{NameAr="اسم أخصائي التوظيف",NameEn="Recruiter Name(Ar)"} },
+             {"EndDatePosting",new CustomExportColum{NameAr="تاريخ نهاية النشر",NameEn="End Posting Date"} },
 
-             {"ApproverNameEn",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName(En) "} },
-             {"ApproverNameAr",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName (Ar)"} },
+             //{"ApproverNameEn",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName(En) "} },
+             //{"ApproverNameAr",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName (Ar)"} },
 
              };
         }
@@ -666,33 +726,38 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         {
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode"}},
-                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
-                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
-                {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
-                {5,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="SectorAr"}},
+                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
+                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
+                {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
+                {5,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="JobVacancy.SectorAr as SectorAr"}},
+                {6,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="JobVacancy.LocationEn as LocationEn"}},
+                {7,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="JobVacancy.LocationAr as LocationAr"}},
 
-                {6,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEn",QueryName="GeneralDepartmentEn"}},
-                {7,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="GeneralDepartmentAr"}},
+                {8,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEn",QueryName="JobVacancy.GeneralDepartmentEn as GeneralDepartmentEn"}},
+                {9,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="JobVacancy.GeneralDepartmentAr as GeneralDepartmentAr"}},
 
-                {8,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="LocationEn"}},
-                {9,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="LocationAr"}},
 
-                {10,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="DepartmentAr"}},
-                {11,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName="DepartmentEn"}},
+                {10,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="JobVacancy.SlaStatusEN as SlaStatusEN"}},
+                {11,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="JobVacancy.SlaStatusAR as SlaStatusAR"}},
 
-                {12,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="SlaStatusEN"}},
-                {13,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="SlaStatusAR"}},
+                {12,new CustomExportColumDBDictionary {ColumName="EmployeeCode",QueryName="EmployeeCode"}},
+                {13,new CustomExportColumDBDictionary {ColumName="EmployeeNameEn",QueryName="EmployeeNameEn"}},
+                {14,new CustomExportColumDBDictionary {ColumName="EmployeeNameAr",QueryName="EmployeeNameAr"}},
 
-                {14,new CustomExportColumDBDictionary {ColumName="RecruiterNameAr",QueryName="RecruiterNameAr"}},
-                {15,new CustomExportColumDBDictionary {ColumName="RecruiterNameEn",QueryName="RecruiterNameEn"}},
+                {15,new CustomExportColumDBDictionary {ColumName="CurrentSectorEn",QueryName="SectorEn as CurrentSectorEn"}},
+                {16,new CustomExportColumDBDictionary  {ColumName="CurrentSectorAr",QueryName="SectorAr as CurrentSectorAr"}},
+                {17,new CustomExportColumDBDictionary {ColumName="CurrentLocationEn",QueryName="LocationEn as CurrentLocationEn"}},
+                {18,new CustomExportColumDBDictionary {ColumName="CurrentLocationAr",QueryName="LocationAr as CurrentLocationAr"}},
 
-                {16,new CustomExportColumDBDictionary {ColumName="EndDatePosting",QueryName="EndDatePosting"}},
+                {19,new CustomExportColumDBDictionary {ColumName="CurrentGeneralDepartmentEn",QueryName="GeneralDepartmentEn as CurrentGeneralDepartmentEn"}},
+                {20,new CustomExportColumDBDictionary {ColumName="CurrentGeneralDepartmentAr",QueryName="GeneralDepartmentAr as CurrentGeneralDepartmentAr"}},
 
-                {17,new CustomExportColumDBDictionary  {ColumName="CreatedDate",QueryName="CreatedDate"}},
 
-                {18,new CustomExportColumDBDictionary  {ColumName="ApproverNameEn",QueryName="ApproverNameEn"}},
-                {19,new CustomExportColumDBDictionary  {ColumName="ApproverNameAr",QueryName="ApproverNameAr"}},
+               // {17,new CustomExportColumDBDictionary  {ColumName="CreatedDate",QueryName="CreatedDate"}},
+
+               // {18,new CustomExportColumDBDictionary  {ColumName="ApproverNameEn",QueryName="ApproverNameEn"}},
+               // {19,new CustomExportColumDBDictionary  {ColumName="ApproverNameAr",QueryName="ApproverNameAr"}},
 
             };
 
@@ -702,6 +767,10 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         public static Dictionary<string, CustomExportColum> GetApproversNameAppsInFinalApprovalStageExportHeadersDictionary()
         {
             return new Dictionary<string, CustomExportColum> {
+             {"EmployeeCode",new CustomExportColum{NameAr="كود الوظيفة",NameEn="Job Cod"} },
+             {"EmployeeNameEn",new CustomExportColum{NameAr=" الموظف",NameEn="Employee(En)"} },
+             {"EmployeeNameAr",new CustomExportColum{NameAr="المنصب الحالي (عربى)",NameEn="Employee(Ar)"} },
+
              {"JobCode",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
              {"JobTitleEn",new CustomExportColum{NameAr="المنصب الحالي انجليزى",NameEn="Position Title(En)"} },
              {"JobTitleAr",new CustomExportColum{NameAr="المنصب الحالي عربي",NameEn="Position Title(Ar)"} },
@@ -709,20 +778,26 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
              {"SectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
              {"LocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn=" Location(Ar)"} },
-             {"StartDate",new CustomExportColum{NameAr="تاريخ البدء",NameEn="Start Date"} },
 
-             {"CurrenSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
+             {"CurrentSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
              {"CurrentSectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
 
              {"CurrentLocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn="Current Location(En)"} },
              {"CurrentLocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn="Current Location(Ar)"} },
-             {"CreatedDate",new CustomExportColum{NameAr="تاريخ بداية النشر",NameEn="Start Posting Date"} },
+             //{"CreatedDate",new CustomExportColum{NameAr="تاريخ بداية النشر",NameEn="Start Posting Date"} },
 
              {"SlaStatusEN",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(En)"} },
              {"SlaStatusAR",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(Ar)"} },
 
-             {"ApproverNameEn",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName(En) "} },
-             {"ApproverNameAr",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName (Ar)"} },
+           //  {"ApproverNameEn",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName(En) "} },
+           //  {"ApproverNameAr",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName (Ar)"} },
+
+             {"GeneralDepartmentEn",new CustomExportColum{NameAr="الإدارة العامة انجليزى",NameEn=" General Department(En)"} },
+             {"GeneralDepartmentAr",new CustomExportColum{NameAr="الإدارة العامة عربي",NameEn=" General Department(Ar)"} },
+
+
+             {"CurrentGeneralDepartmentEn",new CustomExportColum{NameAr="الإدارة العامة الحالية انجليزى",NameEn="Current General Department(En)"} },
+             {"CurrentGeneralDepartmentAr",new CustomExportColum{NameAr="الإدارة العامة الحالية عربي",NameEn="Current General Department(Ar)"} },
 
              };
         }
@@ -733,33 +808,38 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         {
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode"}},
-                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
-                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
-                {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
-                {5,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="SectorAr"}},
+                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
+                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
+                {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
+                {5,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="JobVacancy.SectorAr as SectorAr"}},
+                {6,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="JobVacancy.LocationEn as LocationEn"}},
+                {7,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="JobVacancy.LocationAr as LocationAr"}},
 
-                {6,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEn",QueryName="GeneralDepartmentEn"}},
-                {7,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="GeneralDepartmentAr"}},
+                {8,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEn",QueryName="JobVacancy.GeneralDepartmentEn as GeneralDepartmentEn"}},
+                {9,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="JobVacancy.GeneralDepartmentAr as GeneralDepartmentAr"}},
 
-                {8,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="LocationEn"}},
-                {9,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="LocationAr"}},
 
-                {10,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="DepartmentAr"}},
-                {11,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName="DepartmentEn"}},
+                {10,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="JobVacancy.SlaStatusEN as SlaStatusEN"}},
+                {11,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="JobVacancy.SlaStatusAR as SlaStatusAR"}},
 
-                {12,new CustomExportColumDBDictionary {ColumName="SlaStatusEN",QueryName="SlaStatusEN"}},
-                {13,new CustomExportColumDBDictionary {ColumName="SlaStatusAR",QueryName="SlaStatusAR"}},
+                {12,new CustomExportColumDBDictionary {ColumName="EmployeeCode",QueryName="EmployeeCode"}},
+                {13,new CustomExportColumDBDictionary {ColumName="EmployeeNameEn",QueryName="EmployeeNameEn"}},
+                {14,new CustomExportColumDBDictionary {ColumName="EmployeeNameAr",QueryName="EmployeeNameAr"}},
 
-                {14,new CustomExportColumDBDictionary {ColumName="RecruiterNameAr",QueryName="RecruiterNameAr"}},
-                {15,new CustomExportColumDBDictionary {ColumName="RecruiterNameEn",QueryName="RecruiterNameEn"}},
+                {15,new CustomExportColumDBDictionary {ColumName="CurrentSectorEn",QueryName="SectorEn as CurrentSectorEn"}},
+                {16,new CustomExportColumDBDictionary  {ColumName="CurrentSectorAr",QueryName="SectorAr as CurrentSectorAr"}},
+                {17,new CustomExportColumDBDictionary {ColumName="CurrentLocationEn",QueryName="LocationEn as CurrentLocationEn"}},
+                {18,new CustomExportColumDBDictionary {ColumName="CurrentLocationAr",QueryName="LocationAr as CurrentLocationAr"}},
 
-                {16,new CustomExportColumDBDictionary {ColumName="EndDatePosting",QueryName="EndDatePosting"}},
+                {19,new CustomExportColumDBDictionary {ColumName="CurrentGeneralDepartmentEn",QueryName="GeneralDepartmentEn as CurrentGeneralDepartmentEn"}},
+                {20,new CustomExportColumDBDictionary {ColumName="CurrentGeneralDepartmentAr",QueryName="GeneralDepartmentAr as CurrentGeneralDepartmentAr"}},
 
-                {17,new CustomExportColumDBDictionary  {ColumName="CreatedDate",QueryName="CreatedDate"}},
 
-                {18,new CustomExportColumDBDictionary  {ColumName="ApproverNameEn",QueryName="ApproverNameEn"}},
-                {19,new CustomExportColumDBDictionary  {ColumName="ApproverNameAr",QueryName="ApproverNameAr"}},
+               // {17,new CustomExportColumDBDictionary  {ColumName="CreatedDate",QueryName="CreatedDate"}},
+
+               // {18,new CustomExportColumDBDictionary  {ColumName="ApproverNameEn",QueryName="ApproverNameEn"}},
+               // {19,new CustomExportColumDBDictionary  {ColumName="ApproverNameAr",QueryName="ApproverNameAr"}},
 
             };
 
@@ -769,6 +849,10 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         public static Dictionary<string, CustomExportColum> GetAppsInCompensationStageExportHeadersDictionary()
         {
             return new Dictionary<string, CustomExportColum> {
+             {"EmployeeCode",new CustomExportColum{NameAr="كود الوظيفة",NameEn="Job Cod"} },
+             {"EmployeeNameEn",new CustomExportColum{NameAr=" الموظف",NameEn="Employee(En)"} },
+             {"EmployeeNameAr",new CustomExportColum{NameAr="المنصب الحالي (عربى)",NameEn="Employee(Ar)"} },
+
              {"JobCode",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
              {"JobTitleEn",new CustomExportColum{NameAr="المنصب الحالي انجليزى",NameEn="Position Title(En)"} },
              {"JobTitleAr",new CustomExportColum{NameAr="المنصب الحالي عربي",NameEn="Position Title(Ar)"} },
@@ -776,20 +860,26 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
              {"SectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
              {"LocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn=" Location(En)"} },
              {"LocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn=" Location(Ar)"} },
-             {"StartDate",new CustomExportColum{NameAr="تاريخ البدء",NameEn="Start Date"} },
 
-             {"CurrenSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
+             {"CurrentSectorEn",new CustomExportColum{NameAr="القطاع / الوكالة انجليزى",NameEn="Current Sector / Deputyship(En)"} },
              {"CurrentSectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
 
              {"CurrentLocationEn",new CustomExportColum{NameAr="الموقع الحالي انجليزي",NameEn="Current Location(En)"} },
              {"CurrentLocationAr",new CustomExportColum{NameAr="الموقع الحالي عربي",NameEn="Current Location(Ar)"} },
-             {"CreatedDate",new CustomExportColum{NameAr="تاريخ بداية النشر",NameEn="Start Posting Date"} },
+             //{"CreatedDate",new CustomExportColum{NameAr="تاريخ بداية النشر",NameEn="Start Posting Date"} },
 
              {"SlaStatusEN",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(En)"} },
              {"SlaStatusAR",new CustomExportColum{NameAr="حالة",NameEn="SLA Status(Ar)"} },
 
-             {"ApproverNameEn",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName(En) "} },
-             {"ApproverNameAr",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName (Ar)"} },
+           //  {"ApproverNameEn",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName(En) "} },
+           //  {"ApproverNameAr",new CustomExportColum{NameAr="اسم الموافق",NameEn="ApproverName (Ar)"} },
+
+             {"GeneralDepartmentEn",new CustomExportColum{NameAr="الإدارة العامة انجليزى",NameEn=" General Department(En)"} },
+             {"GeneralDepartmentAr",new CustomExportColum{NameAr="الإدارة العامة عربي",NameEn=" General Department(Ar)"} },
+
+
+             {"CurrentGeneralDepartmentEn",new CustomExportColum{NameAr="الإدارة العامة الحالية انجليزى",NameEn="Current General Department(En)"} },
+             {"CurrentGeneralDepartmentAr",new CustomExportColum{NameAr="الإدارة العامة الحالية عربي",NameEn="Current General Department(Ar)"} },
 
              };
         }

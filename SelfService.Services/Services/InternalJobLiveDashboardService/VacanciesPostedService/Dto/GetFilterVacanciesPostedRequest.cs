@@ -12,10 +12,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
         public int Take { get; set; }
 
         [JsonProperty("position")]
-        public List<int?> Position { get; set; }
+        public List<string> Position { get; set; }
 
         [JsonProperty("sector")]
-        public List<int?> Sector { get; set; }
+        public List<string> Sector { get; set; }
         [JsonProperty("dateOfPostingFrom")]
         public DateTime? DateOfPostingFrom { get; set; }
         [JsonProperty("dateOfPostingTo")]
@@ -30,6 +30,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
         // search fileds 
         [JsonProperty("search")]
         public string Search { get; set; }
+        [JsonProperty("role")]
+        public string RoleCode { get; set; }
+        [JsonIgnore]
+        public string UserEmail { get; set; }
     }
     //public enum VacancyPostingStatus
     //{

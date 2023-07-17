@@ -40,5 +40,6 @@ namespace SelfService.Services.Services.EMS
         Task<ServiceOutput> GetPositions();
         Task<ServiceOutput> GetLocation();
         Task<ServiceOutput> GetSectors();
+        Task<ServiceOutput> GetUserRoleForLiveDashboard(string userId);
     }
 }

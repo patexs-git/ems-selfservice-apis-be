@@ -34,14 +34,33 @@ namespace SelfService.Domain.Abstraction
         Task<List<dynamic>> CustumExportAllTotalNumberOfAppPerFutureLocation(CustomExcelNumOfApplPerFutureLocationRequest customExcelNumOfApplPerFutureLocationRequest);
         Task<List<dynamic>> CustumExportNumOfAppRejectedByCurrentManager(CustomExcelNumOfAppRejectedByCurrentManagerRequest customExcelNumOfAppRejectedByCurrentManagerRequest);
         Task<List<dynamic>> CustumExportNumOfRejectedAppByBusiness(CustomExcelNumOfRejectedAppByBusinessRequest customExcelNumOfRejectedAppByBusinessRequest);
-        Task<List<dynamic>> CustomJobApplicationsExport(CustomExportJobApplicationsRequest customExcelJobApplicationsRequest);
-        Task<List<dynamic>> CustomAppsInCurrentManagerApprovalStageExport(CustomExportAppsInCurrentManagerApprovalStageRequest customExcelAppsInCurrentManagerApprovalStageReque);
-        Task<List<dynamic>> CustomExportRecruitersNameAppsInInterviewStageExport(CustomExportRecruitersNameAppsInInterviewStageRequest customExcelRecruitersNameAppsInInterviewStageRequest);
-        Task<List<dynamic>> CustomAppsInAssessmentStageExport(CustomExportAppsInAssessmentStageRequest customExcelAppsInAssessmentStageRequest);
-        Task<List<dynamic>> CustomExportAppsInBusinessLineApprovalStage(CustomExportAppsInBusinessLineApprovalStageRequest customExcelAppsInBusinessLineApprovalStageRequest);
-        Task<List<dynamic>> CustomAppsInSecurityClearanceStageExport(CustomExportAppsInSecurityClearanceStageRequest customExcelAppsInSecurityClearanceStageRequest);
-        Task<List<dynamic>> CustomApproversNameAppsInFinalApprovalStageExport(CustomExportApproversNameAppsInFinalApprovalStageRequest customExcelAppsInSecurityClearanceStageRequest);
-        Task<List<dynamic>> CustomExportAppsInCompensationStage(CustomExportAppsInCompensationStageRequest customExportAppsInCompensationStageRequest);
+        Task<List<dynamic>> CustomJobApplicationsExportForHiringManager(CustomExportJobApplicationsRequest customExcelJobApplicationsRequest);
+        Task<List<dynamic>> CustomJobApplicationsExportForHRBP(CustomExportJobApplicationsRequest customExcelJobApplicationsRequest);
+        Task<List<dynamic>> CustomJobApplicationsExportForRecruiter(CustomExportJobApplicationsRequest customExcelJobApplicationsRequest);
+        Task<List<dynamic>> CustomJobApplicationsExportForGMOfHiringManager(CustomExportJobApplicationsRequest customExcelJobApplicationsRequest);
+        Task<List<dynamic>> CustomJobApplicationsExportForDeputyGovernorOfHiringManager(CustomExportJobApplicationsRequest customExcelJobApplicationsRequest);
+        Task<List<dynamic>> CustomAppsInCurrentManagerApprovalStageExportForHRBP(CustomExportAppsInCurrentManagerApprovalStageRequest customExcelAppsInCurrentManagerApprovalStageReque);
+        Task<List<dynamic>> CustomExportAppsInInterviewStageExportForRecruiter(CustomExportRecruitersNameAppsInInterviewStageRequest customExcelRecruitersNameAppsInInterviewStageRequest);
+        Task<List<dynamic>> CustomAppsInAssessmentStageExportForHiringManager(CustomExportAppsInAssessmentStageRequest customExcelAppsInAssessmentStageRequest);
+        Task<List<dynamic>> CustomAppsInAssessmentStageExportForGMOfHiringManager(CustomExportAppsInAssessmentStageRequest customExcelAppsInAssessmentStageRequest);
+        Task<List<dynamic>> CustomAppsInAssessmentStageExportForDeputyGovernorOfHiringManager(CustomExportAppsInAssessmentStageRequest customExcelAppsInAssessmentStageRequest);
+        Task<List<dynamic>> CustomAppsInAssessmentStageExportForZatcaAcademy(CustomExportAppsInAssessmentStageRequest customExcelAppsInAssessmentStageRequest);
+        Task<List<dynamic>> CustomAppsInAssessmentStageExportForEMSGMTalentManagementAndPerformance(CustomExportAppsInAssessmentStageRequest customExcelAppsInAssessmentStageRequest);
+        Task<List<dynamic>> CustomAppsInAssessmentStageExportForEMSDeputyGovernorHR(CustomExportAppsInAssessmentStageRequest customExcelAppsInAssessmentStageRequest);
+        Task<List<dynamic>> CustomExportAppsInBusinessLineApprovalStageForHRBP(CustomExportAppsInBusinessLineApprovalStageRequest customExcelAppsInBusinessLineApprovalStageRequest);
+        Task<List<dynamic>> CustomExportAppsInBusinessLineApprovalStageForRecruiter(CustomExportAppsInBusinessLineApprovalStageRequest customExcelAppsInBusinessLineApprovalStageRequest);
+        Task<List<dynamic>> CustomAppsInSecurityClearanceStageExportForRecruiter(CustomExportAppsInSecurityClearanceStageRequest customExcelAppsInSecurityClearanceStageRequest);
+        Task<List<dynamic>> CustomAppsInSecurityClearanceStageExportForSecurity(CustomExportAppsInSecurityClearanceStageRequest customExcelAppsInSecurityClearanceStageRequest);
+        Task<List<dynamic>> CustomExportAppsInCompensationStageForEMSCompensation(CustomExportAppsInCompensationStageRequest customExportAppsInCompensationStageRequest);
+        Task<List<dynamic>> CustomExportAppsInCompensationStageForEMSCompensationTeamManager(CustomExportAppsInCompensationStageRequest customExportAppsInCompensationStageRequest);
+        Task<List<dynamic>> CustomExportAppsInCompensationStageForEMSDeputyGovernorHR(CustomExportAppsInCompensationStageRequest customExportAppsInCompensationStageRequest);
+        Task<List<dynamic>> CustomExportAppsInCompensationStageForGovernor(CustomExportAppsInCompensationStageRequest customExportAppsInCompensationStageRequest);
+        Task<List<dynamic>> CustomApproversNameAppsInFinalApprovalStageExportForRecruiter(CustomExportApproversNameAppsInFinalApprovalStageRequest customExcelAppsInSecurityClearanceStageRequest);
+
+        Task<List<dynamic>> CustomApproversNameAppsInFinalApprovalStageExportForHRBP(CustomExportApproversNameAppsInFinalApprovalStageRequest customExcelAppsInSecurityClearanceStageRequest);
+
+
+
         #endregion
     }
 }

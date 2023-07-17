@@ -313,5 +313,12 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(await _emsService.GetSectors()));
         }
 
+        [HttpGet("get-user-role-for-live-dashboard")]
+        public async Task<IActionResult> GetUserRoleForLiveDashboard()
+        {
+            var userId = GetUserClaimByValue("user");
+            return Ok(new ApiResponse(await _emsService.GetUserRoleForLiveDashboard(userId)));
+        }
+
     }
 }

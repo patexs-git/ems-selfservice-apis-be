@@ -26,5 +26,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
         public DateTime? DateOfCloseFrom { get; set; }
         [JsonProperty("dateOfCloseTo")]
         public DateTime? DateOfCloseTo { get; set; }
+        [JsonProperty("role")]
+        public string RoleCode { get; set; }
+        [JsonIgnore]
+        public string UserEmail { get; set; }
     }
 }

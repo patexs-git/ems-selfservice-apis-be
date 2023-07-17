@@ -15,6 +15,7 @@ using Microsoft.EntityFrameworkCore;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfPositionsFilledUsingJobPostingService.Dto;
 using SelfService.Domain.DTO.OverviewDashboardDto;
 using SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard;
+using SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsService.Dto;
 
 namespace SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfPositionsFilledUsingJobPostingService
 {
@@ -44,10 +45,10 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
                 var MyJob = await _jobApplicationRepository.FindPagedAsync(x => (filter.EffectiveDateFrom == null || (x.CreatedDate.Value.Date >= filter.EffectiveDateFrom.Value.Date)) &&
                     (filter.EffectiveDateTo == null || (x.CreatedDate.Value.Date <= filter.EffectiveDateTo.Value.Date)) &&//change effictive date to effctive date
-                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleId)) &&
-                    (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.JobVacancy.SectorId)) &&
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleCode)) &&
+                    (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.JobVacancy.SectorCode)) &&
                     (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Completed) &&
-                    (filter.IsOpen == null || !(bool)filter.IsOpen && (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed) || (bool)filter.IsOpen && (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)) &&
+                    (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)) &&
                     (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
                     (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
                     (string.IsNullOrEmpty(filter.Search) || x.JobVacancy.JobTitleEN.Contains(filter.Search)
@@ -100,12 +101,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
         {
             try
             {
-                var MyJobdata = new List<List<ExcelPositionsFilledUsingJobPostingResponse>>();
 
                 var MyJob = await _jobApplicationRepository.FindAllAsync(x => (filter.EffectiveDateFrom == null || (x.CreatedDate.Value.Date >= filter.EffectiveDateFrom.Value.Date)) &&
                    (filter.EffectiveDateTo == null || (x.CreatedDate.Value.Date <= filter.EffectiveDateTo.Value.Date)) &&//change effctive date to close date
-                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationId.Value))&&
+                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.JobTitleCode)) &&
+                   (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationCode))&&
                    (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Completed) ,
                    include:
                 src => src.Include(ta => ta.Request)
@@ -116,14 +116,10 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
                 var jobApplication = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<ExcelPositionsFilledUsingJobPostingResponse>>(MyJob.ToList());
 
-                MyJobdata.Add(jobApplication);
-
-                if (MyJobdata[0].Count() > 0)
+                if (jobApplication.Count() > 0)
                 {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(MyJobdata, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
+
+                    return GetResponse(jobApplication);
                 }
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 
@@ -134,7 +130,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                 return GetPaginatedResponse(null, 0, 0);
             }
         }
-
         public async Task<ServiceOutput> CustomExportAllNumberOfPositionsFilledUsingJobPosting(CustomExcelNumberOfPositionsFilledUsingJobPostingRequest model)
         {
             try

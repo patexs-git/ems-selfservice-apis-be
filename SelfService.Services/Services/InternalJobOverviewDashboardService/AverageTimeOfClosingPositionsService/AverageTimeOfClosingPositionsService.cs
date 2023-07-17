@@ -5,6 +5,7 @@ using SelfService.Domain.DTO.OverviewDashboardDto;
 using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
 using SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard;
+using SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsService.Dto;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.AverageTimeOfClosingPositionsService.Dto;
 using System;
 using System.Collections.Generic;
@@ -39,12 +40,12 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
             {
                 var MyJobdata = new List<GetFilterAverageTimeOfClosingPositionsResponse>();
 
-                var MyJob = await _jobApplicationRepository.FindPagedAsync(x => (filter.ClosingDateFrom == null || (x.JobVacancy.ClosingDate.Date >= filter.ClosingDateFrom.Value.Date)) &&
-                    (filter.ClosingDateTo == null || (x.JobVacancy.ClosingDate.Date <= filter.ClosingDateTo.Value.Date)) &&
-                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleId)) &&
-                    (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.JobVacancy.SectorId))&&
+                var MyJob = await _jobApplicationRepository.FindPagedAsync(x => (filter.ClosingDateFrom == null || (x.JobVacancy.ClosingDate.Value.Date >= filter.ClosingDateFrom.Value.Date)) &&
+                    (filter.ClosingDateTo == null || (x.JobVacancy.ClosingDate.Value.Date <= filter.ClosingDateTo.Value.Date)) &&
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleCode)) &&
+                    (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.JobVacancy.SectorCode))&&
                     (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed || x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Completed) &&
-                   (filter.IsOpen == null || !(bool)filter.IsOpen && (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed) || (bool)filter.IsOpen && (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)) &&
+                    (filter.Status == null || filter.Status == null ) &&
                     (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
                     (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
                     (string.IsNullOrEmpty( filter.Search ) || x.JobVacancy.JobTitleEN.Contains(filter.Search)
@@ -87,12 +88,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
         {
             try
             {
-                var MyJobdata = new List<List<ExcelAverageTimeOfClosingPositionsResponse>>();
 
-                var MyJob = await _jobApplicationRepository.FindAllAsync(x => (filter.ClosingDateFrom == null || (x.JobVacancy.ClosingDate.Date >= filter.ClosingDateFrom.Value.Date)) &&
-                   (filter.ClosingDateTo == null || (x.JobVacancy.ClosingDate.Date <= filter.ClosingDateTo.Value.Date)) &&
-                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationId.Value)) &&
+                var MyJob = await _jobApplicationRepository.FindAllAsync(x => (filter.ClosingDateFrom == null || (x.JobVacancy.ClosingDate.Value.Date >= filter.ClosingDateFrom.Value.Date)) &&
+                   (filter.ClosingDateTo == null || (x.JobVacancy.ClosingDate.Value.Date <= filter.ClosingDateTo.Value.Date)) &&
+                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.JobTitleCode)) &&
+                   (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationCode)) &&
                     (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed || x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Completed),
                  include:
                  src => src.Include(ta => ta.Request)
@@ -103,14 +103,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
 
                 var jobapplication = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<ExcelAverageTimeOfClosingPositionsResponse>>(MyJob.ToList());
 
-                MyJobdata.Add(jobapplication);
 
-                if (MyJobdata[0].Count() > 0)
+                if (jobapplication.Count() > 0)
                 {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(MyJobdata, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
+
+                    return GetResponse(jobapplication);
                 }
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 

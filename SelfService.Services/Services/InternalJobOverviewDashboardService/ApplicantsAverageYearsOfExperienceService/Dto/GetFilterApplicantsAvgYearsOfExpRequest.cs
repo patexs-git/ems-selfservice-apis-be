@@ -26,8 +26,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Appl
         [JsonProperty("strtDtePstFromDate")]
         public DateTime? StartDatePostingFrom { get; set; }
 
-        [JsonProperty("isOpen")]
-        public bool? IsOpen { get; set; }
+        [JsonProperty("status")]
+        public int? Status { get; set; }
 
         // search fileds 
         [JsonProperty("search")]

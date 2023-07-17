@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching.Dto;
 using SelfService.CronJob.Jobs.JobVacancies.Dto;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.EmployeesJobVacanciesDTO;
@@ -18,6 +17,8 @@ using SelfService.Integration.Repositories.NotificationRepository.Dto;
 using Youxel.Dtos;
 using System.Threading;
 using SelfService.Integration.Repositories.NotificationRepository.Dto.EMSDTO;
+using System.Threading.Tasks;
+using SelfService.Domain.Lookup.EMS;
 
 namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
 {
@@ -32,12 +33,14 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
         private readonly ISmartMatchNotificationHistoryRepository _smartMatchNotificationHistoryRepository;
         private readonly IMapper _mapper;
         private readonly INotificationRepository _notificationRepository;
+        private readonly IEmployeeProfileRepository _employeeProfileRepository;
         public EmployeeJobVacanciesMatching(
             IJobVacancyRepository jobVacancyRepository,  
             IEmployeesJobVacanciesRepository empJobVacanciesRepository,
             IUnitOfWork unitOfWork, IConfiguration configuration,
             ISmartMatchDailyNotificationRepository smartMatchDailyNotificationRepository,
-            ISmartMatchNotificationHistoryRepository smartMatchNotificationHistoryRepository, IMapper mapper, INotificationRepository notificationRepository)
+            ISmartMatchNotificationHistoryRepository smartMatchNotificationHistoryRepository, IMapper mapper,
+            INotificationRepository notificationRepository, IEmployeeProfileRepository employeeProfileRepository)
         {
             _jobVacancyRepository = jobVacancyRepository;
             _empJobVacanciesRepository = empJobVacanciesRepository;
@@ -48,6 +51,7 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
             _smartMatchNotificationHistoryRepository = smartMatchNotificationHistoryRepository;
             _mapper = mapper;
             _notificationRepository = notificationRepository;
+            _employeeProfileRepository = employeeProfileRepository;
         }
 
         public void MatchEmployeeForJobVacancy()
@@ -83,14 +87,14 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
                         YearsOfExperience=newJobsForEmp.YearsOfExperience},
                         EmpInfoForSmatMatch = new EmpInfoForSmatMatchDto
                         {
-                            EducationLevelId=empJobVanc.EducationLevelId,
-                            JobfamilyId=empJobVanc.JobfamilyId,
+                            EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(empJobVanc.EducationLevels),
+                            JobfamilyId =empJobVanc.JobfamilyId,
                             Yearsofexperience=empJobVanc.Yearsofexperience,
                         },
                         JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                         {
-                        EducationLevelId=newJobsForEmp.EducationLevelId,
-                        JobfamilyId=newJobsForEmp.JobfamilyId,
+                            EducationLevel = JsonConvert.DeserializeObject<Educations>(newJobsForEmp.Educations),
+                            JobfamilyId =newJobsForEmp.JobfamilyId,
                         Yearsofexperience=newJobsForEmp.Yearsofexperience
                         }
                     };
@@ -125,13 +129,13 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
                             },
                             EmpInfoForSmatMatch = new EmpInfoForSmatMatchDto
                             {
-                                EducationLevelId = newEmpsForJob.EducationLevelId,
+                                EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(newEmpsForJob.EducationLevels),
                                 JobfamilyId = newEmpsForJob.JobfamilyId,
                                 Yearsofexperience = newEmpsForJob.Yearsofexperience,
                             },
                             JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                             {
-                                EducationLevelId = newJobsForEmp.EducationLevelId,
+                                EducationLevel = JsonConvert.DeserializeObject<Educations>(newJobsForEmp.Educations),
                                 JobfamilyId = newJobsForEmp.JobfamilyId,
                                 Yearsofexperience = newJobsForEmp.Yearsofexperience
                             }
@@ -173,13 +177,13 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
                     },
                     EmpInfoForSmatMatch = new EmpInfoForSmatMatchDto
                     {
-                        EducationLevelId = empJobsVacansWithSmartAddedBefor.EducationLevelId,
+                        EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(empJobsVacansWithSmartAddedBefor.EducationLevels),
                         JobfamilyId = empJobsVacansWithSmartAddedBefor.JobfamilyId,
                         Yearsofexperience = empJobsVacansWithSmartAddedBefor.Yearsofexperience,
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                     {
-                        EducationLevelId = jobsForEmp.EducationLevelId,
+                        EducationLevel = JsonConvert.DeserializeObject<Educations>(jobsForEmp.Educations),
                         JobfamilyId = jobsForEmp.JobfamilyId,
                         Yearsofexperience = jobsForEmp.Yearsofexperience
                     }
@@ -287,20 +291,23 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
                 }
             }
         }
+
+
+        #region Private Method
         private bool IsMatchEmpForJob(SmartMatchEmpJobVacancyDto smartMatchEmpJobVacancy)
         {
 
             if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false && smartMatchEmpJobVacancy.SmartMatchSeting.Education == false && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
             {
-               return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
+                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
             }
             else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false)
             {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevelId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevelId);
+                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id));
             }
             else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
             {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevelId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevelId) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
+                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id)) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
             }
             else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == false && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false)
             {
@@ -308,41 +315,44 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
             }
             else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == false && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
             {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId== smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
+                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
             }
             else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false)
             {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevelId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevelId) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience);
+                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id)) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience);
             }
             else if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
             {
-                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevelId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevelId) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
+                return (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience >= smartMatchEmpJobVacancy.JobInfoForSmatMatch.Yearsofexperience) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels.Any(x => x.Degree.Id == smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel.Degree.Id)) && (smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId);
             }
 
             return false;
         }
-        private bool IsMatchCompatncyMaturty(List<Competency> empComp, List<Competency> joCompb,float CompetencyMatchPercentage,int NumOfCompetencyForMatching)
+        private bool IsMatchCompatncyMaturty(List<Competency> empComp, List<Competency> joCompb, float CompetencyMatchPercentage, int NumOfCompetencyForMatching)
         {
             List<int> joCompbIds = joCompb.Select(x => x.Id).ToList();
 
             var jobEmpCompetencyLst = empComp.Where(p => joCompb.All(p2 => p2.Id != p.Id)).ToList();
 
-            if (jobEmpCompetencyLst.Count>= NumOfCompetencyForMatching) {
-              
-                float totalMaturityComp = (joCompb.Sum(x => x.Maturity.value) * CompetencyMatchPercentage)/100;
-                float totalEmpComp = jobEmpCompetencyLst.Sum(x => x.Maturity.value) ;
+            if (jobEmpCompetencyLst.Count >= NumOfCompetencyForMatching)
+            {
+
+                float totalMaturityComp = (joCompb.Sum(x => x.Maturity.value) * CompetencyMatchPercentage) / 100;
+                float totalEmpComp = jobEmpCompetencyLst.Sum(x => x.Maturity.value);
                 return totalEmpComp >= totalMaturityComp;
             }
 
             return false;
         }
-        private void SmartMatchDailyNotificationDetaPreparing(EmployeesJobVacanciesBridgDto empObj, JobVacanciesAndSmartMatchSetingDto jobObj, List<SmartMatchNotificationDto> smartMatchDailyNotificationLst) {
+        private void SmartMatchDailyNotificationDetaPreparing(EmployeesJobVacanciesBridgDto empObj, JobVacanciesAndSmartMatchSetingDto jobObj, List<SmartMatchNotificationDto> smartMatchDailyNotificationLst)
+        {
             // Details Model
-            SmartMatchDailyNotificationDetailsDto smartMatchDataNotificateData = new SmartMatchDailyNotificationDetailsDto() {
-                Education=new EducationDto() ,
-                Emp=new EmpDto(),
-                JobeTitle=new JobeTitleDto(),
-                Sectore=new SectoreDto()
+            SmartMatchDailyNotificationDetailsDto smartMatchDataNotificateData = new SmartMatchDailyNotificationDetailsDto()
+            {
+                Education = new EducationDto(),
+                Emp = new EmpDto(),
+                JobeTitle = new JobeTitleDto(),
+                Sectore = new SectoreDto()
             };
             smartMatchDataNotificateData.Education.NameAr = jobObj.EducationNameAR;
             smartMatchDataNotificateData.Education.NameEn = jobObj.EducationNameEN;
@@ -371,23 +381,26 @@ namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
                 _smartMatchDailyNotificationRepository.DeleteRange(smartMatchDailyNotExistedEntities);
 
                 List<SmartMatchNotificationDto> smartMatchDailyNotExistedLst = _mapper.Map<List<SmartMatchDailyNotification>, List<SmartMatchNotificationDto>>(smartMatchDailyNotExistedEntities);
-                List<SmartMatchNotificationHistory> smartMatchDailyHistoryEntities = _mapper.Map<List<SmartMatchNotificationDto>, List< SmartMatchNotificationHistory >> (smartMatchDailyNotExistedLst);
-                   
+                List<SmartMatchNotificationHistory> smartMatchDailyHistoryEntities = _mapper.Map<List<SmartMatchNotificationDto>, List<SmartMatchNotificationHistory>>(smartMatchDailyNotExistedLst);
+
                 for (int i = 0; i <= smartMatchDailyHistoryEntities.Count; i = i + 100)
-                    {
-                        var InsertSmartMatchDailyHistoryEntitiesLst = smartMatchDailyHistoryEntities.Skip(i).Take(100);
-                        _smartMatchNotificationHistoryRepository.AddRange(InsertSmartMatchDailyHistoryEntitiesLst);
-                        _unitOfWork.Commit();
-                    }
-            }
-               
-               List<SmartMatchDailyNotification> smartMatchDailyNotificationNewLst = _mapper.Map<List<SmartMatchNotificationDto>, List<SmartMatchDailyNotification>> (smartMatchDailyNotificationLst);
-                for (int i = 0; i <= smartMatchDailyNotificationNewLst.Count; i = i + 100)
                 {
-                    var InsertSmartMatchDailyNotificationNewLst = smartMatchDailyNotificationNewLst.Skip(i).Take(100);
-                    _smartMatchDailyNotificationRepository.AddRange(InsertSmartMatchDailyNotificationNewLst);
+                    var InsertSmartMatchDailyHistoryEntitiesLst = smartMatchDailyHistoryEntities.Skip(i).Take(100);
+                    _smartMatchNotificationHistoryRepository.AddRange(InsertSmartMatchDailyHistoryEntitiesLst);
                     _unitOfWork.Commit();
                 }
+            }
+
+            List<SmartMatchDailyNotification> smartMatchDailyNotificationNewLst = _mapper.Map<List<SmartMatchNotificationDto>, List<SmartMatchDailyNotification>>(smartMatchDailyNotificationLst);
+            for (int i = 0; i <= smartMatchDailyNotificationNewLst.Count; i = i + 100)
+            {
+                var InsertSmartMatchDailyNotificationNewLst = smartMatchDailyNotificationNewLst.Skip(i).Take(100);
+                _smartMatchDailyNotificationRepository.AddRange(InsertSmartMatchDailyNotificationNewLst);
+                _unitOfWork.Commit();
+            }
         }
+        #endregion
+
+
     }
 }

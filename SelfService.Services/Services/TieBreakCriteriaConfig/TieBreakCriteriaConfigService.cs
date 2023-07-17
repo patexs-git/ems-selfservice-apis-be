@@ -31,6 +31,9 @@ namespace SelfService.Services.Services.TieBreakCriteriaConfig
                 //the best practice is SingleOrDefault but it is limitation from Youxl
                 var oldEntity = await Repository.FirstOrDefaultAsync(x => x.IsDeleted == false);
                 var entityDto = new EditTieBreakCriteriaConfigDto { Id = oldEntity.Id, 
+                    TotalPercentageYearOfExperienceInZatca=oldEntity.TotalPercentageYearOfExperienceInZatca,
+                    TotalPercentageOfLevelEducation=oldEntity.TotalPercentageOfLevelEducation,
+                    AveragePercentagePerformanceLastTwoYear=oldEntity.AveragePercentagePerformanceLastTwoYear,
                     ModifiedDate = DateTime.Now, 
                     TieBreakCriteriaConfigDetail = oldEntity.TieBreakCriteriaConfigDetail, IsDeleted = true };
 
