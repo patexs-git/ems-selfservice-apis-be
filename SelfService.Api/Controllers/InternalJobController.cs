@@ -3,10 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using SelfService.Domain.DTO.CompensationJobVacancyApplications;
 using SelfService.Domain.DTO.JobInternal;
+using SelfService.Domain.DTO.JobVacancy;
 using SelfService.Services.Services.JobInternal;
 using System;
 using System.Threading.Tasks;
 using Youxel;
+using Youxel.Responses;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -36,6 +38,8 @@ namespace SelfService.Api.Controllers
         [HttpPost("get-all-job-vacancies")]
         public async Task<ActionResult> GetAllJobVacancies(JobVacencyFilterRequest filter)
         {
+            var userEmail = GetUserClaimByValue("user");
+            filter.UserEmail = userEmail + _configuration["MailDomainName"];
             var result = await _internalJobService.GetAllJobVacancies(filter);
             return Ok(result);
         }
@@ -135,5 +139,20 @@ namespace SelfService.Api.Controllers
         //    var result = await _internalJobService.UpdateCompensationJobVacancyApplications(compensationJobVacancyApplications);
         //    return Ok(result);
         //}
+
+        [AllowAnonymous]
+        [HttpPost("add-or-edit-job-vacancy")]
+        public async Task<IActionResult> AddOrEditJobVacancy(JobVacancyAddOrUpdateDto jobVacancAddOrUpdateDto)
+        {
+            var result = await _internalJobService.AddOrEditJobVacancy(jobVacancAddOrUpdateDto);
+            return Ok(new ApiResponse(result));
+        }
+        [AllowAnonymous]
+        [HttpDelete("delete-job-vacancy/{jobCode}")]
+        public async Task<IActionResult> DeleteJobVacancy(string jobCode)
+        {
+            var result = await _internalJobService.DeleteJobVacancy(jobCode);
+            return Ok(new ApiResponse(result));
+        }
     }
 }

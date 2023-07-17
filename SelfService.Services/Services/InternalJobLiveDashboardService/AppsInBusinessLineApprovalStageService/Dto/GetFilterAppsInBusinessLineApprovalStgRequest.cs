@@ -11,10 +11,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
         public int Take { get; set; }
 
         [JsonProperty("position")]
-        public List<int?> Position { get; set; }
+        public List<string> Position { get; set; }
 
         [JsonProperty("location")]
-        public List<int?> Location { get; set; }
+        public List<string> Location { get; set; }
 
         [JsonProperty("approvalStartDateFrom")]
         public DateTime? ApprovalStartDateFrom { get; set; }
@@ -23,7 +23,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
         public DateTime? ApprovalStartDateTo { get; set; }
 
         [JsonProperty("sector")]
-        public List<int?> SectorDeputyShip { get; set; }
+        public List<string> SectorDeputyShip { get; set; }
 
         //[JsonProperty("approverNm")]
         //public List<string> ApproverName { get; set; } in figma only not found in data dictiinary
@@ -34,5 +34,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
         // search fileds 
         [JsonProperty("search")]
         public string Search { get; set; }
+        [JsonProperty("role")]
+        public string RoleCode { get; set; }
+        [JsonIgnore]
+        public string UserEmail { get; set; }
     }
 }

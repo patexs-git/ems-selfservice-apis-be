@@ -28,6 +28,9 @@ namespace SelfService.Domain.DTO.JobInternal
 
         [JsonProperty("cake")]
         public bool Completed { get; set; }
+       [JsonIgnore]
+        public string UserEmail { get; set; }
+
 
 
     }

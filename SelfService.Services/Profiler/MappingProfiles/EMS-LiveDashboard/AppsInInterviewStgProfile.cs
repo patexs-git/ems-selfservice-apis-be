@@ -13,11 +13,11 @@ namespace SelfService.Services.Profiler.MappingProfiles
         {
 
             CreateMap<JobApplication, GetFilterAppsInInterviewStageRequest>()
-                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleId))
-                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.JobVacancy.LocationId))
+                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleCode))
+                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.JobVacancy.LocationCode))
                 //.ForMember(dest => dest.DateOfInitaitingProcessFrom, opt => opt.MapFrom(src => src.Request.Tasks.CreatedDate))
                 //.ForMember(dest => dest.DateOfInitaitingProcessTo, opt => opt.MapFrom(src => src.Request.Tasks.CreatedDate))
-                .ForMember(dest => dest.Sector, opt => opt.MapFrom(src => src.JobVacancy.SectorId))
+                .ForMember(dest => dest.Sector, opt => opt.MapFrom(src => src.JobVacancy.SectorCode))
                 //.ForMember(dest => dest.RecruiterName, opt => opt.MapFrom(src => src.RecruiterNameEn))
                 //.ForMember(dest => dest.RecruiterName, opt => opt.MapFrom(src => src.RecruiterNameAr))??
                 //.ForMember(dest => dest.InterviewStatus, opt => opt.MapFrom(src => src.InterviewStatusId))??
@@ -25,9 +25,9 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ReverseMap();
 
             CreateMap<JobApplication, ExcelReportAppsInInterviewStageRequest>()
-                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleId))
-                .ForMember(dest => dest.SectorDeputyShip, opt => opt.MapFrom(src => Convert.ToInt32(src.JobVacancy.SectorId)))
-                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.JobVacancy.LocationId))
+                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleCode))
+                .ForMember(dest => dest.SectorDeputyShip, opt => opt.MapFrom(src => Convert.ToInt32(src.JobVacancy.SectorCode)))
+                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.JobVacancy.LocationCode))
                 //.ForMember(dest => dest.DateOfInitaitingProcessFrom, opt => opt.MapFrom(src => src.Request.Tasks.CreatedDate))
                 //.ForMember(dest => dest.DateOfInitaitingProcessTo, opt => opt.MapFrom(src => src.Request.Tasks.CreatedDate))
                 .ReverseMap();

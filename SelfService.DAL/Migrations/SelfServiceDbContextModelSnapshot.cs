@@ -2326,28 +2326,22 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("DepartmentAR")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DepartmentCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("DepartmentEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("DepartmentId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("DevisionId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("DevisionIdAR")
+                    b.Property<string>("DevisionAR")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("DevisionIdEN")
+                    b.Property<string>("DevisionCode")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("EducationLevelId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("EducationNameAR")
+                    b.Property<string>("DevisionEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("EducationNameEN")
+                    b.Property<string>("Educations")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmployeeCode")
@@ -2365,55 +2359,49 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("GenderAr")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("GenderCode")
+                        .HasColumnType("int");
+
                     b.Property<string>("GenderEn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("GeneralDepartmentAR")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("GeneralDepartmentEN")
+                    b.Property<string>("GeneralDepartmentCode")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("GeneralDepartmentId")
-                        .HasColumnType("int");
+                    b.Property<string>("GeneralDepartmentEN")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("HiringDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("JobCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("JobGrade")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("JobTitleAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("JobTitleEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("JobTitleId")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("JobfamilyAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobfamilyCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("JobfamilyEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("JobfamilyId")
-                        .HasColumnType("int");
-
                     b.Property<string>("LocationAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LocationEn")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("LocationId")
+                    b.Property<string>("Major")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Major")
+                    b.Property<string>("ManagerCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ManagerEmail")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ModifiedById")
@@ -2428,14 +2416,35 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("NationalityAr")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("NationalityCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("NationalityEn")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("NationalityId")
+                    b.Property<string>("PayGradeAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PayGradeCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PayGradeEn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Phone")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PositionCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PositionNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PositionNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("PositionStartDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("PreviousLocationAR")
                         .HasColumnType("nvarchar(max)");
@@ -2461,29 +2470,29 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("SectionAR")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("SectionCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SectionEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("SectionId")
-                        .HasColumnType("int");
-
                     b.Property<string>("SectorAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SectorEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("SectorId")
-                        .HasColumnType("int");
-
                     b.Property<string>("UnitAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UnitCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UnitEN")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("UnitId")
-                        .HasColumnType("int");
 
                     b.Property<int>("Yearsofexperience")
                         .HasColumnType("int");
@@ -3696,14 +3705,14 @@ namespace SelfService.DAL.Migrations
                     b.Property<bool?>("Assessment")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("BudgetedPosition")
+                    b.Property<bool?>("BudgetedPosition")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime>("ClosingDate")
+                    b.Property<DateTime?>("ClosingDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Code")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Comment")
                         .HasColumnType("nvarchar(max)");
@@ -3726,62 +3735,92 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CriticalityScore")
+                    b.Property<int?>("CriticalityScore")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("DateOfRelease_More")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("DepartmentAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DepartmentCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DepartmentEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("DepartmentId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("DevisionId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("DevisionIdAR")
+                    b.Property<string>("DepartmentType")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("DevisionIdEN")
+                    b.Property<string>("DevisionAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DevisionCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DevisionEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DevisionType")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Discription")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("EducationLevelId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("EducationNameAR")
+                    b.Property<string>("Educations")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("EducationNameEN")
+                    b.Property<DateTime?>("EffictiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmployeeClassCode")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Employeeclass")
+                    b.Property<string>("EmployeeclassDesc")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmploymentTypDescriptionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmploymentTypDescriptionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("EndDatePosting")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("FTE")
-                        .HasColumnType("int");
+                    b.Property<string>("FTE")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FTE2_More")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("GeneralDepartmentAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GeneralDepartmentCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("GeneralDepartmentEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("GeneralDepartmentId")
-                        .HasColumnType("int");
+                    b.Property<string>("GeneralDepartmentType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid?>("GeneralSettingsConfigurationsId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Grade")
-                        .HasColumnType("int");
+                    b.Property<string>("HRBCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HRBFullNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HRBFullNameEn")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HRBPEmail")
                         .HasColumnType("nvarchar(max)");
@@ -3789,7 +3828,16 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("Hirelevelposition")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("HiringMangerCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("HiringMangerEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HiringMangerFullNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HiringMangerFullNameEn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Incumbent")
@@ -3807,6 +3855,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("InterviewPanel")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("JobFamily3_More")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("JobRequisition")
                         .HasColumnType("nvarchar(max)");
 
@@ -3816,35 +3867,41 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("JobTitleAR")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("JobTitleClassification")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobTitleCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("JobTitleEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("JobTitleId")
-                        .HasColumnType("int");
-
                     b.Property<string>("JobfamilyAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobfamilyCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("JobfamilyEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("JobfamilyId")
-                        .HasColumnType("int");
+                    b.Property<DateTime?>("LastUpdate_More")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("LocationAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LocationEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("LocationId")
-                        .HasColumnType("int");
+                    b.Property<float?>("MaximumSalary")
+                        .HasColumnType("real");
 
-                    b.Property<string>("Maxsalary")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Minsalary")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<float?>("MinimumSalary")
+                        .HasColumnType("real");
 
                     b.Property<string>("ModifiedById")
                         .HasColumnType("nvarchar(max)");
@@ -3855,7 +3912,7 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<bool>("MultipleIncumbentAllowed")
+                    b.Property<bool?>("MultipleIncumbentAllowed")
                         .HasColumnType("bit");
 
                     b.Property<string>("Notes")
@@ -3863,6 +3920,9 @@ namespace SelfService.DAL.Migrations
 
                     b.Property<Guid?>("ParamAppliedDuringSmartMatchJobConfigurationsId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PayGradCode")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PositionCriticality")
                         .HasColumnType("nvarchar(max)");
@@ -3891,8 +3951,11 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("RecruiterNameEn")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("RegularOrTemporary")
+                    b.Property<int?>("RegularOrTemporary")
                         .HasColumnType("int");
+
+                    b.Property<string>("RemarkComment_More")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid?>("RequestId")
                         .HasColumnType("uniqueidentifier");
@@ -3915,37 +3978,46 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("SectionAR")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("SectionCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SectionEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("SectionId")
-                        .HasColumnType("int");
+                    b.Property<string>("SectionType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SectorAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SectorEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("SectorId")
-                        .HasColumnType("int");
+                    b.Property<string>("SectorType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecurityClearanceRequired")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SlaStatusAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SlaStatusCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SlaStatusEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("SlaStatusId")
-                        .HasColumnType("int");
-
                     b.Property<Guid?>("SmartJobMatchingNotificationsConfigurationsId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("StandardWeeklyHours")
+                    b.Property<int?>("StandardWeeklyHours")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("StartDate")
+                    b.Property<DateTime?>("StartDate")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("StartDatePosting")
@@ -3957,22 +4029,29 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("Title")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("ToBeRecruited")
+                    b.Property<bool?>("ToBeRecruited")
                         .HasColumnType("bit");
 
                     b.Property<string>("UnitAR")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("UnitCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("UnitEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("UnitId")
-                        .HasColumnType("int");
+                    b.Property<string>("UnitType")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Yearsofexperience")
+                    b.Property<int?>("Yearsofexperience")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasFilter("[Code] IS NOT NULL");
 
                     b.HasIndex("GeneralSettingsConfigurationsId");
 

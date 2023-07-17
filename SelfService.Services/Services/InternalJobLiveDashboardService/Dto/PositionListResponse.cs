@@ -8,7 +8,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Dto
     public class PositionListResponse
     {
         [JsonProperty("id")]
-        public int? JobTitleId { get; set; }
+        public string JobTitleId { get; set; }
         [JsonProperty("nameEn")]
         public string JobTitleEN { get; set; }
         [JsonProperty("nameAr")]

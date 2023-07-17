@@ -113,6 +113,7 @@ using SelfService.Services.Services.TrainingBudgetService;
 using SelfService.Services.Services.EducationExpectionService;
 using SelfService.Integration.Repositories.BitrixIntegrationRepository;
 using SelfService.Services.Services.BitrixIntegrationService;
+using SelfService.Services.Services.EmployeesJobVacancies;
 using SelfService.Services.Services.ConsultationService;
 using SelfService.Services.Services.DependentService;
 using SelfService.Services.InternalServices.TemporaryAssignmentService;
@@ -397,11 +398,13 @@ namespace SelfService.Api.Extensions
             services.AddTransient<IEmployeeProfileService, EmployeeProfileService>();
             services.AddTransient<IEducationExpectionService, EducationExpectionService>();
             services.AddTransient<IBitrixIntegrationService, BitrixIntegrationService>();
+            services.AddTransient<IEmployeesJobVacanciesService, EmployeesJobVacanciesService>();
             services.AddTransient<IConsultationService, ConsultationService>();
             services.AddTransient<IDependentService, DependentService>();
             services.AddTransient<ISavingDeductionService, SavingDeductionService>();
             services.AddTransient<ISavingDeductionActionService, SavingDeductionActionService>();
             services.AddTransient<IExternalDataSharingService, ExternalDataSharingService>();
+
 
 
             // services.AddTransient<IHangFireService, HangFireService > ();

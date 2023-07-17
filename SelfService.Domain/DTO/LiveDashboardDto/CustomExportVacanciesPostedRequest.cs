@@ -31,5 +31,9 @@ namespace SelfService.Domain.DTO.LiveDashboardDto
 
         [JsonIgnore]
         public List<string> dataCustomeLst { get; set; }
+        [JsonProperty("role")]
+        public string RoleCode { get; set; }
+        [JsonIgnore]
+        public string UserEmail { get; set; }
     }
 }

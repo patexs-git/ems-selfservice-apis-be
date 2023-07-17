@@ -10,7 +10,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
 {
     public interface IInternalJobLiveDashboardService
     {
-        Task<ServiceOutput> GetAllCardsLiveDashboardCounts();
+        Task<ServiceOutput> GetAllCardsLiveDashboardCounts(string role, string userEmail);
         Task<ServiceOutput> GetAllPositions();
 
     }

@@ -18,5 +18,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
 
         [JsonProperty("dateOfAppTo")]
         public DateTime? DateOfApplicationTo { get; set; }
+        [JsonProperty("role")]
+        public string RoleCode { get; set; }
+        [JsonIgnore]
+        public string UserEmail { get; set; }
     }
 }

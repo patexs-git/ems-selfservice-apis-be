@@ -16,5 +16,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
         public DateTime? DateRequestTo { get; set; }
         [JsonProperty("location")]
         public string Location { get; set; }
+        [JsonProperty("role")]
+        public string RoleCode { get; set; }
+        [JsonIgnore]
+        public string UserEmail { get; set; }
     }
 }

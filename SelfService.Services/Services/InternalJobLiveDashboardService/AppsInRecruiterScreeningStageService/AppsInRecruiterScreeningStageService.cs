@@ -1,11 +1,15 @@
 ﻿using LinqKit;
-using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
+using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRecruiterScreeningStageService.Dto;
+using ServiceStack;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading;
@@ -13,11 +17,6 @@ using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.Dtos;
-using System.Globalization;
-using ServiceStack;
-using MoreLinq;
-using SelfService.Domain.DTO.LiveDashboardDto;
-using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 
 namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRecruiterScreeningStageService
 {
@@ -26,93 +25,20 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
         IAppsInRecruiterScreeningStageService
     {
         private readonly IJobVacancyRepository _jobVacancyRepository;
-
         private readonly Language _language;
+        private readonly IEmployeeProfileRepository _empProfileRepository;
 
         public AppsInRecruiterScreeningStageService(
             IJobVacancyRepository jobVacancyRepository
+           , IEmployeeProfileRepository empProfileRepository
             )
         {
             _jobVacancyRepository = jobVacancyRepository;
             _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
               ? Language.En
               : Language.Ar;
+            _empProfileRepository = empProfileRepository;
         }
-
-        public async Task<ServiceOutput> ExportAllAppsInRecruiterScreeningStageList(ExcelReportAppsInRecruiterScreeningStgRequest model)
-        {
-            try
-            {
-                var AppsInRecruiterScreeningStgList = new List<List<ExcelReportAppsInRecruiterScreeningStgResponse>>();
-
-                var data = await _jobVacancyRepository.FindAllAsync(PredicateAppsInRecruiterScreeningStgExcelReport(model),
-                orderBy: src => src.OrderByDescending(el => el.EndDatePosting));
-
-                var AppsInRecruiterScreeningStgRequest = (from item in data
-                                                          select new ExcelReportAppsInRecruiterScreeningStgResponse
-                                                          {
-                                                              Position =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.Code + " - " + item.JobTitleEN
-                                                              : item.Code + " - " + item.JobTitleAR,
-
-                                                              SectorDeputyShip =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.SectorEN
-                                                              : item.SectorAR,
-
-                                                              GeneralDepartment =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.GeneralDepartmentEN
-                                                              : item.GeneralDepartmentAR ,
-
-                                                              Department =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.DepartmentEN
-                                                              : item.DepartmentAR ,
-
-                                                              Location =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.LocationEN
-                                                              : item.LocationAR ,
-
-                                                              // need to add recruiter EN, AR ??
-                                                              RecruiterName =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.Recruiter // item.RecruiterEn
-                                                              : item.Recruiter,// item.RecruiterAr,
-
-                                                              ScreeningStartDate =
-                                                              item.EndDatePosting.HasValue ?
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.EndDatePosting.Value.ToString("dd MMM yyyy") :
-                                                              item.EndDatePosting.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
-                                                              : null,
-
-                                                              SLAStatus =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.SlaStatusEN
-                                                              : item.SlaStatusAR,
-
-                                                          }).ToList();
-
-                AppsInRecruiterScreeningStgList.Add(AppsInRecruiterScreeningStgRequest);
-                if (AppsInRecruiterScreeningStgList[0].Count() > 0)
-                {
-                    var AppsInRecruiterScreeningStgExcelSheet = ExcelGeneratorEngine.CreateExcel(AppsInRecruiterScreeningStgList, _language);
-                    var sheet = AppsInRecruiterScreeningStgExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
-                    //return GetResponse(AppsInRecruiterScreeningStgList);
-                }
-                return GetResponse(null, "SUCCESS_14");
-            }
-            catch (Exception)
-            {
-                return GetResponse(null, "ERR_INT_01", false);
-            }
-        }
-
         public async Task<ServiceOutput> GetFilterAppsInRecruiterScreeningStageList(GetFilterAppsInRecruiterScreeningStgRequest model)
         {
             #region to be discuss
@@ -153,64 +79,20 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
 
             try
             {
-                var (totalCount, data) = await _jobVacancyRepository.FindPagedAsync(PredicateAppsInRecruiterScreeningStgRequest(model),
-                orderBy: src => src.OrderByDescending(el => el.EndDatePosting),
-                skip: (int)model.Skip,
-                take: (int)model.Take);
+                switch (model.RoleCode)
+                {
 
-                var appsInRecruiterScreeningStgResponseList = (from item in data
-                                                   select new GetFilterAppsInRecruiterScreeningStgResponse
-                                                   {
-                                                       Id = item.Id,
-                                                       Code = item.Code,
+                    case PendingOnVacancyLiveDashboard.HRBP:
+                        AppsInRecruiterScreeningStage dataHRBP = await GetFilterAppsInRecruiterScreeningStageListForHRBP(model);
+                        return GetPaginatedResponse(dataHRBP.Data, dataHRBP.Count, Convert.ToInt32(Math.Ceiling((double)dataHRBP.Count / model.Take)));
+                        break;
+                    case PendingOnVacancyLiveDashboard.Recruiter:
+                        AppsInRecruiterScreeningStage dataRecruiter = await GetFilterAppsInRecruiterScreeningStageListForRecruiter(model);
+                        return GetPaginatedResponse(dataRecruiter.Data, dataRecruiter.Count, Convert.ToInt32(Math.Ceiling((double)dataRecruiter.Count / model.Take)));
+                        break;
 
-                                                       Position =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.Code + " - " + item.JobTitleEN
-                                                              : item.Code + " - " + item.JobTitleAR,
-
-                                                       SectorDeputyShip =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.SectorEN
-                                                              : item.SectorAR,
-
-                                                       GeneralDepartment =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.GeneralDepartmentEN
-                                                              : item.GeneralDepartmentAR,
-
-                                                       Department =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.DepartmentEN
-                                                              : item.DepartmentAR,
-
-                                                       Location =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.LocationEN
-                                                              : item.LocationAR,
-
-                                                       // need to add recruiter Ne, AR ??
-                                                       RecruiterName =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.Recruiter // item.RecruiterEn
-                                                              : item.Recruiter,// item.RecruiterAr,
-
-                                                       ScreeningStartDate =
-                                                              item.EndDatePosting.HasValue ?
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.EndDatePosting.Value.ToString("dd MMM yyyy") :
-                                                              item.EndDatePosting.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
-                                                              : null,
-
-                                                       SLAStatus =
-                                                              Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                              ? item.SlaStatusEN
-                                                              : item.SlaStatusAR,
-
-                                                   }).ToList();
-
-                return GetPaginatedResponse(appsInRecruiterScreeningStgResponseList, totalCount, Convert.ToInt32(Math.Ceiling((double)totalCount / model.Take)));
-
+                }
+                return GetResponse(null, "ERR_INT_54", false);
             }
             catch (Exception)
             {
@@ -218,12 +100,100 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
             }
         }
 
+        public async Task<ServiceOutput> ExportAllAppsInRecruiterScreeningStageList(ExcelReportAppsInRecruiterScreeningStgRequest model)
+        {
+            try
+            {
+                List<ExcelReportAppsInRecruiterScreeningStgResponse> AppsInRecruiterScreeningStgRequest = null;
+                switch (model.RoleCode)
+                {
+
+                    case PendingOnVacancyLiveDashboard.HRBP:
+                        AppsInRecruiterScreeningStgRequest = await ExportAllAppsInRecruiterScreeningStageListForHRBP(model);
+                        break;
+                    case PendingOnVacancyLiveDashboard.Recruiter:
+                        AppsInRecruiterScreeningStgRequest = await ExportAllAppsInRecruiterScreeningStageListForRecruiter(model);
+                        break;
+                }
+
+                if (!AppsInRecruiterScreeningStgRequest.Any())
+                    return GetResponse(null, "SUCCESS_14");
+
+                return GetResponse(AppsInRecruiterScreeningStgRequest);
+            }
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_INT_01", false);
+            }
+        }
+
+        public async Task<ServiceOutput> CustomExportAppsInRecruiterScreeningStage(CustomExportAppsInRecruiterScreeningStageRequest model)
+        {
+            try
+            {
+                if (model.NumColom.Count == 0)
+                    return GetResponse(null, "ERR_EMS_52", false);
+                var dBDictionaryValue = LiveDashboardCustomData.GetAppsInRecruiterScreeningStageExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
+                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
+                List<dynamic> data = null;
+                switch (model.RoleCode)
+                {
+                    case PendingOnVacancyLiveDashboard.HRBP:
+                        data = await _jobVacancyRepository.CustomAppsInRecruiterScreeningStageExportForHRBP(model);
+                        break;
+                    case PendingOnVacancyLiveDashboard.Recruiter:
+                        data = await _jobVacancyRepository.CustomAppsInRecruiterScreeningStageExportForRecruiter(model);
+                        break;
+                }
+                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+                List<string> header = _language == Language.En ?
+                    LiveDashboardCustomData.GetAppsInRecruiterScreeningStageCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
+                    LiveDashboardCustomData.GetAppsInRecruiterScreeningStageCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "AppsInRecruiterScreeningStage", header.ToArray(), colNamesLst.ToArray());
+                if (requestsExcelSheet != null)
+                {
+                    return GetResponse(requestsExcelSheet);
+                }
+
+                return GetResponse(null, "ERR_EMS_50", false);
+            }
+
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
+        }
+
+        #region predicate
         private Expression<Func<JobVacancy, bool>> PredicateAppsInRecruiterScreeningStgExcelReport(ExcelReportAppsInRecruiterScreeningStgRequest filter)
         {
+            var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<JobVacancy>(true);
             predicate = predicate.And(item =>
             ////item.ToBeRecruited ??
             item.ToBeRecruited == true);
+            predicate = predicate.And(x => (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
+
+               ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+               (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+               (x.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+               (x.SectionCode == null && emp.SectionCode == null) ||
+               (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
+
+              ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+              (x.UnitCode == null && emp.UnitCode == null) ||
+              (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels
+              );
 
             if (filter == null)
                 return predicate;
@@ -244,9 +214,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
                 predicate = predicate.And(item => item.EndDatePosting.Value.Date <= filter.ScreeningStartDateTo.Value.Date);
             return predicate;
         }
-
         private Expression<Func<JobVacancy, bool>> PredicateAppsInRecruiterScreeningStgRequest(GetFilterAppsInRecruiterScreeningStgRequest filter)
         {
+            var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<JobVacancy>(true);
             predicate = predicate.And(item => item.ToBeRecruited == true);
             //predicate = predicate.And(item =>
@@ -258,12 +228,34 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
             //.FirstOrDefault));
             //item.ToBeRecruited ??
             //item.ToBeRecruited == true);
+            predicate = predicate.And(x => (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
+
+               ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+               (x.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+               (x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+               ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+               (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+               (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+               ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+               (x.DevisionCode == null && emp.DevisionCode == null) ||
+               (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+               ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+               (x.SectionCode == null && emp.SectionCode == null) ||
+               (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
+
+              ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+              (x.UnitCode == null && emp.UnitCode == null) ||
+              (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels
+              );
 
             if (filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleId));
+                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleCode));
 
             if (filter.SectorDeputyShip.Any())
-                predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.SectorId));
+                predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.SectorCode));
 
             if (filter.ScreeningStartDateFrom.HasValue)
                 predicate = predicate.And(item => item.EndDatePosting.Value.Date >= filter.ScreeningStartDateFrom.Value.Date);
@@ -294,36 +286,238 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
 
             return predicate;
         }
+        #endregion
 
-        public async Task<ServiceOutput> CustomExportAppsInRecruiterScreeningStage(CustomExportAppsInRecruiterScreeningStageRequest model)
+        #region private method
+        private async Task<AppsInRecruiterScreeningStage> GetFilterAppsInRecruiterScreeningStageListForHRBP(GetFilterAppsInRecruiterScreeningStgRequest model)
         {
-            try
-            {
-                if (model.NumColom.Count == 0)
-                    return GetResponse(null, "ERR_EMS_52", false);
-                var dBDictionaryValue = LiveDashboardCustomData.GetAppsInRecruiterScreeningStageExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
-                model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
-                var data = await _jobVacancyRepository.CustomAppsInRecruiterScreeningStageExport(model);
-                List<string> colNamesLst = dBDictionaryValue.Select(x => x.ColumName).ToList();
+            var (totalCount, data) = await _jobVacancyRepository.FindPagedAsync(PredicateAppsInRecruiterScreeningStgRequest(model),
+                 orderBy: src => src.OrderByDescending(el => el.EndDatePosting),
+                 skip: (int)model.Skip,
+                 take: (int)model.Take);
 
-                List<string> header = _language == Language.En ?
-                    LiveDashboardCustomData.GetAppsInRecruiterScreeningStageCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
-                    LiveDashboardCustomData.GetAppsInRecruiterScreeningStageCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+            var appsInRecruiterScreeningStgResponseList = (from item in data
+                                                           select new GetFilterAppsInRecruiterScreeningStgResponse
+                                                           {
+                                                               Id = item.Id,
+                                                               Code = item.Code,
 
-                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "AppsInRecruiterScreeningStage", header.ToArray(), colNamesLst.ToArray());
-                if (requestsExcelSheet != null)
-                {
-                    return GetResponse(requestsExcelSheet);
-                }
+                                                               Position =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.Code + " - " + item.JobTitleEN
+                                                                      : item.Code + " - " + item.JobTitleAR,
 
-                return GetResponse(null, "ERR_EMS_50", false);
-            }
+                                                               SectorDeputyShip =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.SectorEN
+                                                                      : item.SectorAR,
 
-            catch (Exception)
-            {
-                return GetResponse(null, "ERR_EMS_51", false);
-            }
+                                                               GeneralDepartment =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.GeneralDepartmentEN
+                                                                      : item.GeneralDepartmentAR,
+
+                                                               Department =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.DepartmentEN
+                                                                      : item.DepartmentAR,
+
+                                                               Location =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.LocationEN
+                                                                      : item.LocationAR,
+
+                                                               // need to add recruiter Ne, AR ??
+                                                               RecruiterName =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.Recruiter // item.RecruiterEn
+                                                                      : item.Recruiter,// item.RecruiterAr,
+
+                                                               ScreeningStartDate =
+                                                                      item.EndDatePosting.HasValue ?
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.EndDatePosting.Value.ToString("dd MMM yyyy") :
+                                                                      item.EndDatePosting.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
+                                                                      : null,
+
+                                                               SLAStatus =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.SlaStatusEN
+                                                                      : item.SlaStatusAR,
+
+                                                           }).ToList();
+
+            return new AppsInRecruiterScreeningStage { Count = totalCount, Data = appsInRecruiterScreeningStgResponseList };
         }
+        private async Task<AppsInRecruiterScreeningStage> GetFilterAppsInRecruiterScreeningStageListForRecruiter(GetFilterAppsInRecruiterScreeningStgRequest model)
+        {
+            var (totalCount, data) = await _jobVacancyRepository.FindPagedAsync(PredicateAppsInRecruiterScreeningStgRequest(model),
+                  orderBy: src => src.OrderByDescending(el => el.EndDatePosting),
+                  skip: (int)model.Skip,
+                  take: (int)model.Take);
+
+            var appsInRecruiterScreeningStgResponseList = (from item in data
+                                                           select new GetFilterAppsInRecruiterScreeningStgResponse
+                                                           {
+                                                               Id = item.Id,
+                                                               Code = item.Code,
+
+                                                               Position =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.Code + " - " + item.JobTitleEN
+                                                                      : item.Code + " - " + item.JobTitleAR,
+
+                                                               SectorDeputyShip =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.SectorEN
+                                                                      : item.SectorAR,
+
+                                                               GeneralDepartment =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.GeneralDepartmentEN
+                                                                      : item.GeneralDepartmentAR,
+
+                                                               Department =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.DepartmentEN
+                                                                      : item.DepartmentAR,
+
+                                                               Location =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.LocationEN
+                                                                      : item.LocationAR,
+
+                                                               // need to add recruiter Ne, AR ??
+                                                               RecruiterName =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.Recruiter // item.RecruiterEn
+                                                                      : item.Recruiter,// item.RecruiterAr,
+
+                                                               ScreeningStartDate =
+                                                                      item.EndDatePosting.HasValue ?
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.EndDatePosting.Value.ToString("dd MMM yyyy") :
+                                                                      item.EndDatePosting.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
+                                                                      : null,
+
+                                                               SLAStatus =
+                                                                      Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                                      ? item.SlaStatusEN
+                                                                      : item.SlaStatusAR,
+
+                                                           }).ToList();
+
+            return new AppsInRecruiterScreeningStage { Count = totalCount, Data = appsInRecruiterScreeningStgResponseList };
+        }
+        private async Task<List<ExcelReportAppsInRecruiterScreeningStgResponse>> ExportAllAppsInRecruiterScreeningStageListForHRBP(ExcelReportAppsInRecruiterScreeningStgRequest model)
+        {
+            var data = await _jobVacancyRepository.FindAllAsync(PredicateAppsInRecruiterScreeningStgExcelReport(model),
+             orderBy: src => src.OrderByDescending(el => el.EndDatePosting));
+            var AppsInRecruiterScreeningStgRequest = (from item in data
+                                                      select new ExcelReportAppsInRecruiterScreeningStgResponse
+                                                      {
+                                                          Position =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.Code + " - " + item.JobTitleEN
+                                                          : item.Code + " - " + item.JobTitleAR,
+
+                                                          SectorDeputyShip =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.SectorEN
+                                                          : item.SectorAR,
+
+                                                          GeneralDepartment =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.GeneralDepartmentEN
+                                                          : item.GeneralDepartmentAR,
+
+                                                          Department =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.DepartmentEN
+                                                          : item.DepartmentAR,
+
+                                                          Location =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.LocationEN
+                                                          : item.LocationAR,
+
+                                                          // need to add recruiter EN, AR ??
+                                                          RecruiterName =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.Recruiter // item.RecruiterEn
+                                                          : item.Recruiter,// item.RecruiterAr,
+
+                                                          ScreeningStartDate =
+                                                          item.EndDatePosting.HasValue ?
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.EndDatePosting.Value.ToString("dd MMM yyyy") :
+                                                          item.EndDatePosting.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
+                                                          : null,
+
+                                                          SLAStatus =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.SlaStatusEN
+                                                          : item.SlaStatusAR,
+
+                                                      }).ToList();
+
+            return AppsInRecruiterScreeningStgRequest;
+        }
+        private async Task<List<ExcelReportAppsInRecruiterScreeningStgResponse>> ExportAllAppsInRecruiterScreeningStageListForRecruiter(ExcelReportAppsInRecruiterScreeningStgRequest model)
+        {
+            var data = await _jobVacancyRepository.FindAllAsync(PredicateAppsInRecruiterScreeningStgExcelReport(model),
+                        orderBy: src => src.OrderByDescending(el => el.EndDatePosting));
+            var AppsInRecruiterScreeningStgRequest = (from item in data
+                                                      select new ExcelReportAppsInRecruiterScreeningStgResponse
+                                                      {
+                                                          Position =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.Code + " - " + item.JobTitleEN
+                                                          : item.Code + " - " + item.JobTitleAR,
+
+                                                          SectorDeputyShip =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.SectorEN
+                                                          : item.SectorAR,
+
+                                                          GeneralDepartment =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.GeneralDepartmentEN
+                                                          : item.GeneralDepartmentAR,
+
+                                                          Department =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.DepartmentEN
+                                                          : item.DepartmentAR,
+
+                                                          Location =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.LocationEN
+                                                          : item.LocationAR,
+
+                                                          // need to add recruiter EN, AR ??
+                                                          RecruiterName =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.Recruiter // item.RecruiterEn
+                                                          : item.Recruiter,// item.RecruiterAr,
+
+                                                          ScreeningStartDate =
+                                                          item.EndDatePosting.HasValue ?
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.EndDatePosting.Value.ToString("dd MMM yyyy") :
+                                                          item.EndDatePosting.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
+                                                          : null,
+
+                                                          SLAStatus =
+                                                          Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                          ? item.SlaStatusEN
+                                                          : item.SlaStatusAR,
+
+                                                      }).ToList();
+
+            return AppsInRecruiterScreeningStgRequest;
+        }
+        #endregion
 
     }
 }

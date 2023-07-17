@@ -21,5 +21,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
 
         [JsonProperty("dateOfInitaitingProcessTo")]
         public DateTime? DateOfInitaitingProcessTo { get; set; }
+        [JsonProperty("role")]
+        public string RoleCode { get; set; }
+        [JsonIgnore]
+        public string UserEmail { get; set; }
+
     }
 }

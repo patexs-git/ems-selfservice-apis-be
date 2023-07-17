@@ -43,9 +43,9 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
                 var MyJob = await _jobApplicationRepository.FindPagedAsync(x => (filter.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= filter.ApplicationDateFrom.Value.Date)) &&
                     (filter.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= filter.ApplicationDateTo.Value.Date)) &&
-                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleId)) &&
-                    (filter.SectorLst == null || !filter.SectorLst.Any() || filter.SectorLst.Select(x => x.Id).Contains(x.JobVacancy.SectorId)) &&
-                    (filter.IsOpen == null || !(bool)filter.IsOpen && (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed) || (bool)filter.IsOpen && (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)) &&
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleCode)) &&
+                    (filter.SectorLst == null || !filter.SectorLst.Any() || filter.SectorLst.Select(x => x.Id).Contains(x.JobVacancy.SectorCode)) &&
+                    (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)) &&
                     (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
                     (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
                     (string.IsNullOrEmpty(filter.Search) || x.JobVacancy.JobTitleEN.Contains(filter.Search)
@@ -92,12 +92,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
         {
             try
             {
-                var MyJobdata = new List<List<ExcelNumberOfApplicationsResponse>>();
 
                 var MyJob = await _jobApplicationRepository.FindAllAsync(x =>(filter.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= filter.ApplicationDateFrom.Value.Date)) &&
                    (filter.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= filter.ApplicationDateTo.Value.Date)) &&
-                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.JobTitleId.Value)) &&
-                   (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationId.Value)),
+                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.JobTitleCode)) &&
+                   (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationCode)),
             include:
                 src => src.Include(ta => ta.Request)
                 .Include(ta => ta.RequestStatus)
@@ -107,14 +106,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
                 var jobapplication = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<ExcelNumberOfApplicationsResponse>>(MyJob.ToList());
                
-                MyJobdata.Add(jobapplication);
 
-                if (MyJobdata[0].Count() > 0)
+                if (jobapplication.Count() > 0)
                 {
-                    var JobApplicationsExcelSheet = ExcelGeneratorEngine.CreateExcel(MyJobdata, _language);
-                    var sheet = JobApplicationsExcelSheet.ToArray();
-                    var sheetBase64 = Convert.ToBase64String(sheet);
-                    return GetResponse(sheetBase64);
+                    
+                    return GetResponse(jobapplication);
                 }
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 
@@ -133,7 +129,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                 if (model.NumColom.Count == 0)
                     return GetResponse(null, "ERR_EMS_52", false);
                 var dBDictionaryValue = OverviewDashboardCustomData.GetAppNumberCustomExportDBDictionary().Where(x => model.NumColom.Contains(x.Key)).Select(x => x.Value).ToList();
-               
+
                 model.dataCustomeLst = dBDictionaryValue.Select(x => x.QueryName).ToList();
 
                 var data = await _jobApplicationRepository.CustomAppNumberExport(model);

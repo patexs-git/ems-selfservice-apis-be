@@ -1,4 +1,5 @@
-﻿using SelfService.Entities.Entities;
+﻿using SelfService.Domain.DTO.EmployeeProfile;
+using SelfService.Entities.Entities;
 using SelfService.Services.Services.EmployeeProfileService.Dto;
 
 namespace SelfService.Services.Profiler.MappingProfiles
@@ -9,6 +10,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
         {
             CreateMap<EmployeeProfile, GetEmployeeProfileDto>()
                 .ReverseMap();
+            CreateMap<EmployeeProfile, EmployeeProfileAddOrEditDto>()
+               .ReverseMap();
         }
     }
 }
