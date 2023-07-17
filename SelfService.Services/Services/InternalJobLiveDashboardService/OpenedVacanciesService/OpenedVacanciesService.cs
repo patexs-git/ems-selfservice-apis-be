@@ -629,7 +629,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<JobVacancy>(true);
             predicate = predicate.And(item => item.RequestStatusId == (int)Status.New);
-            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
             predicate = predicate.And(x => (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -692,7 +691,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVa
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<JobVacancy>(true);
             predicate = predicate.And(item => item.RequestStatusId == (int)Status.New);
-            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
             predicate = predicate.And(x => (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||

@@ -168,7 +168,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
             var predicate = PredicateBuilder.New<JobVacancy>(true);
             predicate = predicate.And(item => item.RequestStatusId == (int)Status.Requested);
             //predicate = predicate.And(item => item.RequestPendingOnId == new Guid("43B4F451-12BD-48E8-A34A-27811543266B"));
-            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
             predicate = predicate.And(x => (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -233,7 +232,6 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
             var predicate = PredicateBuilder.New<JobVacancy>(true);
             predicate = predicate.And(item => item.RequestStatusId == (int)Status.Requested);
             //predicate = predicate.And(item => item.RequestPendingOnId == new Guid("43B4F451-12BD-48E8-A34A-27811543266B"));
-            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == filter.RoleCode);
             predicate = predicate.And(x => (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
