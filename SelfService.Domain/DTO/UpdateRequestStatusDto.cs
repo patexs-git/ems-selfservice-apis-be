@@ -12,6 +12,7 @@ namespace SelfService.Domain.DTO
         public string NextApprover { get; set; }
         public string CurrentApprover { get; set; }
         public string PendingOn { get; set; }
+        public string PendingOnName { get; set; }
         public string StatusCategorize { get; set; }
         public string RequesterName { get; set; }
         public string RequesterRoleAr { get; set; }
