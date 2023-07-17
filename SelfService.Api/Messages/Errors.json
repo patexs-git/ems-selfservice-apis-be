@@ -318,5 +318,15 @@
     "Message_ID": "ERR_EMS_Internal_50",
     "Message_Description_EN": "You have already withdrawn this request before",
     "Message_Description_AR": "لقد قمت بسحب هذا الطلب من قبل"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_51",
+    "Message_Description_EN": "You cannot withdraw this application because it has been rejected",
+    "Message_Description_AR": "لا يمكنك سحب هذا الطلب لانه قد تم رفضه"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_52",
+    "Message_Description_EN": "You cannot withdraw this application because it has been completed",
+    "Message_Description_AR": "لا يمكنك سحب هذا الطلب لانه قد اكتمل"
   }
 ]

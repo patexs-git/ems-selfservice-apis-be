@@ -2940,6 +2940,10 @@ namespace SelfService.Services.Services.TasksService
                 {
                     job.ToBeRecruited = false;
                     await _jobVacancyRepository.UpdateAsync(job);
+                    var firstApplication = await _jobApplicationRepository.GetFirstJobApplication(job.RequestOrder);
+                    firstApplication.IsApplicationAccepted = true;
+                    firstApplication.HandoverDate = DateTime.Now;
+                    await _jobApplicationRepository.UpdateAsync(firstApplication);
                 }
                 await _uow.CommitAsync();
 
