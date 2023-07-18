@@ -153,10 +153,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
             if (filter == null)
                 return predicate;
 
-            if (filter.Position.Any())
+            if (filter.Position !=null)
                 predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleCode));
 
-            if (filter.Location.Any())
+            if (filter.Location != null)
                 predicate = predicate.And(item => filter.Location.Contains(item.JobVacancy.LocationCode));
 
             //if (filter.ApprovalStartDateFrom.HasValue) ???
@@ -165,10 +165,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
             //if (filter.ApprovalStartDateTo.HasValue) ???
             //    predicate = predicate.And(item => item.....Value.Date <= filter.ApprovalStartDateTo.Value.Date);
 
-            if (filter.SectorDeputyShip.Any())
+            if (filter.SectorDeputyShip != null)
                 predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.JobVacancy.SectorCode));
 
-            if (filter.SLAStatus.Any())
+            if (filter.SLAStatus != null)
                 predicate = predicate.And(item => filter.SLAStatus.Contains(item.SlaStatusId.ToString()));
 
             //search actions

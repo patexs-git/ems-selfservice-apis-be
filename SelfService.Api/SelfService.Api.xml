@@ -509,7 +509,7 @@
             EMS Controller
             </summary>
         </member>
-        <member name="M:SelfService.Api.Controllers.EMSController.#ctor(SelfService.Services.Services.EMS.IEMSService)">
+        <member name="M:SelfService.Api.Controllers.EMSController.#ctor(SelfService.Services.Services.EMS.IEMSService,SelfService.Services.Services.EMS.ICompensationService)">
             <inheritdoc />
         </member>
         <member name="M:SelfService.Api.Controllers.EMSController.GetEmployeeInfo(System.String)">
@@ -1745,6 +1745,13 @@
         <member name="M:SelfService.Api.Controllers.TasksController.ExecuteAction(SelfService.Services.Services.TasksService.Dto.ExecuteActionDto)">
             <summary>
             Execute Action on Opened Task like (Approve , Reject ,,etc)  (Portal JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.ExecuteMultipleActionsFromBpm(System.Collections.Generic.List{SelfService.Services.Services.TasksService.Dto.ExecuteActionDto})">
+            <summary>
+            Execute Action on Opened Task like (Approve , Reject ,,etc)  (From Bpm Basic Auth)
             </summary>
             <param name="dto"></param>
             <returns></returns>

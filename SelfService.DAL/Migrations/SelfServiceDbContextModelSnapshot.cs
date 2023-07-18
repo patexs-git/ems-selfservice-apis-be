@@ -2304,8 +2304,8 @@ namespace SelfService.DAL.Migrations
                             Id = new Guid("795753f0-7909-452b-af93-9be9e411c308"),
                             IsDeleted = false,
                             MaxNoAssignmentsPerYear = 3,
-                            MaxPercentagePerDept = 3,
-                            MinGrade = 15,
+                            MaxPercentagePerDept = 15,
+                            MinGrade = 3,
                             NoDaysBeforeEnd = 3
                         });
                 });
@@ -8024,8 +8024,8 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("68d4fc1a-8c61-4b60-b4e4-765dbb534317"),
-                            NameAr = " المدير الحالي",
-                            NameEn = "Current Manager",
+                            NameAr = " المدير المباشر الحالي",
+                            NameEn = "Current Line Manager",
                             PendingOnCode = "EMSCurrentManager"
                         },
                         new
@@ -8038,29 +8038,29 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("de838741-44d9-44bd-aa39-80e6c2e681cb"),
-                            NameAr = "فريق تخطيط القوى العاملة",
+                            NameAr = "فريق التطوير التنظيمي وتخطيط القوى العاملة",
                             NameEn = "OD Team",
                             PendingOnCode = "EMSODTeam"
                         },
                         new
                         {
                             Id = new Guid("ce2f82e8-1f1f-4c07-9174-6ba95f620057"),
-                            NameAr = "مدير ادارة تخطيط القوى العاملة",
+                            NameAr = "مدير إدارة التطوير التنظيمي وتخطيط القوى العاملة",
                             NameEn = "OD Director",
                             PendingOnCode = "EMSODDirector"
                         },
                         new
                         {
                             Id = new Guid("d7aebd7d-c0b7-4ed0-b123-e52f624306b0"),
-                            NameAr = "مدير إدارة شركاء الأعمال",
+                            NameAr = "مدير إدارة شركاء أعمال الموارد البشرية",
                             NameEn = "HRBP Director",
                             PendingOnCode = "EMSHRBusinessPartnerDirector"
                         },
                         new
                         {
                             Id = new Guid("44c46ad7-3279-4e2f-8199-d14ffd9c0439"),
-                            NameAr = " المدير الجديد - مدير عام الإدارة الجديدة",
-                            NameEn = "Future Manager - GM Future BU",
+                            NameAr = " المدير المباشر المستقبلي",
+                            NameEn = "Future Line Manager",
                             PendingOnCode = "EMSFutureManagerGMBU"
                         },
                         new
@@ -8073,15 +8073,15 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("03248026-8edd-4794-ab07-b9929be63c0a"),
-                            NameAr = "وكيل المحافظ للقطاع الحالي",
-                            NameEn = "Deputy Governor of Current Sector",
+                            NameAr = "نائب/ وكيل المحافظ للقطاع الحالي",
+                            NameEn = "Vice/Deputy Governor of Current Sector",
                             PendingOnCode = "EMSDeputyGovernerCurrentSector"
                         },
                         new
                         {
                             Id = new Guid("02bc4e52-6448-4a03-9e11-4a201d604750"),
-                            NameAr = "وكيل المحافظ للقطاع الجديد",
-                            NameEn = "Deputy Governor of New Sector",
+                            NameAr = "نائب/ وكيل المحافظ للقطاع المنتقل إليه",
+                            NameEn = "Vice/Deputy Governor of Future Sector",
                             PendingOnCode = "EMSDeputyGovernerFutureSector"
                         },
                         new
@@ -8118,6 +8118,13 @@ namespace SelfService.DAL.Migrations
                             NameAr = " أخصائي دعم الفني لتقنية المعلومات أول",
                             NameEn = "IT Support Senior Specialist",
                             PendingOnCode = "ITSupportSeniorSpecialist"
+                        },
+                        new
+                        {
+                            Id = new Guid("c551bb2a-d795-482c-a139-ac3652abd43c"),
+                            NameAr = "نظام Flexera",
+                            NameEn = "Flexera System",
+                            PendingOnCode = "FlexeraSystem"
                         },
                         new
                         {
