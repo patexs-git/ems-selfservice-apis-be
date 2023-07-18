@@ -72,7 +72,9 @@ namespace SelfService.Services.Profiler.MappingProfiles
             MapDependentProfile();
             MapSavingDeduction();
             MapSavingDeductionAction();
-            MapGeneralConfiguration();
+            MapEMSGeneralConfigurationProfile();
+            MapMobilityEngineConfiguration();
+            MapEMSMobilityIndexConfigProfile();
         }
     }
 }

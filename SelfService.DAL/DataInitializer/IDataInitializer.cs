@@ -29,6 +29,10 @@ namespace SelfService.DAL.DataInitializer
         List<SmartJobMatchingNotificationsConfigurations> SeedSmartJobMatchingNotificationsConfig();
         List<SLARequirementsConfigurations> SeedSLARequirementsConfig();
         List<TemporaryAssignmentConfiguration> SeedTemporaryAssignmentConfiguration();
-        List<GeneralConfiguration> SeedGeneralConfiguration();
+        //List<GeneralConfiguration> SeedGeneralConfiguration();
+        List<EMSGeneralConfiguration> SeedEMSGeneralConfiguration();
+        List<EMSMobilityEngineConfiguration> SeedMobilityEngineConfiguration();
+        List<EMSMobilityIndexConfiguration> SeedEMSMobilityIndexConfiguration();
+
     }
 }

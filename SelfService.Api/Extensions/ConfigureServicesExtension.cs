@@ -335,7 +335,11 @@ namespace SelfService.Api.Extensions
             services.AddScoped<ITemporaryAssignmentConfigurationRepository, TemporaryAssignmentConfigurationRepository>();
 
             
-            services.AddScoped<IGeneralConfigurationRepository, GeneralConfigurationRepository>();
+            //services.AddScoped<IGeneralConfigurationRepository, GeneralConfigurationRepository>();
+            services.AddScoped<IEMSGeneralConfigurationRepository, EMSGeneralConfigurationRepository>();
+            services.AddScoped<IMobilityEngineConfigurationRepository, MobilityEngineConfigurationRepository>();
+            services.AddScoped<IEMSMobIndexConfigRepository, EMSMobIndexConfigRepository>();
+
         }
 
         /// <summary>
