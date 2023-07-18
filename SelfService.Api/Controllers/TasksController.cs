@@ -14,6 +14,8 @@ using Youxel.BaseServices.Models;
 using Youxel.Dtos.RequestAndResponse;
 using Youxel.Responses;
 using System;
+using DocumentFormat.OpenXml.Office2010.ExcelAc;
+using System.Collections.Generic;
 
 namespace SelfService.Api.Controllers
 {
@@ -220,9 +222,44 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> ExecuteAction([FromBody]ExecuteActionDto dto)
         {
             var userEmail = GetUserClaimByValue("user");
-            userEmail = userEmail + _configuration["MailDomainName"]; ;
+            userEmail = userEmail + _configuration["MailDomainName"];
             var ex = await _tasksService.ExecuteAction(dto, userEmail,  Language);
             return Ok(new ApiResponse(ex));
+        }
+
+        /// <summary>
+        /// Execute Action on Opened Task like (Approve , Reject ,,etc)  (From Bpm Basic Auth)
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost("ExecuteMultipleActionsFromBpm")]
+        [Authorize(AuthenticationSchemes = "BasicAuthentication")]
+        public async Task<IActionResult> ExecuteMultipleActionsFromBpm([FromBody] List<ExecuteActionDto> dto)
+        {
+            var userEmail = "";
+            var response = new List<ServiceOutput>();
+            var ex = new ServiceOutput();
+            for (int i = 0; i < dto.Count; i++)
+            {
+                userEmail = dto[i].UserComment;
+                dto[i].UserComment = "Automatic Approved By System On Behalf of  " + dto[i].UserComment;
+                try
+                {
+                    ex = await _tasksService.ExecuteAction(dto[i], userEmail, Language);
+                    ex.MessageCode = dto[i].BpmTaskId;
+                    response.Add(ex);
+                }
+                catch (Exception ex2)
+                {
+                    ex.MessageCode = dto[i].BpmTaskId;
+                    ex.MessageCode = ex.MessageCode + ";" + ex2.Message;
+                    response.Add(ex);
+                    continue;
+                }
+            }
+            
+            
+            return Ok(response);
         }
 
         [HttpPost("ExecuteActionFromBpm")]

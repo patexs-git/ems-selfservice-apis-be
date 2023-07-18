@@ -33,6 +33,12 @@ namespace SelfService.Services.Services.EMSReport
         public ServiceOutput GetRequestsForLogReportInternalJobPosting(InternalJobPostingDto dto)
         {
             var Result = _requestRepository.GetRequestsForInternalJobPosting(dto);
+
+            if (Result.Count() <= 0)
+            {
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
+            }
+
             var Mapping = Result.Select(x => new InternalJobPostingOutDto()
             {
                 RequestOrder = x.RequestOrder,

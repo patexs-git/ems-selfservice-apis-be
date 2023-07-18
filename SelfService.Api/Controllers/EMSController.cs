@@ -18,11 +18,14 @@ namespace SelfService.Api.Controllers
     public class EMSController : IJusoorController
     {
         private readonly IEMSService _emsService;
+        private readonly ICompensationService _compensationService;
+
 
         /// <inheritdoc />
-        public EMSController(IEMSService emsService)
+        public EMSController(IEMSService emsService, ICompensationService compensationService)
         {
             _emsService = emsService;
+            _compensationService = compensationService;
         }
 
         /// <summary>
@@ -318,6 +321,14 @@ namespace SelfService.Api.Controllers
         {
             var userId = GetUserClaimByValue("user");
             return Ok(new ApiResponse(await _emsService.GetUserRoleForLiveDashboard(userId)));
+        }
+
+        //////
+        [HttpGet("get-compensation-for-emp-by-jobid/{employeeId}/{jobCode}")]
+        public async Task<ActionResult> GetSalaryCompensationForEmployeeByJobId(string employeeId, string jobCode)
+        {
+            var result = await _compensationService.GetSalaryCompensationForEmployeeByJobId(employeeId, jobCode);
+            return Ok(result);
         }
 
     }

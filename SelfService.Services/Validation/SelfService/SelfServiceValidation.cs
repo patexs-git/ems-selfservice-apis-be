@@ -32,8 +32,9 @@ namespace SelfService.Services.Validation.SelfService
         private readonly IUnitOfWork _uow;
         private readonly IIRequestRepository _requestRepository;
         private readonly ITrainingBudgetRepository _trainingBudgetRepository;
+        private readonly IConfiguration _configuration;
 
-        public SelfServiceValidation(IUserCacheService userCacheService, IMapper mapper, IUserRepository userRepository, IUnitOfWork uow, IIRequestRepository requestRepository, ISystemConfigurationsRepository systemConfigurationsRepository, ITrainingBudgetRepository trainingBudgetRepository)
+        public SelfServiceValidation(IUserCacheService userCacheService, IConfiguration configuration, IMapper mapper, IUserRepository userRepository, IUnitOfWork uow, IIRequestRepository requestRepository, ISystemConfigurationsRepository systemConfigurationsRepository, ITrainingBudgetRepository trainingBudgetRepository)
         {
             _uow = uow;
             _userRepository = userRepository;
@@ -45,6 +46,7 @@ namespace SelfService.Services.Validation.SelfService
             _requestRepository = _uow.GetRepository<IIRequestRepository>();
             _systemConfigurationsRepository = systemConfigurationsRepository;
             _trainingBudgetRepository = trainingBudgetRepository;
+            _configuration = configuration;
         }
 
         #region Public Methods
@@ -190,10 +192,18 @@ namespace SelfService.Services.Validation.SelfService
             /* For Admin Access Request service if user department not IT return false */
             if (service.Id.ToString().ToLower() == "a737e434-b92a-40a2-a0ea-08c2e2ab8eaa".ToLower())
             {
-                if (createdUserDetails?.BusinessUnit?.Trim() != "IT")
-                    return false;
-            }
+                if (_configuration["EnvironmentSS:Environment"] == "NonProduction")
+                {
+                    if (createdUserDetails?.MailNickname?.ToLower() != "diwandemod")
+                        return false;
+                }
+                else
+                {
+                    if (createdUserDetails?.BusinessUnit != "IT & Digitization")
+                        return false;
+                }
 
+            }
             //    if (service.Id.ToString().ToLower() == "E472F2E6-2B99-44DA-B0BF-6041D45BF6B0".ToLower())
             //{
             //    var res = _requestRepository.Any(i => i.UserId.ToLower() == createdUserDetails.MailNickname.ToLower() &&

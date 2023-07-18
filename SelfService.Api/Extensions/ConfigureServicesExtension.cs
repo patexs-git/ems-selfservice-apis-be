@@ -408,6 +408,7 @@ namespace SelfService.Api.Extensions
             services.AddTransient<ISavingDeductionService, SavingDeductionService>();
             services.AddTransient<ISavingDeductionActionService, SavingDeductionActionService>();
             services.AddTransient<IExternalDataSharingService, ExternalDataSharingService>();
+            services.AddTransient<ICompensationService, CompensationService>();
 
 
 

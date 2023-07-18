@@ -67,6 +67,13 @@ using static SelfService.Integration.Repositories.FormRepository.Dtos.FormView.T
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using DocumentFormat.OpenXml.Wordprocessing;
 using System.Security.Policy;
+using SelfService.Domain.Enum.EMS;
+using static ClosedXML.Excel.XLPredefinedFormat;
+using DateTime = System.DateTime;
+using SelfService.Services.Services.EMS;
+using SelfService.Integration.Repositories.EMSRepository;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using SelfService.Services.Services.SpecialCircuTransferRequestService.Dto;
 
 namespace SelfService.Services.Services.TasksService
 {
@@ -79,7 +86,8 @@ namespace SelfService.Services.Services.TasksService
             IAdminDashboardRequestRepository adminDashboardRequestRepository,
             IJobApplicationRepository jobApplicationRepository,
             IScoringEngineConfigService iScoringEngineConfigService, IJobVacancyRepository jobVacancyRepository,
-            ITieBreakCriteriaConfigService iTieBreakCriteriaConfigService, IOracleRepository oracleRepository,IEmployeeProfileRepository employeeProfileRepository)
+            ITieBreakCriteriaConfigService iTieBreakCriteriaConfigService, IOracleRepository oracleRepository,IEmployeeProfileRepository employeeProfileRepository,
+            IEMSRepository emsRepository)
         {
             _uow = uow;
             _domainEventManager = domainEventManager;
@@ -121,6 +129,8 @@ namespace SelfService.Services.Services.TasksService
             _iTieBreakCriteriaConfigService = iTieBreakCriteriaConfigService;
             _oracleRepository = oracleRepository;
             _employeeProfileRepository = employeeProfileRepository;
+            _emsRepository = emsRepository;
+            
         }
 
         #region Private Fields
@@ -163,6 +173,7 @@ namespace SelfService.Services.Services.TasksService
         private readonly ITieBreakCriteriaConfigService _iTieBreakCriteriaConfigService;
         private readonly IOracleRepository _oracleRepository;
         private readonly IEmployeeProfileRepository _employeeProfileRepository;
+        private readonly IEMSRepository _emsRepository;
 
         #endregion
 
@@ -3329,24 +3340,44 @@ namespace SelfService.Services.Services.TasksService
         }
         public async Task<ServiceOutput> ExecuteActionProcessTransfer(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
+
             var employeeData = await GetEmployeeData(userEmail, languageCode);
-
-
             employeeData.IsOwner = dto.IsOwner;
             var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
                src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
             var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
             var result = await UpdateTask(task, action, dto.Payload, employeeData);
-
-           
             var additionalItem = new InitiateRequestDto();
             additionalItem.id = "additionalDataEditableLevel";
             additionalItem.name = "additionalDataEditableLevel";
             additionalItem.value = new List<dynamic>();
             additionalItem.value.Add(task.AdditionalDataEditableLevel);
-
             var temp = dto.Payload.Payload.ToList();
             temp.Add(additionalItem);
+
+           
+          
+            int additionalDataEditableLevel;
+            if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel) &&  action.ActionCode.ToLower() == "approve")
+            {
+               // string employeeId = dto.Payload.Payload[1].value[0]["employeeId"];
+                string sectorId = dto.Payload.Payload[1].value[1]["sectorId"];
+                string transferType = dto.Payload.Payload[1].value[2]["transferType"];
+                if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.ODDirector || (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.SecondManager && transferType?.Trim() == "RelocateWithVacancy"))
+                {
+                    var data = await _specialCircuTransferRequestInternalServices.GetByCriteria(
+                        new MachMapReqDto
+                        {
+                            JobTitelId = "EMSHRBusinessPartner",
+                            SectorId = sectorId
+                        });
+                    dto.NextApproval= data?.FocalPoint?.Id;
+                } 
+                /// Temporary fixed values
+                if (additionalDataEditableLevel >= (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
+                    AddAdditionalDataToPayloadInTransferProcess(dto, temp, additionalDataEditableLevel);
+            }
+
             dto.Payload.Payload = temp.ToArray();
 
             var prepareForm = PrepareForm(dto.Payload);
@@ -3383,7 +3414,131 @@ namespace SelfService.Services.Services.TasksService
 
             return GetResponse(false);
         }
-         public async Task<ServiceOutput> ExecuteActionExceptionalTransfer(ExecuteActionDto dto, string userEmail, Language languageCode)
+
+      
+
+        private  void AddAdditionalDataToPayloadInTransferProcess(ExecuteActionDto dto, List<InitiateRequestDto> temp, int additionalDataEditableLevel)
+        {
+            if (additionalDataEditableLevel >= (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
+            {
+                if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
+            {
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "hasFinancialImpact",
+                    name = "hasFinancialImpact",
+                    value = new List<dynamic>() { "HasFinancialImpact" }
+                });
+            }
+            else if (additionalDataEditableLevel >= (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
+            {
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "newPosition",
+                    name = "newPosition",
+                    value = new List<dynamic>() { "newPosition" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "locationId ",
+                    name = "locationId ",
+                    value = new List<dynamic>() { "locationId " }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "businessUnitId",
+                    name = "businessUnitId",
+                    value = new List<dynamic>() { "businessUnitId" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "divisionId",
+                    name = "divisionId",
+                    value = new List<dynamic>() { "divisionId" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "departmentId",
+                    name = "departmentId",
+                    value = new List<dynamic>() { "departmentId" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "sectionId",
+                    name = "sectionId",
+                    value = new List<dynamic>() { "sectionId" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "managerID",
+                    name = "managerID",
+                    value = new List<dynamic>() { "managerID" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "effectiveDate",
+                    name = "effectiveDate",
+                    value = new List<dynamic>() { "effectiveDate" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "grade",
+                    name = "grade",
+                    value = new List<dynamic>() { "grade" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "basicSalary",
+                    name = "basicSalary ",
+                    value = new List<dynamic>() { "basicSalary" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "transportationAllowance",
+                    name = "transportationAllowance",
+                    value = new List<dynamic>() { "transportationAllowance" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "domesticAllowance",
+                    name = "domesticAllowance",
+                    value = new List<dynamic>() { "domesticAllowance" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "housingAllowance",
+                    name = "housingAllowance",
+                    value = new List<dynamic>() { "housingAllowance" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "k-9",
+                    name = "k-9",
+                    value = new List<dynamic>() { "k-9" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "fieldPortAllowance",
+                    name = "fieldPortAllowance",
+                    value = new List<dynamic>() { "fieldPortAllowance" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "distantLocationAllowance",
+                    name = "distantLocationAllowance",
+                    value = new List<dynamic>() { "distantLocationAllowance" }
+                });
+                temp.Add(new InitiateRequestDto
+                {
+                    id = "totalSalary",
+                    name = "totalSalary",
+                    value = new List<dynamic>() { "totalSalary" }
+                });
+            }
+        }
+        }
+
+        public async Task<ServiceOutput> ExecuteActionExceptionalTransfer(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
             var employeeData = await GetEmployeeData(userEmail, languageCode);
 
