@@ -5082,21 +5082,72 @@ namespace SelfService.DAL.DataInitializer
                 }
             };
         }
-        public List<GeneralConfiguration> SeedGeneralConfiguration()
+        //public List<GeneralConfiguration> SeedGeneralConfiguration()
+        //{
+        //    return new List<GeneralConfiguration>
+        //    {
+        //        new GeneralConfiguration
+        //        {
+        //            Id = new Guid ("795753f0-7909-452b-af93-9be9e411c308"),
+        //            MinGrade = 15,
+        //            MaxNoAssignmentsPerYear = 3,
+        //            NoDaysBeforeEnd = 3,
+        //            MaxPercentagePerDept = 3
+        //        }
+        //    };
+        //}
+
+        public List<EMSGeneralConfiguration> SeedEMSGeneralConfiguration()
         {
-            return new List<GeneralConfiguration>
+            return new List<EMSGeneralConfiguration>
             {
-                new GeneralConfiguration
+                new EMSGeneralConfiguration
                 {
                     Id = new Guid ("795753f0-7909-452b-af93-9be9e411c308"),
-                    MinGrade = 15,
+                    MinGrade = 3,
                     MaxNoAssignmentsPerYear = 3,
                     NoDaysBeforeEnd = 3,
-                    MaxPercentagePerDept = 3
+                    MaxPercentagePerDept = 15
                 }
             };
         }
 
+        public List<EMSMobilityEngineConfiguration> SeedMobilityEngineConfiguration()
+        {
+            return new List<EMSMobilityEngineConfiguration>
+            {
+                new EMSMobilityEngineConfiguration
+                {
+                    Id= new Guid("6b66d5ea-6ca7-4375-8828-d944579df410"),
+                    PositionTitle= false,
+                    MobilityIndex= true,
+                    Grade= true,
+                    LimitNoOfEmployeesPerDepartment= true,
+                    Department= false,
+                    DummyDemographics= true,
+                    EmployeeCurrentPort= false,
+                    PreviousEmpViolationAtDestinationPort= false,
+                    EmpPreferredPort= true,
+                    PortCPriority= true,
+                    EmpExemptedFromRotation= false,
+                    LimitOnNoOfSwapsPerEmp= true,
+                    MaxNoOfSwapsPerEmp= 3,
+                }
+            };
+        }
+        public List<EMSMobilityIndexConfiguration> SeedEMSMobilityIndexConfiguration()
+        {
+            return new List<EMSMobilityIndexConfiguration>
+            {
+                new EMSMobilityIndexConfiguration
+                {
+                    Id = new Guid("bb5509d71f2a44358ea28f1845d53a9b"),
+                    EMSMobIndexConfigDetail = "",
+                    IsDeleted = false,
+                    ModifiedDate=null
+                }
+            };
+        }
 
     }
 }

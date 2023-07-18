@@ -108,7 +108,12 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<SavingDeduction> SavingDeductions { get; set; }
         public virtual DbSet<SavingDeductionAction> SavingDeductionActions { get; set; }
         public virtual DbSet<TemporaryAssignmentConfiguration> TemporaryAssignmentConfigurations { get; set; }
-        public virtual DbSet<GeneralConfiguration> GeneralConfiguration { get; set; }
+        //public virtual DbSet<GeneralConfiguration> GeneralConfiguration { get; set; }
+        public virtual DbSet<EMSGeneralConfiguration> EMSGeneralConfigurations { get; set; }
+        public virtual DbSet<EMSMobilityEngineConfiguration> EMSMobilityEngineConfigurations { get; set; }
+        public virtual DbSet<EMSMobilityIndexConfiguration> EMSMobilityIndexConfigurations { get; set; }
+
+
 
         //#region Internal Job live dashboard
         //public virtual DbSet<OpenedVacanciesList> OpenedVacancies { get; set; }
@@ -234,7 +239,12 @@ namespace SelfService.DAL.DataContext
 
             //===================================Phaase3=====================================
             modelBuilder.Entity<TemporaryAssignmentConfiguration>().HasData(_dataInitializer.SeedTemporaryAssignmentConfiguration());
-            modelBuilder.Entity<GeneralConfiguration>().HasData(_dataInitializer.SeedGeneralConfiguration());
+            //modelBuilder.Entity<GeneralConfiguration>().HasData(_dataInitializer.SeedGeneralConfiguration());
+            modelBuilder.Entity<EMSGeneralConfiguration>().HasData(_dataInitializer.SeedEMSGeneralConfiguration());
+            modelBuilder.Entity<EMSMobilityEngineConfiguration>().HasData(_dataInitializer.SeedMobilityEngineConfiguration());
+            modelBuilder.Entity<EMSMobilityIndexConfiguration>().HasData(_dataInitializer.SeedEMSMobilityIndexConfiguration());
+
+
             #endregion SeedData
             base.OnModelCreating(modelBuilder);
         }

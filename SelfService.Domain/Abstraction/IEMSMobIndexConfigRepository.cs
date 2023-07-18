@@ -5,7 +5,7 @@ using Youxel.EntityFramework;
 
 namespace SelfService.Domain.Abstraction
 {
-    public interface IGeneralConfigurationRepository: IRepository<Entities.Entities.GeneralConfiguration>
+    public interface IEMSMobIndexConfigRepository : IRepository<Entities.Entities.EMSMobilityIndexConfiguration>
     {
     }
 }

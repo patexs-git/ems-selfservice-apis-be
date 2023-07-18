@@ -2255,6 +2255,195 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("DistantLocationConfigurations");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSGeneralConfiguration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MaxNoAssignmentsPerYear")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxPercentagePerDept")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinGrade")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModifiedById")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("NoDaysBeforeEnd")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EMSGeneralConfigurations");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("795753f0-7909-452b-af93-9be9e411c308"),
+                            IsDeleted = false,
+                            MaxNoAssignmentsPerYear = 3,
+                            MaxPercentagePerDept = 3,
+                            MinGrade = 15,
+                            NoDaysBeforeEnd = 3
+                        });
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSMobilityEngineConfiguration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Department")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("DummyDemographics")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("EmpExemptedFromRotation")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("EmpPreferredPort")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("EmployeeCurrentPort")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Grade")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LimitNoOfEmployeesPerDepartment")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LimitOnNoOfSwapsPerEmp")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MaxNoOfSwapsPerEmp")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("MobilityIndex")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedById")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("PortCPriority")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("PositionTitle")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("PreviousEmpViolationAtDestinationPort")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EMSMobilityEngineConfigurations");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("6b66d5ea-6ca7-4375-8828-d944579df410"),
+                            Department = false,
+                            DummyDemographics = true,
+                            EmpExemptedFromRotation = false,
+                            EmpPreferredPort = true,
+                            EmployeeCurrentPort = false,
+                            Grade = true,
+                            IsDeleted = false,
+                            LimitNoOfEmployeesPerDepartment = true,
+                            LimitOnNoOfSwapsPerEmp = true,
+                            MaxNoOfSwapsPerEmp = 3,
+                            MobilityIndex = true,
+                            PortCPriority = true,
+                            PositionTitle = false,
+                            PreviousEmpViolationAtDestinationPort = false
+                        });
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSMobilityIndexConfiguration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EMSMobIndexConfigDetail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedById")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EMSMobilityIndexConfigurations");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("bb5509d7-1f2a-4435-8ea2-8f1845d53a9b"),
+                            EMSMobIndexConfigDetail = "",
+                            IsDeleted = false
+                        });
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EducationExpection", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2743,39 +2932,6 @@ namespace SelfService.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("FieldPortAllowanceConfigurations");
-                });
-
-            modelBuilder.Entity("SelfService.Entities.Entities.GeneralConfiguration", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("MaxNoAssignmentsPerYear")
-                        .HasColumnType("int");
-
-                    b.Property<int>("MaxPercentagePerDept")
-                        .HasColumnType("int");
-
-                    b.Property<int>("MinGrade")
-                        .HasColumnType("int");
-
-                    b.Property<int>("NoDaysBeforeEnd")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("GeneralConfiguration");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("795753f0-7909-452b-af93-9be9e411c308"),
-                            MaxNoAssignmentsPerYear = 3,
-                            MaxPercentagePerDept = 3,
-                            MinGrade = 15,
-                            NoDaysBeforeEnd = 3
-                        });
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.GeneralSettingsConfigurations", b =>

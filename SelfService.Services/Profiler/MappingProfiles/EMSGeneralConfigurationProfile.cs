@@ -1,4 +1,5 @@
 ﻿using SelfService.Entities.Entities;
+using SelfService.Services.Services.EMSGeneralConfigService.DTO;
 using SelfService.Services.Services.GeneralConfigService.DTO;
 using System;
 using System.Collections.Generic;
@@ -8,9 +9,10 @@ namespace SelfService.Services.Profiler.MappingProfiles
 {
     public partial class AutoMapperConfig
     {
-        public void MapGeneralConfiguration()
+        public void MapEMSGeneralConfigurationProfile()
         {
-            CreateMap<GeneralConfiguration, GeneralConfigDTO>().ReverseMap();
+            CreateMap<EMSGeneralConfiguration, EMSGeneralConfigResponse>().ReverseMap();
+            CreateMap<EMSGeneralConfiguration, EMSGeneralConfigRequest>().ReverseMap();
         }
     }
 }

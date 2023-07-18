@@ -8,12 +8,11 @@ using Youxel.EntityFramework;
 
 namespace SelfService.DAL.Repository
 {
-    public class GeneralConfigurationRepository : Repository<GeneralConfiguration>, IGeneralConfigurationRepository
+    public class EMSMobIndexConfigRepository : Repository<EMSMobilityIndexConfiguration>, IEMSMobIndexConfigRepository
     {
-        private DbContext _context;
-        public GeneralConfigurationRepository(DbContext context) : base(context)
+        public EMSMobIndexConfigRepository(DbContext dbContext) : base(dbContext)
         {
-            _context = context; 
+
         }
     }
 }
