@@ -60,6 +60,7 @@ namespace SelfService.Domain.Enum
         public static string FillData = "FILL_DATA";
         public static string Clear = "CLEAR";
         public static string NotClear = "NOT_CLEAR";
+        public static string Handover = "HANDOVER";
     }
 
     public static class StatusCode
@@ -100,6 +101,7 @@ namespace SelfService.Domain.Enum
         public static string Recruiter = "Recruiter";
         public static string HiringManager = "HiringManager";
         public static string SecurityUnit = "SecurityUnit";
+        public static string Employee = "EMPLOYEE";
 
     }
     [JsonConverter(typeof(JsonStringEnumConverter))]
