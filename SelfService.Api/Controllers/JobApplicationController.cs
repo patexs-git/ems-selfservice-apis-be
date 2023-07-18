@@ -280,7 +280,9 @@ namespace SelfService.Api.Controllers
         [HttpPost("reject")]
         public async Task<ActionResult> RejectJobApplication(RejectJobApplicationDto dto)
         {
-            var result = await _jobApplicationService.RejectJobApplication(dto);
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            var result = await _jobApplicationService.RejectJobApplication(dto, userEmail, Language);
             return Ok(new ApiResponse(result));
         }
 
