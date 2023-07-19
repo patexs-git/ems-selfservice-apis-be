@@ -263,7 +263,7 @@ namespace SelfService.DAL.Repository
         public async Task<List<dynamic>> CustomExportAllNumberOfPositionsFilledUsingJobPosting(CustomExcelNumberOfPositionsFilledUsingJobPostingRequest customExcelNumOfPosFilledJobPostingRequest)
         {
             string quertString = "new {" + string.Join(",", customExcelNumOfPosFilledJobPostingRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => (customExcelNumOfPosFilledJobPostingRequest.EffectiveDateFrom == null || (x.CreatedDate.Value.Date >= customExcelNumOfPosFilledJobPostingRequest.EffectiveDateFrom.Value.Date)) &&
+            var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x => x.IsApplicationAccepted == true && (customExcelNumOfPosFilledJobPostingRequest.EffectiveDateFrom == null || (x.CreatedDate.Value.Date >= customExcelNumOfPosFilledJobPostingRequest.EffectiveDateFrom.Value.Date)) &&
                    (customExcelNumOfPosFilledJobPostingRequest.EffectiveDateTo == null || (x.CreatedDate.Value.Date <= customExcelNumOfPosFilledJobPostingRequest.EffectiveDateTo.Value.Date)) &&//change effctive date to close date
                    (customExcelNumOfPosFilledJobPostingRequest.PositionList == null || !customExcelNumOfPosFilledJobPostingRequest.PositionList.Any() || customExcelNumOfPosFilledJobPostingRequest.PositionList.Contains(x.JobVacancy.JobTitleCode)) &&
                    (customExcelNumOfPosFilledJobPostingRequest.LocationList == null || !customExcelNumOfPosFilledJobPostingRequest.LocationList.Any() || customExcelNumOfPosFilledJobPostingRequest.LocationList.Contains(x.JobVacancy.LocationCode)) &&

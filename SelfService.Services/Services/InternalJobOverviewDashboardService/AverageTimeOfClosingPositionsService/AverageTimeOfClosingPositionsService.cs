@@ -63,7 +63,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
                      || x.JobVacancy.GeneralDepartmentEN.Contains(filter.Search)),
                 include:
                 src => src.Include(ta => ta.Request)
-                .Include(ta => ta.RequestStatus)
+                //.Include(ta => ta.RequestStatus)
                 .Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus)
                 .Include(ta => ta.JobVacancy).ThenInclude(v => v.Request),
                 orderBy: src => src.OrderByDescending(el => el.CreatedDate),
@@ -96,7 +96,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
                     (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed || x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Completed),
                  include:
                  src => src.Include(ta => ta.Request)
-                .Include(ta => ta.RequestStatus)
+                //.Include(ta => ta.RequestStatus)
                 .Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus)
                 .Include(ta => ta.JobVacancy).ThenInclude(v => v.Request),
                 orderBy: src => src.OrderByDescending(el => el.CreatedDate));
