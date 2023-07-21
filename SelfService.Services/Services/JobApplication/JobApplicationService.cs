@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO;
 using SelfService.Domain.DTO.JobApplication;
+using SelfService.Domain.DTO.UserDetails;
 using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Domain.IntegrationUrls;
@@ -421,7 +422,7 @@ namespace SelfService.Services.Services.JobApplication
 
             return GetResponse(true, "SUCCESS_15", true);
         }
-        public async Task<ServiceOutput> RejectJobApplication(RejectJobApplicationDto dto)
+        public async Task<ServiceOutput> RejectJobApplication(RejectJobApplicationDto dto, string userEmail, Language languageCode)
         {
             var jobApplication = await _jobApplicationRepository.GetAsync(a => a.Id == dto.Id);
             if (jobApplication == null)
@@ -451,7 +452,11 @@ namespace SelfService.Services.Services.JobApplication
                 _jobApplicationRepository.UpdateRange(jobApps);
             }
 
+            var employeeData = await GetEmployeeData(userEmail, languageCode);
+
             jobApplication.NewRank = null;
+            jobApplication.RejectedByNameEn = employeeData?.CreatedByNameEn;
+            jobApplication.RejectedByNameAr = employeeData?.CreatedByNameAr;
             await _jobApplicationRepository.UpdateAsync(jobApplication);
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)
@@ -763,7 +768,35 @@ namespace SelfService.Services.Services.JobApplication
                 e.Url = _microServicesUrls.DownloadFile + "/" + e.FileId + "?token=" + token.Token;
             });
         }
-
+        private async Task<CacheEmployeeDto> GetEmployeeData(string userEmail, Language languageCode)
+        {
+            var fullProfile = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+            var requestEmployeeDto = new CacheEmployeeDto
+            {
+                BusinessGroup = "Business",
+                CreatedByDepartmentNameAr =
+                    fullProfile?.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.department?.name,
+                CreatedByDepartmentNameEn =
+                    fullProfile?.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.department?.name,
+                CreatedByEmail = fullProfile?.Mail,
+                CreatedByEmpId = fullProfile?.UserProfileInfoAd?.MailNickname,
+                CreatedByEmployeeNumber = fullProfile?.EmployeeId,
+                CreatedByJobTitleAr =
+                    fullProfile?.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.position?.nameArabic,
+                CreatedByJobTitleEn = fullProfile?.JobTitle,
+                CreatedByNameAr = fullProfile?.GivenName,
+                CreatedByNameEn = fullProfile?.NameEn,
+                CreatedByPersonId = fullProfile?.PersonId,
+                EmployeeCategory = fullProfile?.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.employeeClass,
+                IsErpUser = true,
+                MobileNumber = fullProfile?.Phone,
+                PersonId = fullProfile?.PersonId,
+                PersonType = fullProfile?.UserProfileInfoAd?.UserType,
+                UserId = fullProfile?.UserProfileInfoAd?.MailNickname,
+                CreatedByEmpDomain = fullProfile?.Domain
+            };
+            return requestEmployeeDto;
+        }
         #endregion
 
 

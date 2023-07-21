@@ -22,7 +22,7 @@ namespace SelfService.Services.Services.JobApplication
         Task<ServiceOutput> GetJobVacancyApplicationsForRecruiterSettingInterview(JobVacancyApplicationsForRecruiterSettingInterviewFilterDto filter, string userEmail);
         Task<ServiceOutput> GetJobVacancyApplicationsForHiringManager(string jobVacancyRequestOrder, string userEmail);
         Task<ServiceOutput> UpdateJobApplicationRank(UpdateJobApplicationRankDto dto);
-        Task<ServiceOutput> RejectJobApplication(RejectJobApplicationDto dto);
+        Task<ServiceOutput> RejectJobApplication(RejectJobApplicationDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> GetJobApplicationByRequestOrder(string requestOrder);
         Task<ServiceOutput> GetFirstApplication(string jobVacancyRequestOrder);
         Task<ServiceOutput> GetOtherApplications(string jobVacancyRequestOrder);

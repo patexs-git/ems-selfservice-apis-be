@@ -86,7 +86,7 @@ namespace SelfService.Services.Services.TasksService
             IAdminDashboardRequestRepository adminDashboardRequestRepository,
             IJobApplicationRepository jobApplicationRepository,
             IScoringEngineConfigService iScoringEngineConfigService, IJobVacancyRepository jobVacancyRepository,
-            ITieBreakCriteriaConfigService iTieBreakCriteriaConfigService, IOracleRepository oracleRepository,
+            ITieBreakCriteriaConfigService iTieBreakCriteriaConfigService, IOracleRepository oracleRepository,IEmployeeProfileRepository employeeProfileRepository,
             IEMSRepository emsRepository)
         {
             _uow = uow;
@@ -128,6 +128,7 @@ namespace SelfService.Services.Services.TasksService
             _jobApplicationRepository = jobApplicationRepository;
             _iTieBreakCriteriaConfigService = iTieBreakCriteriaConfigService;
             _oracleRepository = oracleRepository;
+            _employeeProfileRepository = employeeProfileRepository;
             _emsRepository = emsRepository;
             
         }
@@ -171,6 +172,7 @@ namespace SelfService.Services.Services.TasksService
         private readonly IJobVacancyRepository _jobVacancyRepository;
         private readonly ITieBreakCriteriaConfigService _iTieBreakCriteriaConfigService;
         private readonly IOracleRepository _oracleRepository;
+        private readonly IEmployeeProfileRepository _employeeProfileRepository;
         private readonly IEMSRepository _emsRepository;
 
         #endregion
@@ -2953,8 +2955,27 @@ namespace SelfService.Services.Services.TasksService
                     await _jobVacancyRepository.UpdateAsync(job);
                     var firstApplication = await _jobApplicationRepository.GetFirstJobApplication(job.RequestOrder);
                     firstApplication.IsApplicationAccepted = true;
-                    firstApplication.HandoverDate = DateTime.Now;
                     await _jobApplicationRepository.UpdateAsync(firstApplication);
+
+                    var employeeProfile = await _employeeProfileRepository.GetAsync(e => e.Id == firstApplication.EmployeeProfileId);
+                    employeeProfile.PreviousLocationEN = employeeProfile.LocationEn;
+                    employeeProfile.PreviousLocationAR = employeeProfile.LocationAr;
+                    employeeProfile.PreviousSectorEN = employeeProfile.SectionEN;
+                    employeeProfile.PreviousSectorAR = employeeProfile.SectorAR;
+                    employeeProfile.PreviousPositionEN = employeeProfile.PositionNameEn;
+                    employeeProfile.PreviousPositionAR = employeeProfile.PositionNameAr;
+
+                    employeeProfile.LocationEn = job.LocationEN;
+                    employeeProfile.LocationAr = job.LocationAR;
+                    employeeProfile.LocationCode = job.LocationCode;
+                    employeeProfile.SectionEN = job.SectionEN;
+                    employeeProfile.SectorAR = job.SectorAR;
+                    employeeProfile.SectorCode = job.SectorCode;
+                    employeeProfile.PositionNameEn = job.JobTitleEN;
+                    employeeProfile.PositionNameAr = job.JobTitleAR;
+                    employeeProfile.LocationCode = job.JobTitleCode;
+
+                    await _employeeProfileRepository.UpdateAsync(employeeProfile);
                 }
                 await _uow.CommitAsync();
 
@@ -2976,7 +2997,8 @@ namespace SelfService.Services.Services.TasksService
             var employeeData = await GetEmployeeData(userEmail, languageCode);
 
             employeeData.IsOwner = dto.IsOwner;
-            var task = await _taskRepository.GetAsync(a => a.BpmTaskId == dto.BpmTaskId, a => a.Request);
+            var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
+                           src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
             var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
             var result = await UpdateTask(task, action, dto.Payload, employeeData);
 
@@ -3019,7 +3041,19 @@ namespace SelfService.Services.Services.TasksService
                 task.IsCompleted = true;
                 task.CompletionDate = DateTime.UtcNow;
                 await _taskRepository.UpdateAsync(task);
-
+                if (action.ActionCode == Domain.Enum.Action.Reject && task.RequestPendingOn?.PendingOnCode == PendingOn.DIRECTMANAGER)
+                {
+                    var jobApplication = await _jobApplicationRepository.FirstOrDefaultAsync(a => a.RequestId == task.RequestId);
+                    jobApplication.RejectedByNameEn = employeeData?.CreatedByNameEn;
+                    jobApplication.RejectedByNameAr = employeeData?.CreatedByNameAr;
+                    await _jobApplicationRepository.UpdateAsync(jobApplication);
+                }
+                if (action.ActionCode == Domain.Enum.Action.Handover && task.RequestPendingOn?.PendingOnCode == PendingOn.Employee)
+                {
+                    var jobApplication = await _jobApplicationRepository.FirstOrDefaultAsync(a => a.RequestId == task.RequestId);
+                    jobApplication.HandoverDate = DateTime.Now;
+                    await _jobApplicationRepository.UpdateAsync(jobApplication);
+                }
                 await _uow.CommitAsync();
 
                 return GetResponse(true);
@@ -3326,9 +3360,14 @@ namespace SelfService.Services.Services.TasksService
             int additionalDataEditableLevel;
             if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel) &&  action.ActionCode.ToLower() == "approve")
             {
-               // string employeeId = dto.Payload.Payload[1].value[0]["employeeId"];
-                string sectorId = dto.Payload.Payload[1].value[1]["sectorId"];
-                string transferType = dto.Payload.Payload[1].value[2]["transferType"];
+                // string employeeId = dto.Payload.Payload[1].value[0]["employeeId"];
+                string sectorId = string.Empty, transferType = string.Empty;
+               if (dto.Payload?.Payload[1]?.value?.Count > 1)
+                {
+                     sectorId = dto.Payload?.Payload[1]?.value[1]["sectorId"];
+                     transferType = dto.Payload?.Payload[1]?.value[2]["transferType"];
+                }
+              
                 if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.ODDirector || (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.SecondManager && transferType?.Trim() == "RelocateWithVacancy"))
                 {
                     var data = await _specialCircuTransferRequestInternalServices.GetByCriteria(
