@@ -62,10 +62,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
                      || x.JobVacancy.GeneralDepartmentAR.Contains(filter.Search)
                      || x.JobVacancy.GeneralDepartmentEN.Contains(filter.Search)),
                 include:
-                src => src.Include(ta => ta.Request)
-                .Include(ta => ta.RequestStatus)
-                .Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus)
-                .Include(ta => ta.JobVacancy).ThenInclude(v => v.Request),
+                src => src.Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus),           
+              
                 orderBy: src => src.OrderByDescending(el => el.CreatedDate),
                 skip: (int)filter.Skip, take: (int)filter.Take);
 
@@ -95,11 +93,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
                    (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationCode)) &&
                     (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed || x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Completed),
                  include:
-                 src => src.Include(ta => ta.Request)
-                .Include(ta => ta.RequestStatus)
-                .Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus)
-                .Include(ta => ta.JobVacancy).ThenInclude(v => v.Request),
-                orderBy: src => src.OrderByDescending(el => el.CreatedDate));
+                 src => src.Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus),
+                 orderBy: src => src.OrderByDescending(el => el.CreatedDate));
 
                 var jobapplication = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<ExcelAverageTimeOfClosingPositionsResponse>>(MyJob.ToList());
 

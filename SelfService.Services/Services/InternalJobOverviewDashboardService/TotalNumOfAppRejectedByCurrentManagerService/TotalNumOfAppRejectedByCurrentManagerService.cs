@@ -70,7 +70,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
                      || x.RejectedByNameEn.Contains(filter.Search)),
                 include:
                 src => src.Include(ta => ta.Request)
-                .Include(ta => ta.RequestStatus)
+               // .Include(ta => ta.RequestStatus)
                 .Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus)
                 .Include(ta => ta.EmployeeProfile)
                 .Include(ta => ta.RequestPendingOn),
@@ -104,7 +104,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Rejected && x.RequestPendingOn.PendingOnCode == SelfService.Domain.Enum.PendingOn.DIRECTMANAGER),
                    include:
                 src => src.Include(ta => ta.Request)
-                .Include(ta => ta.RequestStatus)
+                //.Include(ta => ta.RequestStatus)
                 .Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus)
                 .Include(ta => ta.EmployeeProfile),
                 orderBy: src => src.OrderByDescending(el => el.CreatedDate));

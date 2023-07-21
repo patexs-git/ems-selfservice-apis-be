@@ -66,9 +66,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                      || x.EmployeeProfile.SectorEN.Contains(filter.Search)),
                 include:
                 src => src.Include(ta => ta.Request)
-                .Include(ta => ta.RequestStatus)
-                //src => src.Include(ta => ta.JobVacancy)
-                .Include(ta => ta.JobVacancy)
+              //  .Include(ta => ta.RequestStatus)
+                .Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus)
                 .Include(ta => ta.EmployeeProfile),
                 orderBy: src => src.OrderByDescending(el => el.CreatedDate),
                 skip: (int)filter.Skip, take: (int)filter.Take);
@@ -99,8 +98,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                    (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationCode)),
             include:
                 src => src.Include(ta => ta.Request)
-                .Include(ta => ta.RequestStatus)
-                .Include(ta => ta.JobVacancy)
+                 
+                .Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus)
                 .Include(ta => ta.EmployeeProfile),
                 orderBy: src => src.OrderByDescending(el => el.CreatedDate));
 
