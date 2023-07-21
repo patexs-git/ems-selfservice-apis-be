@@ -4425,7 +4425,7 @@ namespace SelfService.DAL.DataInitializer
             Id = new Guid("cfbc592b-0074-4753-9b0b-1df2ffd55b9e"),
             NameAr = "المدير الثاني (الحالي)",
             NameEn = "Second Manager (Current)",
-            PendingOnCode = "LineManager"
+            PendingOnCode = "SeconedManager"
             },
                       new RequestPendingOn
             {
@@ -4659,6 +4659,27 @@ namespace SelfService.DAL.DataInitializer
             NameAr = "المدير العام لشركاء الأعمال",
             NameEn = "HRBP GM",
             PendingOnCode = "EMSHRBusinessPartnerGM"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("1ae9ae22-177c-403a-97a1-105f3e0837de"),
+            NameAr = "فريق التنفيذ بديوان",
+            NameEn = "Diwan Execution Team",
+            PendingOnCode = "DIWANExecutionTeam"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("fb4612b1-db34-4128-97df-db5ad636622e"),
+            NameAr = "فريق التنفيذ في SAP ERP",
+            NameEn = "SAP ERP Execution Team",
+            PendingOnCode = "SAPERPExecutionTeam"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("27ac5b08-cce2-4967-aa10-ca1d6ed319fb"),
+            NameAr = "فريق التنفيذ بسهل",
+            NameEn = "SAHL Execution Team",
+            PendingOnCode = "SAHLExecutionTeam"
             }
             };
 

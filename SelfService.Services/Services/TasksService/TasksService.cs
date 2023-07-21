@@ -3360,9 +3360,14 @@ namespace SelfService.Services.Services.TasksService
             int additionalDataEditableLevel;
             if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel) &&  action.ActionCode.ToLower() == "approve")
             {
-               // string employeeId = dto.Payload.Payload[1].value[0]["employeeId"];
-                string sectorId = dto.Payload.Payload[1].value[1]["sectorId"];
-                string transferType = dto.Payload.Payload[1].value[2]["transferType"];
+                // string employeeId = dto.Payload.Payload[1].value[0]["employeeId"];
+                string sectorId = string.Empty, transferType = string.Empty;
+               if (dto.Payload?.Payload[1]?.value?.Count > 1)
+                {
+                     sectorId = dto.Payload?.Payload[1]?.value[1]["sectorId"];
+                     transferType = dto.Payload?.Payload[1]?.value[2]["transferType"];
+                }
+              
                 if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.ODDirector || (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.SecondManager && transferType?.Trim() == "RelocateWithVacancy"))
                 {
                     var data = await _specialCircuTransferRequestInternalServices.GetByCriteria(
