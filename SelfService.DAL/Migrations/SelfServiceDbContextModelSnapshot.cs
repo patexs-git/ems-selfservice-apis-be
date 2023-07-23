@@ -4026,9 +4026,6 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("JobTitleClassification")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("JobTitleCode")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("JobTitleEN")
                         .HasColumnType("nvarchar(max)");
 
@@ -4181,9 +4178,6 @@ namespace SelfService.DAL.Migrations
 
                     b.Property<Guid?>("TieBreakCriteriaConfigurationsId")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Title")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool?>("ToBeRecruited")
                         .HasColumnType("bit");
