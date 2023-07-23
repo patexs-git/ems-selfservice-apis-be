@@ -2973,7 +2973,7 @@ namespace SelfService.Services.Services.TasksService
                     employeeProfile.SectorCode = job.SectorCode;
                     employeeProfile.PositionNameEn = job.JobTitleEN;
                     employeeProfile.PositionNameAr = job.JobTitleAR;
-                    employeeProfile.LocationCode = job.JobTitleCode;
+                    //employeeProfile.LocationCode = job.JobTitleCode;//location setted before and not need for job code
 
                     await _employeeProfileRepository.UpdateAsync(employeeProfile);
                 }

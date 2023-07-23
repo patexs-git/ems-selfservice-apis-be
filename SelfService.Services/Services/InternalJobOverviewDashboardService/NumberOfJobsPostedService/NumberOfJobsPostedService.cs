@@ -51,7 +51,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                     (filter.EndDatePostingFrom == null || (x.EndDatePosting.Value.Date >= filter.EndDatePostingFrom.Value.Date)) &&
                     (filter.EndDatePostingTo == null || (x.EndDatePosting.Value.Date <= filter.EndDatePostingTo.Value.Date)) &&
 
-                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobTitleCode)) &&
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.Code)) &&
                     (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.SectorCode)) &&
                     (filter.Status == null || filter.Status == null) &&
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress) &&
@@ -103,7 +103,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                     (filter.EndDatePostingFrom == null || (x.EndDatePosting.Value.Date >= filter.EndDatePostingFrom.Value.Date)) &&
                     (filter.EndDatePostingTo == null || (x.EndDatePosting.Value.Date <= filter.EndDatePostingTo.Value.Date)) &&
 
-                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobTitleCode)) &&
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.Code)) &&
                     (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.LocationCode))&&
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress) ,
                 include:

@@ -42,7 +42,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
 
                 var MyJob = await _jobApplicationRepository.FindPagedAsync(x => (filter.ClosingDateFrom == null || (x.JobVacancy.ClosingDate.Value.Date >= filter.ClosingDateFrom.Value.Date)) &&
                     (filter.ClosingDateTo == null || (x.JobVacancy.ClosingDate.Value.Date <= filter.ClosingDateTo.Value.Date)) &&
-                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleCode)) &&
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.Code)) &&
                     (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.JobVacancy.SectorCode))&&
                     (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed || x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Completed) &&
                     (filter.Status == null || filter.Status == null ) &&
@@ -89,7 +89,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
 
                 var MyJob = await _jobApplicationRepository.FindAllAsync(x => (filter.ClosingDateFrom == null || (x.JobVacancy.ClosingDate.Value.Date >= filter.ClosingDateFrom.Value.Date)) &&
                    (filter.ClosingDateTo == null || (x.JobVacancy.ClosingDate.Value.Date <= filter.ClosingDateTo.Value.Date)) &&
-                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.JobTitleCode)) &&
+                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.Code)) &&
                    (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationCode)) &&
                     (x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed || x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Completed),
                  include:

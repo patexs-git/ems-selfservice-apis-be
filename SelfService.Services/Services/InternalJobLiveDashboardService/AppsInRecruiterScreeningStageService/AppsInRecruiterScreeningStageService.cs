@@ -252,7 +252,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
               );
 
             if (filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleCode));
+                predicate = predicate.And(item => filter.Position.Contains(item.Code));
 
             if (filter.SectorDeputyShip.Any())
                 predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.SectorCode));

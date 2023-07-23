@@ -178,7 +178,7 @@ namespace SelfService.Services.Services.JobApplication
             var MyJob = await _jobApplicationRepository.FindPagedAsync(x => (filter.ApplicationDateFrom == null || (x.Request != null && x.Request.CreatedDate.Date >= filter.ApplicationDateFrom.Value.Date)) &&
             (filter.ApplicationDateTo == null || (x.Request != null && x.Request.CreatedDate.Date <= filter.ApplicationDateTo.Value.Date)) &&
             (filter.Department == null || !filter.Department.Any() || filter.Department.Select(x => x.Id).Contains(x.JobVacancy.DepartmentCode)) &&
-            (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleCode)) &&
+            (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.JobVacancy.Code)) &&
             (filter.RequestStatusId == null || filter.RequestStatusId == (x.RequestStatusId)) &&
              (x.RequestId != null && x.Request.CreatedByEmail == userEmail),
             include:

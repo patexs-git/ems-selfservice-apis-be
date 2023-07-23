@@ -184,7 +184,7 @@ namespace SelfService.Services.Services.JobInternal
                 (filter.DateRelaseFrom == null || (x.Request != null && x.Request.CreatedDate.Date >= filter.DateRelaseFrom.Value.Date)) &&
                 (filter.DateRelaseFrom == null || filter.DateRelaseTo == null || (x.Request != null && x.Request.CreatedDate.Date <= filter.DateRelaseTo.Value.Date)) &&
                 //(filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId)) &&
-                (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.JobTitleCode)) &&
+                (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.Code)) &&
                 (filter.MatchStatus == null || x.EmployeesJobVacancies.Any(v => v.EmployeeEmail.ToLower() == userEmail.ToLower() && v.JobVacancyId == x.Id && v.IsMatching == filter.MatchStatus)) &&
                 (x.RequestStatusId == (int)Status.InProgress) &&
                 (x.StartDatePosting <= DateTime.Now && DateTime.Now < x.EndDatePosting),
@@ -466,7 +466,7 @@ namespace SelfService.Services.Services.JobInternal
         private float GetK9(float basicSalary, JobVacancy jobVacancy)
         {
             float housingAllowance = 0;
-            var k9ConfigurationsRepo = _k9ConfigurationsRepository.Get(x=>x.LocationCode== jobVacancy.LocationCode.ToString() && x.PositionCode == jobVacancy.JobTitleCode.ToString());
+            var k9ConfigurationsRepo = _k9ConfigurationsRepository.Get(x=>x.LocationCode== jobVacancy.LocationCode.ToString() && x.PositionCode == jobVacancy.Code.ToString());
 
             if (k9ConfigurationsRepo != null)
             {
@@ -487,7 +487,7 @@ namespace SelfService.Services.Services.JobInternal
         private float GetFieldPortAllowance(float basicSalary, JobVacancy jobVacancy)
         {
             float distantLocationAllowanc = 0;
-            var fieldPortAllowanceRepo = _fieldPortAllowanceConfigurationsRepository.Get(x => x.LocationCode == jobVacancy.LocationCode.ToString() && x.PositionCode == jobVacancy.JobTitleCode.ToString());
+            var fieldPortAllowanceRepo = _fieldPortAllowanceConfigurationsRepository.Get(x => x.LocationCode == jobVacancy.LocationCode.ToString() && x.PositionCode == jobVacancy.Code.ToString());
 
             if (fieldPortAllowanceRepo != null)
             {

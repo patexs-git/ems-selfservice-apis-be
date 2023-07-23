@@ -13,7 +13,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
         {
 
             CreateMap<JobApplication, GetFilterAppsInInterviewStageRequest>()
-                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleCode))
+                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.Code))
                 .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.JobVacancy.LocationCode))
                 //.ForMember(dest => dest.DateOfInitaitingProcessFrom, opt => opt.MapFrom(src => src.Request.Tasks.CreatedDate))
                 //.ForMember(dest => dest.DateOfInitaitingProcessTo, opt => opt.MapFrom(src => src.Request.Tasks.CreatedDate))
@@ -25,7 +25,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ReverseMap();
 
             CreateMap<JobApplication, ExcelReportAppsInInterviewStageRequest>()
-                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.JobTitleCode))
+                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobVacancy.Code))
                 .ForMember(dest => dest.SectorDeputyShip, opt => opt.MapFrom(src => Convert.ToInt32(src.JobVacancy.SectorCode)))
                 .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.JobVacancy.LocationCode))
                 //.ForMember(dest => dest.DateOfInitaitingProcessFrom, opt => opt.MapFrom(src => src.Request.Tasks.CreatedDate))

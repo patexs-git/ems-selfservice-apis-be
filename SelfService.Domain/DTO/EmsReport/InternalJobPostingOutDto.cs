@@ -55,6 +55,10 @@ namespace SelfService.Domain.DTO.EmsReport
         public string Code { get; set; }
         [JsonProperty("jobTitle")]
         public string Title { get; set; }
+        [JsonProperty("joTitAr")]
+        public string TitleAr { get; set; }
+        [JsonProperty("joTitEn")]
+        public string TitleEn { get; set; }
         [JsonProperty("applicantJobCode")]
         public int? ApplicantJobCode { get; set; }
         [JsonProperty("applicantJobTitle")]

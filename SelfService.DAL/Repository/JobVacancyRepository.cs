@@ -41,7 +41,6 @@ namespace SelfService.DAL.Repository
                                                                             Id = jobVac.Id,
                                                                             Code = jobVac.Code,
                                                                             Company = jobVac.Company,
-                                                                            Title = jobVac.Title,
                                                                             RequestStatusId = jobVac.RequestStatusId,
                                                                             LocationId = jobVac.LocationCode,
                                                                             LocationAR = jobVac.LocationAR,
@@ -73,7 +72,7 @@ namespace SelfService.DAL.Repository
                                                                             Incumbent = jobVac.Incumbent,
                                                                             JobTitleAR = jobVac.JobTitleAR,
                                                                             JobTitleEN = jobVac.JobTitleEN,
-                                                                            JobTitleId = jobVac.JobTitleCode,
+                                                                            JobTitleId = jobVac.Code,
                                                                             IsCompetency = smartMatchSet.Competency,
                                                                             CompetencyMatchPercentage = smartMatchSet.CompetencyMatchPercentage,
                                                                             NumOfCompetencyForMatching = smartMatchSet.NumOfCompetencyForMatching,
@@ -130,7 +129,6 @@ namespace SelfService.DAL.Repository
                                                                             Id = jobVac.Id,
                                                                             Code = jobVac.Code,
                                                                             Company = jobVac.Company,
-                                                                            Title = jobVac.Title,
                                                                             RequestStatusId = jobVac.RequestStatusId,
                                                                             LocationId = jobVac.LocationCode,
                                                                             LocationAR = jobVac.LocationAR,
@@ -162,7 +160,7 @@ namespace SelfService.DAL.Repository
                                                                             Incumbent = jobVac.Incumbent,
                                                                             JobTitleAR = jobVac.JobTitleAR,
                                                                             JobTitleEN = jobVac.JobTitleEN,
-                                                                            JobTitleId = jobVac.JobTitleCode,
+                                                                            JobTitleId = jobVac.Code,
                                                                             IsCompetency = smartMatchSet.Competency,
                                                                             CompetencyMatchPercentage = smartMatchSet.CompetencyMatchPercentage,
                                                                             NumOfCompetencyForMatching = smartMatchSet.NumOfCompetencyForMatching,
@@ -182,8 +180,8 @@ namespace SelfService.DAL.Repository
                     (customeExportNumberOfPostedJobsRequest.EndDatePostingFrom == null || (x.EndDatePosting.Value.Date >= customeExportNumberOfPostedJobsRequest.EndDatePostingFrom.Value.Date)) &&
                     (customeExportNumberOfPostedJobsRequest.EndDatePostingTo == null || (x.EndDatePosting.Value.Date <= customeExportNumberOfPostedJobsRequest.EndDatePostingTo.Value.Date)) &&
 
-                    (customeExportNumberOfPostedJobsRequest.PositionList == null || !customeExportNumberOfPostedJobsRequest.PositionList.Any() || customeExportNumberOfPostedJobsRequest.PositionList.Contains(x.JobTitleCode)) &&
-                    (customeExportNumberOfPostedJobsRequest.LocationList == null || !customeExportNumberOfPostedJobsRequest.LocationList.Any() || customeExportNumberOfPostedJobsRequest.LocationList.Contains(x.JobTitleCode)) &&
+                    (customeExportNumberOfPostedJobsRequest.PositionList == null || !customeExportNumberOfPostedJobsRequest.PositionList.Any() || customeExportNumberOfPostedJobsRequest.PositionList.Contains(x.Code)) &&
+                    (customeExportNumberOfPostedJobsRequest.LocationList == null || !customeExportNumberOfPostedJobsRequest.LocationList.Any() || customeExportNumberOfPostedJobsRequest.LocationList.Contains(x.LocationCode)) &&
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)
 
 
@@ -197,7 +195,7 @@ namespace SelfService.DAL.Repository
             string quertString = "new {" + string.Join(",", customeExportNumberOfPositionsClosedRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => (customeExportNumberOfPositionsClosedRequest.ClosingDateFrom == null || (x.ClosingDate.Value.Date >= customeExportNumberOfPositionsClosedRequest.ClosingDateFrom.Value.Date)) &&
                    (customeExportNumberOfPositionsClosedRequest.ClosingDateTo == null || (x.ClosingDate.Value.Date <= customeExportNumberOfPositionsClosedRequest.ClosingDateTo.Value.Date)) &&//change created date to close date
-                   (customeExportNumberOfPositionsClosedRequest.PositionList == null || !customeExportNumberOfPositionsClosedRequest.PositionList.Any() || customeExportNumberOfPositionsClosedRequest.PositionList.Contains(x.JobTitleCode)) &&
+                   (customeExportNumberOfPositionsClosedRequest.PositionList == null || !customeExportNumberOfPositionsClosedRequest.PositionList.Any() || customeExportNumberOfPositionsClosedRequest.PositionList.Contains(x.Code)) &&
                    (customeExportNumberOfPositionsClosedRequest.LocationList == null || !customeExportNumberOfPositionsClosedRequest.LocationList.Any() || customeExportNumberOfPositionsClosedRequest.LocationList.Contains(x.LocationCode)) &&
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed)
 

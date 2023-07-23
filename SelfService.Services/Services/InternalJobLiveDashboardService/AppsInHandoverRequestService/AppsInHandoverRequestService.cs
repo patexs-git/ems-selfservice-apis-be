@@ -49,11 +49,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                                                 ? item.EmployeeCode + "-" + item.EmployeeNameEn
                                                 : item.EmployeeCode + "-" + item.EmployeeNameAr,
 
-                                              CurrentPosition = item.JobVacancy.JobTitleCode != null ?
+                                              CurrentPosition =
                                                  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                  ? item.JobCode + " - " + item.JobTitleEn
-                                                 : item.JobCode + " - " + item.JobTitleAr
-                                                 : null,
+                                                 : item.JobCode + " - " + item.JobTitleAr,
 
                                               CurrentSectorDeputyShip =
                                               Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
@@ -70,11 +69,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                                                 ? item.LocationEn
                                                 : item.LocationAr,
 
-                                              FuturePosition = item.JobVacancy.JobTitleCode != null ?
+                                              FuturePosition =
                                                  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                  ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                 : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                 : null,
+                                                 : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                               FutureSectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                 ? item.JobVacancy.SectorEN
@@ -123,11 +121,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                                                 ? item.EmployeeCode + "-" + item.EmployeeNameEn
                                                 : item.EmployeeCode + "-" + item.EmployeeNameAr,
 
-                                                 CurrentPosition = item.JobVacancy.JobTitleCode != null ?
+                                                 CurrentPosition =
                                                  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                  ? item.JobCode + " - " + item.JobTitleEn
-                                                 : item.JobCode + " - " + item.JobTitleAr
-                                                 : null,
+                                                 : item.JobCode + " - " + item.JobTitleAr,
 
                                                  CurrentSectorDeputyShip =
                                               Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
@@ -144,11 +141,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                                                 ? item.LocationEn
                                                 : item.LocationAr,
 
-                                                 FuturePosition = item.JobVacancy.JobTitleCode != null ?
+                                                 FuturePosition =
                                                  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                  ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                 : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                 : null,
+                                                 : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                                  FutureSectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                 ? item.JobVacancy.SectorEN
@@ -231,7 +227,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
             if (filter == null)
                 return predicate;
             if (filter.Position != null && filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleCode));
+                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.Code));
 
 
             if (filter.SectorDeputyShip.Any())
@@ -249,8 +245,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                 predicate = predicate.And(item => item.HandoverDate.Value.Date <= filter.DateOfHandoverTo.Value.Date);
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
-                predicate = predicate.And(item => item.JobVacancy.Title.Contains(filter.Search)
-                || item.JobVacancy.JobTitleEN.Contains(filter.Search)
+                predicate = predicate.And(item =>
+                item.JobVacancy.JobTitleEN.Contains(filter.Search)
                 || item.JobVacancy.JobTitleAR.Contains(filter.Search)
                 || item.JobVacancy.Code.Contains(filter.Search)
                 || item.JobVacancy.SectorEN.Contains(filter.Search)

@@ -178,7 +178,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
                 return predicate;
 
             if (filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleCode));
+                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.Code));
 
             if (filter.Location.Any())
                 predicate = predicate.And(item => filter.Location.Contains(item.JobVacancy.LocationCode));
@@ -201,8 +201,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
 
             //search actions
             if (!string.IsNullOrWhiteSpace(filter.Search))
-                predicate = predicate.And(item => item.JobVacancy.Title.Contains(filter.Search)
-                || item.JobVacancy.JobTitleEN.Contains(filter.Search)
+                predicate = predicate.And(item =>
+                item.JobVacancy.JobTitleEN.Contains(filter.Search)
                 || item.JobVacancy.JobTitleAR.Contains(filter.Search)
                 || item.JobVacancy.Code.Contains(filter.Search)
                 || item.JobVacancy.SectorEN.Contains(filter.Search)
@@ -298,11 +298,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
                                                     VacancyId = item.JobVacancy.Id,
                                                     Code = item.JobVacancy.Code,
 
-                                                    Position = item.JobVacancy.JobTitleCode != null ?
+                                                    Position =
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                       : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                       : null,
+                                                       : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                                     GeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.GeneralDepartmentEN
@@ -371,11 +370,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
                                                     VacancyId = item.JobVacancy.Id,
                                                     Code = item.JobVacancy.Code,
 
-                                                    Position = item.JobVacancy.JobTitleCode != null ?
+                                                    Position =
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                       : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                       : null,
+                                                       : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                                     GeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.GeneralDepartmentEN
@@ -437,11 +435,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
             var AppsInFinalApprovalStageRequest = (from item in data
                                                    select new ExcelReportAppsInFinalApprovalStageResponse
                                                    {
-                                                       Position = item.JobVacancy.JobTitleCode != null ?
+                                                       Position =
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                       : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                       : null,
+                                                       : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                                        SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.SectorEN : item.JobVacancy.SectorAR,
@@ -502,11 +499,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInFi
             var AppsInFinalApprovalStageRequest = (from item in data
                                                    select new ExcelReportAppsInFinalApprovalStageResponse
                                                    {
-                                                       Position = item.JobVacancy.JobTitleCode != null ?
+                                                       Position =
                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                        ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                       : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                       : null,
+                                                       : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                                        SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.SectorEN : item.JobVacancy.SectorAR,
