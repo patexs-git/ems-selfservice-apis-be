@@ -4,6 +4,7 @@ using SelfService.Domain.DTO.LiveDashboardDto;
 using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
+using SelfService.Entities.Enum;
 using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRecruiterScreeningStageService.Dto;
 using ServiceStack;
@@ -218,7 +219,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
         {
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<JobVacancy>(true);
-            predicate = predicate.And(item => item.ToBeRecruited == true);
+            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && item.ToBeRecruited.HasValue && item.ToBeRecruited.Value && item.RecruiterMode == RecruiterMode.Screening);
             //predicate = predicate.And(item =>
             //item.Request.Tasks
             //.Select(el => el.Request.Tasks

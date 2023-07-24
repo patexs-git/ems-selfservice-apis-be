@@ -930,6 +930,7 @@ namespace SelfService.Services.Services.RequestServices
                         job.RequestId = request.Id;
                         job.RequestOrder = request.RequestOrder;
                         job.HiringMangerEmail = createdUserDetails.Mail;
+                        job.CreatedDate = DateTime.Now;
                         await _jobVaccancyRepository.UpdateAsync(job);
                         affectedRows = await _uow.CommitAsync();
                         if (affectedRows <= 0) throw new YouxelException("Error Updating Request With ProvisionService Json");
