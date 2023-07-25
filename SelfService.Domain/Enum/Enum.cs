@@ -104,6 +104,7 @@ namespace SelfService.Domain.Enum
         public static string Employee = "EMPLOYEE";
         public static string DeputyGovernorOfHiringManager = "DeputyGovernorOfHiringManager";
         public static string GMOfHiringManager = "GMOfHiringManager";
+        public static string EMSCompensationTeamManager = "EMSCompensationTeamManager";
 
     }
     [JsonConverter(typeof(JsonStringEnumConverter))]

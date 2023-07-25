@@ -207,8 +207,11 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
         {
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
-            //predicate = predicate.And(item =>
-            //item.RequestPendingOn.PendingOnCode == PendingOn.DIRECTMANAGER); ?? condition
+            predicate = predicate.And(item =>
+            item.RequestPendingOn.PendingOnCode == PendingOn.HiringManager ||
+            item.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR ||
+            item.RequestPendingOn.PendingOnCode == PendingOn.GMOfHiringManager);
+
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||

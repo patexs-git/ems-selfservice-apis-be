@@ -588,8 +588,9 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelRecruitersNameAppsInInterviewStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExcelRecruitersNameAppsInInterviewStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
-             //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
-             //  (!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
+            (x.RequestPendingOn.PendingOnCode == PendingOn.InterviewPanel || x.RequestPendingOn.PendingOnCode == PendingOn.ZatcaAcademy) &&
+                   //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
+                   //  (!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
                (x.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
@@ -624,6 +625,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInAssessmentStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExcelAppsInAssessmentStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            (x.RequestPendingOn.PendingOnCode == PendingOn.InterviewPanel || x.RequestPendingOn.PendingOnCode == PendingOn.ZatcaAcademy) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -659,6 +661,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInAssessmentStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExcelAppsInAssessmentStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            (x.RequestPendingOn.PendingOnCode == PendingOn.InterviewPanel || x.RequestPendingOn.PendingOnCode == PendingOn.ZatcaAcademy) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -694,6 +697,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInAssessmentStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExcelAppsInAssessmentStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            (x.RequestPendingOn.PendingOnCode == PendingOn.InterviewPanel || x.RequestPendingOn.PendingOnCode == PendingOn.ZatcaAcademy) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -729,6 +733,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInAssessmentStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExcelAppsInAssessmentStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            (x.RequestPendingOn.PendingOnCode == PendingOn.InterviewPanel || x.RequestPendingOn.PendingOnCode == PendingOn.ZatcaAcademy) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -764,6 +769,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInAssessmentStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExcelAppsInAssessmentStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            (x.RequestPendingOn.PendingOnCode == PendingOn.InterviewPanel || x.RequestPendingOn.PendingOnCode == PendingOn.ZatcaAcademy) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -799,6 +805,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInAssessmentStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExcelAppsInAssessmentStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            (x.RequestPendingOn.PendingOnCode == PendingOn.InterviewPanel || x.RequestPendingOn.PendingOnCode == PendingOn.ZatcaAcademy) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -834,6 +841,9 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInBusinessLineApprovalStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExcelAppsInBusinessLineApprovalStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            (x.RequestPendingOn.PendingOnCode == PendingOn.HiringManager ||
+            x.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR ||
+            x.RequestPendingOn.PendingOnCode == PendingOn.GMOfHiringManager) &&
                      //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                      //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -870,8 +880,11 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInBusinessLineApprovalStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExcelAppsInBusinessLineApprovalStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
-                     //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
-                     //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
+            (x.RequestPendingOn.PendingOnCode == PendingOn.HiringManager ||
+            x.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR ||
+            x.RequestPendingOn.PendingOnCode == PendingOn.GMOfHiringManager) &&
+                   //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
+                   //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
                (x.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
@@ -907,6 +920,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInSecurityClearanceStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExcelAppsInSecurityClearanceStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            x.RequestPendingOn.PendingOnCode == PendingOn.SecurityUnit &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -943,6 +957,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInSecurityClearanceStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExcelAppsInSecurityClearanceStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            x.RequestPendingOn.PendingOnCode == PendingOn.SecurityUnit &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                    //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -979,6 +994,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExportAppsInCompensationStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExportAppsInCompensationStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            (x.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation || x.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationTeamManager) &&
                      //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                      //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -1015,6 +1031,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExportAppsInCompensationStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExportAppsInCompensationStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            (x.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation || x.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationTeamManager) &&
                      //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                      //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -1051,6 +1068,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExportAppsInCompensationStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExportAppsInCompensationStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            (x.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation || x.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationTeamManager) &&
                      //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                      //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -1087,6 +1105,7 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExportAppsInCompensationStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExportAppsInCompensationStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            (x.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation || x.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationTeamManager) &&
                      //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                      //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -1124,6 +1143,9 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInSecurityClearanceStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExcelAppsInSecurityClearanceStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            (x.RequestPendingOn.PendingOnCode == PendingOn.EMSGMTalentManagementAndPerformance ||
+            x.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR ||
+            x.RequestPendingOn.PendingOnCode == PendingOn.Governor) &&
                     //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                     //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
@@ -1161,6 +1183,9 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customExcelAppsInSecurityClearanceStageRequest.UserEmail).FirstOrDefault();
             string quertString = "new {" + string.Join(",", customExcelAppsInSecurityClearanceStageRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
+            (x.RequestPendingOn.PendingOnCode == PendingOn.EMSGMTalentManagementAndPerformance ||
+            x.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR ||
+            x.RequestPendingOn.PendingOnCode == PendingOn.Governor) &&
                     //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.HasValue || x.CreatedDate.Value.Date >= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessFrom.Value.Date) &&
                     //(!customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.HasValue || x.CreatedDate.Value.Date <= customExcelRecruitersNameAppsInInterviewStageRequest.DateOfInitaitingProcessTo.Value.Date) &&
                    (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 

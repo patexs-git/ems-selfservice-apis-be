@@ -16,6 +16,8 @@ using SelfService.Domain.DTO.OverviewDashboardDto;
 using System.Threading.Tasks;
 using System.Linq.Dynamic.Core;
 using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Domain.Enum;
+using SelfService.Entities.Enum;
 
 namespace SelfService.DAL.Repository
 {
@@ -773,7 +775,9 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeAppsInRecruiterScreeningStageRequest.UserEmail).FirstOrDefault();
 
             string quertString = "new {" + string.Join(",", customeAppsInRecruiterScreeningStageRequest.dataCustomeLst) + "}";
+            
             var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => 
+            x.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && x.ToBeRecruited.HasValue && x.ToBeRecruited.Value && x.RecruiterMode == RecruiterMode.Screening &&
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -809,7 +813,8 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeAppsInRecruiterScreeningStageRequest.UserEmail).FirstOrDefault();
 
             string quertString = "new {" + string.Join(",", customeAppsInRecruiterScreeningStageRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => 
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
+            x.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && x.ToBeRecruited.HasValue && x.ToBeRecruited.Value && x.RecruiterMode == RecruiterMode.Screening &&
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
