@@ -328,5 +328,10 @@
     "Message_ID": "ERR_EMS_Internal_52",
     "Message_Description_EN": "You cannot withdraw this application because it has been completed",
     "Message_Description_AR": "لا يمكنك سحب هذا الطلب لانه قد اكتمل"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_53",
+    "Message_Description_EN": "There is another active transfer request for the same employee",
+    "Message_Description_AR": "يوجد طلب نقل فعال لهذا الموظف"
   }
 ]

@@ -140,7 +140,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
             predicate = predicate.And(item =>
-            item.RequestPendingOn.PendingOnCode == PendingOn.InterviewPanel || item.RequestPendingOn.PendingOnCode == PendingOn.ZatcaAcademy);
+            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && item.JobVacancy.Interview.HasValue && item.JobVacancy.Interview.Value && item.JobApplicationInterview != null);
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -230,7 +230,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
             predicate = predicate.And(item =>
-            item.RequestPendingOn.PendingOnCode == PendingOn.InterviewPanel || item.RequestPendingOn.PendingOnCode == PendingOn.ZatcaAcademy);
+            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && item.JobVacancy.Interview.HasValue && item.JobVacancy.Interview.Value && item.JobApplicationInterview != null);
 
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
@@ -284,7 +284,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
         private async Task<AppsInInterviewStage> GetFilterAppsInInterviewStageListForRecruiter(GetFilterAppsInInterviewStageRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInInterviewStageRequest(model),
-                          include: src => src.Include(j => j.JobVacancy).
+                          include: src => src.Include(j => j.JobVacancy).ThenInclude(t => t.RequestPendingOn).
                           Include(j => j.JobApplicationInterview).
                           //ThenInclude(j => j.JobApplicationInterview).
                           Include(j => j.Request).ThenInclude(t => t.Tasks),
@@ -374,7 +374,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
         private async Task<List<ExcelReportAppsInInterviewStageResponse>> ExcelReportAppsInInterviewStageForRecruiter(ExcelReportAppsInInterviewStageRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInInterviewStageRequestExcelReport(model),
-                include: src => src.Include(j => j.JobVacancy),
+                include: src =>  src.Include(j => j.JobApplicationInterview).Include(j => j.JobVacancy).ThenInclude(t => t.RequestPendingOn),
                 orderBy: src => src.OrderByDescending(el => el.CreatedDate));
 
             var AppsInInterviewStageRequest = (from item in data
