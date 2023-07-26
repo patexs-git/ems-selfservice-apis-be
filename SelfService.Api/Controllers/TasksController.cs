@@ -254,7 +254,6 @@ namespace SelfService.Api.Controllers
                     ex.MessageCode = dto[i].BpmTaskId;
                     ex.MessageCode = ex.MessageCode + ";" + ex2.Message;
                     response.Add(ex);
-                    continue;
                 }
             }
             

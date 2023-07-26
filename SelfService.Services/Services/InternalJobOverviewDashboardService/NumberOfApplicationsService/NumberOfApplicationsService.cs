@@ -43,7 +43,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
                 var MyJob = await _jobApplicationRepository.FindPagedAsync(x => (filter.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= filter.ApplicationDateFrom.Value.Date)) &&
                     (filter.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= filter.ApplicationDateTo.Value.Date)) &&
-                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleCode)) &&
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.Code)) &&
                     (filter.SectorLst == null || !filter.SectorLst.Any() || filter.SectorLst.Select(x => x.Id).Contains(x.JobVacancy.SectorCode)) &&
                     (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)) &&
                     (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
@@ -94,7 +94,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
                 var MyJob = await _jobApplicationRepository.FindAllAsync(x =>(filter.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= filter.ApplicationDateFrom.Value.Date)) &&
                    (filter.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= filter.ApplicationDateTo.Value.Date)) &&
-                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.JobTitleCode)) &&
+                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.Code)) &&
                    (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationCode)),
             include:
                 src => src.Include(ta => ta.Request)

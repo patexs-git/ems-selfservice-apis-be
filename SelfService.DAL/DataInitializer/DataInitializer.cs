@@ -4680,6 +4680,41 @@ namespace SelfService.DAL.DataInitializer
             NameAr = "فريق التنفيذ بسهل",
             NameEn = "SAHL Execution Team",
             PendingOnCode = "SAHLExecutionTeam"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("24592973-a36b-4983-9c60-70037924507a"),
+            NameAr = "فريق التنفيذ إيراد",
+            NameEn = "ERAD ExecutionTeam",
+            PendingOnCode = "ExecutionTeamERADAccess"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("272c4ef6-04eb-4dd1-bc92-0f04e38944af"),
+            NameAr = "فريق عناية الموظفين",
+            NameEn = "Employee services team",
+            PendingOnCode = "EmployeeServicesTeam"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("02ddc0ed-5cb9-4fbc-a482-4687bfd79bdf"),
+            NameAr = "فريق دعم ساب",
+            NameEn = "SAP Admin Support",
+            PendingOnCode = "SAPAdminSupport"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("56b86b02-cab6-412b-8579-88ac003eaab5"),
+            NameAr = "ضريبة القيمة المضافة - الحالة والامتثال",
+            NameEn = "VAT - Case And Compliance",
+            PendingOnCode = "VATCaseAndCompliance"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("ea094b94-d446-41fd-84ba-b4c9512103d1"),
+            NameAr = "الزكاة - الدعوى والامتثال",
+            NameEn = "Zakah - Case And Compliance",
+            PendingOnCode = "ZakahCaseAndCompliance"
             }
             };
 

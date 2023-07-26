@@ -296,21 +296,21 @@ namespace SelfService.Api.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("get-overview-position-list")]
+        [HttpGet("get-ems-dashboard-jobs-and-position-list")]
         public async Task<IActionResult> GetPositions()
         {
             return Ok(new ApiResponse(await _emsService.GetPositions()));
         }
 
         [AllowAnonymous]
-        [HttpGet("get-overview-location-list")]
+        [HttpGet("get-dashboard-jobs-location-list")]
         public async Task<IActionResult> GetLocation()
         {
             return Ok(new ApiResponse(await _emsService.GetLocation()));
         }
 
         [AllowAnonymous]
-        [HttpGet("get-overview-sector-list")]
+        [HttpGet("get-dashboard-jobs-sector-list")]
         public async Task<IActionResult> GetSectors()
         {
             return Ok(new ApiResponse(await _emsService.GetSectors()));

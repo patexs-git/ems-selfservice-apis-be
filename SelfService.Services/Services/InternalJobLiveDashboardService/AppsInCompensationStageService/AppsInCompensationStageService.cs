@@ -152,6 +152,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         {
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
+            predicate = predicate.And(item =>
+            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation || item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationTeamManager);
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -179,7 +181,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
                 return predicate;
 
             if (filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.JobTitleCode));
+                predicate = predicate.And(item => filter.Position.Contains(item.JobVacancy.Code));
 
             if (filter.Location.Any())
                 predicate = predicate.And(item => filter.Location.Contains(item.JobVacancy.LocationCode));
@@ -198,8 +200,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
 
             //search actions
             if (!string.IsNullOrWhiteSpace(filter.Search))
-                predicate = predicate.And(item => item.JobVacancy.Title.Contains(filter.Search)
-                || item.JobVacancy.JobTitleEN.Contains(filter.Search)
+                predicate = predicate.And(item =>
+                item.JobVacancy.JobTitleEN.Contains(filter.Search)
                 || item.JobVacancy.JobTitleAR.Contains(filter.Search)
                 || item.JobVacancy.Code.Contains(filter.Search)
                 || item.JobVacancy.SectorEN.Contains(filter.Search)
@@ -228,7 +230,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         {
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
-            predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
+            predicate = predicate.And(x =>
+            (x.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation || x.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationTeamManager) &&
+            (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
                (x.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
                (x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
@@ -277,7 +281,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<AppsInCompensationStage> GetFilterAppsInCompensationStageListForEMSCompensation(GetFilterAppsInCompensationStageRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInCompensationStageRequest(model),
-                   include: src => src.Include(j => j.JobVacancy).
+                   include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn).
                    Include(j => j.Request).ThenInclude(t => t.Tasks),
                    //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
                    skip: (int)model.Skip,
@@ -289,11 +293,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
                                                    VacancyId = item.JobVacancy.Id,
                                                    Code = item.JobVacancy.Code,
 
-                                                   Position = item.JobVacancy.JobTitleCode != null ?
+                                                   Position =
                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                      : null,
+                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                                    GeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                      ? item.JobVacancy.GeneralDepartmentEN
@@ -343,7 +346,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<AppsInCompensationStage> GetFilterAppsInCompensationStageListForEMSCompensationTeamManager(GetFilterAppsInCompensationStageRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInCompensationStageRequest(model),
-                   include: src => src.Include(j => j.JobVacancy).
+                   include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn).
                    Include(j => j.Request).ThenInclude(t => t.Tasks),
                    //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
                    skip: (int)model.Skip,
@@ -355,11 +358,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
                                                    VacancyId = item.JobVacancy.Id,
                                                    Code = item.JobVacancy.Code,
 
-                                                   Position = item.JobVacancy.JobTitleCode != null ?
+                                                   Position =
                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                      : null,
+                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                                    GeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                      ? item.JobVacancy.GeneralDepartmentEN
@@ -409,7 +411,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<AppsInCompensationStage> GetFilterAppsInCompensationStageListForEMSDeputyGovernorHR(GetFilterAppsInCompensationStageRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInCompensationStageRequest(model),
-                   include: src => src.Include(j => j.JobVacancy).
+                   include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn).
                    Include(j => j.Request).ThenInclude(t => t.Tasks),
                    //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
                    skip: (int)model.Skip,
@@ -421,11 +423,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
                                                    VacancyId = item.JobVacancy.Id,
                                                    Code = item.JobVacancy.Code,
 
-                                                   Position = item.JobVacancy.JobTitleCode != null ?
+                                                   Position =
                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                      : null,
+                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                                    GeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                      ? item.JobVacancy.GeneralDepartmentEN
@@ -475,7 +476,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<AppsInCompensationStage> GetFilterAppsInCompensationStageListForGovernor(GetFilterAppsInCompensationStageRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInCompensationStageRequest(model),
-                   include: src => src.Include(j => j.JobVacancy).
+                   include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn).
                    Include(j => j.Request).ThenInclude(t => t.Tasks),
                    //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
                    skip: (int)model.Skip,
@@ -487,11 +488,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
                                                    VacancyId = item.JobVacancy.Id,
                                                    Code = item.JobVacancy.Code,
 
-                                                   Position = item.JobVacancy.JobTitleCode != null ?
+                                                   Position =
                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                      : null,
+                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                                    GeneralDepartment = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                      ? item.JobVacancy.GeneralDepartmentEN
@@ -541,17 +541,16 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<List<ExcelReportAppsInCompensationStageResponse>> ExcelReportAppsInCompensationStageListForEMSCompensation(ExcelReportAppsInCompensationStageRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInCompensationStageRequestExcelReport(model),
-           include: src => src.Include(j => j.JobVacancy)
+           include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn)
            //orderBy: src => src.OrderByDescending(el => el.CreatedDate)
            );
             var AppsInCompensationStageRequest = (from item in data
                                                   select new ExcelReportAppsInCompensationStageResponse
                                                   {
-                                                      Position = item.JobVacancy.JobTitleCode != null ?
+                                                      Position =
                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                      : null,
+                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                                       SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                      ? item.JobVacancy.SectorEN : item.JobVacancy.SectorAR,
@@ -599,17 +598,16 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<List<ExcelReportAppsInCompensationStageResponse>> ExcelReportAppsInCompensationStageListForEMSCompensationTeamManager(ExcelReportAppsInCompensationStageRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInCompensationStageRequestExcelReport(model),
-           include: src => src.Include(j => j.JobVacancy)
+           include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn)
            //orderBy: src => src.OrderByDescending(el => el.CreatedDate)
            );
             var AppsInCompensationStageRequest = (from item in data
                                                   select new ExcelReportAppsInCompensationStageResponse
                                                   {
-                                                      Position = item.JobVacancy.JobTitleCode != null ?
+                                                      Position =
                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                      : null,
+                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                                       SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                      ? item.JobVacancy.SectorEN : item.JobVacancy.SectorAR,
@@ -657,17 +655,16 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<List<ExcelReportAppsInCompensationStageResponse>> ExcelReportAppsInCompensationStageListForEMSDeputyGovernorHR(ExcelReportAppsInCompensationStageRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInCompensationStageRequestExcelReport(model),
-           include: src => src.Include(j => j.JobVacancy)
+           include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn)
            //orderBy: src => src.OrderByDescending(el => el.CreatedDate)
            );
             var AppsInCompensationStageRequest = (from item in data
                                                   select new ExcelReportAppsInCompensationStageResponse
                                                   {
-                                                      Position = item.JobVacancy.JobTitleCode != null ?
+                                                      Position =
                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                      : null,
+                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                                       SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                      ? item.JobVacancy.SectorEN : item.JobVacancy.SectorAR,
@@ -715,17 +712,16 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<List<ExcelReportAppsInCompensationStageResponse>> ExcelReportAppsInCompensationStageListForGovernor(ExcelReportAppsInCompensationStageRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInCompensationStageRequestExcelReport(model),
-           include: src => src.Include(j => j.JobVacancy)
+           include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn)
            //orderBy: src => src.OrderByDescending(el => el.CreatedDate)
            );
             var AppsInCompensationStageRequest = (from item in data
                                                   select new ExcelReportAppsInCompensationStageResponse
                                                   {
-                                                      Position = item.JobVacancy.JobTitleCode != null ?
+                                                      Position =
                                                       Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                       ? item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleEN
-                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR
-                                                      : null,
+                                                      : item.JobVacancy.Code + " - " + item.JobVacancy.JobTitleAR,
 
                                                       SectorDeputyShip = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                      ? item.JobVacancy.SectorEN : item.JobVacancy.SectorAR,

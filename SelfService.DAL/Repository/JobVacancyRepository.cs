@@ -16,6 +16,8 @@ using SelfService.Domain.DTO.OverviewDashboardDto;
 using System.Threading.Tasks;
 using System.Linq.Dynamic.Core;
 using SelfService.Domain.DTO.LiveDashboardDto;
+using SelfService.Domain.Enum;
+using SelfService.Entities.Enum;
 
 namespace SelfService.DAL.Repository
 {
@@ -41,7 +43,6 @@ namespace SelfService.DAL.Repository
                                                                             Id = jobVac.Id,
                                                                             Code = jobVac.Code,
                                                                             Company = jobVac.Company,
-                                                                            Title = jobVac.Title,
                                                                             RequestStatusId = jobVac.RequestStatusId,
                                                                             LocationId = jobVac.LocationCode,
                                                                             LocationAR = jobVac.LocationAR,
@@ -73,7 +74,7 @@ namespace SelfService.DAL.Repository
                                                                             Incumbent = jobVac.Incumbent,
                                                                             JobTitleAR = jobVac.JobTitleAR,
                                                                             JobTitleEN = jobVac.JobTitleEN,
-                                                                            JobTitleId = jobVac.JobTitleCode,
+                                                                            JobTitleId = jobVac.Code,
                                                                             IsCompetency = smartMatchSet.Competency,
                                                                             CompetencyMatchPercentage = smartMatchSet.CompetencyMatchPercentage,
                                                                             NumOfCompetencyForMatching = smartMatchSet.NumOfCompetencyForMatching,
@@ -130,7 +131,6 @@ namespace SelfService.DAL.Repository
                                                                             Id = jobVac.Id,
                                                                             Code = jobVac.Code,
                                                                             Company = jobVac.Company,
-                                                                            Title = jobVac.Title,
                                                                             RequestStatusId = jobVac.RequestStatusId,
                                                                             LocationId = jobVac.LocationCode,
                                                                             LocationAR = jobVac.LocationAR,
@@ -162,7 +162,7 @@ namespace SelfService.DAL.Repository
                                                                             Incumbent = jobVac.Incumbent,
                                                                             JobTitleAR = jobVac.JobTitleAR,
                                                                             JobTitleEN = jobVac.JobTitleEN,
-                                                                            JobTitleId = jobVac.JobTitleCode,
+                                                                            JobTitleId = jobVac.Code,
                                                                             IsCompetency = smartMatchSet.Competency,
                                                                             CompetencyMatchPercentage = smartMatchSet.CompetencyMatchPercentage,
                                                                             NumOfCompetencyForMatching = smartMatchSet.NumOfCompetencyForMatching,
@@ -182,9 +182,9 @@ namespace SelfService.DAL.Repository
                     (customeExportNumberOfPostedJobsRequest.EndDatePostingFrom == null || (x.EndDatePosting.Value.Date >= customeExportNumberOfPostedJobsRequest.EndDatePostingFrom.Value.Date)) &&
                     (customeExportNumberOfPostedJobsRequest.EndDatePostingTo == null || (x.EndDatePosting.Value.Date <= customeExportNumberOfPostedJobsRequest.EndDatePostingTo.Value.Date)) &&
 
-                    (customeExportNumberOfPostedJobsRequest.PositionList == null || !customeExportNumberOfPostedJobsRequest.PositionList.Any() || customeExportNumberOfPostedJobsRequest.PositionList.Contains(x.JobTitleCode)) &&
-                    (customeExportNumberOfPostedJobsRequest.LocationList == null || !customeExportNumberOfPostedJobsRequest.LocationList.Any() || customeExportNumberOfPostedJobsRequest.LocationList.Contains(x.JobTitleCode)) &&
-                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)
+                    (customeExportNumberOfPostedJobsRequest.PositionList == null || !customeExportNumberOfPostedJobsRequest.PositionList.Any() || customeExportNumberOfPostedJobsRequest.PositionList.Contains(x.Code)) &&
+                    (customeExportNumberOfPostedJobsRequest.LocationList == null || !customeExportNumberOfPostedJobsRequest.LocationList.Any() || customeExportNumberOfPostedJobsRequest.LocationList.Contains(x.LocationCode)) &&
+                    (x.RequestStatusId == (int?)Domain.Enum.Status.InProgress || x.RequestStatusId == (int?)Domain.Enum.Status.Completed || x.RequestStatusId == (int?)Domain.Enum.Status.Closed)
 
 
             ).Select(quertString).ToDynamicList();
@@ -197,7 +197,7 @@ namespace SelfService.DAL.Repository
             string quertString = "new {" + string.Join(",", customeExportNumberOfPositionsClosedRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => (customeExportNumberOfPositionsClosedRequest.ClosingDateFrom == null || (x.ClosingDate.Value.Date >= customeExportNumberOfPositionsClosedRequest.ClosingDateFrom.Value.Date)) &&
                    (customeExportNumberOfPositionsClosedRequest.ClosingDateTo == null || (x.ClosingDate.Value.Date <= customeExportNumberOfPositionsClosedRequest.ClosingDateTo.Value.Date)) &&//change created date to close date
-                   (customeExportNumberOfPositionsClosedRequest.PositionList == null || !customeExportNumberOfPositionsClosedRequest.PositionList.Any() || customeExportNumberOfPositionsClosedRequest.PositionList.Contains(x.JobTitleCode)) &&
+                   (customeExportNumberOfPositionsClosedRequest.PositionList == null || !customeExportNumberOfPositionsClosedRequest.PositionList.Any() || customeExportNumberOfPositionsClosedRequest.PositionList.Contains(x.Code)) &&
                    (customeExportNumberOfPositionsClosedRequest.LocationList == null || !customeExportNumberOfPositionsClosedRequest.LocationList.Any() || customeExportNumberOfPositionsClosedRequest.LocationList.Contains(x.LocationCode)) &&
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed)
 
@@ -775,7 +775,9 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeAppsInRecruiterScreeningStageRequest.UserEmail).FirstOrDefault();
 
             string quertString = "new {" + string.Join(",", customeAppsInRecruiterScreeningStageRequest.dataCustomeLst) + "}";
+            
             var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => 
+            x.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && x.ToBeRecruited.HasValue && x.ToBeRecruited.Value && x.RecruiterMode == RecruiterMode.Screening &&
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -811,7 +813,8 @@ namespace SelfService.DAL.Repository
             var emp = _selfServiceDbContext.EmployeeProfile.Where(x => x.EmployeeEmail == customeAppsInRecruiterScreeningStageRequest.UserEmail).FirstOrDefault();
 
             string quertString = "new {" + string.Join(",", customeAppsInRecruiterScreeningStageRequest.dataCustomeLst) + "}";
-            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => 
+            var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x =>
+            x.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && x.ToBeRecruited.HasValue && x.ToBeRecruited.Value && x.RecruiterMode == RecruiterMode.Screening &&
                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||

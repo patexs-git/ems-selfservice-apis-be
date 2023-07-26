@@ -10,7 +10,7 @@ namespace SelfService.Entities.Entities
     public class JobVacancy : Entity, IAudited
     {
         public string Code { get; set; }
-        public string Title { get; set; }
+        //public string Title { get; set; }
         public DateTime? StartDate { get; set; }
         public string Company { get; set; }
         public string Competency { get; set; }
@@ -26,7 +26,7 @@ namespace SelfService.Entities.Entities
         public int? Yearsofexperience { get; set; }
         public string Educations { get; set; }
         public string Incumbent { get; set; }
-        public string JobTitleCode { get; set; }
+        //public string JobTitleCode { get; set; }
         public string JobTitleEN { get; set; }
         public string JobTitleAR { get; set; }
         public string EmployeeClassCode { get; set; }

@@ -930,6 +930,7 @@ namespace SelfService.Services.Services.RequestServices
                         job.RequestId = request.Id;
                         job.RequestOrder = request.RequestOrder;
                         job.HiringMangerEmail = createdUserDetails.Mail;
+                        job.CreatedDate = DateTime.Now;
                         await _jobVaccancyRepository.UpdateAsync(job);
                         affectedRows = await _uow.CommitAsync();
                         if (affectedRows <= 0) throw new YouxelException("Error Updating Request With ProvisionService Json");
@@ -3088,6 +3089,7 @@ namespace SelfService.Services.Services.RequestServices
                 request.ServiceVersionNumber = service.VersionNumber;
                 request.CreatedForEmpId = foremplyeeId;
                 request.CreatedForPersonId = foremplyeeId;
+                request.IsWithdrawal = true;
                 //var propertyInfo = payload.Payload[1].value.First();
                 //var empolyeeId = propertyInfo.GetValue(payload.Payload[1].value, null);
                 //request.CreatedByPersonId = empolyeeId.ToString();
@@ -3173,8 +3175,8 @@ namespace SelfService.Services.Services.RequestServices
             catch (Exception e)
             {
                 _logger.LogError("Error At initiating Request" + JsonConvert.SerializeObject(e.Message));
-                var message = SystemMessages.GetErrorMessage("ERR_INT_05");
-                throw new YouxelException(message);
+                //var message = SystemMessages.GetErrorMessage("ERR_INT_05");
+                throw new YouxelException(e.Message);
             }
         }
         
@@ -3228,8 +3230,17 @@ namespace SelfService.Services.Services.RequestServices
                         throw new YouxelException("Requester user can't submit more than 3 requests in a minute");
                     }
                 }
+                string foremplyeeId = payload.Payload[1].value[0]["employeeId"];
+                var allrequest = await _requestRepository.GetAllAsync(x => x.CreatedForEmpId == foremplyeeId
+                && x.FormCode == "ExceptionalTransferRequestForm" && x.StatusId == (int)Domain.Enum.Status.InProgress);
 
-                var createdForUserDetails =
+                int numberOfRequest = allrequest.Count();
+                if (numberOfRequest > 0)
+                {
+                    var message = SystemMessages.GetErrorMessage("ERR_EMS_Internal_53");
+                    throw new YouxelException(message);
+                 }
+                    var createdForUserDetails =
                     payload.OnBehalf != null && payload.OnBehalf == true && payload.CreatedForUsername != null
                         ? await _userCacheService.RestoreUserFromCache(payload.CreatedForUsername, languageCode)
                         : null;
@@ -3262,7 +3273,8 @@ namespace SelfService.Services.Services.RequestServices
                 var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, service, userProfileDetails, languageCode, request.RequestOrder, false, requestedBy);
 
                 request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
-                
+
+                request.IsWithdrawal = payload.isWithdrawal == "TRUE";
                 var entity = await _requestRepository.AddAsync(request);
 
                 var affectedRows = await _uow.CommitAsync();

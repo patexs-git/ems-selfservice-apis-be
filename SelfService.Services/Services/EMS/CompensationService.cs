@@ -55,14 +55,6 @@ namespace SelfService.Services.Services.EMS
                 var compensationInfo = await _emsRepository.GetCompensationInfoByEmployeeId(employeeId);
                 var compensationInfoData = _mapper.Map<CompensationInfo, GetCompensationInfoDto>(compensationInfo);
 
-
-                //var empJob = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.Code == jobCode, include:
-                //  src => src.Include(ta => ta.Request)
-                //  .Include(ta => ta.RequestStatus));
-                //    var MyJobdata = _mapper.Map<JobVacancy, JobVacancyDto>(empJob);
-
-
-
                 var vacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(jobCode);
                 if (vacancyJobInfo == null)
                     return GetResponse(null, null, false);
