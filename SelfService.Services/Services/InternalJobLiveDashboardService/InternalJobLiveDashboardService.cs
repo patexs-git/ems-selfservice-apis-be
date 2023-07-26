@@ -500,7 +500,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
         private async Task<int> GetAppsInRecruiterScreeningStageCount(string role, EmployeeProfile emp)
         {
             int appsInRecruiterScreeningStageCount = (await _jobVacancyRepository.FindAllAsync(el =>
-                el.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && el.ToBeRecruited.HasValue && el.ToBeRecruited.Value && el.RecruiterMode == RecruiterMode.Screening &&
+                el.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && el.ToBeRecruited.HasValue && el.ToBeRecruited.Value && el.RecruiterMode == RecruiterMode.Screening
                 && (el.SectorCode != null && emp.SectorCode != null && el.SectorCode == emp.SectorCode) && // end sector condition 
                 ((el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
                 (el.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
