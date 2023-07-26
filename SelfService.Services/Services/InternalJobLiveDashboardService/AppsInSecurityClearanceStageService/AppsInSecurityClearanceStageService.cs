@@ -134,7 +134,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
             predicate = predicate.And(item =>
-            item.RequestPendingOn.PendingOnCode == PendingOn.SecurityUnit);
+            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.SecurityUnit);
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -215,7 +215,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
             predicate = predicate.And(item =>
-            item.RequestPendingOn.PendingOnCode == PendingOn.SecurityUnit);
+            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.SecurityUnit);
 
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
@@ -271,7 +271,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
         private async Task<AppsInSecurityClearanceStage> GetFilterAppsInSecurityClearanceStageListForRecruiter(GetFilterAppsInSecurityClearanceStageRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInSecurityClearanceStageRequest(model),
-                    include: src => src.Include(j => j.JobVacancy).
+                    include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn).
                     Include(j => j.Request).ThenInclude(t => t.Tasks),
                     //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
                     skip: (int)model.Skip,
@@ -346,7 +346,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
         private async Task<AppsInSecurityClearanceStage> GetFilterAppsInSecurityClearanceStageListForSecurity(GetFilterAppsInSecurityClearanceStageRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInSecurityClearanceStageRequest(model),
-                    include: src => src.Include(j => j.JobVacancy).
+                    include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn).
                     Include(j => j.Request).ThenInclude(t => t.Tasks),
                     //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
                     skip: (int)model.Skip,
@@ -421,7 +421,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
         private async Task<List<ExcelReportAppsInSecurityClearanceStageResponse>> ExportAllAppsInSecurityClearanceStageListForRecruiter(ExcelReportAppsInSecurityClearanceStageRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInSecurityClearanceStageRequestExcelReport(model),
-            include: src => src.Include(j => j.JobVacancy),
+            include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn),
             orderBy: src => src.OrderByDescending(el => el.CreatedDate));
 
             var AppsInSecurityClearanceStageRequest = (from item in data
@@ -489,7 +489,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
         private async Task<List<ExcelReportAppsInSecurityClearanceStageResponse>> ExportAllAppsInSecurityClearanceStageListForSecurity(ExcelReportAppsInSecurityClearanceStageRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInSecurityClearanceStageRequestExcelReport(model),
-            include: src => src.Include(j => j.JobVacancy),
+            include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn),
             orderBy: src => src.OrderByDescending(el => el.CreatedDate));
 
             var AppsInSecurityClearanceStageRequest = (from item in data

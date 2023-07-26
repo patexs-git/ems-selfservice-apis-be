@@ -153,7 +153,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
             predicate = predicate.And(item =>
-            item.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation || item.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationTeamManager);
+            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation || item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationTeamManager);
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -231,7 +231,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
             predicate = predicate.And(x =>
-            (x.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation || x.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationTeamManager) &&
+            (x.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation || x.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationTeamManager) &&
             (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
                (x.JobVacancy.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
@@ -281,7 +281,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<AppsInCompensationStage> GetFilterAppsInCompensationStageListForEMSCompensation(GetFilterAppsInCompensationStageRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInCompensationStageRequest(model),
-                   include: src => src.Include(j => j.JobVacancy).
+                   include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn).
                    Include(j => j.Request).ThenInclude(t => t.Tasks),
                    //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
                    skip: (int)model.Skip,
@@ -346,7 +346,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<AppsInCompensationStage> GetFilterAppsInCompensationStageListForEMSCompensationTeamManager(GetFilterAppsInCompensationStageRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInCompensationStageRequest(model),
-                   include: src => src.Include(j => j.JobVacancy).
+                   include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn).
                    Include(j => j.Request).ThenInclude(t => t.Tasks),
                    //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
                    skip: (int)model.Skip,
@@ -411,7 +411,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<AppsInCompensationStage> GetFilterAppsInCompensationStageListForEMSDeputyGovernorHR(GetFilterAppsInCompensationStageRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInCompensationStageRequest(model),
-                   include: src => src.Include(j => j.JobVacancy).
+                   include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn).
                    Include(j => j.Request).ThenInclude(t => t.Tasks),
                    //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
                    skip: (int)model.Skip,
@@ -476,7 +476,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<AppsInCompensationStage> GetFilterAppsInCompensationStageListForGovernor(GetFilterAppsInCompensationStageRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInCompensationStageRequest(model),
-                   include: src => src.Include(j => j.JobVacancy).
+                   include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn).
                    Include(j => j.Request).ThenInclude(t => t.Tasks),
                    //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
                    skip: (int)model.Skip,
@@ -541,7 +541,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<List<ExcelReportAppsInCompensationStageResponse>> ExcelReportAppsInCompensationStageListForEMSCompensation(ExcelReportAppsInCompensationStageRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInCompensationStageRequestExcelReport(model),
-           include: src => src.Include(j => j.JobVacancy)
+           include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn)
            //orderBy: src => src.OrderByDescending(el => el.CreatedDate)
            );
             var AppsInCompensationStageRequest = (from item in data
@@ -598,7 +598,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<List<ExcelReportAppsInCompensationStageResponse>> ExcelReportAppsInCompensationStageListForEMSCompensationTeamManager(ExcelReportAppsInCompensationStageRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInCompensationStageRequestExcelReport(model),
-           include: src => src.Include(j => j.JobVacancy)
+           include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn)
            //orderBy: src => src.OrderByDescending(el => el.CreatedDate)
            );
             var AppsInCompensationStageRequest = (from item in data
@@ -655,7 +655,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<List<ExcelReportAppsInCompensationStageResponse>> ExcelReportAppsInCompensationStageListForEMSDeputyGovernorHR(ExcelReportAppsInCompensationStageRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInCompensationStageRequestExcelReport(model),
-           include: src => src.Include(j => j.JobVacancy)
+           include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn)
            //orderBy: src => src.OrderByDescending(el => el.CreatedDate)
            );
             var AppsInCompensationStageRequest = (from item in data
@@ -712,7 +712,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
         private async Task<List<ExcelReportAppsInCompensationStageResponse>> ExcelReportAppsInCompensationStageListForGovernor(ExcelReportAppsInCompensationStageRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInCompensationStageRequestExcelReport(model),
-           include: src => src.Include(j => j.JobVacancy)
+           include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn)
            //orderBy: src => src.OrderByDescending(el => el.CreatedDate)
            );
             var AppsInCompensationStageRequest = (from item in data

@@ -308,7 +308,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
         private async Task<AppsInCurrentManager> GetFilterAppsInCurrentManagerListForHRBP(GetFilterAppsInCurrentManagerRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInCurrentManagerApprovalStageRequest(model),
-               include: src => src.Include(j => j.JobVacancy),
+               include: src => src.Include(j => j.JobVacancy).Include(j => j.RequestPendingOn),
                orderBy: src => src.OrderByDescending(el => el.CreatedDate),
                skip: (int)model.Skip,
                take: (int)model.Take);
@@ -371,7 +371,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCu
         private async Task<List<ExcelReportAppsInCurrentManagerResponse>> GetAllManagersNameAppsInCurrentManagerApprovalStageListForHRBP(ExcelReportAppsInCurrentManagerRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInCurrentManagerApprovalStageExcelReport(model),
-                              include: src => src.Include(j => j.JobVacancy),
+                              include: src => src.Include(j => j.JobVacancy).Include(j => j.RequestPendingOn),
                               orderBy: src => src.OrderByDescending(el => el.CreatedDate));
             var AppsInCurrentManagerRequest = (from item in data
                                                select new ExcelReportAppsInCurrentManagerResponse

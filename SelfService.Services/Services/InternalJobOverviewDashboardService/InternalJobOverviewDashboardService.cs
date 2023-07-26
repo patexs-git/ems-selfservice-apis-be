@@ -56,7 +56,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService
 
             var totalNumberOfApplicationsRejectedByBusiness = (await _jobApplicationRepository.FindAllAsync(x =>
               x.RequestStatusId == (int?)Domain.Enum.Status.Rejected &&
-              x.RequestPendingOn.PendingOnCode != Domain.Enum.PendingOn.DIRECTMANAGER &&
+              x.RequestPendingOn.PendingOnCode == Domain.Enum.PendingOn.HiringManager &&
               (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
               (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
               include:
@@ -127,7 +127,9 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService
                 )).Count();
 
             var totalJobPostedCount = (await _jobVacancyRepository.FindAllAsync(x =>
-                x.RequestStatusId == (int?)Domain.Enum.Status.InProgress &&
+                (filter.Status == null ?
+                    (x.RequestStatusId == (int?)Domain.Enum.Status.InProgress || x.RequestStatusId == (int?)Domain.Enum.Status.Completed || x.RequestStatusId == (int?)Domain.Enum.Status.Closed) : 
+                    (x.RequestStatusId == filter.Status)) &&
                 (filter.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
                 (filter.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date))
                 )).Count();

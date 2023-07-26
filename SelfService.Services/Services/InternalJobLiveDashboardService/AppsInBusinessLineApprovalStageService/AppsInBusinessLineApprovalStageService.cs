@@ -127,9 +127,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
             predicate = predicate.And(item =>
-            item.RequestPendingOn.PendingOnCode == PendingOn.HiringManager ||
-            item.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR ||
-            item.RequestPendingOn.PendingOnCode == PendingOn.GMOfHiringManager);
+            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.HiringManager ||
+            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.DeputyGovernorOfHiringManager ||
+            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.GMOfHiringManager);
 
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
@@ -208,9 +208,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
             predicate = predicate.And(item =>
-            item.RequestPendingOn.PendingOnCode == PendingOn.HiringManager ||
-            item.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR ||
-            item.RequestPendingOn.PendingOnCode == PendingOn.GMOfHiringManager);
+            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.HiringManager ||
+            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.DeputyGovernorOfHiringManager ||
+            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.GMOfHiringManager);
 
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
@@ -264,7 +264,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
         private async Task<AppsInBusinessLineApprovalStage> GetFilterAppsInBusinessLineApprovalStgForRecruiter(GetFilterAppsInBusinessLineApprovalStgRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInBusinessLineApprovalStgRequest(model),
-          include: src => src.Include(j => j.JobVacancy).
+          include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn).
           Include(j => j.Request).ThenInclude(t => t.Tasks),
           //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
           skip: (int)model.Skip,
@@ -333,7 +333,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
         private async Task<AppsInBusinessLineApprovalStage> GetFilterAppsInBusinessLineApprovalStgForHRBP(GetFilterAppsInBusinessLineApprovalStgRequest model)
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInBusinessLineApprovalStgRequest(model),
-          include: src => src.Include(j => j.JobVacancy).
+          include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn).
           Include(j => j.Request).ThenInclude(t => t.Tasks),
           //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
           skip: (int)model.Skip,
@@ -402,7 +402,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
         private async Task<List<ExcelReportAppsInBusinessLineApprovalStgResponse>> ExcelReportAppsInBusinessLineApprovalStgForRecruiter(ExcelReportAppsInBusinessLineApprovalStgRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInBusinessLineApprovalStgRequestExcelReport(model),
-               include: src => src.Include(j => j.JobVacancy),
+               include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn),
                orderBy: src => src.OrderByDescending(el => el.CreatedDate));
 
             var AppsInBusinessLineApprovalStgRequest = (from item in data
@@ -465,7 +465,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
         private async Task<List<ExcelReportAppsInBusinessLineApprovalStgResponse>> ExcelReportAppsInBusinessLineApprovalStgForHRBP(ExcelReportAppsInBusinessLineApprovalStgRequest model)
         {
             var data = await _jobApplicationRepository.FindAllAsync(PredicateAppsInBusinessLineApprovalStgRequestExcelReport(model),
-               include: src => src.Include(j => j.JobVacancy),
+               include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn),
                orderBy: src => src.OrderByDescending(el => el.CreatedDate));
 
             var AppsInBusinessLineApprovalStgRequest = (from item in data

@@ -184,7 +184,7 @@ namespace SelfService.DAL.Repository
 
                     (customeExportNumberOfPostedJobsRequest.PositionList == null || !customeExportNumberOfPostedJobsRequest.PositionList.Any() || customeExportNumberOfPostedJobsRequest.PositionList.Contains(x.Code)) &&
                     (customeExportNumberOfPostedJobsRequest.LocationList == null || !customeExportNumberOfPostedJobsRequest.LocationList.Any() || customeExportNumberOfPostedJobsRequest.LocationList.Contains(x.LocationCode)) &&
-                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)
+                    (x.RequestStatusId == (int?)Domain.Enum.Status.InProgress || x.RequestStatusId == (int?)Domain.Enum.Status.Completed || x.RequestStatusId == (int?)Domain.Enum.Status.Closed)
 
 
             ).Select(quertString).ToDynamicList();

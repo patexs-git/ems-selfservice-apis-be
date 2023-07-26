@@ -3458,20 +3458,30 @@ namespace SelfService.Services.Services.TasksService
                         temp.Add(new InitiateRequestDto
                         {
                             id = "basicSalary",
-                            name = "basicSalary ",
+                            name = "basicSalary",
                             value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "futureBasicSalary")?.value[0] }
                         });
                         temp.Add(new InitiateRequestDto
                         {
                             id = "transportationAllowance",
                             name = "transportationAllowance",
-                            value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTransportationAllowance")?.value[0] }
+                            value = new List<dynamic>() {
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTransportationAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTransportationAllowance")?.value[0]:
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldTransportationAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldTransportationAllowance")?.value[0]:0
+                            }
                         });
                         temp.Add(new InitiateRequestDto
                         {
                             id = "domesticAllowance",
                             name = "domesticAllowance",
-                            value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "futureHousingAllowance")?.value[0] }
+                            value = new List<dynamic>() {
+                               salaryCompensationPayload.FirstOrDefault(c => c.name == "futureHousingAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureHousingAllowance")?.value[0]:
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldHousingAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldHousingAllowance")?.value[0]:0
+                            }
                         });
                         temp.Add(new InitiateRequestDto
                         {
@@ -3483,19 +3493,34 @@ namespace SelfService.Services.Services.TasksService
                         {
                             id = "k-9",
                             name = "k-9",
-                            value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "futureK9")?.value[0] }
+                            value = new List<dynamic>() { 
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureK9")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureK9")?.value[0]:
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldK9")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldK9")?.value[0]:0
+                            }
                         });
                         temp.Add(new InitiateRequestDto
                         {
                             id = "fieldPortAllowance",
                             name = "fieldPortAllowance",
-                            value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "futureFieldPortAllowance")?.value[0] }
+                            value = new List<dynamic>() {
+                               salaryCompensationPayload.FirstOrDefault(c => c.name == "futureFieldPortAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureFieldPortAllowance")?.value[0]:
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldFieldPortAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldFieldPortAllowance")?.value[0]:0
+                            }
                         });
                         temp.Add(new InitiateRequestDto
                         {
                             id = "distantLocationAllowance",
                             name = "distantLocationAllowance",
-                            value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "futureDistantLocationAllowance")?.value[0] }
+                            value = new List<dynamic>() {
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureDistantLocationAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureDistantLocationAllowance")?.value[0]:
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldDistantLocationAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldDistantLocationAllowance")?.value[0]:0
+                            }
                         });
                         temp.Add(new InitiateRequestDto
                         {
@@ -3565,7 +3590,7 @@ namespace SelfService.Services.Services.TasksService
                         {
                             id = "effectiveDate",
                             name = "effectiveDate",
-                            value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "effectiveDate")?.value[0] }
+                            value = new List<dynamic>() { hrUpdatedDataPayload.FirstOrDefault(c => c.name == "effectiveDate")?.value[0] }
                         });
                         temp.Add(new InitiateRequestDto
                         {
