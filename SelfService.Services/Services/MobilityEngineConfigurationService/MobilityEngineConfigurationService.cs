@@ -1,4 +1,5 @@
-﻿using SelfService.Domain.Abstraction;
+﻿using Newtonsoft.Json;
+using SelfService.Domain.Abstraction;
 using SelfService.Entities.Entities;
 using SelfService.Services.Services.MobilityEngineConfigurationService.DTO;
 using SelfService.Services.Services.ScoringEngineConfig.Dto;
@@ -44,9 +45,11 @@ namespace SelfService.Services.Services.MobilityEngineConfigurationService
                     MaxNoOfSwapsPerEmp = oldEntity.MaxNoOfSwapsPerEmp,
                     PositionTitle = oldEntity.PositionTitle,
                     PreviousEmpViolationAtDestinationPort = oldEntity.PreviousEmpViolationAtDestinationPort,
+                    EMSMobEngineConfigDetail = oldEntity.EMSMobEngineConfigDetail,
                 };
 
                 await UpdateAsync(entityDto);
+
                 var result = await AddAsync(model);
                 return GetResponse(true, "SUCCESS_15");
             }
@@ -57,6 +60,8 @@ namespace SelfService.Services.Services.MobilityEngineConfigurationService
             }
 
         }
+
+
         public async Task<ServiceOutput> GetConfigrations()
         {
             try

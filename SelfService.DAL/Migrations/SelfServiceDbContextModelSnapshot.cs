@@ -2331,6 +2331,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<bool>("DummyDemographics")
                         .HasColumnType("bit");
 
+                    b.Property<string>("EMSMobEngineConfigDetail")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("EmpExemptedFromRotation")
                         .HasColumnType("bit");
 
