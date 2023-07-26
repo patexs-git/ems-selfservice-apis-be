@@ -10,5 +10,9 @@ namespace SelfService.Services.Services.EMSReport
     public interface IEMSReportService
     {
         ServiceOutput GetRequestsForLogReportInternalJobPosting(InternalJobPostingDto dto);
+
+        // --------------------------------------- Phase 3 -------------------------------------------
+
+
     }
 }
