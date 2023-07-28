@@ -65,8 +65,6 @@ namespace SelfService.Domain.DTO.EmsReport
         public string GeneralDepartmentEn { get; set; }
         [JsonProperty("generaldepartmentAr")]
         public string GeneralDepartmentAr { get; set; }
-        [JsonProperty("locationEn")]
-        public string LocationEn { get; set; }
         [JsonProperty("locationAr")]
         public string LocationAr { get; set; }
         [JsonProperty("internalJobScore")]
