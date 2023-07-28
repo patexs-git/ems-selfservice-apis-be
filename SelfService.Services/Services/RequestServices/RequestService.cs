@@ -3060,7 +3060,7 @@ namespace SelfService.Services.Services.RequestServices
                 var countofdayscheck = await _temporaryAssignmentInternalService.CheckCountOfWorkingDays(DateTime.ParseExact(startdate, "dd/MM/yyyy", CultureInfo.InvariantCulture), DateTime.ParseExact(enddate, "dd/MM/yyyy", CultureInfo.InvariantCulture));
                 if (!countofdayscheck)
                 {
-                    var message = SystemMessages.GetErrorMessage("ERR_INT_54");
+                    var message = SystemMessages.GetErrorMessage("ERR_INT_57");
                     throw new YouxelException(message);
                 }
                 string foremplyeeId = payload.Payload[1].value[0]["emplyeeId"];
@@ -3073,7 +3073,7 @@ namespace SelfService.Services.Services.RequestServices
                 var numberofrequestforEmployee = await  _temporaryAssignmentInternalService.CheckOnEmpolyeeNumberOfTransfer(foremplyeeId);
                 if (!numberofrequestforEmployee)
                 {
-                    var message = SystemMessages.GetErrorMessage("ERR_INT_55");
+                    var message = SystemMessages.GetErrorMessage("ERR_INT_58");
                     throw new YouxelException(message);
                 }
 
