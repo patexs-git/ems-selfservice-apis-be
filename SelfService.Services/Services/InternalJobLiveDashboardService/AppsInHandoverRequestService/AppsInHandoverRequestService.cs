@@ -200,13 +200,14 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                     LiveDashboardCustomData.GetHandoverCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
                     LiveDashboardCustomData.GetHandoverCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
 
-                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "HandoverCustom", header.ToArray(), colNamesLst.ToArray());
-                if (requestsExcelSheet != null)
+                if (data.Count==0)
                 {
+                    return GetResponse(null, "ERR_EMS_50", false);
+                } 
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "HandoverCustom", header.ToArray(), colNamesLst.ToArray());
+              
                     return GetResponse(requestsExcelSheet);
-                }
-
-                return GetResponse(null, "ERR_EMS_50", false);
+             
             }
 
             catch (Exception)

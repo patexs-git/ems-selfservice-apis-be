@@ -2828,12 +2828,18 @@ namespace SelfService.Services.Services.TasksService
         public async Task<ServiceOutput> ExecuteActionJobInternal(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
             var employeeData = await GetEmployeeData(userEmail, languageCode);
-
-
             employeeData.IsOwner = dto.IsOwner;
+
             var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
                src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
             var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
+            //vrefiy taken action
+            var taskAction = await _taskActionRepository.FirstOrDefaultAsync(ta => ta.TaskId == task.Id && ta.ActionId == action.Id);
+            if(taskAction == null)
+                throw new YouxelException(languageCode == Language.En
+                        ? "This action cannot be executed'"
+                        : "لا يمكن تنفيذ هذا الاجراء");
+
             var result = await UpdateTask(task, action, dto.Payload, employeeData);
             var job = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
 
@@ -2942,8 +2948,8 @@ namespace SelfService.Services.Services.TasksService
                     var tasks = await _taskRepository.FindAllAsync(t => t.RequestId == task.RequestId & t.IsCompleted, null,
                         src => src.Include(ta => ta.RequestPendingOn).Include(ta => ta.TakenAction));
                     var lastTask = tasks.OrderByDescending(t => t.CreatedDate).FirstOrDefault();//Hiring Manager Task
-                    if (!(lastTask != null && lastTask.RequestPendingOn.PendingOnCode == PendingOn.HiringManager && lastTask.TakenAction.ActionCode == Domain.Enum.Action.SendBack))
-                        await UpdateJobApplicationsRank(job.RequestOrder);
+                    var canRank = lastTask != null && lastTask.RequestPendingOn.PendingOnCode == PendingOn.HiringManager && lastTask.TakenAction.ActionCode == Domain.Enum.Action.SendBack;
+                    await UpdateJobApplicationsRank(job.RequestOrder, canRank);
                 }
                 if ((action.ActionCode == Domain.Enum.Action.Clear || action.ActionCode == Domain.Enum.Action.NotClear) && task.RequestPendingOn?.PendingOnCode == PendingOn.SecurityUnit)
                 {
@@ -2965,7 +2971,7 @@ namespace SelfService.Services.Services.TasksService
                     var employeeProfile = await _employeeProfileRepository.GetAsync(e => e.Id == firstApplication.EmployeeProfileId);
                     employeeProfile.PreviousLocationEN = employeeProfile.LocationEn;
                     employeeProfile.PreviousLocationAR = employeeProfile.LocationAr;
-                    employeeProfile.PreviousSectorEN = employeeProfile.SectionEN;
+                    employeeProfile.PreviousSectorEN = employeeProfile.SectorEN;
                     employeeProfile.PreviousSectorAR = employeeProfile.SectorAR;
                     employeeProfile.PreviousPositionEN = employeeProfile.PositionNameEn;
                     employeeProfile.PreviousPositionAR = employeeProfile.PositionNameAr;
@@ -2973,12 +2979,12 @@ namespace SelfService.Services.Services.TasksService
                     employeeProfile.LocationEn = job.LocationEN;
                     employeeProfile.LocationAr = job.LocationAR;
                     employeeProfile.LocationCode = job.LocationCode;
-                    employeeProfile.SectionEN = job.SectionEN;
+                    employeeProfile.SectorEN = job.SectorEN;
                     employeeProfile.SectorAR = job.SectorAR;
                     employeeProfile.SectorCode = job.SectorCode;
                     employeeProfile.PositionNameEn = job.JobTitleEN;
                     employeeProfile.PositionNameAr = job.JobTitleAR;
-                    //employeeProfile.LocationCode = job.JobTitleCode;//location setted before and not need for job code
+                    employeeProfile.PositionCode = job.Code;
 
                     await _employeeProfileRepository.UpdateAsync(employeeProfile);
                 }
@@ -3282,7 +3288,7 @@ namespace SelfService.Services.Services.TasksService
             return obj;
         }
 
-        private async System.Threading.Tasks.Task UpdateJobApplicationsRank(string jobVacancyRequestOrder)
+        private async System.Threading.Tasks.Task UpdateJobApplicationsRank(string jobVacancyRequestOrder, bool canRank)
         {
             var jobApps = await _jobApplicationRepository.GetAllAsync(a => a.JobVacancyRequestOrder == jobVacancyRequestOrder &&
                     a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Status.Rejected && a.IsClear != false);
@@ -3292,7 +3298,7 @@ namespace SelfService.Services.Services.TasksService
             jobApps = jobApps.OrderByDescending(a => a.InternalJobScoring + a.SpecialCaseScoring +
                     (a.InterviewResult ?? 0) + (a.AssessmentResult ?? 0)).ThenByDescending(a => a.TieBreakScoring);
 
-            if (jobApps.Any(a => a.Rank == null))//ordering by rank in the first time
+            if (canRank || jobApps.Any(a => a.Rank == null))//ordering by rank in the first time
             {
                 int initRank = 1, initNewRank = 1;
                 jobApps.ForEach(a =>

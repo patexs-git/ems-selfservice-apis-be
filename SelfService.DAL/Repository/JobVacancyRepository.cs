@@ -234,8 +234,8 @@ namespace SelfService.DAL.Repository
               (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
                   && (!customeExportAllOpenedVacanciesRequest.CreatedDateFrom.HasValue || x.CreatedDate.Value.Date >= customeExportAllOpenedVacanciesRequest.CreatedDateFrom.Value.Date) &&
                    (!customeExportAllOpenedVacanciesRequest.CreatedDateTo.HasValue || x.CreatedDate.Value.Date <= customeExportAllOpenedVacanciesRequest.CreatedDateTo.Value.Date) &&
-                   (!customeExportAllOpenedVacanciesRequest.Position.Any() || (customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleEN) || customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleAR))) &&
-                   (!customeExportAllOpenedVacanciesRequest.Location.Any() || (customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationEN) || customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationAR))) &&
+                   (customeExportAllOpenedVacanciesRequest.Position == null || (customeExportAllOpenedVacanciesRequest.Position==x.Code)) &&
+                   (customeExportAllOpenedVacanciesRequest.Location == null || (customeExportAllOpenedVacanciesRequest.Location == x.LocationCode)) && 
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.New)
 
             ).Select(quertString).ToDynamicList();
@@ -270,9 +270,8 @@ namespace SelfService.DAL.Repository
               (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
                   && (!customeExportAllOpenedVacanciesRequest.CreatedDateFrom.HasValue || x.CreatedDate.Value.Date >= customeExportAllOpenedVacanciesRequest.CreatedDateFrom.Value.Date) &&
                    (!customeExportAllOpenedVacanciesRequest.CreatedDateTo.HasValue || x.CreatedDate.Value.Date <= customeExportAllOpenedVacanciesRequest.CreatedDateTo.Value.Date) &&
-                   (!customeExportAllOpenedVacanciesRequest.Position.Any() || (customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleEN) || customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleAR))) &&
-                   (!customeExportAllOpenedVacanciesRequest.Location.Any() || (customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationEN) || customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationAR))) &&
-                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.New)
+                   (customeExportAllOpenedVacanciesRequest.Position == null || (customeExportAllOpenedVacanciesRequest.Position == x.Code)) &&
+                   (customeExportAllOpenedVacanciesRequest.Location == null || (customeExportAllOpenedVacanciesRequest.Location == x.LocationCode)) 
 
             ).Select(quertString).ToDynamicList();
 
@@ -306,9 +305,8 @@ namespace SelfService.DAL.Repository
               (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
                   && (!customeExportAllOpenedVacanciesRequest.CreatedDateFrom.HasValue || x.CreatedDate.Value.Date >= customeExportAllOpenedVacanciesRequest.CreatedDateFrom.Value.Date) &&
                    (!customeExportAllOpenedVacanciesRequest.CreatedDateTo.HasValue || x.CreatedDate.Value.Date <= customeExportAllOpenedVacanciesRequest.CreatedDateTo.Value.Date) &&
-                   (!customeExportAllOpenedVacanciesRequest.Position.Any() || (customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleEN) || customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleAR))) &&
-                   (!customeExportAllOpenedVacanciesRequest.Location.Any() || (customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationEN) || customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationAR))) &&
-                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.New)
+                   (customeExportAllOpenedVacanciesRequest.Position == null || (customeExportAllOpenedVacanciesRequest.Position == x.Code))
+                    && (customeExportAllOpenedVacanciesRequest.Location == null || (customeExportAllOpenedVacanciesRequest.Location == x.LocationCode))
 
             ).Select(quertString).ToDynamicList();
 
@@ -342,8 +340,8 @@ namespace SelfService.DAL.Repository
               (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
                   && (!customeExportAllOpenedVacanciesRequest.CreatedDateFrom.HasValue || x.CreatedDate.Value.Date >= customeExportAllOpenedVacanciesRequest.CreatedDateFrom.Value.Date) &&
                    (!customeExportAllOpenedVacanciesRequest.CreatedDateTo.HasValue || x.CreatedDate.Value.Date <= customeExportAllOpenedVacanciesRequest.CreatedDateTo.Value.Date) &&
-                   (!customeExportAllOpenedVacanciesRequest.Position.Any() || (customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleEN) || customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleAR))) &&
-                   (!customeExportAllOpenedVacanciesRequest.Location.Any() || (customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationEN) || customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationAR))) &&
+                    (customeExportAllOpenedVacanciesRequest.Position == null || (customeExportAllOpenedVacanciesRequest.Position == x.Code)) &&
+                   (customeExportAllOpenedVacanciesRequest.Location == null || (customeExportAllOpenedVacanciesRequest.Location == x.LocationCode)) &&
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.New)
 
             ).Select(quertString).ToDynamicList();
@@ -378,9 +376,8 @@ namespace SelfService.DAL.Repository
               (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
                   && (!customeExportAllOpenedVacanciesRequest.CreatedDateFrom.HasValue || x.CreatedDate.Value.Date >= customeExportAllOpenedVacanciesRequest.CreatedDateFrom.Value.Date) &&
                    (!customeExportAllOpenedVacanciesRequest.CreatedDateTo.HasValue || x.CreatedDate.Value.Date <= customeExportAllOpenedVacanciesRequest.CreatedDateTo.Value.Date) &&
-                   (!customeExportAllOpenedVacanciesRequest.Position.Any() || (customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleEN) || customeExportAllOpenedVacanciesRequest.Position.Contains(x.JobTitleAR))) &&
-                   (!customeExportAllOpenedVacanciesRequest.Location.Any() || (customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationEN) || customeExportAllOpenedVacanciesRequest.Location.Contains(x.LocationAR))) &&
-                   (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.New)
+                   (customeExportAllOpenedVacanciesRequest.Position == null || (customeExportAllOpenedVacanciesRequest.Position == x.Code)) &&
+                   (customeExportAllOpenedVacanciesRequest.Location == null || (customeExportAllOpenedVacanciesRequest.Location == x.LocationCode))
 
             ).Select(quertString).ToDynamicList();
 
@@ -414,9 +411,8 @@ namespace SelfService.DAL.Repository
 
             && (!customeExportVacanciesRequestedForHiringRequest.DateRequestFrom.HasValue || x.CreatedDate.Value.Date >= customeExportVacanciesRequestedForHiringRequest.DateRequestFrom.Value.Date) &&
                    (!customeExportVacanciesRequestedForHiringRequest.DateRequestTo.HasValue || x.CreatedDate.Value.Date <= customeExportVacanciesRequestedForHiringRequest.DateRequestTo.Value.Date) &&
-
-                   (!customeExportVacanciesRequestedForHiringRequest.Position.Any() || (customeExportVacanciesRequestedForHiringRequest.Position.Contains(x.JobTitleEN) || customeExportVacanciesRequestedForHiringRequest.Position.Contains(x.JobTitleAR))) &&
-                   (!customeExportVacanciesRequestedForHiringRequest.Location.Any() || (customeExportVacanciesRequestedForHiringRequest.Location.Contains(x.LocationEN) || customeExportVacanciesRequestedForHiringRequest.Location.Contains(x.LocationAR))) &&
+                    (customeExportVacanciesRequestedForHiringRequest.Position == null || (customeExportVacanciesRequestedForHiringRequest.Position == x.Code)) &&
+                   (customeExportVacanciesRequestedForHiringRequest.Location == null || (customeExportVacanciesRequestedForHiringRequest.Location == x.LocationCode)) &&
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Requested)
 
             ).Select(quertString).ToDynamicList();
@@ -451,9 +447,8 @@ namespace SelfService.DAL.Repository
 
             && (!customeExportVacanciesRequestedForHiringRequest.DateRequestFrom.HasValue || x.CreatedDate.Value.Date >= customeExportVacanciesRequestedForHiringRequest.DateRequestFrom.Value.Date) &&
                    (!customeExportVacanciesRequestedForHiringRequest.DateRequestTo.HasValue || x.CreatedDate.Value.Date <= customeExportVacanciesRequestedForHiringRequest.DateRequestTo.Value.Date) &&
-
-                   (!customeExportVacanciesRequestedForHiringRequest.Position.Any() || (customeExportVacanciesRequestedForHiringRequest.Position.Contains(x.JobTitleEN) || customeExportVacanciesRequestedForHiringRequest.Position.Contains(x.JobTitleAR))) &&
-                   (!customeExportVacanciesRequestedForHiringRequest.Location.Any() || (customeExportVacanciesRequestedForHiringRequest.Location.Contains(x.LocationEN) || customeExportVacanciesRequestedForHiringRequest.Location.Contains(x.LocationAR))) &&
+                    (customeExportVacanciesRequestedForHiringRequest.Position == null || (customeExportVacanciesRequestedForHiringRequest.Position == x.Code)) &&
+                   (customeExportVacanciesRequestedForHiringRequest.Location == null || (customeExportVacanciesRequestedForHiringRequest.Location == x.LocationCode)) &&
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Requested)
 
             ).Select(quertString).ToDynamicList();
@@ -488,9 +483,8 @@ namespace SelfService.DAL.Repository
 
             && (!customeExportVacanciesRequestedForHiringRequest.DateRequestFrom.HasValue || x.CreatedDate.Value.Date >= customeExportVacanciesRequestedForHiringRequest.DateRequestFrom.Value.Date) &&
                    (!customeExportVacanciesRequestedForHiringRequest.DateRequestTo.HasValue || x.CreatedDate.Value.Date <= customeExportVacanciesRequestedForHiringRequest.DateRequestTo.Value.Date) &&
-
-                   (!customeExportVacanciesRequestedForHiringRequest.Position.Any() || (customeExportVacanciesRequestedForHiringRequest.Position.Contains(x.JobTitleEN) || customeExportVacanciesRequestedForHiringRequest.Position.Contains(x.JobTitleAR))) &&
-                   (!customeExportVacanciesRequestedForHiringRequest.Location.Any() || (customeExportVacanciesRequestedForHiringRequest.Location.Contains(x.LocationEN) || customeExportVacanciesRequestedForHiringRequest.Location.Contains(x.LocationAR))) &&
+                   (customeExportVacanciesRequestedForHiringRequest.Position == null || (customeExportVacanciesRequestedForHiringRequest.Position == x.Code)) &&
+                   (customeExportVacanciesRequestedForHiringRequest.Location == null || (customeExportVacanciesRequestedForHiringRequest.Location == x.LocationCode)) &&
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Requested)
 
             ).Select(quertString).ToDynamicList();
@@ -525,9 +519,8 @@ namespace SelfService.DAL.Repository
 
             && (!customeExportVacanciesRequestedForHiringRequest.DateRequestFrom.HasValue || x.CreatedDate.Value.Date >= customeExportVacanciesRequestedForHiringRequest.DateRequestFrom.Value.Date) &&
                    (!customeExportVacanciesRequestedForHiringRequest.DateRequestTo.HasValue || x.CreatedDate.Value.Date <= customeExportVacanciesRequestedForHiringRequest.DateRequestTo.Value.Date) &&
-
-                   (!customeExportVacanciesRequestedForHiringRequest.Position.Any() || (customeExportVacanciesRequestedForHiringRequest.Position.Contains(x.JobTitleEN) || customeExportVacanciesRequestedForHiringRequest.Position.Contains(x.JobTitleAR))) &&
-                   (!customeExportVacanciesRequestedForHiringRequest.Location.Any() || (customeExportVacanciesRequestedForHiringRequest.Location.Contains(x.LocationEN) || customeExportVacanciesRequestedForHiringRequest.Location.Contains(x.LocationAR))) &&
+                   (customeExportVacanciesRequestedForHiringRequest.Position == null || (customeExportVacanciesRequestedForHiringRequest.Position == x.Code)) &&
+                   (customeExportVacanciesRequestedForHiringRequest.Location == null || (customeExportVacanciesRequestedForHiringRequest.Location == x.LocationCode)) &&
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Requested)
 
             ).Select(quertString).ToDynamicList();
@@ -562,9 +555,8 @@ namespace SelfService.DAL.Repository
 
             && (!customeExportVacanciesRequestedForHiringRequest.DateRequestFrom.HasValue || x.CreatedDate.Value.Date >= customeExportVacanciesRequestedForHiringRequest.DateRequestFrom.Value.Date) &&
                    (!customeExportVacanciesRequestedForHiringRequest.DateRequestTo.HasValue || x.CreatedDate.Value.Date <= customeExportVacanciesRequestedForHiringRequest.DateRequestTo.Value.Date) &&
-
-                   (!customeExportVacanciesRequestedForHiringRequest.Position.Any() || (customeExportVacanciesRequestedForHiringRequest.Position.Contains(x.JobTitleEN) || customeExportVacanciesRequestedForHiringRequest.Position.Contains(x.JobTitleAR))) &&
-                   (!customeExportVacanciesRequestedForHiringRequest.Location.Any() || (customeExportVacanciesRequestedForHiringRequest.Location.Contains(x.LocationEN) || customeExportVacanciesRequestedForHiringRequest.Location.Contains(x.LocationAR))) &&
+                     (customeExportVacanciesRequestedForHiringRequest.Position == null || (customeExportVacanciesRequestedForHiringRequest.Position == x.Code)) &&
+                   (customeExportVacanciesRequestedForHiringRequest.Location == null || (customeExportVacanciesRequestedForHiringRequest.Location == x.LocationCode)) &&
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Requested)
 
             ).Select(quertString).ToDynamicList();
@@ -643,8 +635,9 @@ namespace SelfService.DAL.Repository
                     (customeExportVacanciesPostedRequest.DateOfCloseFrom == null || (x.EndDatePosting.Value.Date >= customeExportVacanciesPostedRequest.DateOfCloseFrom.Value.Date)) &&
                     (customeExportVacanciesPostedRequest.DateOfCloseTo == null || (x.EndDatePosting.Value.Date <= customeExportVacanciesPostedRequest.DateOfCloseTo.Value.Date)) &&
 
-                    (!customeExportVacanciesPostedRequest.Position.Any() || (customeExportVacanciesPostedRequest.Position.Contains(x.JobTitleEN) || customeExportVacanciesPostedRequest.Position.Contains(x.JobTitleAR))) &&
-                    (!customeExportVacanciesPostedRequest.Location.Any() || (customeExportVacanciesPostedRequest.Location.Contains(x.LocationEN) || customeExportVacanciesPostedRequest.Location.Contains(x.LocationAR))) &&
+                   (customeExportVacanciesPostedRequest.Position == null || (customeExportVacanciesPostedRequest.Position == x.Code)) &&
+                   (customeExportVacanciesPostedRequest.Location == null || (customeExportVacanciesPostedRequest.Location == x.LocationCode)) &&
+
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)
 
             ).Select(quertString).ToDynamicList();
@@ -682,9 +675,8 @@ namespace SelfService.DAL.Repository
                     (customeExportVacanciesPostedRequest.DateOfPostingTo == null || (x.StartDatePosting.Value.Date <= customeExportVacanciesPostedRequest.DateOfPostingTo.Value.Date)) &&
                     (customeExportVacanciesPostedRequest.DateOfCloseFrom == null || (x.EndDatePosting.Value.Date >= customeExportVacanciesPostedRequest.DateOfCloseFrom.Value.Date)) &&
                     (customeExportVacanciesPostedRequest.DateOfCloseTo == null || (x.EndDatePosting.Value.Date <= customeExportVacanciesPostedRequest.DateOfCloseTo.Value.Date)) &&
-
-                    (!customeExportVacanciesPostedRequest.Position.Any() || (customeExportVacanciesPostedRequest.Position.Contains(x.JobTitleEN) || customeExportVacanciesPostedRequest.Position.Contains(x.JobTitleAR))) &&
-                    (!customeExportVacanciesPostedRequest.Location.Any() || (customeExportVacanciesPostedRequest.Location.Contains(x.LocationEN) || customeExportVacanciesPostedRequest.Location.Contains(x.LocationAR))) &&
+                   (customeExportVacanciesPostedRequest.Position == null || (customeExportVacanciesPostedRequest.Position == x.Code)) &&
+                   (customeExportVacanciesPostedRequest.Location == null || (customeExportVacanciesPostedRequest.Location == x.LocationCode)) &&
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)
 
             ).Select(quertString).ToDynamicList();
@@ -721,9 +713,8 @@ namespace SelfService.DAL.Repository
                     (customeExportVacanciesPostedRequest.DateOfPostingTo == null || (x.StartDatePosting.Value.Date <= customeExportVacanciesPostedRequest.DateOfPostingTo.Value.Date)) &&
                     (customeExportVacanciesPostedRequest.DateOfCloseFrom == null || (x.EndDatePosting.Value.Date >= customeExportVacanciesPostedRequest.DateOfCloseFrom.Value.Date)) &&
                     (customeExportVacanciesPostedRequest.DateOfCloseTo == null || (x.EndDatePosting.Value.Date <= customeExportVacanciesPostedRequest.DateOfCloseTo.Value.Date)) &&
-
-                    (!customeExportVacanciesPostedRequest.Position.Any() || (customeExportVacanciesPostedRequest.Position.Contains(x.JobTitleEN) || customeExportVacanciesPostedRequest.Position.Contains(x.JobTitleAR))) &&
-                    (!customeExportVacanciesPostedRequest.Location.Any() || (customeExportVacanciesPostedRequest.Location.Contains(x.LocationEN) || customeExportVacanciesPostedRequest.Location.Contains(x.LocationAR))) &&
+                   (customeExportVacanciesPostedRequest.Position == null || (customeExportVacanciesPostedRequest.Position == x.Code)) &&
+                   (customeExportVacanciesPostedRequest.Location == null || (customeExportVacanciesPostedRequest.Location == x.LocationCode)) &&
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)
 
             ).Select(quertString).ToDynamicList();
@@ -761,9 +752,8 @@ namespace SelfService.DAL.Repository
                     (customeExportVacanciesPostedRequest.DateOfPostingTo == null || (x.StartDatePosting.Value.Date <= customeExportVacanciesPostedRequest.DateOfPostingTo.Value.Date)) &&
                     (customeExportVacanciesPostedRequest.DateOfCloseFrom == null || (x.EndDatePosting.Value.Date >= customeExportVacanciesPostedRequest.DateOfCloseFrom.Value.Date)) &&
                     (customeExportVacanciesPostedRequest.DateOfCloseTo == null || (x.EndDatePosting.Value.Date <= customeExportVacanciesPostedRequest.DateOfCloseTo.Value.Date)) &&
-
-                    (!customeExportVacanciesPostedRequest.Position.Any() || (customeExportVacanciesPostedRequest.Position.Contains(x.JobTitleEN) || customeExportVacanciesPostedRequest.Position.Contains(x.JobTitleAR))) &&
-                    (!customeExportVacanciesPostedRequest.Location.Any() || (customeExportVacanciesPostedRequest.Location.Contains(x.LocationEN) || customeExportVacanciesPostedRequest.Location.Contains(x.LocationAR))) &&
+                   (customeExportVacanciesPostedRequest.Position == null || (customeExportVacanciesPostedRequest.Position == x.Code)) &&
+                   (customeExportVacanciesPostedRequest.Location == null || (customeExportVacanciesPostedRequest.Location == x.LocationCode)) &&
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress)
 
             ).Select(quertString).ToDynamicList();
@@ -801,8 +791,8 @@ namespace SelfService.DAL.Repository
 
             && (customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateFrom == null || (x.EndDatePosting.Value.Date >= customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateFrom.Value.Date)) &&
                     (customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateTo == null || (x.EndDatePosting.Value.Date <= customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateTo.Value.Date)) &&
-                    (!customeAppsInRecruiterScreeningStageRequest.Position.Any() || (customeAppsInRecruiterScreeningStageRequest.Position.Contains(x.JobTitleEN) || customeAppsInRecruiterScreeningStageRequest.Position.Contains(x.JobTitleAR))) &&
-                    (!customeAppsInRecruiterScreeningStageRequest.Location.Any() || (customeAppsInRecruiterScreeningStageRequest.Location.Contains(x.LocationEN) || customeAppsInRecruiterScreeningStageRequest.Location.Contains(x.LocationAR)))
+                   (customeAppsInRecruiterScreeningStageRequest.Position == null || (customeAppsInRecruiterScreeningStageRequest.Position == x.Code)) &&
+                   (customeAppsInRecruiterScreeningStageRequest.Location == null || (customeAppsInRecruiterScreeningStageRequest.Location == x.LocationCode))
 
             ).Select(quertString).ToDynamicList();
 
@@ -838,8 +828,8 @@ namespace SelfService.DAL.Repository
 
             && (customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateFrom == null || (x.EndDatePosting.Value.Date >= customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateFrom.Value.Date)) &&
                     (customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateTo == null || (x.EndDatePosting.Value.Date <= customeAppsInRecruiterScreeningStageRequest.ScreeningStartDateTo.Value.Date)) &&
-                    (!customeAppsInRecruiterScreeningStageRequest.Position.Any() || (customeAppsInRecruiterScreeningStageRequest.Position.Contains(x.JobTitleEN) || customeAppsInRecruiterScreeningStageRequest.Position.Contains(x.JobTitleAR))) &&
-                    (!customeAppsInRecruiterScreeningStageRequest.Location.Any() || (customeAppsInRecruiterScreeningStageRequest.Location.Contains(x.LocationEN) || customeAppsInRecruiterScreeningStageRequest.Location.Contains(x.LocationAR)))
+                    (customeAppsInRecruiterScreeningStageRequest.Position == null || (customeAppsInRecruiterScreeningStageRequest.Position == x.Code)) &&
+                   (customeAppsInRecruiterScreeningStageRequest.Location == null || (customeAppsInRecruiterScreeningStageRequest.Location == x.LocationCode))
 
             ).Select(quertString).ToDynamicList();
 

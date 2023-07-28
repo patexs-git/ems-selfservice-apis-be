@@ -136,6 +136,7 @@ namespace SelfService.Services.Services.RequestServices
             _notificationRepository = notificationRepository;
             _externalDataSharingService = externalDataSharingService;
             _temporaryAssignmentInternalService = temporaryAssignmentInternalService;
+            _taskActionRepository = unitOfWork.GetRepository<IRepository<TaskAction>>();
         }
 
         #region private fields
@@ -174,6 +175,7 @@ namespace SelfService.Services.Services.RequestServices
         private readonly INotificationRepository _notificationRepository;
         private readonly IExternalDataSharingService _externalDataSharingService;
         private readonly ITemporaryAssignmentInternalService _temporaryAssignmentInternalService;
+        private readonly IRepository<TaskAction> _taskActionRepository;
 
         #endregion
 
@@ -588,7 +590,8 @@ namespace SelfService.Services.Services.RequestServices
 
 
                 bool isSavingDeductionSerive = string.Equals(service.BusinessServiceName, Constants.SavingServiceName, StringComparison.InvariantCultureIgnoreCase);
-                bool isExternalDataSharing = string.Equals(service.BusinessServiceName, Constants.ExternalDataSharingServiceName, StringComparison.InvariantCultureIgnoreCase);
+                //bool isExternalDataSharing = string.Equals(service.BusinessServiceName, Constants.ExternalDataSharingServiceName, StringComparison.InvariantCultureIgnoreCase);
+                bool isExternalDataSharing = false;
                 if (isSavingDeductionSerive || isExternalDataSharing)
                 {
                     if (!ScriptsValidator.IsSecureInput((p.Payload[1].value[0]).ToString()))
@@ -2199,6 +2202,35 @@ namespace SelfService.Services.Services.RequestServices
             application.ModifiedDate = DateTime.UtcNow;
             await _jobApplicationRepository.UpdateAsync(application);
             await _uow.CommitAsync();
+
+            //update task actions if the application is the first
+            var firstApp = await _jobApplicationRepository.GetFirstJobApplication(application.JobVacancyRequestOrder);
+            if(firstApp != null && application.Id == firstApp.Id)
+            {
+                var task = await _taskRepository.FirstOrDefaultAsync(t => t.RequestId == entity.Id && !t.IsCompleted &&
+                    t.RequestPendingOn.PendingOnCode != PendingOn.Recruiter && t.RequestPendingOn.PendingOnCode != PendingOn.HiringManager, 
+                    include: src => src.Include(t => t.RequestPendingOn));
+                if (task != null)
+                {
+                    var taskactions = await _taskActionRepository.FindAllAsync(a => a.TaskId == task.Id);
+                    if (taskactions.Any())
+                    {
+                        _taskActionRepository.DeleteRange(taskactions);
+                        var action = await _actionRepository.FirstOrDefaultAsync(a => a.ActionCode == Action.SendBackToRecruiter);
+                        if(action != null)
+                        {
+                            var taskAction = new TaskAction
+                            {
+                                Id = Guid.NewGuid(),
+                                TaskId = task.Id,
+                                ActionId = action.Id
+                            };
+                            await _taskActionRepository.AddAsync(taskAction);
+                            await _uow.CommitAsync();
+                        }
+                    }
+                }
+            }
 
             return GetResponse(true, "SUCCESS_05");
         }

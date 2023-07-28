@@ -80,6 +80,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
              .ReverseMap();
 
             CreateMap<JobApplication, GetJobApplicationInterviewAndAssessmentResultDto>()
+              .ForMember(dest => dest.IsAssessmentDone, opt => opt.MapFrom(src => src.AssessmentResult != null))
               .ReverseMap();
 
             CreateMap<JobApplication, GetJobApplicationForHiringManager>()
