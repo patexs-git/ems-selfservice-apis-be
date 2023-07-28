@@ -61,12 +61,6 @@ namespace SelfService.Domain.DTO.EmsReport
         public int? ApplicantLocation { get; set; }
         [JsonProperty("sectorDeputyship")]
         public string SectorDeputyship { get; set; }
-        [JsonProperty("generaldepartmentEn")]
-        public string GeneralDepartmentEn { get; set; }
-        [JsonProperty("generaldepartmentAr")]
-        public string GeneralDepartmentAr { get; set; }
-        [JsonProperty("locationAr")]
-        public string LocationAr { get; set; }
         [JsonProperty("internalJobScore")]
         public double? InternalJobScore { get; set; }
         [JsonProperty("specialCaseScore")]
