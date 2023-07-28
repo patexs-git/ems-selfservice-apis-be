@@ -298,9 +298,9 @@ namespace SelfService.Services.Services.JobApplication
             if (jobVacancy == null)
                 return GetResponse(null, "ERR_EMS_Internal_42", false);
             jobVacancy.RecruiterMode = Entities.Enum.RecruiterMode.SettingInterview;
+            await _jobVacancyRepository.UpdateAsync(jobVacancy);
 
             await _jobApplicationRepository.UpdateApplicationsAfterRecruiterScreening(dto);
-            await _jobVacancyRepository.UpdateAsync(jobVacancy);
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)
                 throw new YouxelException("Error Update Applications");

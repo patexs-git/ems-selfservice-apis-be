@@ -80,7 +80,7 @@ namespace SelfService.Domain.DTO.Leaves
         [JsonProperty("requestingDays")]
         public int? RequestingDays { get; set; }
         [JsonProperty("requestingHours")]
-        public float? RequestingHours { get; set; }
+        public string RequestingHours { get; set; }
         [JsonProperty("examDate")]
         public string ExamDate { get; set; }
         [JsonProperty("commentUnexceptional")]

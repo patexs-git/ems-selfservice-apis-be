@@ -142,7 +142,7 @@ namespace SelfService.DAL.Repository
         public async Task<List<JobApplication>> GetjobVacancyApplicationsOrderByNewRank(string jobVacancyRequestOrder)
         {
             var query = _selfServiceDbContext.JobApplication.Where(a => a.JobVacancyRequestOrder == jobVacancyRequestOrder
-                && a.IsRecruiterSelected == true && a.RequestStatusId != (int)Status.Rejected && a.NewRank != null)
+                && a.IsRecruiterSelected == true && a.RequestStatusId != (int)Status.Rejected && !a.IsWithdrawal && a.NewRank != null)
                .OrderBy(a => a.NewRank).AsQueryable().AsNoTracking();
 
             query = query.Include(a => a.JobVacancy).ThenInclude(jv => jv.EmployeesJobVacancies);
@@ -185,10 +185,10 @@ namespace SelfService.DAL.Repository
             //quertString += "}";
             string quertString = "new {" + string.Join(",", customeExportHandoveRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobApplication.Where(x =>
-           ((!customeExportHandoveRequest.Position.Any() || (customeExportHandoveRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customeExportHandoveRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-            (!customeExportHandoveRequest.Location.Any() || (customeExportHandoveRequest.Location.Contains(x.JobVacancy.LocationEN) || customeExportHandoveRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-            (!customeExportHandoveRequest.SectorDeputyShip.Any() || (customeExportHandoveRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customeExportHandoveRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR))))
-            && x.IsApplicationAccepted == true &&
+           (customeExportHandoveRequest.Position==null || (customeExportHandoveRequest.Position==x.JobVacancy.Code)) &&
+           (customeExportHandoveRequest.Location==null || (customeExportHandoveRequest.Location==x.JobVacancy.LocationCode)) &&
+           (customeExportHandoveRequest.SectorDeputyShip==null || (customeExportHandoveRequest.SectorDeputyShip==x.JobVacancy.SectorCode)) &&
+            x.IsApplicationAccepted == true &&
             (!customeExportHandoveRequest.DateOfHandoverFrom.HasValue || x.HandoverDate.Value.Date >= customeExportHandoveRequest.DateOfHandoverFrom.Value.Date) &&
             (!customeExportHandoveRequest.DateOfHandoverTo.HasValue || x.HandoverDate.Value.Date <= customeExportHandoveRequest.DateOfHandoverTo.Value.Date)
             ).Select(quertString).ToDynamicList();
@@ -396,9 +396,8 @@ namespace SelfService.DAL.Repository
 
             && (!customExcelJobApplicationsRequest.DateOfApplicationFrom.HasValue || x.CreatedDate.Value.Date >= customExcelJobApplicationsRequest.DateOfApplicationFrom.Value.Date) &&
                    (!customExcelJobApplicationsRequest.DateOfApplicationTo.HasValue || x.CreatedDate.Value.Date <= customExcelJobApplicationsRequest.DateOfApplicationTo.Value.Date) &&
-
-                   (!customExcelJobApplicationsRequest.Position.Any() || (customExcelJobApplicationsRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelJobApplicationsRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelJobApplicationsRequest.Location.Any() || (customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationAR)))
+                   (customExcelJobApplicationsRequest.Position==null || (customExcelJobApplicationsRequest.Position==x.JobVacancy.Code)) &&
+                   (customExcelJobApplicationsRequest.Location == null || (customExcelJobApplicationsRequest.Location==x.JobVacancy.LocationCode))
 
             ).Select(quertString).ToDynamicList();
 
@@ -433,10 +432,8 @@ namespace SelfService.DAL.Repository
 
             && (!customExcelJobApplicationsRequest.DateOfApplicationFrom.HasValue || x.CreatedDate.Value.Date >= customExcelJobApplicationsRequest.DateOfApplicationFrom.Value.Date) &&
                    (!customExcelJobApplicationsRequest.DateOfApplicationTo.HasValue || x.CreatedDate.Value.Date <= customExcelJobApplicationsRequest.DateOfApplicationTo.Value.Date) &&
-
-                   (!customExcelJobApplicationsRequest.Position.Any() || (customExcelJobApplicationsRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelJobApplicationsRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelJobApplicationsRequest.Location.Any() || (customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationAR)))
-
+                    (customExcelJobApplicationsRequest.Position == null || (customExcelJobApplicationsRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelJobApplicationsRequest.Location == null || (customExcelJobApplicationsRequest.Location == x.JobVacancy.LocationCode))
             ).Select(quertString).ToDynamicList();
 
             return JobAppCustomList;
@@ -471,8 +468,8 @@ namespace SelfService.DAL.Repository
             && (!customExcelJobApplicationsRequest.DateOfApplicationFrom.HasValue || x.CreatedDate.Value.Date >= customExcelJobApplicationsRequest.DateOfApplicationFrom.Value.Date) &&
                    (!customExcelJobApplicationsRequest.DateOfApplicationTo.HasValue || x.CreatedDate.Value.Date <= customExcelJobApplicationsRequest.DateOfApplicationTo.Value.Date) &&
 
-                   (!customExcelJobApplicationsRequest.Position.Any() || (customExcelJobApplicationsRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelJobApplicationsRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelJobApplicationsRequest.Location.Any() || (customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationAR)))
+                   (customExcelJobApplicationsRequest.Position == null || (customExcelJobApplicationsRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelJobApplicationsRequest.Location == null || (customExcelJobApplicationsRequest.Location == x.JobVacancy.LocationCode))
 
             ).Select(quertString).ToDynamicList();
 
@@ -508,8 +505,8 @@ namespace SelfService.DAL.Repository
             && (!customExcelJobApplicationsRequest.DateOfApplicationFrom.HasValue || x.CreatedDate.Value.Date >= customExcelJobApplicationsRequest.DateOfApplicationFrom.Value.Date) &&
                    (!customExcelJobApplicationsRequest.DateOfApplicationTo.HasValue || x.CreatedDate.Value.Date <= customExcelJobApplicationsRequest.DateOfApplicationTo.Value.Date) &&
 
-                   (!customExcelJobApplicationsRequest.Position.Any() || (customExcelJobApplicationsRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelJobApplicationsRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelJobApplicationsRequest.Location.Any() || (customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationAR)))
+                  (customExcelJobApplicationsRequest.Position == null || (customExcelJobApplicationsRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelJobApplicationsRequest.Location == null || (customExcelJobApplicationsRequest.Location == x.JobVacancy.LocationCode))
 
             ).Select(quertString).ToDynamicList();
 
@@ -545,8 +542,8 @@ namespace SelfService.DAL.Repository
             && (!customExcelJobApplicationsRequest.DateOfApplicationFrom.HasValue || x.CreatedDate.Value.Date >= customExcelJobApplicationsRequest.DateOfApplicationFrom.Value.Date) &&
                    (!customExcelJobApplicationsRequest.DateOfApplicationTo.HasValue || x.CreatedDate.Value.Date <= customExcelJobApplicationsRequest.DateOfApplicationTo.Value.Date) &&
 
-                   (!customExcelJobApplicationsRequest.Position.Any() || (customExcelJobApplicationsRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelJobApplicationsRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelJobApplicationsRequest.Location.Any() || (customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelJobApplicationsRequest.Location.Contains(x.JobVacancy.LocationAR)))
+                   (customExcelJobApplicationsRequest.Position == null || (customExcelJobApplicationsRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelJobApplicationsRequest.Location == null || (customExcelJobApplicationsRequest.Location == x.JobVacancy.LocationCode))
 
             ).Select(quertString).ToDynamicList();
 
@@ -583,8 +580,8 @@ namespace SelfService.DAL.Repository
             && (!customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationFrom.HasValue || x.CreatedDate.Value.Date >= customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationFrom.Value.Date) &&
                    (!customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationTo.HasValue || x.CreatedDate.Value.Date <= customExcelAppsInCurrentManagerApprovalStageRequest.DateOfApplicationTo.Value.Date) &&
 
-                   (!customExcelAppsInCurrentManagerApprovalStageRequest.Position.Any() || (customExcelAppsInCurrentManagerApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInCurrentManagerApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInCurrentManagerApprovalStageRequest.Location.Any() || (customExcelAppsInCurrentManagerApprovalStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInCurrentManagerApprovalStageRequest.Location.Contains(x.JobVacancy.LocationAR)))
+                   (customExcelAppsInCurrentManagerApprovalStageRequest.Position==null || (customExcelAppsInCurrentManagerApprovalStageRequest.Position==x.JobVacancy.Code)) &&
+                   (customExcelAppsInCurrentManagerApprovalStageRequest.Location==null || (customExcelAppsInCurrentManagerApprovalStageRequest.Location==x.JobVacancy.LocationCode))
 
             ).Select(quertString).ToDynamicList();
 
@@ -619,11 +616,9 @@ namespace SelfService.DAL.Repository
               ((x.JobVacancy.UnitCode != null && emp.UnitCode != null && x.JobVacancy.UnitCode == emp.UnitCode) ||
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
-
-           && (!customExcelRecruitersNameAppsInInterviewStageRequest.Position.Any() || (customExcelRecruitersNameAppsInInterviewStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelRecruitersNameAppsInInterviewStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelRecruitersNameAppsInInterviewStageRequest.Location.Any() || (customExcelRecruitersNameAppsInInterviewStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelRecruitersNameAppsInInterviewStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExcelRecruitersNameAppsInInterviewStageRequest.SectorDeputyShip.Any() || (customExcelRecruitersNameAppsInInterviewStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelRecruitersNameAppsInInterviewStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
-
+           && (customExcelRecruitersNameAppsInInterviewStageRequest.Position==null || (customExcelRecruitersNameAppsInInterviewStageRequest.Position==x.JobVacancy.Code)) &&
+                   (customExcelRecruitersNameAppsInInterviewStageRequest.Location==null || (customExcelRecruitersNameAppsInInterviewStageRequest.Location==x.JobVacancy.LocationEN)) &&
+                   (customExcelRecruitersNameAppsInInterviewStageRequest.SectorDeputyShip==null|| (customExcelRecruitersNameAppsInInterviewStageRequest.SectorDeputyShip==x.JobVacancy.SectorCode))
             ).Select(quertString).ToDynamicList();
 
             return JobAppCustomList;
@@ -657,9 +652,9 @@ namespace SelfService.DAL.Repository
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
 
-           && (!customExcelAppsInAssessmentStageRequest.Position.Any() || (customExcelAppsInAssessmentStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInAssessmentStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInAssessmentStageRequest.Location.Any() || (customExcelAppsInAssessmentStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInAssessmentStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Any() || (customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
+           && (customExcelAppsInAssessmentStageRequest.Position==null|| (customExcelAppsInAssessmentStageRequest.Position==x.JobVacancy.Code)) &&
+                   (customExcelAppsInAssessmentStageRequest.Location==null || (customExcelAppsInAssessmentStageRequest.Location==x.JobVacancy.Code)) &&
+                   (customExcelAppsInAssessmentStageRequest.SectorDeputyShip==null || (customExcelAppsInAssessmentStageRequest.SectorDeputyShip==x.JobVacancy.SectorCode))
 
             ).Include(j => j.JobVacancy).ThenInclude(p => p.RequestPendingOn).Select(quertString).ToDynamicList();
 
@@ -692,10 +687,9 @@ namespace SelfService.DAL.Repository
               ((x.JobVacancy.UnitCode != null && emp.UnitCode != null && x.JobVacancy.UnitCode == emp.UnitCode) ||
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
-
-           && (!customExcelAppsInAssessmentStageRequest.Position.Any() || (customExcelAppsInAssessmentStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInAssessmentStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInAssessmentStageRequest.Location.Any() || (customExcelAppsInAssessmentStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInAssessmentStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Any() || (customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
+                 && (customExcelAppsInAssessmentStageRequest.Position == null || (customExcelAppsInAssessmentStageRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelAppsInAssessmentStageRequest.Location == null || (customExcelAppsInAssessmentStageRequest.Location == x.JobVacancy.Code)) &&
+                   (customExcelAppsInAssessmentStageRequest.SectorDeputyShip == null || (customExcelAppsInAssessmentStageRequest.SectorDeputyShip == x.JobVacancy.SectorCode))
 
             ).Include(j => j.JobVacancy).ThenInclude(p => p.RequestPendingOn).Select(quertString).ToDynamicList();
 
@@ -729,9 +723,9 @@ namespace SelfService.DAL.Repository
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
 
-           && (!customExcelAppsInAssessmentStageRequest.Position.Any() || (customExcelAppsInAssessmentStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInAssessmentStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInAssessmentStageRequest.Location.Any() || (customExcelAppsInAssessmentStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInAssessmentStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Any() || (customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
+           && (customExcelAppsInAssessmentStageRequest.Position == null || (customExcelAppsInAssessmentStageRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelAppsInAssessmentStageRequest.Location == null || (customExcelAppsInAssessmentStageRequest.Location == x.JobVacancy.Code)) &&
+                   (customExcelAppsInAssessmentStageRequest.SectorDeputyShip == null || (customExcelAppsInAssessmentStageRequest.SectorDeputyShip == x.JobVacancy.SectorCode))
 
             ).Include(j => j.JobVacancy).ThenInclude(p => p.RequestPendingOn).Select(quertString).ToDynamicList();
 
@@ -765,9 +759,9 @@ namespace SelfService.DAL.Repository
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
 
-           && (!customExcelAppsInAssessmentStageRequest.Position.Any() || (customExcelAppsInAssessmentStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInAssessmentStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInAssessmentStageRequest.Location.Any() || (customExcelAppsInAssessmentStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInAssessmentStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Any() || (customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
+         && (customExcelAppsInAssessmentStageRequest.Position == null || (customExcelAppsInAssessmentStageRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelAppsInAssessmentStageRequest.Location == null || (customExcelAppsInAssessmentStageRequest.Location == x.JobVacancy.Code)) &&
+                   (customExcelAppsInAssessmentStageRequest.SectorDeputyShip == null || (customExcelAppsInAssessmentStageRequest.SectorDeputyShip == x.JobVacancy.SectorCode))
 
             ).Include(j => j.JobVacancy).ThenInclude(p => p.RequestPendingOn).Select(quertString).ToDynamicList();
 
@@ -801,9 +795,9 @@ namespace SelfService.DAL.Repository
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
 
-           && (!customExcelAppsInAssessmentStageRequest.Position.Any() || (customExcelAppsInAssessmentStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInAssessmentStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInAssessmentStageRequest.Location.Any() || (customExcelAppsInAssessmentStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInAssessmentStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Any() || (customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInAssessmentStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
+           && (customExcelAppsInAssessmentStageRequest.Position == null || (customExcelAppsInAssessmentStageRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelAppsInAssessmentStageRequest.Location == null || (customExcelAppsInAssessmentStageRequest.Location == x.JobVacancy.Code)) &&
+                   (customExcelAppsInAssessmentStageRequest.SectorDeputyShip == null || (customExcelAppsInAssessmentStageRequest.SectorDeputyShip == x.JobVacancy.SectorCode))
 
             ).Include(j => j.JobVacancy).ThenInclude(p => p.RequestPendingOn).Select(quertString).ToDynamicList();
 
@@ -875,11 +869,10 @@ namespace SelfService.DAL.Repository
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
 
-           && (!customExcelAppsInBusinessLineApprovalStageRequest.Position.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInBusinessLineApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInBusinessLineApprovalStageRequest.Location.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInBusinessLineApprovalStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
-
-            ).Select(quertString).ToDynamicList();
+             && (customExcelAppsInBusinessLineApprovalStageRequest.Position == null || (customExcelAppsInBusinessLineApprovalStageRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelAppsInBusinessLineApprovalStageRequest.Location == null || (customExcelAppsInBusinessLineApprovalStageRequest.Location == x.JobVacancy.Code)) &&
+                   (customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip == null || (customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip == x.JobVacancy.SectorCode))
+                   ).Select(quertString).ToDynamicList();
 
             return JobAppCustomList;
 
@@ -913,12 +906,10 @@ namespace SelfService.DAL.Repository
               ((x.JobVacancy.UnitCode != null && emp.UnitCode != null && x.JobVacancy.UnitCode == emp.UnitCode) ||
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
-
-           && (!customExcelAppsInBusinessLineApprovalStageRequest.Position.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInBusinessLineApprovalStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInBusinessLineApprovalStageRequest.Location.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInBusinessLineApprovalStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Any() || (customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
-
-            ).Select(quertString).ToDynamicList();
+              && (customExcelAppsInBusinessLineApprovalStageRequest.Position == null || (customExcelAppsInBusinessLineApprovalStageRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelAppsInBusinessLineApprovalStageRequest.Location == null || (customExcelAppsInBusinessLineApprovalStageRequest.Location == x.JobVacancy.Code)) &&
+                   (customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip == null || (customExcelAppsInBusinessLineApprovalStageRequest.SectorDeputyShip == x.JobVacancy.SectorCode))
+                   ).Select(quertString).ToDynamicList();
 
             return JobAppCustomList;
 
@@ -951,11 +942,9 @@ namespace SelfService.DAL.Repository
               ((x.JobVacancy.UnitCode != null && emp.UnitCode != null && x.JobVacancy.UnitCode == emp.UnitCode) ||
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
-
-           && (!customExcelAppsInSecurityClearanceStageRequest.Position.Any() || (customExcelAppsInSecurityClearanceStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInSecurityClearanceStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInSecurityClearanceStageRequest.Location.Any() || (customExcelAppsInSecurityClearanceStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInSecurityClearanceStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip.Any() || (customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
-
+                     && (customExcelAppsInSecurityClearanceStageRequest.Position == null || (customExcelAppsInSecurityClearanceStageRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelAppsInSecurityClearanceStageRequest.Location == null || (customExcelAppsInSecurityClearanceStageRequest.Location == x.JobVacancy.LocationCode)) &&
+                   (customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip == null || (customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip == x.JobVacancy.SectorCode))
             ).Select(quertString).ToDynamicList();
 
             return JobAppCustomList;
@@ -989,9 +978,9 @@ namespace SelfService.DAL.Repository
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
 
-           && (!customExcelAppsInSecurityClearanceStageRequest.Position.Any() || (customExcelAppsInSecurityClearanceStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInSecurityClearanceStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInSecurityClearanceStageRequest.Location.Any() || (customExcelAppsInSecurityClearanceStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInSecurityClearanceStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip.Any() || (customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
+           && (customExcelAppsInSecurityClearanceStageRequest.Position == null || (customExcelAppsInSecurityClearanceStageRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelAppsInSecurityClearanceStageRequest.Location == null || (customExcelAppsInSecurityClearanceStageRequest.Location == x.JobVacancy.LocationCode)) &&
+                   (customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip == null || (customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip == x.JobVacancy.SectorCode))
 
             ).Select(quertString).ToDynamicList();
 
@@ -1026,9 +1015,9 @@ namespace SelfService.DAL.Repository
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
 
-           && (!customExportAppsInCompensationStageRequest.Position.Any() || (customExportAppsInCompensationStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExportAppsInCompensationStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExportAppsInCompensationStageRequest.Location.Any() || (customExportAppsInCompensationStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExportAppsInCompensationStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExportAppsInCompensationStageRequest.SectorDeputyShip.Any() || (customExportAppsInCompensationStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExportAppsInCompensationStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
+           && (customExportAppsInCompensationStageRequest.Position==null || (customExportAppsInCompensationStageRequest.Position==x.JobVacancy.Code) ) &&
+                   (customExportAppsInCompensationStageRequest.Location == null || (customExportAppsInCompensationStageRequest.Location==x.JobVacancy.LocationCode)) &&
+                   (customExportAppsInCompensationStageRequest.SectorDeputyShip == null || (customExportAppsInCompensationStageRequest.SectorDeputyShip==x.JobVacancy.SectorCode))
 
             ).Select(quertString).ToDynamicList();
 
@@ -1063,10 +1052,9 @@ namespace SelfService.DAL.Repository
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
 
-           && (!customExportAppsInCompensationStageRequest.Position.Any() || (customExportAppsInCompensationStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExportAppsInCompensationStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExportAppsInCompensationStageRequest.Location.Any() || (customExportAppsInCompensationStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExportAppsInCompensationStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExportAppsInCompensationStageRequest.SectorDeputyShip.Any() || (customExportAppsInCompensationStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExportAppsInCompensationStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
-
+                    && (customExportAppsInCompensationStageRequest.Position == null || (customExportAppsInCompensationStageRequest.Position == x.JobVacancy.Code)) &&
+                   (customExportAppsInCompensationStageRequest.Location == null || (customExportAppsInCompensationStageRequest.Location == x.JobVacancy.LocationCode)) &&
+                   (customExportAppsInCompensationStageRequest.SectorDeputyShip == null || (customExportAppsInCompensationStageRequest.SectorDeputyShip == x.JobVacancy.SectorCode))
             ).Select(quertString).ToDynamicList();
 
             return JobAppCustomList;
@@ -1100,10 +1088,9 @@ namespace SelfService.DAL.Repository
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
 
-           && (!customExportAppsInCompensationStageRequest.Position.Any() || (customExportAppsInCompensationStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExportAppsInCompensationStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExportAppsInCompensationStageRequest.Location.Any() || (customExportAppsInCompensationStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExportAppsInCompensationStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExportAppsInCompensationStageRequest.SectorDeputyShip.Any() || (customExportAppsInCompensationStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExportAppsInCompensationStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
-
+                   && (customExportAppsInCompensationStageRequest.Position == null || (customExportAppsInCompensationStageRequest.Position == x.JobVacancy.Code)) &&
+                   (customExportAppsInCompensationStageRequest.Location == null || (customExportAppsInCompensationStageRequest.Location == x.JobVacancy.LocationCode)) &&
+                   (customExportAppsInCompensationStageRequest.SectorDeputyShip == null || (customExportAppsInCompensationStageRequest.SectorDeputyShip == x.JobVacancy.SectorCode))
             ).Select(quertString).ToDynamicList();
 
             return JobAppCustomList;
@@ -1137,10 +1124,9 @@ namespace SelfService.DAL.Repository
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
 
-           && (!customExportAppsInCompensationStageRequest.Position.Any() || (customExportAppsInCompensationStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExportAppsInCompensationStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExportAppsInCompensationStageRequest.Location.Any() || (customExportAppsInCompensationStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExportAppsInCompensationStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExportAppsInCompensationStageRequest.SectorDeputyShip.Any() || (customExportAppsInCompensationStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExportAppsInCompensationStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
-
+                  && (customExportAppsInCompensationStageRequest.Position == null || (customExportAppsInCompensationStageRequest.Position == x.JobVacancy.Code)) &&
+                   (customExportAppsInCompensationStageRequest.Location == null || (customExportAppsInCompensationStageRequest.Location == x.JobVacancy.LocationCode)) &&
+                   (customExportAppsInCompensationStageRequest.SectorDeputyShip == null || (customExportAppsInCompensationStageRequest.SectorDeputyShip == x.JobVacancy.SectorCode))
             ).Select(quertString).ToDynamicList();
 
             return JobAppCustomList;
@@ -1177,9 +1163,9 @@ namespace SelfService.DAL.Repository
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
 
-           && (!customExcelAppsInSecurityClearanceStageRequest.Position.Any() || (customExcelAppsInSecurityClearanceStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInSecurityClearanceStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInSecurityClearanceStageRequest.Location.Any() || (customExcelAppsInSecurityClearanceStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInSecurityClearanceStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip.Any() || (customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
+          && (customExcelAppsInSecurityClearanceStageRequest.Position == null || (customExcelAppsInSecurityClearanceStageRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelAppsInSecurityClearanceStageRequest.Location == null || (customExcelAppsInSecurityClearanceStageRequest.Location == x.JobVacancy.LocationCode)) &&
+                   (customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip == null || (customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip == x.JobVacancy.SectorCode))
 
             ).Select(quertString).ToDynamicList();
 
@@ -1217,10 +1203,10 @@ namespace SelfService.DAL.Repository
               (x.JobVacancy.UnitCode == null && emp.UnitCode == null) ||
               (x.JobVacancy.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels 
 
-           && (!customExcelAppsInSecurityClearanceStageRequest.Position.Any() || (customExcelAppsInSecurityClearanceStageRequest.Position.Contains(x.JobVacancy.JobTitleEN) || customExcelAppsInSecurityClearanceStageRequest.Position.Contains(x.JobVacancy.JobTitleAR))) &&
-                   (!customExcelAppsInSecurityClearanceStageRequest.Location.Any() || (customExcelAppsInSecurityClearanceStageRequest.Location.Contains(x.JobVacancy.LocationEN) || customExcelAppsInSecurityClearanceStageRequest.Location.Contains(x.JobVacancy.LocationAR))) &&
-                   (!customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip.Any() || (customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorEN) || customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip.Contains(x.JobVacancy.SectorAR)))
 
+          && (customExcelAppsInSecurityClearanceStageRequest.Position == null || (customExcelAppsInSecurityClearanceStageRequest.Position == x.JobVacancy.Code)) &&
+                   (customExcelAppsInSecurityClearanceStageRequest.Location == null || (customExcelAppsInSecurityClearanceStageRequest.Location == x.JobVacancy.LocationCode)) &&
+                   (customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip == null || (customExcelAppsInSecurityClearanceStageRequest.SectorDeputyShip == x.JobVacancy.SectorCode))
             ).Select(quertString).ToDynamicList();
 
             return JobAppCustomList;

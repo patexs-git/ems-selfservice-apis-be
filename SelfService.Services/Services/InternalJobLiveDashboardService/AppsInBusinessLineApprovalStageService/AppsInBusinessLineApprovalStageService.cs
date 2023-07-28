@@ -106,13 +106,17 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInBu
                     LiveDashboardCustomData.GetAppsInBusinessLineApprovalStageExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
                     LiveDashboardCustomData.GetAppsInBusinessLineApprovalStageExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
 
-                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "AppsInBusinessLineApprovalStage", header.ToArray(), colNamesLst.ToArray());
-                if (requestsExcelSheet != null)
+                if (data.Count==0)
                 {
-                    return GetResponse(requestsExcelSheet);
+                    return GetResponse(null, "ERR_EMS_50", false);
                 }
 
-                return GetResponse(null, "ERR_EMS_50", false);
+                byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "AppsInBusinessLineApprovalStage", header.ToArray(), colNamesLst.ToArray());
+                
+                    return GetResponse(requestsExcelSheet);
+              
+
+               
             }
 
             catch (Exception)

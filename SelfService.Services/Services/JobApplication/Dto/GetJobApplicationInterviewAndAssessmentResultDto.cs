@@ -12,6 +12,8 @@ namespace SelfService.Services.Services.JobApplication.Dto
         public string RequestOrder { get; set; }
         [JsonProperty("isMatch")]
         public bool? IsMatch { get; set; }
+        [JsonProperty("isAssessmentDone")]
+        public bool? IsAssessmentDone { get; set; }
         [JsonProperty("assessmentResult")]
         public double? AssessmentResult { get; set; }
         [JsonProperty("assessmentAttachments")]

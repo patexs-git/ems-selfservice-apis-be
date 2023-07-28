@@ -37,9 +37,8 @@ namespace SelfService.DAL.Repository
 
         public IIncludableQueryable<Request, RequestStatus> GetRequestsForInternalJobPosting(InternalJobPostingDto dto)
         {
-            var InternalJobPostingGuid = new Guid(ServicesTypes.InternalJobPosting);
             var Query = _context.Set<Request>()
-                .Where(x => x.ServiceId.Equals(InternalJobPostingGuid) && x.CreatedDate > dto.DateFrom && x.CreatedDate < dto.DateTo);
+                .Where(x => x.ServiceId.Equals(ServicesTypes.InternalJobPosting) && x.CreatedDate > dto.DateFrom && x.CreatedDate < dto.DateTo);
             if (!String.IsNullOrEmpty(dto.EmployeeEmail))
             {
                 Query.Where(x => x.CreatedByEmail.Equals(dto.EmployeeEmail));

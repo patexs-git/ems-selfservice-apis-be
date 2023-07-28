@@ -76,7 +76,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         {
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode"}},
+                {1,new CustomExportColumDBDictionary {ColumName="Code",QueryName="Code"}},
                 {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
                 {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
@@ -98,7 +98,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         public static Dictionary<string, CustomExportColum> GetOpenedVacanciesCustomExportHeadersDictionary()
         {
             return new Dictionary<string, CustomExportColum> {
-             {"JobCode",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
+             {"Code",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
              {"JobTitleEn",new CustomExportColum{NameAr="المنصب الحالي انجليزى",NameEn="Position Title(En)"} },
              {"JobTitleAr",new CustomExportColum{NameAr="المنصب الحالي عربي",NameEn="Position Title(Ar)"} },
              {"SectorEn",new CustomExportColum{NameAr="القطاع / الوكالة الحالية انجليزى",NameEn="Current Sector / Deputyship(En)"} },
@@ -119,7 +119,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         {
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode"}},
+                {1,new CustomExportColumDBDictionary {ColumName="Code",QueryName="Code"}},
                 {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
                 {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
@@ -138,7 +138,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         {
             return new Dictionary<string, CustomExportColum> 
             {
-                 {"JobCode",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
+                 {"Code",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
                  {"JobTitleEn",new CustomExportColum{NameAr="المنصب الحالي انجليزى",NameEn="Position Title(En)"} },
                  {"JobTitleAr",new CustomExportColum{NameAr="المنصب الحالي عربي",NameEn="Position Title(Ar)"} },
                  {"SectorEn",new CustomExportColum{NameAr="القطاع / الوكالة الحالية انجليزى",NameEn="Current Sector / Deputyship(En)"} },
@@ -161,7 +161,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         {
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode"}},
+                {1,new CustomExportColumDBDictionary {ColumName="Code",QueryName="Code"}},
                 {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
                 {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
@@ -190,7 +190,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         {
             return new Dictionary<string, CustomExportColum>
             {
-                 {"JobCode",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
+                 {"Code",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
                  {"JobTitleEn",new CustomExportColum{NameAr="المنصب الحالي انجليزى",NameEn="Position Title(En)"} },
                  {"JobTitleAr",new CustomExportColum{NameAr="المنصب الحالي عربي",NameEn="Position Title(Ar)"} },
                  {"SectorEn",new CustomExportColum{NameAr="القطاع / الوكالة الحالية انجليزى",NameEn="Current Sector / Deputyship(En)"} },
@@ -223,7 +223,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
                 {1,new CustomExportColumDBDictionary {ColumName="EmployeeCode",QueryName="EmployeeCode"}},
                 {2,new CustomExportColumDBDictionary {ColumName="EmployeeNameEn",QueryName="EmployeeNameEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="EmployeeNameAr",QueryName="EmployeeNameAr"}},
-                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.Code as JobCode"}},
                 {5,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
                 {6,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
                 {7,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
@@ -284,7 +284,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
                 {1,new CustomExportColumDBDictionary {ColumName="EmployeeCode",QueryName="EmployeeCode"}},
                 {2,new CustomExportColumDBDictionary {ColumName="EmployeeNameEn",QueryName="EmployeeNameEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="EmployeeNameAr",QueryName="EmployeeNameAr"}},
-                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.Code as JobCode"}},
                 {5,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
                 {6,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
                 {7,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
@@ -340,7 +340,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
                 
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode"}},
+                {1,new CustomExportColumDBDictionary {ColumName="Code",QueryName="Code"}},
                 {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
                 {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
@@ -376,7 +376,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
             return new Dictionary<string, CustomExportColum> {
             
 
-                 {"JobCode",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
+                 {"Code",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
                  {"JobTitleEn",new CustomExportColum{NameAr="المنصب الحالي انجليزى",NameEn="Position Title(En)"} },
                  {"JobTitleAr",new CustomExportColum{NameAr="المنصب الحالي عربي",NameEn="Position Title(Ar)"} },
                  {"SectorEn",new CustomExportColum{NameAr="القطاع / الوكالة الحالية انجليزى",NameEn="Current Sector / Deputyship(En)"} },
@@ -412,7 +412,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
                 {2,new CustomExportColumDBDictionary {ColumName="EmployeeNameEn",QueryName="EmployeeNameEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="EmployeeNameAr",QueryName="EmployeeNameAr"}},
 
-                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.Code as JobCode"}},
                 {5,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
                 {6,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
                 {7,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
@@ -484,7 +484,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
                 {2,new CustomExportColumDBDictionary {ColumName="EmployeeNameEn",QueryName="EmployeeNameEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="EmployeeNameAr",QueryName="EmployeeNameAr"}},
 
-                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {4,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.Code as JobCode"}},
                 {5,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
                 {6,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
                 {7,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
@@ -557,7 +557,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
 
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.Code as JobCode"}},
                 {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
                 {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
@@ -632,7 +632,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         {
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.Code as JobCode"}},
                 {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
                 {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
@@ -726,7 +726,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         {
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.Code as JobCode"}},
                 {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
                 {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},
@@ -808,7 +808,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         {
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.JobCode as JobCode"}},
+                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.Code as JobCode"}},
                 {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEn as JobTitleEn"}},
                 {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobVacancy.JobTitleAr as JobTitleAr"}},
                 {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="JobVacancy.SectorEn as SectorEn"}},

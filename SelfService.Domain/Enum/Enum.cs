@@ -61,6 +61,7 @@ namespace SelfService.Domain.Enum
         public static string Clear = "CLEAR";
         public static string NotClear = "NOT_CLEAR";
         public static string Handover = "HANDOVER";
+        public static string SendBackToRecruiter = "SENDBACK_TO_RECRUITER";
     }
 
     public static class StatusCode
