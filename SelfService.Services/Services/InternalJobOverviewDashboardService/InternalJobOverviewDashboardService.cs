@@ -1,25 +1,13 @@
-﻿using DocumentFormat.OpenXml.Math;
-using DocumentFormat.OpenXml.Vml;
-using Microsoft.EntityFrameworkCore;
-using MoreLinq;
-using MoreLinq.Extensions;
-using Newtonsoft.Json;
+﻿using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Abstraction;
-using SelfService.Domain.Enum;
-using SelfService.Entities.Entities;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.InternalJobOverviewDashboardDto;
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.Dtos;
-using static ClosedXML.Excel.XLPredefinedFormat;
-using Status = SelfService.Domain.Enum.Status;
 
 namespace SelfService.Services.Services.InternalJobOverviewDashboardService
 {
@@ -40,172 +28,164 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService
              : Language.Ar;
 
         }
-        public async Task<ServiceOutput> GetOverviewDashboardCardsCounts(InternalJobOverviewDashboardRequest filter )
+        public async Task<ServiceOutput> GetOverviewDashboardCardsCounts(InternalJobOverviewDashboardRequest filter)
         {
-          
-           var getClosePositions = await _jobApplicationRepository.FindAllAsync(x =>x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed || x.JobVacancy.RequestStatusId == (int)SelfService.Domain.Enum.Status.Completed &&
-                  (filter.Status == null) &&
-                   (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                   (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
-
+            var getClosePositions = await _jobApplicationRepository.FindAllAsync(x =>
+                x.JobVacancy.RequestStatusId == (int?)Domain.Enum.Status.Closed ||
+                x.JobVacancy.RequestStatusId == (int?)Domain.Enum.Status.Completed &&
+                (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
                 include:
-                src => src.Include(ta => ta.JobVacancy)
-                 .ThenInclude(v => v.Request)
+                    src => src.Include(ta => ta.JobVacancy)
                 );
-            var sumTimeOClosePos= getClosePositions.Sum(x => x.JobVacancy.ClosingDate.Value.Subtract(x.JobVacancy.Request.CreatedDate).Days);
-           
-            var countPos= getClosePositions.Count();
 
-            var getAppInZatca = await _jobApplicationRepository.FindAllAsync(x=>
-                   (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                   (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date))&&
-                   (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)),
-                  
-               include:
-               src => src.Include(ta => ta.Request)
-                .Include(e=>e.EmployeeProfile)
+            var sumTimeOClosePos = getClosePositions.Sum(x => x.JobVacancy.ClosingDate.Value.Subtract((System.DateTime)x.JobVacancy.CreatedDate).Days);
+
+            var countPos = getClosePositions.Count();
+
+            var getAppInZatca = await _jobApplicationRepository.FindAllAsync(x =>
+                (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
+                (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)),
+                include:
+                    src => src.Include(e => e.EmployeeProfile)
                );
-            var sumTimeInZatca = getAppInZatca.Sum(t => t.Request.CreatedDate.Year - (t.EmployeeProfile.HiringDate.Year));
+            var sumTimeInZatca = getAppInZatca.Sum(t => t.CreatedDate.Value.Year - (t.EmployeeProfile.HiringDate.Year));
 
             var countInZatca = getAppInZatca.Count();
 
-            var totalNumberOfApplicationsRejectedByBusiness = await _jobApplicationRepository.FindAllAsync(x => x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Rejected && x.RequestPendingOn.PendingOnCode != SelfService.Domain.Enum.PendingOn.DIRECTMANAGER &&
-                   (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status )) &&
-                   (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                   (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
-               include:
-               src => src.Include(ta => ta.Request)
-                .Include(e => e.RequestPendingOn)
-               );
-
-            var totalNumberOfApplicationsRejectedByCurrentManager = await _jobApplicationRepository.FindAllAsync(x => x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Rejected && x.RequestPendingOn.PendingOnCode == SelfService.Domain.Enum.PendingOn.DIRECTMANAGER &&
-                   (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)) &&
-                   (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                   (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
+            var totalNumberOfApplicationsRejectedByBusiness = (await _jobApplicationRepository.FindAllAsync(x =>
+              x.RequestStatusId == (int?)Domain.Enum.Status.Rejected &&
+              x.RequestPendingOn.PendingOnCode == Domain.Enum.PendingOn.HiringManager &&
+              (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+              (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
               include:
-              src => src.Include(ta => ta.Request)
-               .Include(e => e.RequestPendingOn)
-              );
+                  src => src.Include(ta => ta.RequestPendingOn).Include(e => e.JobVacancy)
+              )).Count();
 
-            var countApplicantsAverageYearsOfExperience = await _jobApplicationRepository.FindAllAsync(x=>
-                   (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                   (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date))&&
-                   (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)) ,
-                   
+            var totalNumberOfApplicationsRejectedByCurrentManager = (await _jobApplicationRepository.FindAllAsync(x =>
+                x.RequestStatusId == (int?)Domain.Enum.Status.Rejected &&
+                x.RequestPendingOn.PendingOnCode == Domain.Enum.PendingOn.DIRECTMANAGER &&
+                (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
                 include:
-               src => src.Include(ta => ta.Request)
-                .Include(e => e.EmployeeProfile));
+                    src => src.Include(ta => ta.RequestPendingOn).Include(e => e.JobVacancy)
+                )).Count();
+
+            var countApplicantsAverageYearsOfExperience = await _jobApplicationRepository.FindAllAsync(x =>
+                (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
+                (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)),
+                include:
+                    src => src.Include(ta => ta.JobVacancy).Include(e => e.EmployeeProfile)
+                );
 
             var sumApplicantsAverageYearsOfExperience = countApplicantsAverageYearsOfExperience.Sum(e => e.EmployeeProfile.Yearsofexperience);
 
-            var totalNumberOfApplicationPerCurrentSector = await _jobApplicationRepository.FindAllAsync(x => x.SectorId == x.JobVacancy.SectorCode &&
-                   (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)) &&
-                   (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                   (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
-               include:
-               src => src.Include(ta => ta.JobVacancy)
-                .ThenInclude(v => v.Request)
-               );
+            var totalNumberOfApplicationPerCurrentSector = (await _jobApplicationRepository.FindAllAsync(x =>
+                x.SectorId == x.JobVacancy.SectorCode &&
+                (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)) &&
+                (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
+                include:
+                    src => src.Include(ta => ta.JobVacancy)
+                )).Count();
 
-            var totalNumberOfApplicationPerCurrentLocation = await _jobApplicationRepository.FindAllAsync(x => x.LocationId == x.JobVacancy.LocationCode &&
-                   (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)) &&
-                   (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                   (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
-               include:
-               src => src.Include(ta => ta.JobVacancy)
-                .ThenInclude(v => v.Request)
-               );
+            var totalNumberOfApplicationPerCurrentLocation = (await _jobApplicationRepository.FindAllAsync(x =>
+                x.LocationId == x.JobVacancy.LocationCode &&
+                (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)) &&
+                (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
+                include:
+                    src => src.Include(ta => ta.JobVacancy)
+                )).Count();
 
-            var totalNumberOfApplicationPerFutureSector = await _jobApplicationRepository.FindAllAsync(x =>
-                   (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                   (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date))&&
-                   (x.SectorId != x.JobVacancy.SectorCode) &&
-                   (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)) ,
-                  
-               include:
-               src => src.Include(ta => ta.JobVacancy)
-                .ThenInclude(v => v.Request)
-               );
+            var totalNumberOfApplicationPerFutureSector = (await _jobApplicationRepository.FindAllAsync(x =>
+                (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
+                (x.SectorId != x.JobVacancy.SectorCode) &&
+                (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)),
+                include:
+                    src => src.Include(ta => ta.JobVacancy)
+                )).Count();
 
-            var totalNumberOfApplicationPerFutureLocation = await _jobApplicationRepository.FindAllAsync(x => 
-                   (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                   (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date))&&
-                   ( x.LocationId != x.JobVacancy.LocationCode) &&
-                   (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)) ,
-                  
-               include:
-               src => src.Include(ta => ta.JobVacancy)
-                .ThenInclude(v => v.Request)
-               );
+            var totalNumberOfApplicationPerFutureLocation = (await _jobApplicationRepository.FindAllAsync(x =>
+                (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
+                (x.LocationId != x.JobVacancy.LocationCode) &&
+                (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)),
+                include:
+                    src => src.Include(ta => ta.JobVacancy)
+                )).Count();
 
-            var totalJobApplicationsCount = await _jobApplicationRepository.FindAllAsync(x => (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                   (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date))&&
-                   (filter.Status == null ||  (x.JobVacancy.RequestStatusId == filter.Status)) ,
-                  
-               include:
-               src => src.Include(ta => ta.JobVacancy)
-                .ThenInclude(v => v.Request)
-               );
+            var totalJobApplicationsCount = (await _jobApplicationRepository.FindAllAsync(x =>
+                (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
+                (filter.Status == null || x.JobVacancy.RequestStatusId == filter.Status),
+                include:
+                    src => src.Include(ta => ta.JobVacancy)
+                )).Count();
 
-            var totalJobPostedCount = await _jobVacancyRepository.FindAllAsync(x =>x.RequestStatusId == (int)SelfService.Domain.Enum.Status.InProgress &&
-                   (filter.Status == null) &&
-                   (filter.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                   (filter.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
-               include:
-                src => src.Include(v => v.Request)
-               );
+            var totalJobPostedCount = (await _jobVacancyRepository.FindAllAsync(x =>
+                (filter.Status == null ?
+                    (x.RequestStatusId == (int?)Domain.Enum.Status.InProgress || x.RequestStatusId == (int?)Domain.Enum.Status.Completed || x.RequestStatusId == (int?)Domain.Enum.Status.Closed) : 
+                    (x.RequestStatusId == filter.Status)) &&
+                (filter.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                (filter.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date))
+                )).Count();
 
-            var totalClosedPositions = await _jobVacancyRepository.FindAllAsync(x => x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed &&
-                   (filter.Status == null ) &&
-                   (filter.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                   (filter.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
-               include:
-                src => src.Include(v => v.Request)
-               );
+            var totalClosedPositions = (await _jobVacancyRepository.FindAllAsync(x =>
+                x.RequestStatusId == (int?)Domain.Enum.Status.Closed &&
+                (filter.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                (filter.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date))
+                )).Count();
 
-            var totalFilledPositionsCount = await _jobApplicationRepository.FindAllAsync(x => x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Completed &&
-                   (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)) &&
-                   (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                   (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
-               include:
-               src => src.Include(ta => ta.JobVacancy)
-                .ThenInclude(v => v.Request)
-               );
+            var totalFilledPositionsCount = (await _jobApplicationRepository.FindAllAsync(x =>
+                x.RequestStatusId == (int?)Domain.Enum.Status.Completed &&
+                (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
+                include:
+                    src => src.Include(ta => ta.JobVacancy)
+                )).Count();
 
-            var ApplicantsAverageYearsOfExperienceTotal = _jobApplicationRepository.GetAll().Count();
+            var applicantsAverageYearsOfExperienceTotal = (await _jobApplicationRepository.FindAllAsync(x =>
+                (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
+                (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)),
+                include:
+                    src => src.Include(ta => ta.JobVacancy)
+                )).Count();
 
             var result = new InternalJobOverviewDashboardListCounts()
             {
 
-                JobApplicationsCount = totalJobApplicationsCount.Count(),
+                JobApplicationsCount = totalJobApplicationsCount,
 
-                JobPostedCount = totalJobPostedCount.Count(),
+                JobPostedCount = totalJobPostedCount,
 
-                ClosedPositions = totalClosedPositions.Count(),
+                ClosedPositions = totalClosedPositions,
 
-                FilledPositions = totalFilledPositionsCount.Count(),
+                FilledPositions = totalFilledPositionsCount,
 
                 AverageTimeOfClosingPosition = (countPos == 0) ? 0 : sumTimeOClosePos / countPos,
 
-                ApplicantsAverageYearsOfExperience = (ApplicantsAverageYearsOfExperienceTotal == 0) ? 0 : sumApplicantsAverageYearsOfExperience / ApplicantsAverageYearsOfExperienceTotal,
-                
+                ApplicantsAverageYearsOfExperience = (applicantsAverageYearsOfExperienceTotal == 0) ? 0 : sumApplicantsAverageYearsOfExperience / applicantsAverageYearsOfExperienceTotal,
+
                 TimeOfServiceInZatcaCount = (countInZatca == 0) ? 0 : sumTimeInZatca / countInZatca,
 
-                TotalNumberOfApplicationsRejectedByBusinessCount = totalNumberOfApplicationsRejectedByBusiness.Count(),
+                TotalNumberOfApplicationsRejectedByBusinessCount = totalNumberOfApplicationsRejectedByBusiness,
 
-                TotalNumberOfApplicationsRejectedByCurrentManagerCount= totalNumberOfApplicationsRejectedByCurrentManager.Count(),
+                TotalNumberOfApplicationsRejectedByCurrentManagerCount = totalNumberOfApplicationsRejectedByCurrentManager,
 
-                TotalNumberOfApplicationPerCurrentSectorCount= totalNumberOfApplicationPerCurrentSector.Count(),
+                TotalNumberOfApplicationPerCurrentSectorCount = totalNumberOfApplicationPerCurrentSector,
 
-                TotalNumberOfApplicationPerCurrentLocationCount= totalNumberOfApplicationPerCurrentLocation.Count(),
-               
-                TotalNumberOfApplicationPerFutureSectorCount = totalNumberOfApplicationPerFutureSector.Count(),
+                TotalNumberOfApplicationPerCurrentLocationCount = totalNumberOfApplicationPerCurrentLocation,
 
-                TotalNumberOfApplicationPerFutureLocationCount = totalNumberOfApplicationPerFutureLocation.Count(),
+                TotalNumberOfApplicationPerFutureSectorCount = totalNumberOfApplicationPerFutureSector,
+
+                TotalNumberOfApplicationPerFutureLocationCount = totalNumberOfApplicationPerFutureLocation,
 
             };
-
-           
 
             return GetResponse(result);
         }

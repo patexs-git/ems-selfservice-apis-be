@@ -4,6 +4,7 @@ using SelfService.Domain.DTO.LiveDashboardDto;
 using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
+using SelfService.Entities.Enum;
 using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRecruiterScreeningStageService.Dto;
 using ServiceStack;
@@ -169,9 +170,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
         {
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<JobVacancy>(true);
-            predicate = predicate.And(item =>
-            ////item.ToBeRecruited ??
-            item.ToBeRecruited == true);
+            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && item.ToBeRecruited.HasValue && item.ToBeRecruited.Value && item.RecruiterMode == RecruiterMode.Screening);
+
             predicate = predicate.And(x => (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -218,7 +218,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
         {
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<JobVacancy>(true);
-            predicate = predicate.And(item => item.ToBeRecruited == true);
+            predicate = predicate.And(item => item.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && item.ToBeRecruited.HasValue && item.ToBeRecruited.Value && item.RecruiterMode == RecruiterMode.Screening);
             //predicate = predicate.And(item =>
             //item.Request.Tasks
             //.Select(el => el.Request.Tasks
@@ -252,7 +252,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInRe
               );
 
             if (filter.Position.Any())
-                predicate = predicate.And(item => filter.Position.Contains(item.JobTitleCode));
+                predicate = predicate.And(item => filter.Position.Contains(item.Code));
 
             if (filter.SectorDeputyShip.Any())
                 predicate = predicate.And(item => filter.SectorDeputyShip.Contains(item.SectorCode));

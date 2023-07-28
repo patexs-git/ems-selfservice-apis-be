@@ -46,7 +46,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
                 var MyJob = await _jobVacancyRepository.FindPagedAsync(x => (filter.ClosingDateFrom == null || (x.ClosingDate.Value.Date >= filter.ClosingDateFrom.Value.Date)) &&
                     (filter.ClosingDateTo == null || (x.ClosingDate.Value.Date <= filter.ClosingDateTo.Value.Date)) &&
-                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobTitleCode)) &&
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.Code)) &&
                     (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.SectorCode)) &&
                     (filter.Status == null || filter.Status == null) &&
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed)&&
@@ -93,7 +93,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
                 var MyJob = await _jobVacancyRepository.FindAllAsync(x => (filter.ClosingDateFrom == null || (x.ClosingDate.Value.Date >= filter.ClosingDateFrom.Value.Date)) &&
                    (filter.ClosingDateTo == null || (x.ClosingDate.Value.Date <= filter.ClosingDateTo.Value.Date)) &&//change created date to close date
-                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobTitleCode)) &&
+                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.Code)) &&
                    (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.LocationCode))&&
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed),
                  include:

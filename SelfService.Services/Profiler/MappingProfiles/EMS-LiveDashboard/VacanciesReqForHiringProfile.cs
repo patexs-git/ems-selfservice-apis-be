@@ -14,7 +14,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
         public void MapVacanciesReqForHiringProfile()
         {
             CreateMap<JobVacancy, GetFilterVacanciesReqForHiringRequest>()
-                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.JobTitleCode))
+                .ForMember(dest => dest.Position, opt => opt.MapFrom(src => src.Code))
                 .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.LocationCode))
                 .ForMember(dest => dest.Sector, opt => opt.MapFrom(src => src.SectorCode))
                 .ForMember(dest => dest.DateRequestFrom, opt => opt.MapFrom(src => src.Request.CreatedDate))

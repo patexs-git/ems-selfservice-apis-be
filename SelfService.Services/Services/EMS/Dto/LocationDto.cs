@@ -8,7 +8,7 @@ namespace SelfService.Services.Services.EMS.Dto
     public class LocationDto
     {
         [JsonProperty("id")]
-        public int? Id { get; set; }
+        public string Id { get; set; }
 
         [JsonProperty("nameAr")]
         public string NameAr { get; set; }

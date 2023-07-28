@@ -339,7 +339,7 @@ namespace SelfService.Services.Services.EMS
         }
         public async Task<ServiceOutput> GetJobTitle()
         {
-            var jobTitleLst = _jobVacancyRepository.GetAll().Where(x => x.JobTitleCode != null).DistinctBy(x => x.JobTitleCode).ToList();
+            var jobTitleLst = _jobVacancyRepository.GetAll().DistinctBy(x => x.Code).ToList();
 
             var data = _mapper.Map<List<JobVacancy>, List<JobTitleDto>>(jobTitleLst);
 
@@ -387,7 +387,7 @@ namespace SelfService.Services.Services.EMS
 
         public async Task<ServiceOutput> GetPositions()
         {
-            var positionLst = _jobVacancyRepository.GetAll().Where(x => x.JobTitleCode != null).DistinctBy(x => x.JobTitleCode).ToList();
+            var positionLst = _jobVacancyRepository.GetAll().DistinctBy(x => x.Code).ToList();
 
             var data = _mapper.Map<List<JobVacancy>, List<PositionDto>>(positionLst);
 

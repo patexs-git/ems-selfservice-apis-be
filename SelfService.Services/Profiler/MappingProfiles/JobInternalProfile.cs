@@ -28,7 +28,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ReverseMap();
 
             CreateMap<JobVacancy, JobVacancyListDto>()
-                        .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.Title))
+                        .ForMember(dest => dest.Title, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.JobTitleEN : src.JobTitleAR))
                       .ForMember(dest => dest.CreatedDate, opt => opt.MapFrom(src => src.Request.CreatedDate))
                        .ForMember(dest => dest.statusAr, opt => opt.MapFrom(src => src.RequestStatus.NameAr))
                        .ForMember(dest => dest.statusEn, opt => opt.MapFrom(src => src.RequestStatus.NameEn))
@@ -56,13 +56,13 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ReverseMap();
 
             CreateMap<JobVacancy, JobTitleDto>()
-               .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.JobTitleCode))
+               .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Code))
                       .ForMember(dest => dest.NameAr, opt => opt.MapFrom(src => src.JobTitleAR))
                       .ForMember(dest => dest.NameEn, opt => opt.MapFrom(src => src.JobTitleEN))
                .ReverseMap();
 
             CreateMap<JobVacancy, PositionDto>()
-              .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.JobTitleCode))
+              .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Code))
                      .ForMember(dest => dest.NameAr, opt => opt.MapFrom(src => src.JobTitleAR))
                      .ForMember(dest => dest.NameEn, opt => opt.MapFrom(src => src.JobTitleEN))
               .ReverseMap();

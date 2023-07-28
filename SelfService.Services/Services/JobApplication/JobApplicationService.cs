@@ -48,6 +48,7 @@ namespace SelfService.Services.Services.JobApplication
         private readonly ITasksInternalService _tasksInternalService;
         private readonly IJobApplicationInterviewQuestionsResultRepository _jobApplicationInterviewQuestionsResultRepository;
         private readonly IJobVacancyRepository _jobVacancyRepository;
+        private readonly IPendingOnRepository _pendingOnRepository;
         private readonly IEmployeeProfileRepository _employeeProfileRepository;
         private readonly IJobApplicationInterviewRepository _jobApplicationInterviewRepository;
         private readonly IGeneralSettingsConfigRepository _generalSettingsConfigRepository;
@@ -62,7 +63,7 @@ namespace SelfService.Services.Services.JobApplication
         public JobApplicationService(IUserCacheService userCacheService, IEMSRepository emsRepository, MicroServicesUrls microServicesUrls, ITaskRepository taskRepository, IJobApplicationAssessmentResultRepository jobApplicationAssessmentResultRepository,
             IJobApplicationRepository jobApplicationRepository, ITasksInternalService tasksInternalService, IJobApplicationInterviewQuestionsResultRepository jobApplicationInterviewQuestionsResultRepository,
             IGeneralSettingsConfigRepository generalSettingsConfigRepository, IUnitOfWork unitOfWork, IMapper mapper, IEmployeesJobVacanciesRepository employeesJobVacanciesRepository, IFileRepository fileRepository,
-            IEmployeeProfileRepository employeeProfileRepository, IJobApplicationInterviewRepository jobApplicationInterviewRepository, IJobVacancyRepository jobVacancyRepository)
+            IEmployeeProfileRepository employeeProfileRepository, IJobApplicationInterviewRepository jobApplicationInterviewRepository, IJobVacancyRepository jobVacancyRepository, IPendingOnRepository pendingOnRepository)
         {
             _userCacheService = userCacheService;
             _emsRepository = emsRepository;
@@ -73,6 +74,7 @@ namespace SelfService.Services.Services.JobApplication
             _tasksInternalService = tasksInternalService;
             _jobApplicationInterviewQuestionsResultRepository = jobApplicationInterviewQuestionsResultRepository;
             _jobVacancyRepository = jobVacancyRepository;
+            _pendingOnRepository = pendingOnRepository;
             _employeeProfileRepository = employeeProfileRepository;
             _jobApplicationInterviewRepository = jobApplicationInterviewRepository;
             _generalSettingsConfigRepository = generalSettingsConfigRepository;
@@ -178,7 +180,7 @@ namespace SelfService.Services.Services.JobApplication
             var MyJob = await _jobApplicationRepository.FindPagedAsync(x => (filter.ApplicationDateFrom == null || (x.Request != null && x.Request.CreatedDate.Date >= filter.ApplicationDateFrom.Value.Date)) &&
             (filter.ApplicationDateTo == null || (x.Request != null && x.Request.CreatedDate.Date <= filter.ApplicationDateTo.Value.Date)) &&
             (filter.Department == null || !filter.Department.Any() || filter.Department.Select(x => x.Id).Contains(x.JobVacancy.DepartmentCode)) &&
-            (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleCode)) &&
+            (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.JobVacancy.Code)) &&
             (filter.RequestStatusId == null || filter.RequestStatusId == (x.RequestStatusId)) &&
              (x.RequestId != null && x.Request.CreatedByEmail == userEmail),
             include:
@@ -457,6 +459,9 @@ namespace SelfService.Services.Services.JobApplication
             jobApplication.NewRank = null;
             jobApplication.RejectedByNameEn = employeeData?.CreatedByNameEn;
             jobApplication.RejectedByNameAr = employeeData?.CreatedByNameAr;
+
+            var hiringMnagerPendingOn = await _pendingOnRepository.GetAsync(p => p.PendingOnCode == PendingOn.HiringManager);
+            jobApplication.RequestPendingOnId = hiringMnagerPendingOn?.Id;
             await _jobApplicationRepository.UpdateAsync(jobApplication);
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)

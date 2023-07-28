@@ -28,8 +28,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAs
         [JsonProperty("slaStatus")]
         public string SLAStatus { get; set; }
 
-        [JsonProperty("assessmentStatus")]
-        public bool? AssessmentStatus { get; set; }
+        [JsonProperty("isAssessmentDone")]
+        public bool? IsAssessmentDone { get; set; }
 
         // search fileds 
         [JsonProperty("search")]

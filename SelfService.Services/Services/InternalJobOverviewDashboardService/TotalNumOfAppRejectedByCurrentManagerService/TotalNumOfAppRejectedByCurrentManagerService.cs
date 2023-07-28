@@ -44,7 +44,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
 
                 var MyJob = await _jobApplicationRepository.FindPagedAsync(x => (filter.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= filter.ApplicationDateFrom.Value.Date)) &&
                     (filter.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= filter.ApplicationDateTo.Value.Date)) &&
-                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.JobTitleCode)) &&
+                    (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.Code)) &&
                     (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.JobVacancy.SectorCode)) &&
                     (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Rejected && x.RequestPendingOn.PendingOnCode == SelfService.Domain.Enum.PendingOn.DIRECTMANAGER) &&
                     (filter.Status == null || (x.JobVacancy.RequestStatusId == filter.Status)) &&
@@ -70,7 +70,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
                      || x.RejectedByNameEn.Contains(filter.Search)),
                 include:
                 src => src.Include(ta => ta.Request)
-                .Include(ta => ta.RequestStatus)
+               // .Include(ta => ta.RequestStatus)
                 .Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus)
                 .Include(ta => ta.EmployeeProfile)
                 .Include(ta => ta.RequestPendingOn),
@@ -99,12 +99,12 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
 
                 var MyJob = await _jobApplicationRepository.FindAllAsync(x => (filter.ApplicationDateFrom == null || (x.CreatedDate.Value.Date >= filter.ApplicationDateFrom.Value.Date)) &&
                    (filter.ApplicationDateTo == null || (x.CreatedDate.Value.Date <= filter.ApplicationDateTo.Value.Date)) &&
-                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.JobTitleCode)) &&
+                   (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.JobVacancy.Code)) &&
                    (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.JobVacancy.LocationCode)) &&
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Rejected && x.RequestPendingOn.PendingOnCode == SelfService.Domain.Enum.PendingOn.DIRECTMANAGER),
                    include:
                 src => src.Include(ta => ta.Request)
-                .Include(ta => ta.RequestStatus)
+                //.Include(ta => ta.RequestStatus)
                 .Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus)
                 .Include(ta => ta.EmployeeProfile),
                 orderBy: src => src.OrderByDescending(el => el.CreatedDate));
