@@ -2205,10 +2205,11 @@ namespace SelfService.Services.Services.RequestServices
 
             //update task actions if the application is the first
             var firstApp = await _jobApplicationRepository.GetFirstJobApplication(application.JobVacancyRequestOrder);
-            if(firstApp != null && application.Id == firstApp.Id)
+            var jobVacancy = await _jobVaccancyRepository.FirstOrDefaultAsync(x => x.RequestOrder == firstApp.JobVacancyRequestOrder);
+            if (firstApp != null && jobVacancy != null && application.Id == firstApp.Id)
             {
-                var task = await _taskRepository.FirstOrDefaultAsync(t => t.RequestId == entity.Id && !t.IsCompleted &&
-                    t.RequestPendingOn.PendingOnCode != PendingOn.Recruiter && t.RequestPendingOn.PendingOnCode != PendingOn.HiringManager, 
+                var task = await _taskRepository.FirstOrDefaultAsync(t => t.RequestId == jobVacancy.RequestId && !t.IsCompleted &&
+                    t.RequestPendingOn.PendingOnCode != PendingOn.EMSHRBusinessPartner && t.RequestPendingOn.PendingOnCode != PendingOn.Recruiter && t.RequestPendingOn.PendingOnCode != PendingOn.HiringManager, 
                     include: src => src.Include(t => t.RequestPendingOn));
                 if (task != null)
                 {
