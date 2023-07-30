@@ -8,10 +8,10 @@ namespace SelfService.Domain.DTO.OverviewDashboardDto
     public class CustomExcelAverageTimeOfClosingPositionsRequest
     {
         [JsonProperty("positnLst")]
-        public List<string> PositionList { get; set; }
+        public string PositionList { get; set; }
 
         [JsonProperty("locationLst")]
-        public List<string> LocationList { get; set; }
+        public string LocationList { get; set; }
 
         [JsonProperty("closDateToDate")]
         public DateTime? ClosingDateTo { get; set; }

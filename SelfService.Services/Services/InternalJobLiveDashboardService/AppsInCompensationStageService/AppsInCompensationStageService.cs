@@ -130,10 +130,9 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInCo
                     LiveDashboardCustomData.GetAppsInCompensationStageExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
                     LiveDashboardCustomData.GetAppsInCompensationStageExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
 
-                if (data.Count==0)
+                if (data == null || data.Count == 0)
                 {
                     return GetResponse(null, "ERR_EMS_50", false);
-
                 }
 
                 byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "AppsInCompensationStage", header.ToArray(), colNamesLst.ToArray());

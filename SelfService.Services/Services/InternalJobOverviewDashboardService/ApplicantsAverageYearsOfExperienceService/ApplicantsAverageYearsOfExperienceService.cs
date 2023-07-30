@@ -137,6 +137,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Appl
                     OverviewDashboardCustomData.GetAppAvgYearsOfExperienceCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
                     OverviewDashboardCustomData.GetAppAvgYearsOfExperienceCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
 
+                if (data == null || data.Count == 0)
+                {
+                    return GetResponse(null, "ERR_EMS_50", false);
+                }
+
                 byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "ApplicantsAverageYearsOfExperience", header.ToArray(), colNamesLst.ToArray());
                 if (requestsExcelSheet != null)
                 {

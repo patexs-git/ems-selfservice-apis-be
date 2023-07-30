@@ -141,6 +141,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
                 List<string> header = _language == Language.En ?
                     OverviewDashboardCustomData.GetNumOfAppRejectedByCurrentManagerCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
                     OverviewDashboardCustomData.GetNumOfAppRejectedByCurrentManagerCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
+                
+                if (data == null || data.Count == 0)
+                {
+                    return GetResponse(null, "ERR_EMS_50", false);
+                }
 
                 byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "NumOfAppRejectedByCurrentManager", header.ToArray(), colNamesLst.ToArray());
                 if (requestsExcelSheet != null)

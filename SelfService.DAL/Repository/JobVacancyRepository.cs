@@ -182,8 +182,8 @@ namespace SelfService.DAL.Repository
                     (customeExportNumberOfPostedJobsRequest.EndDatePostingFrom == null || (x.EndDatePosting.Value.Date >= customeExportNumberOfPostedJobsRequest.EndDatePostingFrom.Value.Date)) &&
                     (customeExportNumberOfPostedJobsRequest.EndDatePostingTo == null || (x.EndDatePosting.Value.Date <= customeExportNumberOfPostedJobsRequest.EndDatePostingTo.Value.Date)) &&
 
-                    (customeExportNumberOfPostedJobsRequest.PositionList == null || !customeExportNumberOfPostedJobsRequest.PositionList.Any() || customeExportNumberOfPostedJobsRequest.PositionList.Contains(x.Code)) &&
-                    (customeExportNumberOfPostedJobsRequest.LocationList == null || !customeExportNumberOfPostedJobsRequest.LocationList.Any() || customeExportNumberOfPostedJobsRequest.LocationList.Contains(x.LocationCode)) &&
+                    (string.IsNullOrWhiteSpace(customeExportNumberOfPostedJobsRequest.PositionList) || (!string.IsNullOrWhiteSpace(customeExportNumberOfPostedJobsRequest.PositionList) && customeExportNumberOfPostedJobsRequest.PositionList.Equals(x.Code))) &&
+                    (string.IsNullOrWhiteSpace(customeExportNumberOfPostedJobsRequest.LocationList) || (!string.IsNullOrWhiteSpace(customeExportNumberOfPostedJobsRequest.LocationList) && customeExportNumberOfPostedJobsRequest.LocationList.Equals(x.LocationCode))) &&
                     (x.RequestStatusId == (int?)Domain.Enum.Status.InProgress || x.RequestStatusId == (int?)Domain.Enum.Status.Completed || x.RequestStatusId == (int?)Domain.Enum.Status.Closed)
 
 
@@ -197,8 +197,8 @@ namespace SelfService.DAL.Repository
             string quertString = "new {" + string.Join(",", customeExportNumberOfPositionsClosedRequest.dataCustomeLst) + "}";
             var JobAppCustomList = _selfServiceDbContext.JobVacancy.Where(x => (customeExportNumberOfPositionsClosedRequest.ClosingDateFrom == null || (x.ClosingDate.Value.Date >= customeExportNumberOfPositionsClosedRequest.ClosingDateFrom.Value.Date)) &&
                    (customeExportNumberOfPositionsClosedRequest.ClosingDateTo == null || (x.ClosingDate.Value.Date <= customeExportNumberOfPositionsClosedRequest.ClosingDateTo.Value.Date)) &&//change created date to close date
-                   (customeExportNumberOfPositionsClosedRequest.PositionList == null || !customeExportNumberOfPositionsClosedRequest.PositionList.Any() || customeExportNumberOfPositionsClosedRequest.PositionList.Contains(x.Code)) &&
-                   (customeExportNumberOfPositionsClosedRequest.LocationList == null || !customeExportNumberOfPositionsClosedRequest.LocationList.Any() || customeExportNumberOfPositionsClosedRequest.LocationList.Contains(x.LocationCode)) &&
+                   (string.IsNullOrWhiteSpace(customeExportNumberOfPositionsClosedRequest.PositionList) || (!string.IsNullOrWhiteSpace(customeExportNumberOfPositionsClosedRequest.PositionList) && customeExportNumberOfPositionsClosedRequest.PositionList.Equals(x.Code))) &&
+                   (string.IsNullOrWhiteSpace(customeExportNumberOfPositionsClosedRequest.LocationList) || (!string.IsNullOrWhiteSpace(customeExportNumberOfPositionsClosedRequest.LocationList) && customeExportNumberOfPositionsClosedRequest.LocationList.Equals(x.LocationCode))) &&
                    (x.RequestStatusId == (int)SelfService.Domain.Enum.Status.Closed)
 
             ).Select(quertString).ToDynamicList();
