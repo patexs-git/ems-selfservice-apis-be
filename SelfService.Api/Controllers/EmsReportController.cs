@@ -33,5 +33,14 @@ namespace SelfService.Api.Controllers
             var Response = _eMSReportService.GetRequestsForLogReportInternalJobPosting(dto);
             return Ok(new ApiResponse(Response));
         }
+
+        [AllowAnonymous]
+        [HttpPost("get-requests-for-temp_assignment")]
+        public IActionResult GetRequestsForTempAssignment(EMSReportTempAssignRequest dto)
+        {
+            //var Response = _eMSReportService.GetRequestsForLogReportInternalJobPosting(dto);
+            //return Ok(new ApiResponse(Response));
+            return null;
+        }
     }
 }
