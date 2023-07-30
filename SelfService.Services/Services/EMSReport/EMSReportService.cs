@@ -23,11 +23,13 @@ namespace SelfService.Services.Services.EMSReport
     {
         private readonly IMapper _mapper;
         private readonly IIRequestRepository _requestRepository;
+        private readonly IEMSTempAssignmentRequestsDashboardsRepository _empAssignmentRequestsDashboardsRepository;
 
-        public EMSReportService(IEMSRepository emsRepository, IAdminDashboardRequestRepository adminDashboardRequestRepository, IMapper mapper, Youxel.EntityFramework.IRepository<Request> repository, IJobVacancyRepository jobVacancyRepository, IIRequestRepository requestRepository)
+        public EMSReportService(IEMSRepository emsRepository, IAdminDashboardRequestRepository adminDashboardRequestRepository, IMapper mapper, Youxel.EntityFramework.IRepository<Request> repository, IJobVacancyRepository jobVacancyRepository, IIRequestRepository requestRepository, IEMSTempAssignmentRequestsDashboardsRepository empAssignmentRequestsDashboardsRepository)
         {
             _mapper = mapper;
             _requestRepository = requestRepository;
+            _empAssignmentRequestsDashboardsRepository = empAssignmentRequestsDashboardsRepository;
         }
 
         public ServiceOutput GetRequestsForLogReportInternalJobPosting(InternalJobPostingDto dto)
@@ -192,5 +194,10 @@ namespace SelfService.Services.Services.EMSReport
             });
             return GetResponse(Mapping.ToList());
         }
+
+        //public ServiceOutput GetRequestsForLogReportTempAssign(EMSReportTempAssignRequest dto)
+        //{
+        //    var Result = _empAssignmentRequestsDashboardsRepository.FindAllAsync()
+        //}
     }
 }
