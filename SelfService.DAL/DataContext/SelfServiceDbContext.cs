@@ -112,7 +112,7 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<EMSGeneralConfiguration> EMSGeneralConfigurations { get; set; }
         public virtual DbSet<EMSMobilityEngineConfiguration> EMSMobilityEngineConfigurations { get; set; }
         public virtual DbSet<EMSMobilityIndexConfiguration> EMSMobilityIndexConfigurations { get; set; }
-
+        public virtual DbSet<EMSTempAssignmentRequestsDashboard> EMSTempAssignmentRequestsDashboards { get; set; }
 
 
         //#region Internal Job live dashboard
