@@ -36,7 +36,7 @@ namespace SelfService.Api.Controllers
         }
 
         [AllowAnonymous]
-        [HttpPost("get-requests-for-temp_assignment")]
+        [HttpPost("get-requests-for-temporary-assignment")]
         public async Task<IActionResult>  GetRequestsForTempAssignment(EMSReportTempAssignRequest dto)
         {
             var Response =  await _eMSReportService.GetRequestsForLogReportTempAssign(dto);
