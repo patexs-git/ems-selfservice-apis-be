@@ -6,5 +6,7 @@ namespace SelfService.Domain.DTO.EmsReport
 {
     public class EMSReportTempAssignRequest
     {
+        public DateTime? DateFrom { get; set; }
+        public DateTime? DateTo { get; set; }
     }
 }

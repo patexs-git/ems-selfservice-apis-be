@@ -2498,6 +2498,12 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("Justification")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PendingOnRoleAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PendingOnRoleEn")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PortManagerActionAr")
                         .HasColumnType("nvarchar(max)");
 
@@ -2553,6 +2559,12 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UpComingSection")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("statusAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("statusEn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("statusId")

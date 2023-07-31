@@ -195,9 +195,15 @@ namespace SelfService.Services.Services.EMSReport
             return GetResponse(Mapping.ToList());
         }
 
-        //public ServiceOutput GetRequestsForLogReportTempAssign(EMSReportTempAssignRequest dto)
-        //{
-        //    var Result = _empAssignmentRequestsDashboardsRepository.FindAllAsync()
-        //}
+        public async Task<ServiceOutput> GetRequestsForLogReportTempAssign(EMSReportTempAssignRequest dto)
+        {
+            var Result = await _empAssignmentRequestsDashboardsRepository.FindAllAsync(x =>
+                x.CreatedDate >= dto.DateFrom
+                && x.CreatedDate <= dto.DateTo);
+
+            var Mapping = _mapper.Map<IEnumerable<EMSReportTempAssignResponse>>(Result);
+            
+            return GetResponse(Mapping);
+        }
     }
 }

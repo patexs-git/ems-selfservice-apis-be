@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using Youxel.Entities;
@@ -10,7 +11,11 @@ namespace SelfService.Entities.Entities
         public Guid? RequestId { get; set; }
         public string RequestNo { get; set; }
         public DateTime? RequestDate { get; set; }
+        public string PendingOnRoleEn { get; set; }
+        public string PendingOnRoleAr { get; set; }
         public int statusId { get; set; }
+        public string statusEn { get; set; }
+        public string statusAr { get; set; }
         public DateTime? CreatedDate { get; set; }
         public bool? IsDeleted { get; set; }
         public int? EmployeeId { get; set; }    

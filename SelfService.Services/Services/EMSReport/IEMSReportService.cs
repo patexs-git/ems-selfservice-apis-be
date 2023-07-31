@@ -10,6 +10,6 @@ namespace SelfService.Services.Services.EMSReport
     public interface IEMSReportService
     {
         ServiceOutput GetRequestsForLogReportInternalJobPosting(InternalJobPostingDto dto);
-        //ServiceOutput GetRequestsForLogReportTempAssign(EMSReportTempAssignRequest dto);
+        Task<ServiceOutput> GetRequestsForLogReportTempAssign(EMSReportTempAssignRequest dto);
     }
 }

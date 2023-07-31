@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using SelfService.Domain.DTO.EmsReport;
 using SelfService.Services.Services.EMS;
 using SelfService.Services.Services.EMSReport;
+using System.Threading.Tasks;
 using Youxel.Responses;
 
 namespace SelfService.Api.Controllers
@@ -36,11 +37,10 @@ namespace SelfService.Api.Controllers
 
         [AllowAnonymous]
         [HttpPost("get-requests-for-temp_assignment")]
-        public IActionResult GetRequestsForTempAssignment(EMSReportTempAssignRequest dto)
+        public async Task<IActionResult>  GetRequestsForTempAssignment(EMSReportTempAssignRequest dto)
         {
-            //var Response = _eMSReportService.GetRequestsForLogReportInternalJobPosting(dto);
-            //return Ok(new ApiResponse(Response));
-            return null;
+            var Response =  await _eMSReportService.GetRequestsForLogReportTempAssign(dto);
+            return Ok(new ApiResponse(Response));
         }
     }
 }
