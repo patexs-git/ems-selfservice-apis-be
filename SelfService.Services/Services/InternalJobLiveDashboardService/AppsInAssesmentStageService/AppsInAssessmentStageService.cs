@@ -147,7 +147,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAs
                 List<string> header = _language == Language.En ?
                     LiveDashboardCustomData.GetAppsInAssessmentStageExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
                     LiveDashboardCustomData.GetAppsInAssessmentStageExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
-                if (data.Count == 0)
+                if (data == null || data.Count == 0)
                 {
                     return GetResponse(null, "ERR_EMS_50", false);
                 }

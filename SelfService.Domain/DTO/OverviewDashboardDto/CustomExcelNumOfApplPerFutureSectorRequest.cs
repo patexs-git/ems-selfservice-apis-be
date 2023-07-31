@@ -8,10 +8,10 @@ namespace SelfService.Domain.DTO.OverviewDashboardDto
     public class CustomExcelNumOfApplPerFutureSectorRequest
     {
         [JsonProperty("positnLst")]
-        public List<string> PositionList { get; set; }
+        public string PositionList { get; set; }
 
         [JsonProperty("locationLst")]
-        public List<string> LocationList { get; set; }
+        public string LocationList { get; set; }
 
         [JsonProperty("appDateToDate")]
         public DateTime? ApplicationDateTo { get; set; }

@@ -3451,13 +3451,24 @@ namespace SelfService.Services.Services.TasksService
 
                 if (additionalDataEditableLevel >= (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
                 {
+                    
+                    string oldBasicSalary = salaryCompensationPayload.FirstOrDefault(c => c.name == "oldBasicSalary")?.value?.Count > 0 ?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldBasicSalary")?.value[0] : "0";
+
+                    string futureBasicSalary = salaryCompensationPayload.FirstOrDefault(c => c.name == "futureBasicSalary")?.value?.Count > 0 ?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureBasicSalary")?.value[0] : oldBasicSalary;
+
                     if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
                     {
                         temp.Add(new InitiateRequestDto
                         {
                             id = "hasFinancialImpact",
                             name = "hasFinancialImpact",
-                            value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value[0] }
+                            value = new List<dynamic>() {
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value?.Count > 0 ?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value[0] : 
+                                (Convert.ToInt64(oldBasicSalary?.Trim())!=Convert.ToInt64(futureBasicSalary?.Trim()))
+                            }
                         });
                     }
                     
@@ -3465,7 +3476,7 @@ namespace SelfService.Services.Services.TasksService
                         {
                             id = "basicSalary",
                             name = "basicSalary",
-                            value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "futureBasicSalary")?.value[0] }
+                            value = new List<dynamic>() { futureBasicSalary }
                         });
                         temp.Add(new InitiateRequestDto
                         {
@@ -3639,10 +3650,12 @@ namespace SelfService.Services.Services.TasksService
 
             if (result)
             {
-                var (res, messageCode) = await FireDomainEventsForExecuteAction(action, task);
-                if (!res)
-                    return GetResponse(null, messageCode, false);
-
+                if (task.AdditionalDataEditableLevel == "10")
+                {
+                    var (res, messageCode) = await FireDomainEventsForExecuteAction(action, task);
+                    if (!res)
+                        return GetResponse(null, messageCode, false);
+                }
                 await AddTaskAttachment(dto.Attachments, task.Id);
                 var completeTaskBody = new CompleteTaskBody
                 {

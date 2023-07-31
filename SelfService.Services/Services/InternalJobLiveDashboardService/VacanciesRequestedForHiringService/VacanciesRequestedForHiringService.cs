@@ -144,7 +144,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                 List<string> header = _language == Language.En ?
                     LiveDashboardCustomData.GetVacanciesRequestedForHiringCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
                     LiveDashboardCustomData.GetVacanciesRequestedForHiringCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
-
+                if (data == null || data.Count == 0)
+                {
+                    return GetResponse(null, "ERR_EMS_50", false);
+                }
                 byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "VacanciesRequestedForHiring", header.ToArray(), colNamesLst.ToArray());
                 if (requestsExcelSheet != null)
                 {

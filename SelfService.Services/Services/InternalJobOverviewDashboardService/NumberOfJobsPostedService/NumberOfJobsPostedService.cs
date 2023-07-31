@@ -147,6 +147,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                     OverviewDashboardCustomData.GetNumberOfPostedJobsCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameEn).ToList() :
                     OverviewDashboardCustomData.GetNumberOfPostedJobsCustomExportHeadersDictionary().Where(x => colNamesLst.Contains(x.Key)).Select(x => x.Value.NameAr).ToList();
 
+                if (data == null || data.Count == 0)
+                {
+                    return GetResponse(null, "ERR_EMS_50", false);
+                }
+
                 byte[] requestsExcelSheet = ExcelGeneratorEngine.WriteToExcel(data, "NumberOfPostedJobs", header.ToArray(), colNamesLst.ToArray());
                 if (requestsExcelSheet != null)
                 {

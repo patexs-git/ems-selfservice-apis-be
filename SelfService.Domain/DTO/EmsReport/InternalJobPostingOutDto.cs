@@ -23,6 +23,10 @@ namespace SelfService.Domain.DTO.EmsReport
         public string CreatedByNameAr { get; set; }
         [JsonProperty("requestDate")]
         public DateTime CreatedDate { get; set; }
+        [JsonProperty("jobCode")]
+        public string Code { get; set; }
+        [JsonProperty("jobTitle")]
+        public string Title { get; set; }
         [JsonProperty("sectorCode")]
         public string SectorId { get; set; }
         [JsonProperty("sectorNameEn")]
@@ -49,26 +53,18 @@ namespace SelfService.Domain.DTO.EmsReport
         public string EmployeeCode { get; set; }
         [JsonProperty("employeeName")]
         public string EmployeeNameEn { get; set; }
-        [JsonProperty("jobCode")]
-        public string Code { get; set; }
-        [JsonProperty("jobTitle")]
-        public string Title { get; set; }
+        [JsonProperty("employeeEmail")]
+        public string EmployeeEmail { get; set; }
         [JsonProperty("applicantJobCode")]
-        public int? ApplicantJobCode { get; set; }
+        public string ApplicantJobCode { get; set; }
         [JsonProperty("applicantJobTitle")]
-        public int? ApplicantJobTitle { get; set; }
-        [JsonProperty("applicantLocation")]
-        public int? ApplicantLocation { get; set; }
+        public string ApplicantJobTitle { get; set; }
+        [JsonProperty("applicantLocationAr")]
+        public string ApplicantLocationAr { get; set; }
+        [JsonProperty("applicantLocationEn")]
+        public string ApplicantLocationEn { get; set; }
         [JsonProperty("sectorDeputyship")]
         public string SectorDeputyship { get; set; }
-        [JsonProperty("generaldepartmentEn")]
-        public string GeneralDepartmentEn { get; set; }
-        [JsonProperty("generaldepartmentAr")]
-        public string GeneralDepartmentAr { get; set; }
-        [JsonProperty("locationEn")]
-        public string LocationEn { get; set; }
-        [JsonProperty("locationAr")]
-        public string LocationAr { get; set; }
         [JsonProperty("internalJobScore")]
         public double? InternalJobScore { get; set; }
         [JsonProperty("specialCaseScore")]
@@ -109,6 +105,14 @@ namespace SelfService.Domain.DTO.EmsReport
         public string HiringManagerActionNote { get; set; }
         [JsonProperty("hiringManagerActionDate")]
         public DateTime? HiringManagerActionDate { get; set; }
+        [JsonProperty("deputyGovOfHiringManagerActionAr")]
+        public string depGovHiringManagerActionAr { get; set; }
+        [JsonProperty("deputyGovOfHiringManagerActionEn")]
+        public string depGovHiringManagerActionEn { get; set; }
+        [JsonProperty("deputyGovOfHiringManagerActionNote")]
+        public string depGovHiringManagerActionNote { get; set; }
+        [JsonProperty("deputyGovOfHiringManagerActionDate")]
+        public DateTime? depGovHiringManagerActionDate { get; set; }
         [JsonProperty("hrbpActionAr")]
         public string HrbpActionAr { get; set; }
         [JsonProperty("hrbpActionEn")]
@@ -147,7 +151,7 @@ namespace SelfService.Domain.DTO.EmsReport
         public string CompensationTeamActionActionEn { get; set; }
         [JsonProperty("compensationTeamActionNote")]
         public string CompensationTeamActionActionNote { get; set; }
-        [JsonProperty("compensationTeamActionActionDate")]
+        [JsonProperty("compensationTeamActionDate")]
         public DateTime? CompensationTeamActionActionDate { get; set; }
         [JsonProperty("compensationManagerActionAr")]
         public string CompensationManagerActionActionAr { get; set; }

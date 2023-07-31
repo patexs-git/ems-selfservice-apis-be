@@ -58,10 +58,15 @@ namespace SelfService.Services.Services.EMSReport
                 LocationId = x.JobVacancy.LocationCode,
                 LocationAR = x.JobVacancy.LocationAR,
                 LocationEN = x.JobVacancy.LocationEN,
+                ApplicantJobCode = x.JobApplication.JobCode,
+                ApplicantJobTitle = x.JobApplication.JobTitleEn,
+                ApplicantLocationEn = x.JobApplication.LocationEn,
+                ApplicantLocationAr = x.JobApplication.LocationAr,
                 Grade = x.JobVacancy.PayGradCode,
                 Code = x.JobVacancy.Code,
                 Title = x.JobVacancy.JobTitleAR,
                 EmployeeNameEn = x.CreatedForNameEn,
+                EmployeeEmail = x.JobApplication.EmployeeProfile.EmployeeEmail,
                 InternalJobScore = x.JobApplication.InternalJobScoring,
                 SpecialCaseScore = x.JobApplication.SpecialCaseScoring,
                 Assessment = x.JobApplication.AssessmentResult,
@@ -93,6 +98,18 @@ namespace SelfService.Services.Services.EMSReport
                 HiringManagerActionDate = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.HiringManager && t.IsCompleted)
                     .FirstOrDefault().CreatedDate,
+                depGovHiringManagerActionAr = x.Tasks
+                    .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.DeputyGovernorOfHiringManager && t.IsCompleted)
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
+                depGovHiringManagerActionEn = x.Tasks
+                    .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.DeputyGovernorOfHiringManager && t.IsCompleted)
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelEn,
+                depGovHiringManagerActionNote = x.Tasks
+                    .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.DeputyGovernorOfHiringManager && t.IsCompleted)
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().Comment,
+                depGovHiringManagerActionDate = x.Tasks
+                    .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.DeputyGovernorOfHiringManager && t.IsCompleted)
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().CreatedDate,
                 HrbpActionAr = x.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
