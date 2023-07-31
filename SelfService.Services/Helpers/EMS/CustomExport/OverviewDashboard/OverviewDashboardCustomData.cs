@@ -350,7 +350,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
             {
 
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="Code as JobCode"}},
+                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode as JobCode"}},
 
                 {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEN as JobTitleEn"}},
 

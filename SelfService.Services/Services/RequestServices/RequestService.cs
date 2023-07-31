@@ -84,6 +84,7 @@ using Task = SelfService.Entities.Entities.Task;
 using System.ComponentModel.DataAnnotations;
 using SelfService.Services.Services.ExternalDataSharingService;
 using SelfService.Services.Services.ExternalDataSharingService.Dto;
+using MoreLinq;
 
 namespace SelfService.Services.Services.RequestServices
 {
@@ -2161,10 +2162,17 @@ namespace SelfService.Services.Services.RequestServices
         {
             var entity = await _requestRepository.GetAsync(x => x.RequestOrder == dto.RequestId, r => r.Service);
             if (entity == null) throw new EntityNotFoundException(dto.RequestId);
+
             var application = await _jobApplicationRepository.GetAsync(c => c.RequestId == entity.Id);
             if (application == null) throw new EntityNotFoundException(dto.RequestId);
 
-            if(application.IsWithdrawal)
+            if (application.CreatedByUserId != Regex.GetUserId(email))
+            {
+                var errorMessage = SystemMessages.GetErrorMessage("ERR_EMS_Internal_54");
+                throw new UnAuthorizedResourceAccessException(errorMessage);
+            }
+
+            if (application.IsWithdrawal)
                 return GetResponse(null, "ERR_EMS_Internal_50", false);
 
             if (application.RequestStatusId == (int?)Domain.Enum.Status.Rejected)
@@ -2203,10 +2211,24 @@ namespace SelfService.Services.Services.RequestServices
             await _jobApplicationRepository.UpdateAsync(application);
             await _uow.CommitAsync();
 
-            //update task actions if the application is the first
             var firstApp = await _jobApplicationRepository.GetFirstJobApplication(application.JobVacancyRequestOrder);
+            //update rank if the application is not the first
+            if (firstApp != null && application.Id != firstApp.Id)
+            {
+                var jobApps = await _jobApplicationRepository.GetAllAsync(a => a.JobVacancyRequestOrder == application.JobVacancyRequestOrder
+                        && a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Domain.Enum.Status.Rejected && a.IsClear != false
+                        && a.NewRank > application.NewRank);
+                if (jobApps.Any())
+                {
+                    jobApps.ForEach(a => a.NewRank = --a.NewRank);
+                    _jobApplicationRepository.UpdateRange(jobApps);
+                    await _uow.CommitAsync();
+                }
+            }
+
+            //update task actions if the application is the first
             var jobVacancy = await _jobVaccancyRepository.FirstOrDefaultAsync(x => x.RequestOrder == firstApp.JobVacancyRequestOrder);
-            if (firstApp != null && jobVacancy != null && application.Id == firstApp.Id)
+            if (jobVacancy != null && application.Id == firstApp.Id)
             {
                 var task = await _taskRepository.FirstOrDefaultAsync(t => t.RequestId == jobVacancy.RequestId && !t.IsCompleted &&
                     t.RequestPendingOn.PendingOnCode != PendingOn.EMSHRBusinessPartner && t.RequestPendingOn.PendingOnCode != PendingOn.Recruiter && t.RequestPendingOn.PendingOnCode != PendingOn.HiringManager, 
@@ -2839,95 +2861,125 @@ namespace SelfService.Services.Services.RequestServices
         /// <returns></returns>
         public async Task<ServiceOutput> ResubmitTemporaryAssignmentRequest(string userEmail, InitiateRequestDtoRoot payload)
         {
-            var request = await _requestRepository.GetAsync(x => x.RequestOrder == payload.RequestId, sr => sr.Service);
-            if (request == null) throw new EntityNotFoundException(payload.RequestId);
-            var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, _language);
-            var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
-            var employee = GetEmployeeData(createdUserDetails);
-
-           
-            var p = new InitiateRequestPayload
+            try
             {
-                Payload = payload.Payload
-            };
-            request.SubmittedRowDataJson = JsonConvert.SerializeObject(payload.Payload);
-            request.ModifiedDate = DateTime.UtcNow;
-            var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, request.Service, userProfileDetails, _language, request.RequestOrder, false, string.Empty);
+                var request = await _requestRepository.GetAsync(x => x.RequestOrder == payload.RequestId, sr => sr.Service);
+                if (request == null) throw new EntityNotFoundException(payload.RequestId);
+                var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, _language);
+                var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
+                var employee = GetEmployeeData(createdUserDetails);
 
-            request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
-            await _requestRepository.UpdateAsync(request);
-            var affectedRows = await _uow.CommitAsync();
-            if (affectedRows <= 0) throw new YouxelException("Error Updating Request");
-
-            await RemoveOldAttachments(request.Id);
-            var fileIds = await AddRequestSubmittedAttachment(request.Id, payload, employee);
-
-            if (request.Service.IsBpmAttachmentRequired)
-                if (fileIds.Count > 0)
+                string startdate = payload.Payload[1].value[0]["fromDate"];
+                string enddate = payload.Payload[1].value[0]["toDate"];
+                var countofdayscheck = await _temporaryAssignmentInternalService.CheckCountOfWorkingDays(DateTime.ParseExact(startdate, "dd/MM/yyyy", CultureInfo.InvariantCulture), DateTime.ParseExact(enddate, "dd/MM/yyyy", CultureInfo.InvariantCulture));
+                if (!countofdayscheck)
                 {
-                    var attachments = await GetAttachmentsBase64(fileIds);
-                    var bpmAttachments = new List<BpmInitiateAttachmentDto>();
-                    attachments.ForEach(e =>
-                    {
-                        var att = new BpmInitiateAttachmentDto
-                        {
-                            FileName = e.AttachmentName,
-                            FileContent = e.AttachmentContent
-                        };
-                        bpmAttachments.Add(att);
-                    });
-                    var at = p.Payload.FirstOrDefault(x => x.name == "attachments");
-                    if (at != null)
-                        at.value = JsonConvert.DeserializeObject<List<dynamic>>(
-                            JsonConvert.SerializeObject(bpmAttachments));
-                }
-
-            var oldTasks = await _taskRepository.GetAllAsync(x => x.RequestId == request.Id);
-            if (!payload.UpdateBpm.HasValue || payload.UpdateBpm.Value)
-            {
-                var bpmResult = await _bpmRepository.InitiateEmsBpmRequest(request.Service, userProfileDetails, _language, p,
-                  request.RequestOrder, true, userEmail);
-
-                if (!bpmResult)
-                {
-                    var message = SystemMessages.GetErrorMessage("ERR_INT_06");
+                    var message = SystemMessages.GetErrorMessage("ERR_INT_57");
                     throw new YouxelException(message);
                 }
-            }
+                string foremplyeeId = payload.Payload[1].value[0]["emplyeeId"];
+                var oldrequest = await _requestRepository.FirstOrDefaultAsync(x => x.CreatedForEmpId == foremplyeeId && x.FormCode == "TemporaryAssignmentForm" && x.StatusId == (int)Domain.Enum.Status.InProgress);
+                if (oldrequest != null)
+                {
+                    var message = SystemMessages.GetErrorMessage("ERR_INT_56");
+                    throw new YouxelException(message);
+                }
+                var numberofrequestforEmployee = await _temporaryAssignmentInternalService.CheckOnEmpolyeeNumberOfTransfer(foremplyeeId);
+                if (!numberofrequestforEmployee)
+                {
+                    var message = SystemMessages.GetErrorMessage("ERR_INT_58");
+                    throw new YouxelException(message);
+                }
+                var p = new InitiateRequestPayload
+                {
+                    Payload = payload.Payload
+                };
+                request.SubmittedRowDataJson = JsonConvert.SerializeObject(payload.Payload);
+                request.ModifiedDate = DateTime.UtcNow;
+                var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, request.Service, userProfileDetails, _language, request.RequestOrder, false, string.Empty);
 
-            foreach (var item in oldTasks)
-            {
-                item.IsCompleted = true;
-            }
-            _taskRepository.UpdateRange(oldTasks);
-            await _uow.CommitAsync();
-            if (payload.ControllersNamesAr.Count > 0 || payload.ControllersNamesEn.Count > 0)
-            {
-                var controllersNamesAr = string.Empty;
-                var controllersNamesEn = string.Empty;
+                request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
+                await _requestRepository.UpdateAsync(request);
+                var affectedRows = await _uow.CommitAsync();
+                if (affectedRows <= 0) throw new YouxelException("Error Updating Request");
 
-                if (payload.ControllersNamesAr.Count > 0)
-                    controllersNamesAr = payload.ControllersNamesAr.Aggregate(controllersNamesAr,
-                        (current, name) => current + " ' " + name + " ' ");
-                if (payload.ControllersNamesEn.Count > 0)
-                    controllersNamesEn = payload.ControllersNamesEn.Aggregate(controllersNamesEn,
-                        (current, name) => current + " ' " + name + " ' ");
+                await RemoveOldAttachments(request.Id);
+                var fileIds = await AddRequestSubmittedAttachment(request.Id, payload, employee);
 
-                await AddSystemTask(request, employee,
-                    "Request modified (" + controllersNamesEn + " )| (" + controllersNamesAr + " ) تم تعديل الطلب",
-                    Action.Updated);
-            }
-            else
-            {
-                await AddSystemTask(request, employee, "Request modified | تم تعديل الطلب", Action.Updated);
-            }
+                if (request.Service.IsBpmAttachmentRequired)
+                    if (fileIds.Count > 0)
+                    {
+                        var attachments = await GetAttachmentsBase64(fileIds);
+                        var bpmAttachments = new List<BpmInitiateAttachmentDto>();
+                        attachments.ForEach(e =>
+                        {
+                            var att = new BpmInitiateAttachmentDto
+                            {
+                                FileName = e.AttachmentName,
+                                FileContent = e.AttachmentContent
+                            };
+                            bpmAttachments.Add(att);
+                        });
+                        var at = p.Payload.FirstOrDefault(x => x.name == "attachments");
+                        if (at != null)
+                            at.value = JsonConvert.DeserializeObject<List<dynamic>>(
+                                JsonConvert.SerializeObject(bpmAttachments));
+                    }
 
-            return GetResponse(new
+                var oldTasks = await _taskRepository.GetAllAsync(x => x.RequestId == request.Id);
+                if (!payload.UpdateBpm.HasValue || payload.UpdateBpm.Value)
+                {
+                    var bpmResult = await _bpmRepository.InitiateEmsBpmRequest(request.Service, userProfileDetails, _language, p,
+                      request.RequestOrder, true, userEmail);
+
+                    if (!bpmResult)
+                    {
+                        var message = SystemMessages.GetErrorMessage("ERR_INT_06");
+                        throw new YouxelException(message);
+                    }
+                }
+
+                foreach (var item in oldTasks)
+                {
+                    item.IsCompleted = true;
+                }
+                _taskRepository.UpdateRange(oldTasks);
+                await _uow.CommitAsync();
+                if (payload.ControllersNamesAr.Count > 0 || payload.ControllersNamesEn.Count > 0)
+                {
+                    var controllersNamesAr = string.Empty;
+                    var controllersNamesEn = string.Empty;
+
+                    if (payload.ControllersNamesAr.Count > 0)
+                        controllersNamesAr = payload.ControllersNamesAr.Aggregate(controllersNamesAr,
+                            (current, name) => current + " ' " + name + " ' ");
+                    if (payload.ControllersNamesEn.Count > 0)
+                        controllersNamesEn = payload.ControllersNamesEn.Aggregate(controllersNamesEn,
+                            (current, name) => current + " ' " + name + " ' ");
+
+                    await AddSystemTask(request, employee,
+                        "Request modified (" + controllersNamesEn + " )| (" + controllersNamesAr + " ) تم تعديل الطلب",
+                        Action.Updated);
+                }
+                else
+                {
+                    await AddSystemTask(request, employee, "Request modified | تم تعديل الطلب", Action.Updated);
+                }
+
+                return GetResponse(new
+                {
+                    id = request.Id,
+                    requestOrder = request.RequestOrder,
+
+                });
+            }
+            catch (Exception e)
             {
-                id = request.Id,
-                requestOrder = request.RequestOrder,
-              
-            });
+                _logger.LogError("Error At initiating Request" + JsonConvert.SerializeObject(e.Message));
+                //var message = SystemMessages.GetErrorMessage("ERR_INT_05");
+                throw new YouxelException(e.Message);
+            }
+           
             //return GetResponse(request.RequestOrder, "SUCCESS_08");
         }
         /// <summary>
@@ -3303,6 +3355,9 @@ namespace SelfService.Services.Services.RequestServices
                 request.FormVersion = payload.FormVersion;
                 request.LeaveRequestId = leaveRequestId;
                 request.ServiceVersionNumber = service.VersionNumber;
+
+                request.CreatedForEmpId = foremplyeeId;
+                request.CreatedForPersonId = foremplyeeId;
                 var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, service, userProfileDetails, languageCode, request.RequestOrder, false, requestedBy);
 
                 request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
@@ -4759,7 +4814,11 @@ namespace SelfService.Services.Services.RequestServices
                     throw new YouxelException(message);
                 }
 
-                return GetResponse(request.RequestOrder);
+                return GetResponse(new
+                {
+                    id = request.Id,
+                    requestOrder = request.RequestOrder,
+                });
             }
             catch (YouxelException message)
             {

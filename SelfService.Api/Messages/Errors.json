@@ -333,5 +333,10 @@
     "Message_ID": "ERR_EMS_Internal_53",
     "Message_Description_EN": "There is another active transfer request for the same employee",
     "Message_Description_AR": "يوجد طلب نقل فعال لهذا الموظف"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_54",
+    "Message_Description_EN": "You are not allowed to withdraw this request",
+    "Message_Description_AR": "غير مصرح لك بسحب هذا الطلب"
   }
 ]
