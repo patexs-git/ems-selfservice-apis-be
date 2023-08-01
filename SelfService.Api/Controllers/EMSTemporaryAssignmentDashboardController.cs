@@ -65,7 +65,7 @@ namespace SelfService.Api.Controllers
         }
 
         [AllowAnonymous]
-        [HttpPost("requests-based-Location")]
+        [HttpPost("requests-based-location")]
         [ProducesResponseType(typeof(TempAssignmentBasedLocationResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> RequestsBasedLocation(TempAssignmentDashboardRequest request)
         {
