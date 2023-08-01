@@ -63,5 +63,14 @@ namespace SelfService.Api.Controllers
             var result = await _emstempAssignmentDashboardService.GetRequestsBasedJobTitle(request);
             return Ok(new ApiResponse(result));
         }
+
+        [AllowAnonymous]
+        [HttpPost("requests-based-Location")]
+        [ProducesResponseType(typeof(TempAssignmentBasedLocationResponse), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> RequestsBasedLocation(TempAssignmentDashboardRequest request)
+        {
+            var result = await _emstempAssignmentDashboardService.GetRequestsBasedLocation(request);
+            return Ok(new ApiResponse(result));
+        }
     }
 }
