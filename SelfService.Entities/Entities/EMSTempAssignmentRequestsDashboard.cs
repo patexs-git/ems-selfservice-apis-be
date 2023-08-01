@@ -48,6 +48,13 @@ namespace SelfService.Entities.Entities
         public string PortManagerActionAr { get; set; }
         public DateTime? PortManagerActionDate { get; set; }
         public string PortManagerActionNote { get; set; }
+        public string GradeEn { get; set; }
+        public string GradeAr { get; set; }
+        public string SectorId { get; set; }
+        public string SectorEn { get; set; }
+        public string SectorAr { get; set; }
+        public string JobTitle { get; set; }
+        public string UpComingLocation { get; set; }
         public virtual RequestStatus Status { get; set; }
     }
 }
