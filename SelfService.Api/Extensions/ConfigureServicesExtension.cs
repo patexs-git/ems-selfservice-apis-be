@@ -121,6 +121,7 @@ using SelfService.Services.Services.SavingDeductionService;
 using SelfService.Services.Services.SavingDeductionActionsService;
 using SelfService.Services.Services.ExternalDataSharingService;
 using SelfService.Integration.Repositories.EDSRepository;
+using SelfService.Integration.Repositories.DependentsIntegrationRepository;
 
 namespace SelfService.Api.Extensions
 {
@@ -318,6 +319,7 @@ namespace SelfService.Api.Extensions
             services.AddScoped<ISmartMatchNotificationHistoryRepository, SmartMatchNotificationHistoryRepository>();
             services.AddScoped<IBitrixIntegrationRepository, BitrixIntegrationRepository>();
             services.AddScoped<IConsultationRepository, ConsultationRepository>();
+            services.AddScoped<IDependentsIntegrationRepository, DependentsIntegrationRepository>();
 
 
             services.AddScoped<IK9ConfigurationsRepository, K9ConfigurationsRepository>();

@@ -12,6 +12,7 @@ namespace SelfService.Services.Services.DependentService
         Task<ServiceOutput> AddNewDependent(DependentDto dto);
         Task<ServiceOutput> DeleteDependent(DependentDto dto);
         Task<ServiceOutput> GetDependentList(RelatedPersonIdExternalListDto relatedPersonIdExternalList);
+        Task<ServiceOutput> GetDependents(string employeeId);
         Task<ServiceOutput> UpdateDependent(DependentDto dto);
     }
 }

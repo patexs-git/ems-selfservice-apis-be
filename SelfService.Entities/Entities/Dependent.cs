@@ -10,5 +10,8 @@ namespace SelfService.Entities.Entities
         public string RelatedPersonIdExternal { get; set; }
         public string needMedicalInsurance { get; set; }
         public string activationDate { get; set; }
+        public string NationalIdAttachment { get; set; }
+        public string FamilyCardAttachment { get; set; }
+        public string ParentsFamilyCardAttachment { get; set; }
     }
 }

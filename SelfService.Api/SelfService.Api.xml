@@ -451,6 +451,12 @@
             </summary>
             <param name="dependent"></param>
         </member>
+        <member name="M:SelfService.Api.Controllers.DependentController.GetDependents(System.String)">
+            <summary>
+            Get Dependents By RelatedPersonIdExternalList (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.DependentController.GetDependentList(SelfService.Services.Services.DependentService.Dto.RelatedPersonIdExternalListDto)">
             <summary>
             Get Dependents By RelatedPersonIdExternalList (Portal JWT)
