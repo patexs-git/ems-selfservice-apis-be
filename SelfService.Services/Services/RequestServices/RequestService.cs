@@ -2376,6 +2376,15 @@ namespace SelfService.Services.Services.RequestServices
                 var url = _microServicesUrls.SetAdditionalFormData + "/" + "TransferRequest" + "/" + payload.RequestId;
 
                 var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, deserilized).Result;
+            } 
+            if (request.AdditionalFormCode == "ResignationAditional" || request.AdditionalFormCode == "NonRenewalOfAContractAditional" || request.AdditionalFormCode == "WithdrawalFromCompetencyProgramAditional")
+            {
+                var res = JsonConvert.DeserializeObject<InitiateRequestDto[]>(requestSubmittedForm.SubmittedRowDataJson);
+                var deserilized = PrepareForm(JsonConvert.DeserializeObject<InitiateRequestDto[]>(JsonConvert.SerializeObject(res[1].value)));
+
+                var url = _microServicesUrls.SetAdditionalFormData + "/" + "EndOfService" + "/" + payload.RequestId;
+
+                var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, deserilized).Result;
             }
 
 

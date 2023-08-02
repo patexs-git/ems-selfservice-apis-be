@@ -2182,6 +2182,15 @@ namespace SelfService.DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("FamilyCardAttachment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NationalIdAttachment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ParentsFamilyCardAttachment")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("RelatedPersonIdExternal")
                         .HasColumnType("nvarchar(max)");
 
@@ -6899,21 +6908,21 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("e0bfe794-4762-44ad-8212-f51933fea146"),
                             NameAr = "مكتب البيانات",
-                            NameEn = "Data office",
+                            NameEn = "Data management Office",
                             PendingOnCode = "DataOfficer"
                         },
                         new
                         {
                             Id = new Guid("373a52a3-121b-46e8-8612-b801e1f6c4c3"),
-                            NameAr = "مالك البيانات المعين",
-                            NameEn = "Assigned Data Owner",
+                            NameAr = "مالك البيانات",
+                            NameEn = "Data Owner",
                             PendingOnCode = "DataOwner"
                         },
                         new
                         {
                             Id = new Guid("48ee75d2-5720-494b-ae67-c986b5e2ef65"),
-                            NameAr = "التحليلات المتقدمة",
-                            NameEn = "Advanced Analytics",
+                            NameAr = "ذكاء الأعمال",
+                            NameEn = "Business intelligence",
                             PendingOnCode = "AdvancedAnalytics"
                         },
                         new
@@ -6926,7 +6935,7 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("badd32ec-e295-45e5-936c-14aedcf9c9d0"),
-                            NameAr = "الشراكات الاستراتيجية",
+                            NameAr = "استراتيجية الشراكات",
                             NameEn = "Strategic Partnerships",
                             PendingOnCode = "StrategicPartnerships"
                         },
@@ -8210,6 +8219,20 @@ namespace SelfService.DAL.Migrations
                             NameAr = "الزكاة - الدعوى والامتثال",
                             NameEn = "Zakah - Case And Compliance",
                             PendingOnCode = "ZakahCaseAndCompliance"
+                        },
+                        new
+                        {
+                            Id = new Guid("7cdf682e-a231-4671-a4ed-0756cf60960b"),
+                            NameAr = "الموارد البشرية",
+                            NameEn = "HR Officer",
+                            PendingOnCode = "HROfficers"
+                        },
+                        new
+                        {
+                            Id = new Guid("462de367-7d74-476e-be39-eefe282f4879"),
+                            NameAr = "قسم التوثيق",
+                            NameEn = "Documentation Department",
+                            PendingOnCode = "DocumentationDepartment"
                         });
                 });
 

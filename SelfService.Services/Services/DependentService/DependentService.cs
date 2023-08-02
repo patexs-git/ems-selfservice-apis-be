@@ -6,7 +6,7 @@ using SelfService.Domain.IntegrationUrls;
 using SelfService.Entities.Entities;
 using SelfService.Integration.Helpers.RestSharp;
 using SelfService.Services.Services.DependentService.Dto;
-using SelfService.Services.Services.TrainingBudgetService;
+using SelfService.Integration.Repositories.DependentsIntegrationRepository;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -20,16 +20,24 @@ namespace SelfService.Services.Services.DependentService
     public class DependentService : ServiceResponse, IDependentService
     {
         private readonly IDependentRepository _dependentRepository;
+        private readonly IDependentsIntegrationRepository _dependentsIntegrationRepository;
         private readonly IUnitOfWork _uow;
         private readonly IMapper _mapper;
         private readonly ILogger _logger;
 
-        public DependentService(IDependentRepository dependentRepository, IUnitOfWork unitOfWork, IMapper mapper, ILogger<DependentService> logger)
+        public DependentService(IDependentRepository dependentRepository, IDependentsIntegrationRepository dependentsIntegrationRepository, IUnitOfWork unitOfWork, IMapper mapper, ILogger<DependentService> logger)
         {
             _dependentRepository = dependentRepository;
+            _dependentsIntegrationRepository = dependentsIntegrationRepository;
             _uow = unitOfWork;
             _mapper = mapper;
             _logger = logger;
+        }
+
+        public async Task<ServiceOutput> GetDependents(string employeeId)
+        {
+            var respone = await _dependentsIntegrationRepository.GetDependants(employeeId);
+            return GetResponse(respone?.getDependentData?.dependents);
         }
 
         public async Task<ServiceOutput> GetDependentList(RelatedPersonIdExternalListDto relatedPersonIdExternalList)

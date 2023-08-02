@@ -43,6 +43,9 @@ namespace SelfService.DAL.Repository
             {
                 entity.needMedicalInsurance = dependent.needMedicalInsurance;
                 entity.activationDate = dependent.activationDate;
+                entity.FamilyCardAttachment = dependent.FamilyCardAttachment;
+                entity.NationalIdAttachment = dependent.NationalIdAttachment;
+                entity.ParentsFamilyCardAttachment = dependent.ParentsFamilyCardAttachment;
                 _context.Update(entity);
             }
 
