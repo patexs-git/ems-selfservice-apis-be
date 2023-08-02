@@ -27,5 +27,6 @@ namespace SelfService.Entities.Entities
         public string CreatedById { get; set; }
         public DateTime? ModifiedDate { get; set; }
         public string ModifiedById { get; set; }
+        public string EMSMobEngineConfigDetail { get; set; }
     }
 }
