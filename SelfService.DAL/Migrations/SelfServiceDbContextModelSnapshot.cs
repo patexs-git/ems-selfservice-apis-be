@@ -2643,8 +2643,17 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("FutureManagerActionNote")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("GradeAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GradeEn")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool?>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<string>("JobTitle")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Justification")
                         .HasColumnType("nvarchar(max)");
@@ -2703,10 +2712,22 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("SecondManagerActionNote")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("SectorAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("ToDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UpComingDepartment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingLocation")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UpComingSection")
