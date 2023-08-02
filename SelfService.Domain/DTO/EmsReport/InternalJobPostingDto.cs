@@ -13,6 +13,8 @@ namespace SelfService.Domain.DTO.EmsReport
         public DateTime DateTo { get; set; }
         [JsonProperty("employeeEmail")]
         public string EmployeeEmail { get; set; }
+        [JsonProperty("requestId")]
+        public string RequestId { get; set; }
         [JsonProperty("status")]
         public List<int?> Status { get; set; }
     }
