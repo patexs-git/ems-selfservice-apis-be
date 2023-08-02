@@ -86,7 +86,7 @@ namespace SelfService.Integration.Repositories.EMSRepository
             if (!IsValidResponse(result))
                 return null;
 
-            return result.Response.EmployeeVacationInfo;
+            return result?.Response?.EmployeeVacationInfo;
         }
         public async Task<SectionInfo> GetSectionInfoById(string id)
         {

@@ -38,15 +38,13 @@ namespace SelfService.DAL.Repository
         public IIncludableQueryable<Request, RequestStatus> GetRequestsForInternalJobPosting(InternalJobPostingDto dto)
         {
             var Query = _context.Set<Request>()
-                .Where(x => x.ServiceId.Equals(ServicesTypes.InternalJobPosting) && x.CreatedDate > dto.DateFrom && x.CreatedDate < dto.DateTo);
-            if (!String.IsNullOrEmpty(dto.EmployeeEmail))
-            {
-                Query.Where(x => x.CreatedByEmail.Equals(dto.EmployeeEmail));
-            }
-            if (dto.Status != null)
-            {
-                Query.Where(x => dto.Status.Contains(x.StatusId));
-            }
+                .Where(x => x.ServiceId.Equals(ServicesTypes.InternalJobPosting)
+                        && x.CreatedDate > dto.DateFrom
+                        && x.CreatedDate < dto.DateTo
+                        && (String.IsNullOrEmpty(dto.RequestId) || x.RequestOrder.Equals(dto.RequestId))
+                        && (String.IsNullOrEmpty(dto.EmployeeEmail) || x.CreatedByEmail.Contains(dto.EmployeeEmail))
+                        && (dto.Status == null || (dto.Status != null && dto.Status.Contains(x.StatusId))));
+            
             var Result = Query
                 .Include(x => x.JobVacancy)
                     .ThenInclude(x => x.JobApplications)

@@ -54,5 +54,6 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public string Minsalary { get; set; }
         public string Maxsalary { get; set; }
         public RecruiterMode RecruiterMode { get; set; }
+        public DateTime? EffictiveDate { get; set; }
     }
 }
