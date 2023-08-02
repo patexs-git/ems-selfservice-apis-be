@@ -28,6 +28,17 @@ namespace SelfService.Api.Controllers
         /// Get Dependents By RelatedPersonIdExternalList (Portal JWT)
         /// </summary>
         /// <returns></returns>
+        [HttpGet("GetDependents")]
+        public async Task<IActionResult> GetDependents([FromQuery] string employeeId)
+        {
+            var result = await _dependent.GetDependents(employeeId);
+            return Ok(new ApiResponse(result));
+        }
+
+        /// <summary>
+        /// Get Dependents By RelatedPersonIdExternalList (Portal JWT)
+        /// </summary>
+        /// <returns></returns>
         [HttpPost("GetDependentList")]
         public async Task<IActionResult> GetDependentList([FromBody] RelatedPersonIdExternalListDto dto)
         {
@@ -40,6 +51,7 @@ namespace SelfService.Api.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpPost("AddNewDependent")]
+        [Authorize(AuthenticationSchemes = "BasicAuthentication")]
         public async Task<IActionResult> AddNewDependent([FromBody] DependentDto dto)
         {
             var result = await _dependent.AddNewDependent(dto);
@@ -51,6 +63,7 @@ namespace SelfService.Api.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpPut("UpdateDependent")]
+        [Authorize(AuthenticationSchemes = "BasicAuthentication")]
         public async Task<IActionResult> UpdateDependent([FromBody] DependentDto dto)
         {
             var result = await _dependent.UpdateDependent(dto);
@@ -62,6 +75,7 @@ namespace SelfService.Api.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpDelete("DeleteDependent")]
+        [Authorize(AuthenticationSchemes = "BasicAuthentication")]
         public async Task<IActionResult> DeleteDependent([FromBody] DependentDto dto)
         {
             var result = await _dependent.DeleteDependent(dto);
