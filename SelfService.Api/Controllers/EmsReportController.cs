@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using SelfService.Domain.DTO.EmsReport;
 using SelfService.Services.Services.EMS;
 using SelfService.Services.Services.EMSReport;
+using System.Threading.Tasks;
 using Youxel.Responses;
 
 namespace SelfService.Api.Controllers
@@ -31,6 +32,19 @@ namespace SelfService.Api.Controllers
         public IActionResult GetRequestsForInternalJobPosting(InternalJobPostingDto dto)
         {
             var Response = _eMSReportService.GetRequestsForLogReportInternalJobPosting(dto);
+            return Ok(new ApiResponse(Response));
+        }
+
+        /// <summary>
+        /// Get Requests For Internal Job Posting
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost("get-requests-for-Transfer-Process")]
+        public async Task<IActionResult> GetRequestsForTransferProcess(EMSReportTransferProcessRequest dto)
+        {
+            var Response = await _eMSReportService.GetRequestsForLogReportTransferProcess(dto);
             return Ok(new ApiResponse(Response));
         }
     }

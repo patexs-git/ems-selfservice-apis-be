@@ -16,6 +16,8 @@ using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.DTO.EmsReport;
 using DocumentFormat.OpenXml.Wordprocessing;
 using SelfService.Domain.Enum;
+using SelfService.Services.Helpers.EMS.EMSReport;
+using ServiceStack;
 
 namespace SelfService.Services.Services.EMSReport
 {
@@ -23,11 +25,13 @@ namespace SelfService.Services.Services.EMSReport
     {
         private readonly IMapper _mapper;
         private readonly IIRequestRepository _requestRepository;
+        private readonly IEMSTransferProcessDashboardRepositoy _transferProcessDashboardRepositoy;
 
-        public EMSReportService(IEMSRepository emsRepository, IAdminDashboardRequestRepository adminDashboardRequestRepository, IMapper mapper, Youxel.EntityFramework.IRepository<Request> repository, IJobVacancyRepository jobVacancyRepository, IIRequestRepository requestRepository)
+        public EMSReportService(IEMSRepository emsRepository, IAdminDashboardRequestRepository adminDashboardRequestRepository, IMapper mapper, Youxel.EntityFramework.IRepository<Request> repository, IJobVacancyRepository jobVacancyRepository, IIRequestRepository requestRepository, IEMSTransferProcessDashboardRepositoy transferProcessDashboardRepositoy)
         {
             _mapper = mapper;
             _requestRepository = requestRepository;
+            _transferProcessDashboardRepositoy = transferProcessDashboardRepositoy;
         }
 
         public ServiceOutput GetRequestsForLogReportInternalJobPosting(InternalJobPostingDto dto)
@@ -209,5 +213,19 @@ namespace SelfService.Services.Services.EMSReport
             });
             return GetResponse(Mapping.ToList());
         }
+
+        // --------------------------------------- Phase 3 -------------------------------------------
+        
+        public async Task<ServiceOutput> GetRequestsForLogReportTransferProcess(EMSReportTransferProcessRequest dto)
+        {
+            var Result = await _transferProcessDashboardRepositoy.FindAllAsync(x=> 
+                x.CreatedDate >= dto.DateFrom
+                && x.CreatedDate <= dto.DateTo);
+
+            var Mapping = _mapper.Map<IEnumerable<EMSReportTransferProcessResponse>>(Result);
+
+            return GetResponse(Mapping);
+        }
+
     }
 }
