@@ -75,6 +75,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
             MapEMSGeneralConfigurationProfile();
             MapMobilityEngineConfiguration();
             MapEMSMobilityIndexConfigProfile();
+            MapCompensationConfigurations();
         }
     }
 }

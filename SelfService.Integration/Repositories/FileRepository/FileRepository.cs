@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using RestSharp;
@@ -74,6 +75,15 @@ namespace SelfService.Integration.Repositories.FileRepository
             var data = result["result"]["data"];
             var attachment = JsonConvert.DeserializeObject<List<Base64ResponseDto>>(data.ToString());
             return attachment;
+        }
+
+        public async Task<FileDto> UploadFileEMS(List<IFormFile> File )
+        {
+          
+            var result =
+                await _restSharpContainer.SendRequest<GenericGlobalResponse<FileDto>>(_microServicesUrls.UploadFileEmsUrl, Method.POST, File);
+            var fileDto = result.Result.Data;
+            return fileDto;
         }
     }
 }

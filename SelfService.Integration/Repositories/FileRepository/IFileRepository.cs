@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using SelfService.Integration.Repositories.FileRepository.Dtos;
 using Youxel.Dtos;
 using TokenDto = SelfService.Integration.Repositories.FileRepository.Dtos.TokenDto;
@@ -13,5 +14,6 @@ namespace SelfService.Integration.Repositories.FileRepository
         Task<List<TokenDto>> GetTokens(List<Guid> ids);
         Task<dynamic> GetBase64ByFileId(Guid id);
         Task<List<Base64ResponseDto>> GetBase64ByFileIds(List<FileTokenDto> dtos);
+        Task<FileDto> UploadFileEMS(List<IFormFile> File);
     }
 }
