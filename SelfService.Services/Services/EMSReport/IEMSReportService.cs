@@ -14,5 +14,6 @@ namespace SelfService.Services.Services.EMSReport
         // --------------------------------------- Phase 3 -------------------------------------------
 
         Task<ServiceOutput> GetRequestsForLogReportTransferProcess(EMSReportTransferProcessRequest dto);
+        Task<ServiceOutput> GetRequestsForLogReportTempAssign(EMSReportTempAssignRequest dto);
     }
 }

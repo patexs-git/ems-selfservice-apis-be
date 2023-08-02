@@ -341,6 +341,7 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IEMSMobIndexConfigRepository, EMSMobIndexConfigRepository>();
             services.AddScoped<IEMSTransferProcessDashboardRepositoy, EMSTransferProcessDashboardRepositoy>();
           
+            services.AddScoped<IEMSTempAssignmentRequestsDashboardsRepository, EMSTempAssignmentRequestsDashboardsRepository>();
         }
 
         /// <summary>

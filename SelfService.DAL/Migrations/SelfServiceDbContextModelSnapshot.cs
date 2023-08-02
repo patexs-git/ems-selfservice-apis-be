@@ -2595,6 +2595,139 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("EMSTransferProcesRequestsDashboards");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CurrentDepartment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentJobCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentLineManager")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentSection")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EmployeeName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EnrollDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FromDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FutureManagerActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("FutureManagerActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FutureManagerActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureManagerActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Justification")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PendingOnRoleAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PendingOnRoleEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PortManagerActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("PortManagerActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PortManagerActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PortManagerActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RequestDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RequesterLastUpdateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RequesterManagerActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RequesterManagerActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RequesterManagerActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RequesterManagerActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecondManagerActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("SecondManagerActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SecondManagerActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecondManagerActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ToDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpComingDepartment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingSection")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("statusAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("statusEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("statusId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("statusId");
+
+                    b.ToTable("EMSTempAssignmentRequestsDashboards");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EducationExpection", b =>
                 {
                     b.Property<Guid>("Id")
@@ -10507,15 +10640,6 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.Request", "Request")
                         .WithMany("Consultations")
                         .HasForeignKey("RequestId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("SelfService.Entities.Entities.EMSTransferProcesRequestsDashboard", b =>
-                {
-                    b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
-                        .WithMany()
-                        .HasForeignKey("StatusId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

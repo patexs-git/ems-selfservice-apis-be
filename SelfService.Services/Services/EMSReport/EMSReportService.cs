@@ -26,12 +26,21 @@ namespace SelfService.Services.Services.EMSReport
         private readonly IMapper _mapper;
         private readonly IIRequestRepository _requestRepository;
         private readonly IEMSTransferProcessDashboardRepositoy _transferProcessDashboardRepositoy;
+        private readonly IEMSTempAssignmentRequestsDashboardsRepository _empAssignmentRequestsDashboardsRepository;
 
-        public EMSReportService(IEMSRepository emsRepository, IAdminDashboardRequestRepository adminDashboardRequestRepository, IMapper mapper, Youxel.EntityFramework.IRepository<Request> repository, IJobVacancyRepository jobVacancyRepository, IIRequestRepository requestRepository, IEMSTransferProcessDashboardRepositoy transferProcessDashboardRepositoy)
+        public EMSReportService(IEMSRepository emsRepository,
+            IAdminDashboardRequestRepository adminDashboardRequestRepository,
+            IMapper mapper,
+            Youxel.EntityFramework.IRepository<Request> repository,
+            IJobVacancyRepository jobVacancyRepository,
+            IIRequestRepository requestRepository,
+            IEMSTransferProcessDashboardRepositoy transferProcessDashboardRepositoy,
+            IEMSTempAssignmentRequestsDashboardsRepository empAssignmentRequestsDashboardsRepository)
         {
             _mapper = mapper;
             _requestRepository = requestRepository;
             _transferProcessDashboardRepositoy = transferProcessDashboardRepositoy;
+            _empAssignmentRequestsDashboardsRepository = empAssignmentRequestsDashboardsRepository;
         }
 
         public ServiceOutput GetRequestsForLogReportInternalJobPosting(InternalJobPostingDto dto)
@@ -227,5 +236,16 @@ namespace SelfService.Services.Services.EMSReport
             return GetResponse(Mapping);
         }
 
+
+        public async Task<ServiceOutput> GetRequestsForLogReportTempAssign(EMSReportTempAssignRequest dto)
+        {
+            var Result = await _empAssignmentRequestsDashboardsRepository.FindAllAsync(x =>
+                x.CreatedDate >= dto.DateFrom
+                && x.CreatedDate <= dto.DateTo);
+
+            var Mapping = _mapper.Map<IEnumerable<EMSReportTempAssignResponse>>(Result);
+            
+            return GetResponse(Mapping);
+        }
     }
 }

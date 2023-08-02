@@ -35,6 +35,14 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(Response));
         }
 
+        [AllowAnonymous]
+        [HttpPost("get-requests-for-temporary-assignment")]
+        public async Task<IActionResult>  GetRequestsForTempAssignment(EMSReportTempAssignRequest dto)
+        {
+            var Response =  await _eMSReportService.GetRequestsForLogReportTempAssign(dto);
+            return Ok(new ApiResponse(Response));
+        }
+
         /// <summary>
         /// Get Requests For Internal Job Posting
         /// </summary>
