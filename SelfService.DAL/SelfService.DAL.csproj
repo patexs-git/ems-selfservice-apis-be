@@ -97,6 +97,14 @@
     <Compile Remove="Migrations\20230307145947_UpdateJopApplicationInterview.Designer.cs" />
     <Compile Remove="Migrations\20230308122529_AddFromToTimeJopApplicationInterview.cs" />
     <Compile Remove="Migrations\20230308122529_AddFromToTimeJopApplicationInterview.Designer.cs" />
+    <Compile Remove="Migrations\20230724115045_AddEMSTransferProcessReqeustsDashboard.cs" />
+    <Compile Remove="Migrations\20230724115045_AddEMSTransferProcessReqeustsDashboard.Designer.cs" />
+    <Compile Remove="Migrations\20230724120555_AddEMSTransferProcessReqeustsDashboard.cs" />
+    <Compile Remove="Migrations\20230724120555_AddEMSTransferProcessReqeustsDashboard.Designer.cs" />
+    <Compile Remove="Migrations\20230724120837_AddEMSTransferProcessReqeustsDashboard.cs" />
+    <Compile Remove="Migrations\20230724120837_AddEMSTransferProcessReqeustsDashboard.Designer.cs" />
+    <Compile Remove="Migrations\20230724151816_AddEMSTransferProcessReqeustsDashboard.cs" />
+    <Compile Remove="Migrations\20230724151816_AddEMSTransferProcessReqeustsDashboard.Designer.cs" />
   </ItemGroup>
 
   <ItemGroup>

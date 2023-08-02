@@ -339,7 +339,8 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IEMSGeneralConfigurationRepository, EMSGeneralConfigurationRepository>();
             services.AddScoped<IMobilityEngineConfigurationRepository, MobilityEngineConfigurationRepository>();
             services.AddScoped<IEMSMobIndexConfigRepository, EMSMobIndexConfigRepository>();
-
+            services.AddScoped<IEMSTransferProcessDashboardRepositoy, EMSTransferProcessDashboardRepositoy>();
+          
         }
 
         /// <summary>

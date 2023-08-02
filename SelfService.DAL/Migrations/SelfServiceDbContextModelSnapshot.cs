@@ -2444,6 +2444,70 @@ namespace SelfService.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSTransferProcesRequestsDashboard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DestinsionPortAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DestinsionPortEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DestinsionPortId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("FinanicalImpact")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("GradeAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GradeEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JobTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SectorAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SourcePortAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SourcePortEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SourcePortId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("StatusId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StatusId");
+
+                    b.ToTable("EMSTransferProcesRequestsDashboards");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EducationExpection", b =>
                 {
                     b.Property<Guid>("Id")
@@ -10356,6 +10420,15 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.Request", "Request")
                         .WithMany("Consultations")
                         .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSTransferProcesRequestsDashboard", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
+                        .WithMany()
+                        .HasForeignKey("StatusId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
