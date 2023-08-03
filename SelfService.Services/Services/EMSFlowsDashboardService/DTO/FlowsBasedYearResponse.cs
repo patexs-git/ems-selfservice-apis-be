@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace SelfService.Services.Services.EMSTempAssignmentDashboardService.DTO
+namespace SelfService.Services.Services.EMSFlowsDashboardService.DTO
 {
-    public class TempAssignmentBasedYearsResponse
+    public class FlowsBasedYearResponse
     {
         [JsonProperty("year")]
         public int? Year { get; set; }

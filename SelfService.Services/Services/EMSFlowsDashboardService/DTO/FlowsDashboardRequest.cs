@@ -3,10 +3,13 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace SelfService.Services.Services.EMSTransferProcessDashboardService.DTO
+namespace SelfService.Services.Services.EMSFlowsDashboardService.DTO
 {
-    public class TransferProcessDashboardRequest
+    public class FlowsDashboardRequest
     {
+
+        [JsonProperty("processType")]
+        public Guid ProcessType { get; set; }
         [JsonProperty("fromD")]
         public DateTime? FromDate { get; set; }
         [JsonProperty("toD")]
