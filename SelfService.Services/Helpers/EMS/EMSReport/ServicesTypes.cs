@@ -7,5 +7,9 @@ namespace SelfService.Services.Helpers.EMS.EMSReport
     public static class ServicesTypes
     {
         public static Guid InternalJobPosting = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049");
+        public static Guid TransferProcess =  new Guid("76ef4a3f-6b67-4575-be39-a36bf3e0f3e0");
+        public static DateTime DefaultDateTimeForTransferProcess = new DateTime(DateTime.Today.Year, 1, 1);
+        public static Guid TemporaryAssignment = new Guid("45C635E2-F8B9-4EE9-80C4-C5D8141E8D59");
+
     }
 }

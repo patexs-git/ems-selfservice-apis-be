@@ -35,7 +35,9 @@ namespace SelfService.Services.Services.MobilityEngineConfigurationService.DTO
         public bool LimitOnNoOfSwapsPerEmp { get; set; }
         [JsonProperty("maxSwapsPerEmp")]
         public int MaxNoOfSwapsPerEmp { get; set; }
-        
+        [JsonProperty("mobEngineDetails")]
+        public string EMSMobEngineConfigDetail { get; set; }
+
         [JsonIgnore]
         public bool IsDeleted { get; set; } = false;
         [JsonIgnore]
