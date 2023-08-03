@@ -1,4 +1,6 @@
-﻿using SelfService.Domain.DTO.EmployeeProfile;
+﻿using SelfService.Domain.DTO.CompensationConfigDto;
+using SelfService.Domain.DTO.EmployeeProfile;
+using SelfService.Entities.Entities;
 using SelfService.Services.Services.EmployeeProfileService.Dto;
 using System;
 using System.Collections.Generic;
@@ -10,7 +12,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
     {
         public void MapCompensationConfigurations()
         {
-           
+            CreateMap<CompensationConfigurations, CompensationConfigDto>()
+               .ReverseMap();
         }
     }
 }

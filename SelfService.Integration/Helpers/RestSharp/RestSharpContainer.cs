@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net;
+using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
@@ -9,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using RestSharp;
 using RestSharp.Authenticators;
+using SelfService.Domain.DTO.Attatchment;
 
 namespace SelfService.Integration.Helpers.RestSharp
 {
@@ -218,7 +221,43 @@ namespace SelfService.Integration.Helpers.RestSharp
             request.AddJsonBody(obj);
         }
 
-
+        public async Task<UploadFileInFileManagerResponse> SendRequestAttachFileManagerEms(string url, Method method, object obj = null, string urlEncoded = null, Dictionary<string, string> headers = null)
+        {
+            //_client.CookieContainer = new CookieContainer();
+            var request = new RestRequest(url, method);
+            //_client.Timeout = -1;
+            if (headers != null)
+            {
+                foreach (var header in headers)
+                {
+                    request.AddHeader(header.Key, header.Value);
+                }
+            }
+          
+            if (_httpContextAccessor.HttpContext != null)
+            {
+                var accessToken = await _httpContextAccessor?.HttpContext?.GetTokenAsync("access_token");
+                if (accessToken != null) request.AddHeader("Authorization", "Bearer " + accessToken);
+            }
+            var y = obj as List<IFormFile>;
+            foreach (var item in y)
+            {
+                using (var ms = new MemoryStream())
+                {
+                    item.CopyTo(ms);
+                    var fileBytes = ms.ToArray();
+                    string s = Convert.ToBase64String(fileBytes);
+                    // act on the Base64 data
+                    request.AddFileBytes(item.Name, fileBytes, item.FileName,item.ContentType);
+                }
+            }
+            var response1 = await _client.ExecuteAsync(request) as IRestResponse;
+           
+             var  data = JsonConvert.DeserializeObject<UploadFileInFileManagerResponse>(response1.Content);
+          
+            return data;
+        }
+    
 
     }
 }
