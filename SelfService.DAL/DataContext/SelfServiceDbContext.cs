@@ -116,6 +116,7 @@ namespace SelfService.DAL.DataContext
 
         public virtual DbSet<EMSTempAssignmentRequestsDashboard> EMSTempAssignmentRequestsDashboards { get; set; }
 
+        public virtual DbSet<CompensationConfigurations> CompensationConfigurations { get; set; }
 
         //#region Internal Job live dashboard
         //public virtual DbSet<OpenedVacanciesList> OpenedVacancies { get; set; }

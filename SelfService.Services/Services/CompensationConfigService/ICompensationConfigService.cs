@@ -10,5 +10,6 @@ namespace SelfService.Services.Services.CompensationConfigService
   public  interface ICompensationConfigService
     {
         Task<ServiceOutput> SubmitFile(UploadFileRequest file);
+        Task<ServiceOutput> GetcomConfig();
     }
 }

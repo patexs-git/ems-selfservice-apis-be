@@ -20,6 +20,9 @@ using System.Data;
 using OfficeOpenXml;
 using SelfService.Domain.Enum;
 using SelfService.Domain.DTO.Attatchment;
+using SelfService.Integration.Repositories.BpmRepository;
+using SelfService.Integration.Repositories.FileRepository;
+using SelfService.Domain.DTO.CompensationConfigDto;
 
 namespace SelfService.Services.Services.CompensationConfigService
 {
@@ -37,12 +40,14 @@ namespace SelfService.Services.Services.CompensationConfigService
         private readonly IHousingConfigurationsRepository _housingConfigurationsRepository;
         private readonly IFieldPortAllowanceConfigurationsRepository _fieldPortAllowanceConfigurationsRepository;
         private readonly IJobApplicationCompensationDataRepository _jobApplicationCompensationDataRepository;
-
-
+        private readonly IFileRepository _fileRepository;
+        private readonly ICompensationConfigurationsRepository _comConfigRepository;
+        private readonly string _fileDownload;
         public CompensationConfigService(IMapper mapper, IUnitOfWork uow, IConfiguration configuration, IK9ConfigurationsRepository k9ConfigurationsRepository,
        IRelocationConfigurationsRepository relocationConfigurationsRepository, IDistantLocationConfigurationsRepository distantLocationConfigurationsRepository,
         ITransportationConfigurationsRepository transportationConfigurationsRepository, IHousingConfigurationsRepository housingConfigurationsRepository,
-        IFieldPortAllowanceConfigurationsRepository fieldPortAllowanceConfigurationsRepository, IJobApplicationCompensationDataRepository jobApplicationCompensationDataRepository)
+        IFieldPortAllowanceConfigurationsRepository fieldPortAllowanceConfigurationsRepository, IJobApplicationCompensationDataRepository jobApplicationCompensationDataRepository, 
+        IFileRepository fileRepository, ICompensationConfigurationsRepository comConfigRepository)
         {
             _uow = uow;
             _configuration = configuration;
@@ -55,10 +60,39 @@ namespace SelfService.Services.Services.CompensationConfigService
             _housingConfigurationsRepository = housingConfigurationsRepository;
             _fieldPortAllowanceConfigurationsRepository = fieldPortAllowanceConfigurationsRepository;
             _jobApplicationCompensationDataRepository = jobApplicationCompensationDataRepository;
+            _fileRepository = fileRepository;
+            _comConfigRepository = comConfigRepository;
+            _fileDownload = _configuration["MicroServicesBaseUrls:FileManagerService"]+ _configuration["FileManager:FileStorage"];
         }
         public async Task<ServiceOutput> SubmitFile(UploadFileRequest file)
         {
             try {
+                var fileList = new List<IFormFile>();
+                fileList.Add(file.File);
+                var UploadFile = await _fileRepository.UploadFileEMS(fileList);
+                if (UploadFile.Result == null)
+                {
+                    return GetResponse(null, "ERR_EMS_Internal_55", false);
+                }
+
+                var CompensationConfigurationsOld = _comConfigRepository.GetAll(x=>x.IsDeleted==false).FirstOrDefault();
+                CompensationConfigurationsOld.IsDeleted = true;
+                CompensationConfigurationsOld.ModifiedByName = file.UserName;
+                CompensationConfigurationsOld.ModifiedDate = DateTime.Now;
+
+                _comConfigRepository.Update(CompensationConfigurationsOld);
+                _comConfigRepository.Add(
+                    new CompensationConfigurations
+                    {
+                        IsDeleted = false,
+                        AttatchId = UploadFile.Result[0].Id,
+                        FileName= UploadFile.Result[0].Name,
+                        CreatedByName= file.UserName,
+                        CreatedDate = DateTime.Now,
+                        Url= _fileDownload +"/"+ UploadFile.Result[0].Id,
+                    }
+                    ) ;
+
                 var transportConfigOld = _transportationConfigurationsRepository.GetAll();
                 var housingConfigOld = _housingConfigurationsRepository.GetAll();
                 var k9ConfigOld = _k9ConfigurationsRepository.GetAll();
@@ -72,8 +106,6 @@ namespace SelfService.Services.Services.CompensationConfigService
                 _distantLocationConfigurationsRepository.DeleteRange(distantlocationConfigOld);
                 _relocationConfigurationsRepository.DeleteRange(relocationConfigOld);
                 _fieldPortAllowanceConfigurationsRepository.DeleteRange(fieldPortAllowanceConfigOld);
-
-
 
                 List<TransportationConfigurations> transportationConfigLst = new List<TransportationConfigurations>();
                 List<HousingConfigurations> housingConfigLst = new List<HousingConfigurations>();
@@ -206,6 +238,23 @@ namespace SelfService.Services.Services.CompensationConfigService
                 return GetResponse(null, "ERR_INT_53", false);
             }
         }
+
+        public async Task<ServiceOutput> GetcomConfig()
+        {
+            try
+            {
+                var query = _comConfigRepository.GetAll().Where(sc => sc.IsDeleted == false).FirstOrDefault();
+
+                var data = _mapper.Map<CompensationConfigurations, CompensationConfigDto>(query);
+
+                return GetResponse(data);
+            }
+            catch (Exception ex)
+            {
+                return GetResponse(null, "ERR_INT_01", false);
+            }
+        }
+
     }
-   
+
 }
