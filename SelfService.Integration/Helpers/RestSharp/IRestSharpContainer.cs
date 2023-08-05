@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using RestSharp;
+using SelfService.Domain.DTO.Attatchment;
 
 namespace SelfService.Integration.Helpers.RestSharp
 {
@@ -17,5 +18,7 @@ namespace SelfService.Integration.Helpers.RestSharp
 
         Task<T> SendBasicRequestWithoutCredentials<T>(string url, Method method, object obj = null,
             Dictionary<string, string> headers = null);
+        Task<UploadFileInFileManagerResponse> SendRequestAttachFileManagerEms(string url, Method method, object obj = null, string urlEncoded = null, Dictionary<string, string> headers = null);
+
     }
 }

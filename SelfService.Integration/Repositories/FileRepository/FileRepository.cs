@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using RestSharp;
+using SelfService.Domain.DTO.Attatchment;
 using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Domain.IntegrationUrls;
@@ -74,6 +76,19 @@ namespace SelfService.Integration.Repositories.FileRepository
             var data = result["result"]["data"];
             var attachment = JsonConvert.DeserializeObject<List<Base64ResponseDto>>(data.ToString());
             return attachment;
+        }
+
+        public async Task<UploadFileInFileManagerResponse> UploadFileEMS(List<IFormFile> File)
+        {
+            var headers = new Dictionary<string, string>()
+            {
+                {"Content-Type"," multipart/form-data"},
+            };
+            var result =
+                await _restSharpContainer.SendRequestAttachFileManagerEms(_microServicesUrls.UploadFileEmsUrl, Method.POST, File,null,headers);
+            // var fileDto = result.select(result);
+
+            return result;
         }
     }
 }

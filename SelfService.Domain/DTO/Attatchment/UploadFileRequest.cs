@@ -7,6 +7,8 @@ namespace SelfService.Domain.DTO.Attatchment
     {
         [JsonProperty("file")]
         public IFormFile File { get; set; }
+        [JsonIgnore]
+        public string UserName { get; set; }
 
     }
 }

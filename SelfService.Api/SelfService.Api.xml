@@ -683,6 +683,13 @@
             <param name="id"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EmsReportController.GetRequestsForTransferProcess(SelfService.Domain.DTO.EmsReport.EMSReportTransferProcessRequest)">
+            <summary>
+            Get Requests For Internal Job Posting
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.GeneralSettingsConfigController.#ctor(SelfService.Services.Services.GeneralSettingsConfigService.IGeneralSettingsConfigService)">
             <summary>
             Constructor
