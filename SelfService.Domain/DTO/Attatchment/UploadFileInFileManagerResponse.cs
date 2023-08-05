@@ -8,7 +8,7 @@ namespace SelfService.Domain.DTO.Attatchment
    public class UploadFileInFileManagerResponse
     {
         [JsonProperty("message")]
-        public Guid Message { get; set; }
+        public string Message { get; set; }
         [JsonProperty("success")]
         public string Success { get; set; }
         [JsonProperty("errorCode")]

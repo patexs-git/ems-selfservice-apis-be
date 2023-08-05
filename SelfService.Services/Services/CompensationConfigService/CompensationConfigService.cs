@@ -76,11 +76,15 @@ namespace SelfService.Services.Services.CompensationConfigService
                 }
 
                 var CompensationConfigurationsOld = _comConfigRepository.GetAll(x=>x.IsDeleted==false).FirstOrDefault();
-                CompensationConfigurationsOld.IsDeleted = true;
-                CompensationConfigurationsOld.ModifiedByName = file.UserName;
-                CompensationConfigurationsOld.ModifiedDate = DateTime.Now;
+                if (CompensationConfigurationsOld != null)
+                {
+                    CompensationConfigurationsOld.IsDeleted = true;
+                    CompensationConfigurationsOld.ModifiedByName = file.UserName;
+                    CompensationConfigurationsOld.ModifiedDate = DateTime.Now;
 
-                _comConfigRepository.Update(CompensationConfigurationsOld);
+                    _comConfigRepository.Update(CompensationConfigurationsOld);
+                }
+                
                 _comConfigRepository.Add(
                     new CompensationConfigurations
                     {

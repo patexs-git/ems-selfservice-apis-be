@@ -248,12 +248,12 @@ namespace SelfService.Integration.Helpers.RestSharp
                     var fileBytes = ms.ToArray();
                     string s = Convert.ToBase64String(fileBytes);
                     // act on the Base64 data
-                    request.AddFileBytes(item.Name, fileBytes, item.FileName,item.ContentType);
+                    request.AddFileBytes("files", fileBytes, item.FileName, item.ContentType);
                 }
             }
-            var response1 = await _client.ExecuteAsync(request) as IRestResponse;
+            var response = await _client.ExecuteAsync(request) as IRestResponse;
            
-             var  data = JsonConvert.DeserializeObject<UploadFileInFileManagerResponse>(response1.Content);
+             var  data = JsonConvert.DeserializeObject<UploadFileInFileManagerResponse>(response.Content);
           
             return data;
         }

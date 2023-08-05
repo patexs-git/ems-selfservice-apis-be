@@ -13,6 +13,10 @@ namespace SelfService.Domain.DTO.CompensationConfigDto
         public string Url { get; set; }
         [JsonProperty("fileName")]
         public string FileName { get; set; }
+        [JsonProperty("createdBy")]
+        public string CreatedByName { get; set; }
+        [JsonProperty("createdDate")]
+        public DateTime? CreatedDate { get; set; }
 
     }
 }

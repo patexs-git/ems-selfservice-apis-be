@@ -80,8 +80,12 @@ namespace SelfService.Integration.Repositories.FileRepository
 
         public async Task<UploadFileInFileManagerResponse> UploadFileEMS(List<IFormFile> File)
         {
+            var headers = new Dictionary<string, string>()
+            {
+                {"Content-Type"," multipart/form-data"},
+            };
             var result =
-                await _restSharpContainer.SendRequestAttachFileManagerEms(_microServicesUrls.UploadFileEmsUrl, Method.POST, File);
+                await _restSharpContainer.SendRequestAttachFileManagerEms(_microServicesUrls.UploadFileEmsUrl, Method.POST, File,null,headers);
             // var fileDto = result.select(result);
 
             return result;
