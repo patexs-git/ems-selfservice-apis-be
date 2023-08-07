@@ -2264,6 +2264,269 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("DistantLocationConfigurations");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSExceptionTransferRequestsDashboard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CompensationDirectorActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CompensationDirectorActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CompensationDirectorActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompensationDirectorActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompensationTeamActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CompensationTeamActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CompensationTeamActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompensationTeamActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CurrentGeneralDepartmentAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentGeneralDepartmentEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentJobCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentJobTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentLineManager")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentLocationAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentLocationEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentLocationId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentSectorAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentSectorEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentSectorId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DeputyGovernorOfHCActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeputyGovernorOfHCActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeputyGovernorOfHCActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DeputyGovernorOfHCActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EmployeeName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EnrollDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FutureGeneralDepartmentAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureGeneralDepartmentEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureJobCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureJobTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureLocationAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureLocationEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureLocationId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureSectorAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureSectorEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureSectorId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GMOfHiringActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("GMOfHiringActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GMOfHiringActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GMOfHiringActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GovernorOfHCActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("GovernorOfHCActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GovernorOfHCActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GovernorOfHCActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HrbpActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("HrbpActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HrbpActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HrbpActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HrbpDirectorActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("HrbpDirectorActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HrbpDirectorActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HrbpDirectorActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Justification")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("MovingDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OdDirectorActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("OdDirectorActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OdDirectorActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OdDirectorActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OdTeamActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("OdTeamActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OdTeamActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OdTeamActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PendingOnRoleAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PendingOnRoleEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RequestDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RequesterLastUpdateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RequesterManagerActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RequesterManagerActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RequesterManagerActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RequesterManagerActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ViceDeputyGovernorOfCurrSectorActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ViceDeputyGovernorOfCurrSectorActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ViceDeputyGovernorOfCurrSectorActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ViceDeputyGovernorOfCurrSectorActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ViceDeputyGovernorOfFutureSectorActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ViceDeputyGovernorOfFutureSectorActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ViceDeputyGovernorOfFutureSectorActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ViceDeputyGovernorOfFutureSectorActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("statusAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("statusEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("statusId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EMSExceptionTransferRequestsDashboards");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EMSGeneralConfiguration", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2456,154 +2719,6 @@ namespace SelfService.DAL.Migrations
                         });
                 });
 
-            modelBuilder.Entity("SelfService.Entities.Entities.EMSTransferProcesRequestsDashboard", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("CurrentDepartment")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CurrentDivision")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CurrentGeneralDepartment")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CurrentJobCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CurrentLineManager")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CurrentLocation")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CurrentSection")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CurrentSector")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CurrentUnit")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DestinsionPortAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DestinsionPortEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DestinsionPortId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("EmployeeId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("EmployeeName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("EnrollDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool?>("FinanicalImpact")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("FutureManagerAction")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("FutureManagerActionDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("FutureManagerNote")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("GradeAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("GradeEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("JobTitle")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Justification")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid?>("RequestId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("RequesterManagerAction")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("RequesterManagerActionDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("RequesterManagerNote")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SecondManagerAction")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("SecondManagerActionDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("SecondManagerNote")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SectorAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SectorEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SectorId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SourcePortAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SourcePortEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SourcePortId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("StatusId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("UpComingDepartment")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UpComingDivision")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UpComingGeneralDepartment")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UpComingSection")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UpComingSector")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UpComingUnit")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("StatusId");
-
-                    b.ToTable("EMSTransferProcesRequestsDashboards");
-                });
-
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2613,7 +2728,10 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("CurrentDepartment")
+                    b.Property<string>("CurrentDepartmentAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentDepartmentEn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CurrentJobCode")
@@ -2622,10 +2740,16 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("CurrentLineManager")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("CurrentLocation")
+                    b.Property<string>("CurrentLocationAr")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("CurrentSection")
+                    b.Property<string>("CurrentLocationEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentSectionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentSectionEn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("EmployeeId")
@@ -2635,9 +2759,6 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("EnrollDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("FromDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("FutureManagerActionAr")
@@ -2667,6 +2788,12 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("Justification")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("MovingFromDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("MovingToDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("PendingOnRoleAr")
                         .HasColumnType("nvarchar(max)");
 
@@ -2691,7 +2818,7 @@ namespace SelfService.DAL.Migrations
                     b.Property<Guid?>("RequestId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("RequestNo")
+                    b.Property<string>("RequestOrder")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("RequesterLastUpdateDate")
@@ -2730,16 +2857,22 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("SectorId")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime?>("ToDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("UpComingDepartment")
+                    b.Property<string>("UpComingDepartmentAr")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("UpComingLocation")
+                    b.Property<string>("UpComingDepartmentEn")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("UpComingSection")
+                    b.Property<string>("UpComingLocationAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingLocationEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingSectionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingSectionEn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("statusAr")
@@ -2756,6 +2889,202 @@ namespace SelfService.DAL.Migrations
                     b.HasIndex("statusId");
 
                     b.ToTable("EMSTempAssignmentRequestsDashboards");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSTransferProcesRequestsDashboard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CurrentDepartmentAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentDepartmentEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentDivisionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentDivisionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentGeneralDepartmentAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentGeneralDepartmentEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentJobCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentLineManager")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentLocationAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentLocationEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentSectionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentSectionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentSectorAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentSectorEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentUnitAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentUnitEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DestinsionPortAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DestinsionPortEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DestinsionPortId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EnrollDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("FinanicalImpact")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("FutureManagerActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("FutureManagerActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FutureManagerActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureManagerNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GradeAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GradeEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JobTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Justification")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequesterManagerActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RequesterManagerActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RequesterManagerActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RequesterManagerNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecondManagerActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("SecondManagerActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SecondManagerActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecondManagerNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SourcePortAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SourcePortEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SourcePortId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("StatusId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UpComingDepartmentAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingDepartmentEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingDivisionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingDivisionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingGeneralDepartmentAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingGeneralDepartmentEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingSectionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingSectionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingSectorAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingSectorEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingUnitAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpComingUnitEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StatusId");
+
+                    b.ToTable("EMSTransferProcesRequestsDashboards");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EducationExpection", b =>
@@ -10684,6 +11013,24 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.Request", "Request")
                         .WithMany("Consultations")
                         .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
+                        .WithMany()
+                        .HasForeignKey("statusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSTransferProcesRequestsDashboard", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
+                        .WithMany()
+                        .HasForeignKey("StatusId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

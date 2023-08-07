@@ -54,6 +54,42 @@ namespace SelfService.Api.Controllers
             var result = await _eMSFlowsDashboardService.GetRequestsBasedSector(request);
             return Ok(new ApiResponse(result));
         }
+        
+        [AllowAnonymous]
+        [HttpPost("requests-based-year")]
+        [ProducesResponseType(typeof(FlowsBasedYearResponse), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> RequestsBasedYear(FlowsDashboardRequest request)
+        {
+            var result = await _eMSFlowsDashboardService.GetRequestsBasedYear(request);
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("requests-based-finanical-impact")]
+        [ProducesResponseType(typeof(FlowsBasedFinanicalImapctResponse), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> RequestsBasedFinanicalImpact(FlowsDashboardRequest request)
+        {
+            var result = await _eMSFlowsDashboardService.GetRequestsBasedFinanicalImapact(request);
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("requests-based-location")]
+        [ProducesResponseType(typeof(FlowsBasedLocationResponse), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> RequestsBasedLocation(FlowsDashboardRequest request)
+        {
+            var result = await _eMSFlowsDashboardService.GetRequestsBasedLocation(request);
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("requests-based-source-destination")]
+        [ProducesResponseType(typeof(FlowsBasedLocationResponse), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> RequestsBasedSoruceDestination(FlowsDashboardRequest request)
+        {
+            var result = await _eMSFlowsDashboardService.GetRequestsBasedLocation(request);
+            return Ok(new ApiResponse(result));
+        }
 
         #region old Transfer
         //[AllowAnonymous]

@@ -2,11 +2,14 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading.Tasks;
 using Youxel.EntityFramework;
 
 namespace SelfService.Domain.Abstraction
 {
     public interface IEMSTempAssignmentRequestsDashboardsRepository : IRepository<EMSTempAssignmentRequestsDashboard>
     {
+        Task<IEnumerable<EMSTempAssignmentRequestsDashboard>> GetRequestsOfTemporaryAssign(DateTime? FromDate, DateTime? ToDate);
+        Task<List<DateTime?>> GetRequestsOfTemporaryAssignByYear(DateTime? FromDate, DateTime? ToDate);
     }
 }

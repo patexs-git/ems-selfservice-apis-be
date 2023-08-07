@@ -9,27 +9,32 @@ namespace SelfService.Entities.Entities
     public class EMSTempAssignmentRequestsDashboard : Entity
     {
         public Guid? RequestId { get; set; }
-        public string RequestNo { get; set; }
+            public string RequestOrder { get; set; }
         public DateTime? RequestDate { get; set; }
         public string PendingOnRoleEn { get; set; }
         public string PendingOnRoleAr { get; set; }
         public int statusId { get; set; }
         public string statusEn { get; set; }
         public string statusAr { get; set; }
-        public DateTime? CreatedDate { get; set; }
+        public DateTime? CreatedDate { get; set; } = DateTime.Now;
         public bool? IsDeleted { get; set; }
         public int? EmployeeId { get; set; }    
         public string EmployeeName { get; set; }
         public DateTime? EnrollDate { get; set; }
-        public string CurrentDepartment { get; set; }
-        public string CurrentSection { get; set; }
-        public string CurrentLocation { get; set; }
+        public string CurrentDepartmentEn { get; set; }
+        public string CurrentDepartmentAr { get; set; }
+        public string CurrentSectionEn { get; set; }
+        public string CurrentSectionAr { get; set; }
+        public string CurrentLocationEn { get; set; }
+        public string CurrentLocationAr { get; set; }
         public string CurrentLineManager { get; set; } // Job Id
         public string CurrentJobCode { get; set; }
-        public string UpComingDepartment { get; set; }
-        public string UpComingSection { get; set; }
-        public DateTime? FromDate { get; set; }
-        public DateTime? ToDate { get; set; }
+        public string UpComingDepartmentEn { get; set; }
+        public string UpComingDepartmentAr { get; set; }
+        public string UpComingSectionEn { get; set; }
+        public string UpComingSectionAr { get; set; }
+        public DateTime? MovingFromDate { get; set; }
+        public DateTime? MovingToDate { get; set; }
         public string Justification { get; set; }
         public DateTime? RequesterLastUpdateDate { get; set; }
         public string RequesterManagerActionEn { get; set; }
@@ -54,7 +59,8 @@ namespace SelfService.Entities.Entities
         public string SectorEn { get; set; }
         public string SectorAr { get; set; }
         public string JobTitle { get; set; }
-        public string UpComingLocation { get; set; }
+        public string UpComingLocationEn { get; set; }
+        public string UpComingLocationAr { get; set; }
         public virtual RequestStatus Status { get; set; }
     }
 }
