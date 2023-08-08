@@ -1,4 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using OfficeOpenXml.FormulaParsing.Excel.Functions.Database;
 using SelfService.Domain.Abstraction;
 using SelfService.Entities.Entities;
 using SelfService.Services.Helpers.EMS.EMSReport;
@@ -209,20 +211,40 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
 
                     return GetResponse(result);
 
-                //case var processId when (processId == ServicesTypes.ExceptionalTransfer):
+                case var processId when (processId == ServicesTypes.ExceptionalTransfer):
 
-                //    result = await GetFinancialImpactResponseExceptionTransfer(request.FromDate, request.ToDate);
-                //    if (result?.Count() == 0)
-                //        return GetResponse(null, "ERR_EMS_Internal_47", false);
+                    result = await GetFinancialImpactResponseExceptionTransfer(request.FromDate, request.ToDate);
+                    if (result?.Count() == 0)
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
 
-                //    return GetResponse(result);
+                    return GetResponse(result);
             }
             return GetResponse(null, "ERR_EMS_Internal_47", false);
         }
-        //public async Task<ServiceOutput> GetRequestsBasedSourceDestination(FlowsDashboardRequest request)
-        //{
+        public async Task<ServiceOutput> GetRequestsBasedSourceDestination(FlowsDashboardRequest request)
+        {
+            List<FlowsBasedSourceDestinationResponse> result = new List<FlowsBasedSourceDestinationResponse>();
 
-        //}
+            switch (request.ProcessType)
+            {
+                case var processId when (processId == ServicesTypes.TransferProcess):
+
+                    result = await GetSourceDestResponseTransferProcess(request.FromDate, request.ToDate);
+                    if (result.Count() == 0)
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+                    return GetResponse(result);
+
+                case var processId when (processId == ServicesTypes.ExceptionalTransfer):
+
+                    result = await GetSourceDestResponseExceptionalTransfer(request.FromDate, request.ToDate);
+                    if (result.Count() == 0)
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+                    return GetResponse(result);
+            }
+            return GetResponse(null, "ERR_EMS_Internal_47", false);
+        }
         #endregion
 
         #region Requests Based On Status
@@ -456,28 +478,96 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
             var result = requests.GroupBy(x => x.DestinsionPortId)
                 .Select(g => new FlowsBasedFinanicalImapctResponse
                 {
-                    FururePortEn = g.FirstOrDefault().DestinsionPortEn,
-                    FururePortAr = g.FirstOrDefault().DestinsionPortAr,
+                    FurturePortEn = g.FirstOrDefault().DestinsionPortEn,
+                    FurturePortAr = g.FirstOrDefault().DestinsionPortAr,
                     CountOfReuqestsWithFinanicalImapct = g.Where(x=>x.FinanicalImpact == true).Count(),
                     CountOfReuqestsWithoutFinanicalImapct = g.Where(x => x.FinanicalImpact != true).Count()
                 });
             return result.ToList();
         }
+        private async Task<List<FlowsBasedFinanicalImapctResponse>> GetFinancialImpactResponseExceptionTransfer(DateTime? FromDate, DateTime? ToDate)
+        {
+            var requests = await _emsExceptionalTransferRequestsDashboardsRepository.GetRequestsOfExceptionalTransfer(FromDate, ToDate);
 
-        //private async Task<List<FlowsBasedFinanicalImapctResponse>> GetFinancialImpactResponseExceptionTransfer(DateTime? FromDate, DateTime? ToDate)
-        //{
-        //    var requests = await _emsExceptionalTransferRequestsDashboardsRepository.GetRequestsOfExceptionalTransfer(FromDate, ToDate);
+            var result = requests.GroupBy(x => x.FutureLocationEn)
+                .Select(g => new FlowsBasedFinanicalImapctResponse
+                {
+                    FurturePortEn = g.FirstOrDefault().FutureLocationEn,
+                    FurturePortAr = g.FirstOrDefault().FutureLocationAr,
+                    CountOfReuqestsWithFinanicalImapct = g.Where(x => x.FinanicalImpact == true).Count(),
+                    CountOfReuqestsWithoutFinanicalImapct = g.Where(x => x.FinanicalImpact != true).Count()
+                });
+            return result.ToList();
+        }
+        #endregion
 
-        //    var result = requests.GroupBy(x => x.FutureLocationId)
-        //        .Select(g => new FlowsBasedFinanicalImapctResponse
-        //        {
-        //            DestinationPortEn = g.FirstOrDefault().DestinsionPortEn,
-        //            DestinationPortAr = g.FirstOrDefault().DestinsionPortAr,
-        //            CountOfReuqests = g.Count()
-        //        });
-        //    return result.ToList();
-        //}
+        #region Requests Based On Source Destination
+        private async Task<List<FlowsBasedSourceDestinationResponse>> GetSourceDestResponseTransferProcess(DateTime? FromDate, DateTime? ToDate)
+        {
+            var requests = await _emsTransferProcessDashboardRepositoy.GetRequestsOfTransferProcess(FromDate, ToDate);
 
+            var sourcePortRequests = requests.GroupBy(x => x.SourcePortId)
+                .Select(g => new FlowsBasedSourceDestinationResponse
+                {
+                    PortId = g.Key,
+                    PortAr = g.FirstOrDefault().SourcePortAr,
+                    PortEn = g.FirstOrDefault().SourcePortEn,
+                    CountOfSrc = g.Count()
+                });
+
+            var destinationPortRequests = requests.GroupBy(x => x.DestinsionPortId)
+                .Select(g => new FlowsBasedSourceDestinationResponse
+                {
+                    PortId = g.Key,
+                    PortAr = g.FirstOrDefault().DestinsionPortAr,
+                    PortEn = g.FirstOrDefault().DestinsionPortEn,
+                    CountOfDes = g.Count()
+                });
+
+            var result = sourcePortRequests.Concat(destinationPortRequests).GroupBy(x => x.PortId)
+                .Select(a => new FlowsBasedSourceDestinationResponse
+                {
+                    PortId = a.Key,
+                    PortAr = a.FirstOrDefault().PortAr,
+                    PortEn = a.FirstOrDefault().PortEn,
+                    CountOfDes = a.FirstOrDefault(c => c.CountOfDes > 0).CountOfDes,
+                    CountOfSrc = a.FirstOrDefault(c => c.CountOfSrc > 0).CountOfSrc,
+                });
+            return result.ToList();
+        }
+        private async Task<List<FlowsBasedSourceDestinationResponse>> GetSourceDestResponseExceptionalTransfer(DateTime? FromDate, DateTime? ToDate)
+        {
+            var requests = await _emsExceptionalTransferRequestsDashboardsRepository.GetRequestsOfExceptionalTransfer(FromDate, ToDate);
+
+            var sourcePortRequests = requests.GroupBy(x => x.CurrentLocationId)
+               .Select(g => new FlowsBasedSourceDestinationResponse
+               {
+                   PortId = g.Key,
+                   PortAr = g.FirstOrDefault().CurrentLocationAr,
+                   PortEn = g.FirstOrDefault().CurrentLocationEn,
+                   CountOfSrc = g.Count()
+               });
+
+            var destinationPortRequests = requests.GroupBy(x => x.FutureLocationId)
+                .Select(g => new FlowsBasedSourceDestinationResponse
+                {
+                    PortId = g.Key,
+                    PortAr = g.FirstOrDefault().FutureLocationAr,
+                    PortEn = g.FirstOrDefault().FutureLocationEn,
+                    CountOfDes = g.Count()
+                });
+
+            var result = sourcePortRequests.Concat(destinationPortRequests).GroupBy(x => x.PortId)
+                .Select(a => new FlowsBasedSourceDestinationResponse
+                {
+                    PortId = a.Key,
+                    PortAr = a.FirstOrDefault().PortAr,
+                    PortEn = a.FirstOrDefault().PortEn,
+                    CountOfDes = a.FirstOrDefault(c => c.CountOfDes > 0).CountOfDes,
+                    CountOfSrc = a.FirstOrDefault(c => c.CountOfSrc > 0).CountOfSrc,
+                });
+            return result.ToList();
+        } 
         #endregion
     }
 }

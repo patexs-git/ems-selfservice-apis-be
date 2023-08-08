@@ -87,7 +87,7 @@ namespace SelfService.Api.Controllers
         [ProducesResponseType(typeof(FlowsBasedLocationResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> RequestsBasedSoruceDestination(FlowsDashboardRequest request)
         {
-            var result = await _eMSFlowsDashboardService.GetRequestsBasedLocation(request);
+            var result = await _eMSFlowsDashboardService.GetRequestsBasedSourceDestination(request);
             return Ok(new ApiResponse(result));
         }
 
