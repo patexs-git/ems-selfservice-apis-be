@@ -338,5 +338,10 @@
     "Message_ID": "ERR_EMS_Internal_54",
     "Message_Description_EN": "You are not allowed to withdraw this request",
     "Message_Description_AR": "غير مصرح لك بسحب هذا الطلب"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_55",
+    "Message_Description_EN": "The file has not been uploaded",
+    "Message_Description_AR": "لم يتم رفع الملف"
   }
 ]

@@ -346,6 +346,7 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IEMSTempAssignmentRequestsDashboardsRepository, EMSTempAssignmentRequestsDashboardsRepository>();
             services.AddScoped<IEMSExceptionalTransferRequestsDashboardsRepository, EMSExceptionalTransferRequestsDashboardsRepository>();
 
+            services.AddTransient<ICompensationConfigurationsRepository, CompensationConfigurationsRepository>();
         }
 
         /// <summary>

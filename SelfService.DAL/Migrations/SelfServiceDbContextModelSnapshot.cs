@@ -1560,6 +1560,50 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("CommonServices");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.CompensationConfigurations", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AttatchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Detials")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedById")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Url")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CompensationConfigurations");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.ConsoleGroup", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8668,8 +8712,8 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("e87a4ef2-f141-4db9-925d-32d8f838a2df"),
-                            NameAr = "المدير الثاني (الحالي)",
-                            NameEn = "Second Manager (Current)",
+                            NameAr = "المدير الثاني1  (الحالي)",
+                            NameEn = "Second Manager 1 (Current)",
                             PendingOnCode = "EMSSecondManager"
                         },
                         new
@@ -8867,6 +8911,41 @@ namespace SelfService.DAL.Migrations
                             NameAr = "قسم التوثيق",
                             NameEn = "Documentation Department",
                             PendingOnCode = "DocumentationDepartment"
+                        },
+                        new
+                        {
+                            Id = new Guid("5c9439e3-0731-42c9-809d-9a06ab4a39c7"),
+                            NameAr = "المدير الثاني2 (الحالي)",
+                            NameEn = "Second Manager 2 (Current)",
+                            PendingOnCode = "EMSSecondManagerN2"
+                        },
+                        new
+                        {
+                            Id = new Guid("20fb31c9-8f90-4906-903c-54d4a5e9e516"),
+                            NameAr = "المدير الثاني3 (الحالي)",
+                            NameEn = "Second Manager 3 (Current)",
+                            PendingOnCode = "EMSSecondManagerN3"
+                        },
+                        new
+                        {
+                            Id = new Guid("7ca77705-1a78-4cc5-b642-b2a64134262b"),
+                            NameAr = "1 المدير المباشر المستقبلي",
+                            NameEn = "Future Line Manager 1",
+                            PendingOnCode = "EMSFutureManagerGMBUN1"
+                        },
+                        new
+                        {
+                            Id = new Guid("1284dedf-a353-4bd0-b339-8a85dd7c8e43"),
+                            NameAr = "2 المدير المباشر المستقبلي",
+                            NameEn = "Future Line Manager 2",
+                            PendingOnCode = "EMSFutureManagerGMBUN2"
+                        },
+                        new
+                        {
+                            Id = new Guid("f675e760-cf8f-4404-ae52-aa181032a79e"),
+                            NameAr = "3 المدير المباشر المستقبلي",
+                            NameEn = "Future Line Manager 3",
+                            PendingOnCode = "EMSFutureManagerGMBUN3"
                         });
                 });
 
