@@ -24,32 +24,32 @@ namespace SelfService.DAL.Migrations
                 columns: new[] { "Id", "NameAr", "NameEn", "PendingOnCode" },
                 values: new object[] { new Guid("5c9439e3-0731-42c9-809d-9a06ab4a39c7"), "المدير الثاني2 (الحالي)", "Second Manager 2 (Current)", "EMSSecondManagerN2" });
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_EMSTempAssignmentRequestsDashboards_RequestStatuses_statusId",
-                table: "EMSTempAssignmentRequestsDashboards",
-                column: "statusId",
-                principalTable: "RequestStatuses",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
+            //migrationBuilder.AddForeignKey(
+            //    name: "FK_EMSTempAssignmentRequestsDashboards_RequestStatuses_statusId",
+            //    table: "EMSTempAssignmentRequestsDashboards",
+            //    column: "statusId",
+            //    principalTable: "RequestStatuses",
+            //    principalColumn: "Id",
+            //    onDelete: ReferentialAction.Cascade);
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_EMSTransferProcesRequestsDashboards_RequestStatuses_StatusId",
-                table: "EMSTransferProcesRequestsDashboards",
-                column: "StatusId",
-                principalTable: "RequestStatuses",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
+            //migrationBuilder.AddForeignKey(
+            //    name: "FK_EMSTransferProcesRequestsDashboards_RequestStatuses_StatusId",
+            //    table: "EMSTransferProcesRequestsDashboards",
+            //    column: "StatusId",
+            //    principalTable: "RequestStatuses",
+            //    principalColumn: "Id",
+            //    onDelete: ReferentialAction.Cascade);
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_EMSTempAssignmentRequestsDashboards_RequestStatuses_statusId",
-                table: "EMSTempAssignmentRequestsDashboards");
+            //migrationBuilder.DropForeignKey(
+            //    name: "FK_EMSTempAssignmentRequestsDashboards_RequestStatuses_statusId",
+            //    table: "EMSTempAssignmentRequestsDashboards");
 
-            migrationBuilder.DropForeignKey(
-                name: "FK_EMSTransferProcesRequestsDashboards_RequestStatuses_StatusId",
-                table: "EMSTransferProcesRequestsDashboards");
+            //migrationBuilder.DropForeignKey(
+            //    name: "FK_EMSTransferProcesRequestsDashboards_RequestStatuses_StatusId",
+            //    table: "EMSTransferProcesRequestsDashboards");
 
             migrationBuilder.DeleteData(
                 table: "RequestPendingOns",

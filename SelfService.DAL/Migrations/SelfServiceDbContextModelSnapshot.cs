@@ -2395,6 +2395,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("EnrollDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool?>("FinanicalImpact")
+                        .HasColumnType("bit");
+
                     b.Property<string>("FutureGeneralDepartmentAr")
                         .HasColumnType("nvarchar(max)");
 
