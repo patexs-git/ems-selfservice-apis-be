@@ -2931,9 +2931,6 @@ namespace SelfService.DAL.Migrations
                     b.Property<int>("statusId")
                         .HasColumnType("int");
 
-                    b.Property<int>("statusId")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("statusId");
