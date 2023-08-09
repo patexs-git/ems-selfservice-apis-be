@@ -118,6 +118,8 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<EMSRotationExtensionRequestsDashboard> EMSRotationExtensionRequestsDashboards { get; set; }
         
 
+        public virtual DbSet<CompensationConfigurations> CompensationConfigurations { get; set; }
+
         //#region Internal Job live dashboard
         //public virtual DbSet<OpenedVacanciesList> OpenedVacancies { get; set; }
         //public virtual DbSet<VacanciesRequestedForHiringList> VacanciesRequestedForHiring { get; set; }

@@ -113,5 +113,8 @@ namespace SelfService.Domain.IntegrationUrls
         public string UpdateSpecialCircumstancesTransferRequestScoreUrl => _oracleServiceBaseUrl + _configuration["MicroServicesEndPoints:OracleService:UpdateSpecialCircumstancesTransferRequestScore"];
         public string AddTaskActionUrl => _oracleServiceBaseUrl + _configuration["MicroServicesEndPoints:OracleService:AddTaskAction"];
         public string GetValuesByListCode => _listOfValuesBaseUrl + _configuration["MicroServicesEndPoints:ListOvVlauesService:GetValuesByListCode"];
+        public string UploadFileEmsUrl => _fileManagerBaseUrl + _configuration["MicroServicesEndPoints:FileManager:UploadFileEms"];
+
+
     }
 }
