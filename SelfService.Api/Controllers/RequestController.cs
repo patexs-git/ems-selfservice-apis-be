@@ -631,6 +631,35 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(await _requestService.ResubmitTemporaryAssignmentRequest(userEmail, payload)));
         }
 
+        /// <summary>
+        /// Initiate Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+        /// </summary>
+        /// <param name="serviceId"></param>
+        /// <param name="payload"></param>
+        /// <returns></returns>
+        [HttpPost("initiate-rotation-extention-request/{serviceId}")]
+        public async Task<IActionResult> RotationExtention(Guid serviceId, [FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            payload.CreatedForUsername = string.IsNullOrEmpty(payload.CreatedForUsername) ? null : payload.CreatedForUsername + _configuration["MailDomainName"]; ;
+            var result = await _requestService.InitiateRotationExtentionRequest(serviceId, userEmail, payload, Language);
+            return Ok(new ApiResponse(result));
+        }
+
+        /// <summary>
+        /// Resubmit Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+        /// </summary>
+        /// <param name="payload"></param>
+        /// <returns></returns>
+        [HttpPost("resubmit-rotation-extention-request")]
+        public async Task<IActionResult> ResubmitRotationExtentionRequest([FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            return Ok(new ApiResponse(await _requestService.ResubmitRotationExtentionRequest(userEmail, payload)));
+        }
+
         [HttpPost("initiate-exceptional-transfer-request/{serviceId}")]
         public async Task<IActionResult> ExceptionalTransfer (Guid serviceId, [FromBody] InitiateRequestDtoRoot payload)
         {

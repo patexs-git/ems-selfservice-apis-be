@@ -4441,7 +4441,7 @@ namespace SelfService.DAL.DataInitializer
             NameEn = "Second Manager (Future)",
             PendingOnCode = "ManagerOfFutureManager"
             },
-        
+
             new RequestPendingOn
             {
             Id = new Guid("515b7ea6-6ced-458f-8dde-259922311c26"),
@@ -4726,8 +4726,8 @@ namespace SelfService.DAL.DataInitializer
             new RequestPendingOn
             {
             Id = new Guid("462de367-7d74-476e-be39-eefe282f4879"),
-            NameAr = "قسم التوثيق",
-            NameEn = "Documentation Department",
+            NameAr = "إدارة الاتصالات الإدارية",
+            NameEn = "Documentation & Administration Department",
             PendingOnCode = "DocumentationDepartment"
             },
             new RequestPendingOn
@@ -4764,6 +4764,13 @@ namespace SelfService.DAL.DataInitializer
             NameAr = "3 المدير المباشر المستقبلي",
             NameEn = "Future Line Manager 3",
             PendingOnCode = "EMSFutureManagerGMBUN3"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("cb24a4f9-ee8f-4dbe-9bf4-f739ee10cdaa"),
+            NameAr = "فريق التنفيذ إيراد",
+            NameEn = "ERAD Execution Team",
+            PendingOnCode = "ExecutionTeamERADIssueReporting"
             },
             };
 
@@ -5181,7 +5188,7 @@ namespace SelfService.DAL.DataInitializer
                 }
             };
         }
-        
+
         public List<TemporaryAssignmentConfiguration> SeedTemporaryAssignmentConfiguration()
         {
             return new List<TemporaryAssignmentConfiguration>

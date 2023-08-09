@@ -492,5 +492,13 @@ namespace SelfService.Api.Controllers
             var ex = await _tasksService.ExecuteActionExceptionalTransfer(dto, userEmail, Language);
             return Ok(new ApiResponse(ex));
         }
+        [HttpPost("execute-action-process-rotation-extention")]
+        public async Task<IActionResult> ExecuteActionRotationExtentionProcess([FromBody] ExecuteActionDto dto)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"]; ;
+            var ex = await _tasksService.ExecuteActionRotationExtentionProcess(dto, userEmail, Language);
+            return Ok(new ApiResponse(ex));
+        }
     }
 }

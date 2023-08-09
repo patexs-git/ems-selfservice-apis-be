@@ -101,7 +101,18 @@ namespace SelfService.Services.Services.RequestServices
         /// <returns></returns>
         Task<ServiceOutput> InitiateTemporaryAssignmentRequest(Guid serviceId, string userEmail,
            InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
-        
+        /// <summary>
+        ///   Initiate Transfer Special Circumstances Request(bpm request id)
+        /// </summary>
+        /// <param name="serviceId"></param>
+        /// <param name="userEmail"></param>
+        /// <param name="payload"></param>
+        /// <param name="languageCode"></param>
+        /// <param name="leaveRequestId"></param>
+        /// <returns></returns>
+        Task<ServiceOutput> InitiateRotationExtentionRequest(Guid serviceId, string userEmail,
+           InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
+
         /// <summary>
         ///   Initiate Exceptional Transfer Request(bpm request id)
         /// </summary>
@@ -308,5 +319,6 @@ namespace SelfService.Services.Services.RequestServices
             Language languageCode, string platform, string leaveRequestId = null);
         Task<ServiceOutput> ResubmitTemporaryAssignmentRequest(string userEmail, InitiateRequestDtoRoot payload);
         Task<ServiceOutput> ResubmitExceptionalTransferRequest(string userEmail, InitiateRequestDtoRoot payload, Request entity = null);
+        Task<ServiceOutput> ResubmitRotationExtentionRequest(string userEmail, InitiateRequestDtoRoot payload);
     }
 }
