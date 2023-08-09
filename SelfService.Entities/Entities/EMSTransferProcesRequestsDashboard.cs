@@ -21,7 +21,7 @@ namespace SelfService.Entities.Entities
         public string DestinsionPortAr { get; set; }
         public bool? FinanicalImpact { get; set; }
         public string JobTitle { get; set; }
-        public bool IsDeleted { get; set; }
+            public bool? IsDeleted { get; set; }
         public DateTime CreatedDate { get; set; } = DateTime.Now;
         public Guid? RequestId { get; set; }
 
@@ -29,29 +29,45 @@ namespace SelfService.Entities.Entities
         public string EmployeeId { get; set; }
         public string EmployeeName { get; set; }
         public DateTime? EnrollDate { get; set; }
-        public string CurrentSector { get; set; }
-        public string CurrentGeneralDepartment { get; set; }
-        public string CurrentDepartment { get; set; }
-        public string CurrentDivision { get; set; }
-        public string CurrentSection { get; set; }
-        public string CurrentUnit { get; set; }
-        public string CurrentLocation { get; set; }
+        public string CurrentSectorEn { get; set; }
+        public string CurrentSectorAr { get; set; }
+        public string CurrentGeneralDepartmentEn { get; set; }
+        public string CurrentGeneralDepartmentAr { get; set; }
+        public string CurrentDepartmentEn { get; set; }
+        public string CurrentDepartmentAr { get; set; }
+        public string CurrentDivisionEn { get; set; }
+        public string CurrentDivisionAr { get; set; }
+        public string CurrentSectionEn { get; set; }
+        public string CurrentSectionAr { get; set; }
+        public string CurrentUnitEn { get; set; }
+        public string CurrentUnitAr { get; set; }
+        public string CurrentLocationEn { get; set; }
+        public string CurrentLocationAr { get; set; }
         public string CurrentLineManager { get; set; }  
         public string CurrentJobCode { get; set; }
-        public string UpComingSector { get; set; }
-        public string UpComingGeneralDepartment { get; set; }
-        public string UpComingDepartment { get; set; }
-        public string UpComingDivision { get; set; }
-        public string UpComingSection { get; set; }
-        public string UpComingUnit { get; set; }
+        public string UpComingSectorEn { get; set; }
+        public string UpComingSectorAr { get; set; }
+        public string UpComingGeneralDepartmentEn { get; set; }
+        public string UpComingGeneralDepartmentAr { get; set; }
+        public string UpComingDepartmentEn { get; set; }
+        public string UpComingDepartmentAr { get; set; }
+        public string UpComingDivisionEn { get; set; }
+        public string UpComingDivisionAr { get; set; }
+        public string UpComingSectionEn { get; set; }
+        public string UpComingSectionAr { get; set; }
+        public string UpComingUnitEn { get; set; }
+        public string UpComingUnitAr { get; set; }
         public string Justification { get; set; }
-        public string RequesterManagerAction { get; set; }
+        public string RequesterManagerActionEn { get; set; }
+        public string RequesterManagerActionAr { get; set; }
         public DateTime? RequesterManagerActionDate { get; set; }
         public string RequesterManagerNote { get; set; }
-        public string FutureManagerAction { get; set; }
+        public string FutureManagerActionEn { get; set; }
+        public string FutureManagerActionAr { get; set; }
         public DateTime? FutureManagerActionDate { get; set; }
         public string FutureManagerNote { get; set; }
-        public string SecondManagerAction { get; set; }
+        public string SecondManagerActionEn { get; set; }
+        public string SecondManagerActionAr { get; set; }
         public DateTime? SecondManagerActionDate { get; set; }
         public string SecondManagerNote { get; set; }
         public virtual RequestStatus Status { get; set; }
