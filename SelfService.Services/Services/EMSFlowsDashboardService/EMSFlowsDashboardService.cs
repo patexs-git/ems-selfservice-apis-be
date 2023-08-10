@@ -297,6 +297,13 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
             }
             return GetResponse(null, "ERR_EMS_Internal_47", false);
         }
+        public async Task<ServiceOutput> GetDropDownYears()
+        {
+            var years = _emsTransferProcessDashboardRepositoy.GetYears();
+            if (!years.Any())
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
+            return GetResponse(years);
+        }
         #endregion
 
         #region Requests Based On Status
@@ -706,7 +713,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                     CountOfSrc = a.FirstOrDefault(c => c.CountOfSrc > 0).CountOfSrc,
                 });
             return result.ToList();
-        } 
+        }
         #endregion
     }
 }

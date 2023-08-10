@@ -91,6 +91,15 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
+        [AllowAnonymous]
+        [HttpPost("years-drop-down")]
+        [ProducesResponseType(typeof(GetYearsRespone), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> YearsDropDown()
+        {
+            var result = await _eMSFlowsDashboardService.GetDropDownYears();
+            return Ok(new ApiResponse(result));
+        }
+
         #region old Transfer
         //[AllowAnonymous]
         //[HttpPost("requests-based-years")]
