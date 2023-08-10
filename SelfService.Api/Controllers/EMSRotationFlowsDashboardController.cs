@@ -58,7 +58,7 @@ namespace SelfService.Api.Controllers
         [AllowAnonymous]
         [HttpPost("requests-based-year")]
         [ProducesResponseType(typeof(FlowsBasedYearResponse), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> RequestsBasedYear(FlowsDashboardRequest request)
+        public async Task<IActionResult> RequestsBasedYear(FlowsBasedYearRequest request)
         {
             var result = await _eMSFlowsDashboardService.GetRequestsBasedYear(request);
             return Ok(new ApiResponse(result));

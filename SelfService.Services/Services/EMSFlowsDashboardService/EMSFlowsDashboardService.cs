@@ -187,7 +187,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
             }
             return GetResponse(null, "ERR_EMS_Internal_47", false);
         }
-        public async Task<ServiceOutput> GetRequestsBasedYear(FlowsDashboardRequest request)
+        public async Task<ServiceOutput> GetRequestsBasedYear(FlowsBasedYearRequest request)
         {
             List<FlowsBasedYearResponse> result = new List<FlowsBasedYearResponse>();
 
@@ -195,7 +195,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
             {
                 case var processId when (processId == ServicesTypes.TransferProcess):
 
-                    result = await GetYearResponseTransferProcess(processId, request.FromDate, request.ToDate);
+                    result = await GetYearResponseTransferProcess(processId, request.FromYear, request.ToYear);
                     if (result.Count() == 0)
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
                     
@@ -203,7 +203,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
 
                 case var processId when (processId == ServicesTypes.TemporaryAssignment):
 
-                    result = await GetYearResponseTempAssignment(processId, request.FromDate, request.ToDate);
+                    result = await GetYearResponseTempAssignment(processId, request.FromYear, request.ToYear);
                     if (result.Count() == 0)
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
                     
@@ -211,7 +211,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
 
                 case var processId when (processId == ServicesTypes.ExceptionalTransfer):
 
-                    result = await GetYearResponseExceptionalTransfer(request.FromDate, request.ToDate);
+                    result = await GetYearResponseExceptionalTransfer(request.FromYear, request.ToYear);
                     if (result.Count() == 0)
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
                     
@@ -219,7 +219,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 
                 case var processId when (processId == ServicesTypes.RotationExtension):
 
-                    result = await GetYearResponseRotationExtension(request.FromDate, request.ToDate);
+                    result = await GetYearResponseRotationExtension(request.FromYear, request.ToYear);
                     if (result.Count() == 0)
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
 
@@ -533,7 +533,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         #endregion
 
         #region Requests Based On Year
-        private async Task<List<FlowsBasedYearResponse>> GetYearResponseTransferProcess(Guid processId, DateTime? FromDate, DateTime? ToDate)
+        private async Task<List<FlowsBasedYearResponse>> GetYearResponseTransferProcess(Guid processId, int FromDate, int ToDate)
         {
             var requests = await _emsTransferProcessDashboardRepositoy.GetRequestsOfTransferProcesByYear(FromDate, ToDate);
 
@@ -546,7 +546,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
 
             return result.ToList();
         }
-        private async Task<List<FlowsBasedYearResponse>> GetYearResponseTempAssignment(Guid processId, DateTime? FromDate, DateTime? ToDate)
+        private async Task<List<FlowsBasedYearResponse>> GetYearResponseTempAssignment(Guid processId, int FromDate, int ToDate)
         {
             var requests = await _emsTempAssignRepository.GetRequestsOfTemporaryAssignByYear(FromDate, ToDate);
 
@@ -559,7 +559,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
 
             return result.ToList();
         }
-        private async Task<List<FlowsBasedYearResponse>> GetYearResponseExceptionalTransfer(DateTime? FromDate, DateTime? ToDate)
+        private async Task<List<FlowsBasedYearResponse>> GetYearResponseExceptionalTransfer(int FromDate, int ToDate)
         {
             var requests = await _emsExceptionalTransferRequestsDashboardsRepository.GetRequestsOfExceptionalTransferByYear(FromDate, ToDate);
 
@@ -572,7 +572,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
 
             return result.ToList();
         }
-        private async Task<List<FlowsBasedYearResponse>> GetYearResponseRotationExtension(DateTime? FromDate, DateTime? ToDate)
+        private async Task<List<FlowsBasedYearResponse>> GetYearResponseRotationExtension(int FromDate, int ToDate)
         {
             var requests = await _emsRotationExtensionRequestsDashboardRepository.GetRequestsOfRotationExtensionByYear(FromDate, ToDate);
 

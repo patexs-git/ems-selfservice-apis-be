@@ -14,7 +14,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         Task<ServiceOutput> GetRequestsBasedGrade(FlowsDashboardRequest request);
         Task<ServiceOutput> GetRequestsBasedJobTitle(FlowsDashboardRequest request);
         Task<ServiceOutput> GetRequestsBasedSector(FlowsDashboardRequest request);
-        Task<ServiceOutput> GetRequestsBasedYear(FlowsDashboardRequest request);
+        Task<ServiceOutput> GetRequestsBasedYear(FlowsBasedYearRequest request);
         Task<ServiceOutput> GetRequestsBasedLocation(FlowsDashboardRequest request);
         Task<ServiceOutput> GetRequestsBasedFinanicalImapact(FlowsDashboardRequest request);
         Task<ServiceOutput> GetRequestsBasedSourceDestination(FlowsDashboardRequest request);

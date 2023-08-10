@@ -10,6 +10,6 @@ namespace SelfService.Domain.Abstraction
     public interface IEMSRotationExtensionRequestsDashboardRepository : IRepository<EMSRotationExtensionRequestsDashboard>
     {
         Task<IEnumerable<EMSRotationExtensionRequestsDashboard>> GetRequestsOfRotationExtension(DateTime? FromDate, DateTime? ToDate);
-        Task<List<DateTime?>> GetRequestsOfRotationExtensionByYear(DateTime? FromDate, DateTime? ToDate);
+        Task<List<DateTime?>> GetRequestsOfRotationExtensionByYear(int FromDate, int ToDate);
     }
 }

@@ -10,6 +10,6 @@ namespace SelfService.Domain.Abstraction
     public interface IEMSTempAssignmentRequestsDashboardsRepository : IRepository<EMSTempAssignmentRequestsDashboard>
     {
         Task<IEnumerable<EMSTempAssignmentRequestsDashboard>> GetRequestsOfTemporaryAssign(DateTime? FromDate, DateTime? ToDate);
-        Task<List<DateTime?>> GetRequestsOfTemporaryAssignByYear(DateTime? FromDate, DateTime? ToDate);
+        Task<List<DateTime?>> GetRequestsOfTemporaryAssignByYear(int FromDate, int ToDate);
     }
 }

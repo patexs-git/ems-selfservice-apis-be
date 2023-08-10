@@ -30,12 +30,12 @@ namespace SelfService.DAL.Repository
             return requests;
         }
 
-        public async Task<List<DateTime>> GetRequestsOfTransferProcesByYear(DateTime? FromDate, DateTime? ToDate)
+        public async Task<List<DateTime>> GetRequestsOfTransferProcesByYear(int FromDate, int ToDate)
         {
             var requests = await Query()
                  .Select(x => x.CreatedDate)
-                 .Where(g => (String.IsNullOrEmpty(FromDate.ToString()) || g.Year >= FromDate.Value.Year)
-                    && (String.IsNullOrEmpty(ToDate.ToString()) || g.Year <= ToDate.Value.Year))
+                 .Where(g => (String.IsNullOrEmpty(FromDate.ToString()) || g.Year >= FromDate)
+                    && (String.IsNullOrEmpty(ToDate.ToString()) || g.Year <= ToDate))
                 .ToListAsync();
 
             return requests;
@@ -53,7 +53,7 @@ namespace SelfService.DAL.Repository
 
         public List<int> GetYears()
         {
-            var requests = Query().Select(x=>x.CreatedDate.Year).ToList();
+            var requests = Query().Select(x=>x.CreatedDate.Year).Distinct().ToList();
             return requests;
         }
     }
