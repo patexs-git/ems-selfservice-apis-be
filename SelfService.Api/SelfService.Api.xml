@@ -1319,6 +1319,21 @@
             <param name="payload"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.RotationExtention(System.Guid,SelfService.Domain.DTO.InitiateRequestDtoRoot)">
+            <summary>
+            Initiate Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.ResubmitRotationExtentionRequest(SelfService.Domain.DTO.InitiateRequestDtoRoot)">
+            <summary>
+            Resubmit Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
         <member name="T:SelfService.Api.Controllers.SavingDeductionController">
             <summary>
             SavingDeductions Controller

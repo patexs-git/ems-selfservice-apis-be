@@ -8911,8 +8911,8 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("462de367-7d74-476e-be39-eefe282f4879"),
-                            NameAr = "قسم التوثيق",
-                            NameEn = "Documentation Department",
+                            NameAr = "إدارة الاتصالات الإدارية",
+                            NameEn = "Documentation & Administration Department",
                             PendingOnCode = "DocumentationDepartment"
                         },
                         new
@@ -8949,6 +8949,13 @@ namespace SelfService.DAL.Migrations
                             NameAr = "3 المدير المباشر المستقبلي",
                             NameEn = "Future Line Manager 3",
                             PendingOnCode = "EMSFutureManagerGMBUN3"
+                        },
+                        new
+                        {
+                            Id = new Guid("cb24a4f9-ee8f-4dbe-9bf4-f739ee10cdaa"),
+                            NameAr = "فريق التنفيذ إيراد",
+                            NameEn = "ERAD Execution Team",
+                            PendingOnCode = "ExecutionTeamERADIssueReporting"
                         });
                 });
 

@@ -39,6 +39,7 @@ namespace SelfService.Services.Services.TasksService
         Task<ServiceOutput> CompleteTaskForSlaValidations(ChangeStatusForSlaValidationsDto dto);
         Task<ServiceOutput> ExecuteActionProcessTransfer(ExecuteActionDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> ExecuteActionExceptionalTransfer(ExecuteActionDto dto, string userEmail, Language languageCode);
+        Task<ServiceOutput> ExecuteActionRotationExtentionProcess(ExecuteActionDto dto, string userEmail, Language languageCode);
 
 
     }
