@@ -2766,6 +2766,45 @@ namespace SelfService.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationPlanPreparation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("EMSGeneralConfigurationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EMSMobilityEngineConfigurationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EMSMobilityIndexConfigurationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EMSRotationPlanPreparationDetails")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EMSGeneralConfigurationId");
+
+                    b.HasIndex("EMSMobilityEngineConfigurationId");
+
+                    b.HasIndex("EMSMobilityIndexConfigurationId");
+
+                    b.ToTable("EMSRotationPlanPreparation");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>
                 {
                     b.Property<Guid>("Id")
@@ -11104,6 +11143,21 @@ namespace SelfService.DAL.Migrations
                         .HasForeignKey("RequestId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationPlanPreparation", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.EMSGeneralConfiguration", "EMSGeneralConfiguration")
+                        .WithMany()
+                        .HasForeignKey("EMSGeneralConfigurationId");
+
+                    b.HasOne("SelfService.Entities.Entities.EMSMobilityEngineConfiguration", "EMSMobilityEngineConfiguration")
+                        .WithMany()
+                        .HasForeignKey("EMSMobilityEngineConfigurationId");
+
+                    b.HasOne("SelfService.Entities.Entities.EMSMobilityIndexConfiguration", "EMSMobilityIndexConfiguration")
+                        .WithMany()
+                        .HasForeignKey("EMSMobilityIndexConfigurationId");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>

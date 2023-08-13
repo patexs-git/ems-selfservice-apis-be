@@ -117,6 +117,8 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<EMSExceptionTransferRequestsDashboard> EMSExceptionTransferRequestsDashboards { get; set; }
 
         public virtual DbSet<CompensationConfigurations> CompensationConfigurations { get; set; }
+        public virtual DbSet<EMSRotationPlanPreparation> EMSRotationPlanPreparations { get; set; }
+        
 
         //#region Internal Job live dashboard
         //public virtual DbSet<OpenedVacanciesList> OpenedVacancies { get; set; }
@@ -199,6 +201,7 @@ namespace SelfService.DAL.DataContext
             modelBuilder.ApplyConfiguration(new RelativesDeclarationConfig());
             modelBuilder.ApplyConfiguration(new JobApplicationInterviewQuestionsResultConfig());
             modelBuilder.ApplyConfiguration(new JobApplicationAssessmentResultConfig());
+            modelBuilder.ApplyConfiguration(new EMSRotationPlanPreparationConfig());
 
 
 

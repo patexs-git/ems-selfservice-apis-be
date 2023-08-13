@@ -1,0 +1,22 @@
+﻿using System;
+using Youxel.Entities;
+
+namespace SelfService.Entities.Entities
+{
+    public class EMSRotationPlanPreparation : BaseEntity<Guid>
+    {
+        public string EMSRotationPlanPreparationDetails { get; set; }
+        public bool IsDeleted { get; set; }
+        public DateTime? CreatedDate { get; set; } = DateTime.Now;
+        public string CreatedById { get; set; }
+
+        public Guid? EMSMobilityEngineConfigurationId { get; set; }
+        public virtual EMSMobilityEngineConfiguration EMSMobilityEngineConfiguration { get; set; }
+
+        public Guid? EMSMobilityIndexConfigurationId { get; set; }
+        public virtual EMSMobilityIndexConfiguration EMSMobilityIndexConfiguration { get; set; }
+
+        public Guid? EMSGeneralConfigurationId { get; set; }
+        public virtual EMSGeneralConfiguration EMSGeneralConfiguration { get; set; }
+    }
+}

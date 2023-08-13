@@ -690,6 +690,20 @@
             <param name="id"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationPlanPreparationController.Add(System.String)">
+            <summary>
+            Add new Rotation Plan Preparation Configuration
+            Update The Last Configuration Was Added (Set Flag IsDeleted True)
+            </summary>
+            <param name="rotationPlanPreparation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationPlanPreparationController.Get">
+            <summary>
+            Get The Last Configuration Was Added
+            </summary>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.GeneralSettingsConfigController.#ctor(SelfService.Services.Services.GeneralSettingsConfigService.IGeneralSettingsConfigService)">
             <summary>
             Constructor

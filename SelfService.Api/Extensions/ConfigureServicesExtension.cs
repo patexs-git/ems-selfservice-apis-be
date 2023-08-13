@@ -122,6 +122,8 @@ using SelfService.Services.Services.SavingDeductionActionsService;
 using SelfService.Services.Services.ExternalDataSharingService;
 using SelfService.Integration.Repositories.EDSRepository;
 using SelfService.Integration.Repositories.DependentsIntegrationRepository;
+using SelfService.Services.Services.EMSRotationPlanPreparation;
+using SelfService.Services.Services.EMSRotationPlanPreparationService;
 
 namespace SelfService.Api.Extensions
 {
@@ -347,6 +349,7 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IEMSExceptionalTransferRequestsDashboardsRepository, EMSExceptionalTransferRequestsDashboardsRepository>();
 
             services.AddTransient<ICompensationConfigurationsRepository, CompensationConfigurationsRepository>();
+            services.AddTransient<IEMSRotationPlanPreparationRepository, EMSRotationPlanPreparationRepository>();
         }
 
         /// <summary>
@@ -416,6 +419,7 @@ namespace SelfService.Api.Extensions
             services.AddTransient<ISavingDeductionActionService, SavingDeductionActionService>();
             services.AddTransient<IExternalDataSharingService, ExternalDataSharingService>();
             services.AddTransient<ICompensationService, CompensationService>();
+            services.AddTransient<IEMSRotationPlanPreparationService, EMSRotationPlanPreparationService>();
 
 
 
