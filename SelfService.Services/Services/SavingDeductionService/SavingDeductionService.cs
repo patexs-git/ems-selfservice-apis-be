@@ -81,7 +81,7 @@ namespace SelfService.Services.Services.SavingDeductionService
                     savingDeduction.RequestStatus = Entities.Enum.StatusParent.Pending;
                     savingDeduction.MasterRequestStatus = null;
                     savingDeduction.EmployeeDepartment = employee.DepartmentName;
-                    savingDeduction.EmployeeId = employee.EmployeeId ?? employee.Id;
+                    savingDeduction.EmployeeId = employee.ERPEmployeeId;
                     savingDeduction.EmployeeJobTitle = employee.JobTitle;
                     savingDeduction.EmployeeName = employee.Name;
                     savingDeduction.RequestId = savingDeductionFormDto.RequestId.Value;

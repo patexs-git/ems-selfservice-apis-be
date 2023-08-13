@@ -1209,6 +1209,7 @@ namespace SelfService.Services.Services.TasksService
                         CurrentApprover = dto?.CurrentApprover,
                         PendingOn = dto?.PendingOn,
                         PendingOnName = _language == Language.Ar ? pendingOnEntity?.NameAr : pendingOnEntity?.NameEn,
+                        PendingOnEmployeeEmail = taskEntity?.TaskOnUserEmail,
                         RequesterName = requestEntity.UserId,
                         RequesterRoleEn = requestEntity.CreatedByJobTitleEn,
                         RequesterRoleAr = requestEntity.CreatedByJobTitleAr,

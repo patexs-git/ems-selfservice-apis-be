@@ -24,6 +24,7 @@ namespace SelfService.Integration.Repositories.UserRepository.Dtos
         public bool IsActive { get; set; }
         public string MailNickname { get; set; }
         public string Domain { get; set; }
+        public string ERPEmployeeId { get; set; }
         public List<string> Permissions { get; set; }
         public UserProfileInfoERPDto UserProfileInfoErp { get; set; }
 

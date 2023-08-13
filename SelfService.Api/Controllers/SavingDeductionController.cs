@@ -127,8 +127,12 @@ namespace SelfService.Api.Controllers
             {
                 throw new Exception("UserDetails not found");
             }
+            if (UserDetails.ERPEmployeeId == null)
+            {
+                throw new Exception("EmployeeId not found");
+            }
 
-            var res = await _savingDeductionService.GetAsync(UserDetails.EmployeeId ?? UserDetails.Id);
+            var res = await _savingDeductionService.GetAsync(UserDetails.ERPEmployeeId);
 
             ServiceOutput result = new ServiceOutput() { Result = new Result() { Data = res }, Success = true };
             return Ok(new ApiResponse(result));
