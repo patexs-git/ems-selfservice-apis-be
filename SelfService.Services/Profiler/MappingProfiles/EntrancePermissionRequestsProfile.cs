@@ -16,8 +16,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
         public void MapEntrancePermissionRequests()
         {
             CreateMap<EntrancePermissionRequests, PermissionRequestDto>()
-                .ForPath(dest => dest.StatusName, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.Status.NameEn :src.Status.NameAr))
-                .ForPath(dest => dest.RequestCheckingTimes, opt => opt.MapFrom(src => src.RequestCheckingTimes.OrderByDescending(t=>t.CheckInTime)))
+                .ForPath(dest => dest.StatusName, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.Status.NameEn : src.Status.NameAr))
+                .ForPath(dest => dest.RequestCheckingTimes, opt => opt.MapFrom(src => src.RequestCheckingTimes.OrderByDescending(t => t.CheckInTime)))
 
                 .ReverseMap();
             CreateMap<EntrancePermissionRequests, PermissionRequestExportExcelDto>()

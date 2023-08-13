@@ -17,6 +17,7 @@ using Youxel.Responses;
 using Youxel.Helpers;
 using SelfService.Api.Controllers.Base;
 using Youxel.Dtos;
+using System.Collections.Generic;
 
 namespace SelfService.Api.Controllers
 {
@@ -370,6 +371,19 @@ namespace SelfService.Api.Controllers
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"];
             return Ok(new ApiResponse(await _requestService.ResubmitRequest(userEmail, payload)));
+        }
+
+        /// <summary>
+        /// Resubmit Multiple Requests (Portal JWT) (Calling BPM)
+        /// </summary>
+        /// <param name="payload"></param>
+        /// <returns></returns>
+        [HttpPost("ResubmitMultipleRequests")]
+        public async Task<IActionResult> ResubmitMultipleRequestsAsync([FromBody] List<InitiateRequestDtoRoot> payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            return Ok(new ApiResponse(await _requestService.ResubmitMultipleRequests(userEmail, payload)));
         }
 
         /// <summary>

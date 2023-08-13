@@ -21,6 +21,8 @@ using ServiceStack;
 using System.Net.Http;
 using System.Net;
 using System.Text;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System.Configuration;
 
 namespace SelfService.Integration.Repositories.SavingDeductionLookupRepository
 {
@@ -53,8 +55,8 @@ namespace SelfService.Integration.Repositories.SavingDeductionLookupRepository
             var url = _configuration["SavingDeductionLookupUrls:Urls:SavingBankRequestType"];
             var result = await GetAsync<SavingDeductionLookup>(url);
 
-            if (result?.d?.results != null)
-                return GetResponse(result.d.results.Select(x => new { Id = x.externalCode, Label = isArabic ? x.label_ar_SA : x.label_en_US }).OrderBy(x => x.Id).ToList());
+            if (result?.data != null)
+                return GetResponse(result.data.Select(x => new MyData { Id = x.code, Label = isArabic ? x.arLabel : x.enLabel }).OrderBy(x => x.Id).ToList());
             return GetResponse(null);
         }
 
@@ -76,8 +78,8 @@ namespace SelfService.Integration.Repositories.SavingDeductionLookupRepository
             var url = _configuration["SavingDeductionLookupUrls:Urls:SavingBankRatioPercentage"];
             var result = await GetAsync<SavingDeductionLookup>(url);
 
-            if (result?.d?.results != null)
-                return GetResponse(result.d.results.Select(x => new { Id = x.externalCode, Label = isArabic ? x.label_ar_SA : x.label_en_US }).OrderBy(x => x.Id).ToList());
+            if (result?.data != null)
+                return GetResponse(result.data.Select(x => new MyData { Id = x.code, Label = isArabic ? x.arLabel : x.enLabel }).OrderBy(x => x.Id).ToList());
             return GetResponse(null);
         }
         public class MyData
@@ -98,8 +100,8 @@ namespace SelfService.Integration.Repositories.SavingDeductionLookupRepository
             var url = _configuration["SavingDeductionLookupUrls:Urls:SavingBankInvestment"];
             var result = await GetAsync<SavingDeductionLookup>(url);
 
-            if (result?.d?.results != null)
-                return GetResponse(result.d.results.Select(x => new { Id = x.externalCode, Label = isArabic ? x.label_ar_SA : x.label_en_US }).OrderBy(x => x.Id).ToList());
+            if (result?.data != null)
+                return GetResponse(result.data.Select(x => new MyData{ Id = x.code, Label = isArabic ? x.arLabel : x.enLabel }).OrderBy(x => x.Id).ToList());
             return GetResponse(null);
         }
 
@@ -116,20 +118,17 @@ namespace SelfService.Integration.Repositories.SavingDeductionLookupRepository
             var url = _configuration["SavingDeductionLookupUrls:Urls:SavingBankReasonForWithdraw"];
             var result = await GetAsync<SavingDeductionLookup>(url);
 
-            if (result?.d?.results != null)
-                return GetResponse(result.d.results.Select(x => new { Id = x.externalCode, Label = isArabic ? x.label_ar_SA : x.label_en_US }).OrderBy(x => x.Id).ToList());
+            if (result?.data != null)
+                return GetResponse(result.data.Select(x => new MyData { Id = x.code, Label = isArabic ? x.arLabel : x.enLabel }).OrderBy(x => x.Id).ToList());
             return GetResponse(null);
         }
 
         #region Private Helper Functions
-        private string GetAuthHeader()
+        private IEnumerable<IConfigurationSection> GetAuthHeader()
         {
-            var username = _configuration["SavingDeductionLookupUrls:Authorization:Username"];
-            var password = _configuration["SavingDeductionLookupUrls:Authorization:Password"];
+            var authorization = _configuration.GetSection("SavingDeductionLookupUrls:Authorization").GetChildren();
+            return authorization;
 
-            string encoded = System.Convert.ToBase64String(Encoding.GetEncoding("ISO-8859-1").GetBytes(username + ":" + password));
-
-            return "Basic " + encoded;
         }
 
         private async Task<T> GetAsync<T>(string url)
@@ -140,7 +139,13 @@ namespace SelfService.Integration.Repositories.SavingDeductionLookupRepository
             // Send a GET request to the URL and get the response
             var request = new HttpRequestMessage(HttpMethod.Get, url);
             var auth = GetAuthHeader();
-            request.Headers.Add("Authorization", GetAuthHeader());
+
+            foreach (var item in auth)
+            {
+                if (item.Key != null && item.Value != null)
+                    request.Headers.Add(item.Key, item.Value);
+            }
+
             var response = await client.SendAsync(request);
 
             // Ensure the response is successful
@@ -160,35 +165,30 @@ namespace SelfService.Integration.Repositories.SavingDeductionLookupRepository
 
     }
 
-
-
-    public class D
+    public class Datum
     {
-        public List<SavingDeductionLookupResult> results { get; set; }
+        public string id { get; set; }
+        public string enLabel { get; set; }
+        public string arLabel { get; set; }
+        public string code { get; set; }
     }
 
-    public class SavingDeductionLookupMetadata
+    public class Header
     {
-        public string uri { get; set; }
-        public string type { get; set; }
-    }
-
-    public class SavingDeductionLookupResult
-    {
-        public SavingDeductionLookupMetadata __metadata { get; set; }
-        public string externalCode { get; set; }
-        public string PickListV2_id { get; set; }
-        public string label_en_US { get; set; }
-        public string label_ar_SA { get; set; }
-        public string optionId { get; set; }
-        public string label_defaultValue { get; set; }
-        public string label_en_GB { get; set; }
+        public string requestID { get; set; }
+        public Status status { get; set; }
     }
 
     public class SavingDeductionLookup
     {
-        public D d { get; set; }
+        public Header header { get; set; }
+        public List<Datum> data { get; set; }
     }
 
+    public class Status
+    {
+        public string code { get; set; }
+        public string description { get; set; }
+    }
 
 }
