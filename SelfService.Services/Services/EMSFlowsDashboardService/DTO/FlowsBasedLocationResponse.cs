@@ -7,8 +7,10 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService.DTO
 {
     public class FlowsBasedLocationResponse
     {
-        [JsonProperty("LocName")]
-        public string Location { get; set; }
+        [JsonProperty("LocEn")]
+        public string LocationEn { get; set; }
+        [JsonProperty("LocAr")]
+        public string LocationAr { get; set; }
         [JsonProperty("countReqs")]
         public int? CountOfReuqests { get; set; }
     }

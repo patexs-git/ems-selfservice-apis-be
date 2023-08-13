@@ -10,6 +10,6 @@ namespace SelfService.Domain.Abstraction
     public interface IEMSExceptionalTransferRequestsDashboardsRepository : IRepository<EMSExceptionTransferRequestsDashboard>
     {
         Task<IEnumerable<EMSExceptionTransferRequestsDashboard>> GetRequestsOfExceptionalTransfer(DateTime? FromDate, DateTime? ToDate);
-        Task<List<DateTime?>> GetRequestsOfExceptionalTransferByYear(DateTime? FromDate, DateTime? ToDate);
+        Task<List<DateTime?>> GetRequestsOfExceptionalTransferByYear(int FromDate, int ToDate);
     }
 }
