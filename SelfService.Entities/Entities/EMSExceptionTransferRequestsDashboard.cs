@@ -41,7 +41,8 @@ namespace SelfService.Entities.Entities
         public string FutureLocationEn { get; set; }
         public string FutureLocationAr { get; set; }
         public string FutureJobCode { get; set; }
-        public string FutureJobTitle { get; set; }
+        public string FutureJobTitleEn { get; set; }
+        public string FutureJobTitleAr { get; set; }
         public DateTime? MovingDate { get; set; }
         public string Justification { get; set; }
         public DateTime? RequesterLastUpdateDate { get; set; }

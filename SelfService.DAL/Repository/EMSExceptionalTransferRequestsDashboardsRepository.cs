@@ -23,12 +23,12 @@ namespace SelfService.DAL.Repository
 
             return requests;
         }
-        public async Task<List<DateTime?>> GetRequestsOfExceptionalTransferByYear(DateTime? FromDate, DateTime? ToDate)
+        public async Task<List<DateTime?>> GetRequestsOfExceptionalTransferByYear(int FromDate, int ToDate)
         {
             var requests = await Query()
                .Select(x => x.CreatedDate)
-               .Where(g => (String.IsNullOrEmpty(FromDate.ToString()) || g.Value.Year >= FromDate.Value.Year)
-               && (String.IsNullOrEmpty(ToDate.ToString()) || g.Value.Year <= ToDate.Value.Year))
+               .Where(g => (String.IsNullOrEmpty(FromDate.ToString()) || g.Value.Year >= FromDate)
+               && (String.IsNullOrEmpty(ToDate.ToString()) || g.Value.Year <= ToDate))
            .ToListAsync();
 
             return requests;

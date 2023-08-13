@@ -58,7 +58,7 @@ namespace SelfService.Api.Controllers
         [AllowAnonymous]
         [HttpPost("requests-based-year")]
         [ProducesResponseType(typeof(FlowsBasedYearResponse), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> RequestsBasedYear(FlowsDashboardRequest request)
+        public async Task<IActionResult> RequestsBasedYear(FlowsBasedYearRequest request)
         {
             var result = await _eMSFlowsDashboardService.GetRequestsBasedYear(request);
             return Ok(new ApiResponse(result));
@@ -88,6 +88,14 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> RequestsBasedSoruceDestination(FlowsDashboardRequest request)
         {
             var result = await _eMSFlowsDashboardService.GetRequestsBasedSourceDestination(request);
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("years-drop-down")]
+        public async Task<IActionResult> YearsDropDown()
+        {
+            var result = await _eMSFlowsDashboardService.GetDropDownYears();
             return Ok(new ApiResponse(result));
         }
 

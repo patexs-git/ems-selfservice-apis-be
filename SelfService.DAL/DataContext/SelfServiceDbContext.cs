@@ -115,6 +115,8 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<EMSTransferProcesRequestsDashboard> EMSTransferProcesRequestsDashboards { get; set; }
         public virtual DbSet<EMSTempAssignmentRequestsDashboard> EMSTempAssignmentRequestsDashboards { get; set; }
         public virtual DbSet<EMSExceptionTransferRequestsDashboard> EMSExceptionTransferRequestsDashboards { get; set; }
+        public virtual DbSet<EMSRotationExtensionRequestsDashboard> EMSRotationExtensionRequestsDashboards { get; set; }
+        
 
         public virtual DbSet<CompensationConfigurations> CompensationConfigurations { get; set; }
 
