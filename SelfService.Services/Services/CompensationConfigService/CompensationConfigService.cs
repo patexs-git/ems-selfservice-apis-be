@@ -43,11 +43,13 @@ namespace SelfService.Services.Services.CompensationConfigService
         private readonly IFileRepository _fileRepository;
         private readonly ICompensationConfigurationsRepository _comConfigRepository;
         private readonly string _fileDownload;
+        private readonly IFireForgetRepositoryHandler _fireForgetRepositoryHandler;
+
         public CompensationConfigService(IMapper mapper, IUnitOfWork uow, IConfiguration configuration, IK9ConfigurationsRepository k9ConfigurationsRepository,
        IRelocationConfigurationsRepository relocationConfigurationsRepository, IDistantLocationConfigurationsRepository distantLocationConfigurationsRepository,
         ITransportationConfigurationsRepository transportationConfigurationsRepository, IHousingConfigurationsRepository housingConfigurationsRepository,
         IFieldPortAllowanceConfigurationsRepository fieldPortAllowanceConfigurationsRepository, IJobApplicationCompensationDataRepository jobApplicationCompensationDataRepository, 
-        IFileRepository fileRepository, ICompensationConfigurationsRepository comConfigRepository)
+        IFileRepository fileRepository, ICompensationConfigurationsRepository comConfigRepository, IFireForgetRepositoryHandler fireForgetRepositoryHandler)
         {
             _uow = uow;
             _configuration = configuration;
@@ -63,6 +65,29 @@ namespace SelfService.Services.Services.CompensationConfigService
             _fileRepository = fileRepository;
             _comConfigRepository = comConfigRepository;
             _fileDownload = _configuration["MicroServicesBaseUrls:FileManagerService"]+ _configuration["FileManager:FileStorage"];
+            _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
+        }
+
+        public ServiceOutput Update()
+        {
+            try
+            {
+                // Delegate the blog auditing to another task on the threadpool
+                _fireForgetRepositoryHandler.Execute(async repository =>
+                {
+                    System.Threading.Thread.Sleep(30000);
+                    // Will receive its own scoped repository on the executing task
+                    await repository.AddUpdate(new K9Configurations());
+                    //await _uow.CommitAsync();
+                });
+
+                return GetResponse("", "SUCCESS_10");
+
+            }
+            catch(Exception ex)
+            {
+                return GetResponse("", "SUCCESS_10");
+            } 
         }
         public async Task<ServiceOutput> SubmitFile(UploadFileRequest file)
         {

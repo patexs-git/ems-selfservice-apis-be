@@ -40,6 +40,13 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(res));
         }
 
+        [HttpGet("fire")]
+        public async Task<ActionResult> UpdateBlogFast(string blogtext)
+        {
+            var res = _compensationConfigService.Update();
+            // Can return to the requester before the above auditing completes
+            return Ok(new ApiResponse(res));
+        }
 
     }
 

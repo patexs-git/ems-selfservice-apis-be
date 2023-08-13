@@ -12,6 +12,11 @@ namespace SelfService.DAL.Repository
         {
             _context = context;
         }
-    
+
+        public async System.Threading.Tasks.Task AddUpdate(K9Configurations conf)
+        {
+            await _context.Set<K9Configurations>().AddAsync(conf);
+            await _context.SaveChangesAsync();
+        }
     }
 }

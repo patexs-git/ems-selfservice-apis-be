@@ -4,6 +4,7 @@ using Youxel.BaseServices.Models;
 using SelfService.Domain.DTO.Attatchment;
 using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
+using SelfService.Entities.Entities;
 
 namespace SelfService.Services.Services.CompensationConfigService
 {
@@ -11,5 +12,6 @@ namespace SelfService.Services.Services.CompensationConfigService
     {
         Task<ServiceOutput> SubmitFile(UploadFileRequest file);
         Task<ServiceOutput> GetcomConfig();
+        ServiceOutput Update();
     }
 }
