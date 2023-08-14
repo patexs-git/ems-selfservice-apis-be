@@ -606,28 +606,16 @@ namespace SelfService.Services.Services.RequestServices
 
                 if (isSavingDeductionSerive)
                 {
+                    if (createdUserDetails.ERPEmployeeId == null)
+                        throw new BusinessException(nameof(createdUserDetails.ERPEmployeeId));
+
                     var savingDeduction = await selfServiceValidation.ValidateServicesVisibility(createdUserDetails, new Service[] { service });
                     if (!savingDeduction.Any())
                         throw new UnauthorizedAccessException();
                     UserDataValidator userDataValidator = new UserDataValidator();
                     UserData userData = userDataValidator.Parse((p.Payload[1].value[0]).ToString());
 
-                    if (!userDataValidator.IsValid())
-                    {
-                        return new ServiceOutput()
-                        {
-                            Success = false,
-                        };
-                    }
-
-                    if (userData.userId != createdUserDetails.PersonId
-                        || !string.Equals(userData.employeeName.Trim(), createdUserDetails.NameEn.Trim(), StringComparison.InvariantCultureIgnoreCase)
-                        || userData.department != createdUserDetails.DepartmentName
-                        || userData.JobTitle != createdUserDetails.JobTitle)
-                        return new ServiceOutput()
-                        {
-                            Success = false,
-                        };
+                    
 
                     savingDeductionFromDto = _savingDeductionService.PrepareSavingDeductionDto(p.Payload);
 
@@ -638,7 +626,7 @@ namespace SelfService.Services.Services.RequestServices
                             Success = false,
                         };
                     }
-                    if (!await _savingDeductionService.CanSavingDeductionAsync(createdUserDetails.EmployeeId ?? createdUserDetails.Id, Enum.Parse<SavingDeductionRequestType>(savingDeductionFromDto.RequestType.key), savingDeductionFromDto.WithdrawTerminationDate))
+                    if (!await _savingDeductionService.CanSavingDeductionAsync(createdUserDetails.ERPEmployeeId, Enum.Parse<SavingDeductionRequestType>(savingDeductionFromDto.RequestType.key), savingDeductionFromDto.WithdrawTerminationDate))
                     {
                         return new ServiceOutput()
                         {
@@ -760,7 +748,7 @@ namespace SelfService.Services.Services.RequestServices
                         case SavingDeductionRequestType.TemporaryStop:
                         case SavingDeductionRequestType.Withdraw:
                         case SavingDeductionRequestType.ContinueTheProgram:
-                            var savingDeduction = await _savingDeductionService.GetAsync(createdUserDetails.EmployeeId ?? createdUserDetails.Id);
+                            var savingDeduction = await _savingDeductionService.GetAsync(createdUserDetails.ERPEmployeeId);
                             if (savingDeduction != null)
                             {
                                 savingDeductionFromDto.SavingDeductionId = savingDeduction.Id;
@@ -773,8 +761,11 @@ namespace SelfService.Services.Services.RequestServices
 
                     if (savingDeductionResult)
                     {
+
                         var newitem = JToken.FromObject(_savingDeductionService.PrepareSavingDeductionBPMDto(addedSavingDecution.SavingDeductionDto, savingDeductionFromDto));
                         var newlist = p.Payload.ToList();
+                        userProfileDetails.UserERP.EmployeeId = createdUserDetails.ERPEmployeeId;
+
                         newlist.Add(new InitiateRequestDto() { id = "savingsDeductionsRequest", name = "savingsDeductionsRequest", label = "savingsDeductionsRequest", @type = "customComponent", value = new List<dynamic>() { newitem } });
                         p.Payload = newlist.ToArray();
                     }
@@ -1991,6 +1982,144 @@ namespace SelfService.Services.Services.RequestServices
             }
 
             return GetResponse(entity.RequestOrder, "SUCCESS_08");
+        }
+
+
+        /// <summary>
+        /// Resubmit Multiple Requests
+        /// </summary>
+        /// <param name="userEmail"></param>
+        /// <param name="payload"></param>
+        /// <param name="entity"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> ResubmitMultipleRequests(string userEmail,
+            List<InitiateRequestDtoRoot> payload, Request entity = null)
+        {
+            var updatedRequestsResponse = new ResubmitMultipleRequestsResponseDto();
+            updatedRequestsResponse.UpdatedRequestsOrders = new List<string>();
+            var formCode = payload.FirstOrDefault().FormCode;
+            var service = await _serviceRepository.GetAsync(a => a.FormCode == formCode);
+            if (service == null)
+                throw new Exception("Service Not Found!");
+            foreach (var item in payload)
+            {
+                var validate = await _serviceValidator.Validate(service);
+                if (entity is null)
+                {
+                    entity = await _requestRepository.GetAsync(x => x.RequestOrder == item.RequestId, sr => sr.Service);
+                    //if (entity == null) throw new EntityNotFoundException(item.RequestId);
+                    if (entity == null)
+                    {
+                        ++updatedRequestsResponse.NonUpdatedRequestsCount;
+                        continue;
+                    } 
+
+                }
+                var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, _language);
+                //if (service.Id.ToString() == "33e4ec3a-a114-4009-a3d0-34b163274e45")
+                //{
+                //    var visibilityKeys = service?.VisibilityManagements?.ToList();
+                //    var isValid = selfServiceValidation.ValidateService(service, createdUserDetails, visibilityKeys);
+                //    if (!isValid)
+                //    {
+                //        var message = "You are not Authorize to resubmit this service";
+                //        throw new YouxelException(message);
+                //    }
+                //}
+                var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
+                var employee = GetEmployeeData(createdUserDetails);
+
+                var p = new InitiateRequestPayload
+                {
+                    Payload = item.Payload
+                };
+
+                entity.SubmittedRowDataJson = JsonConvert.SerializeObject(item.Payload);
+                entity.ModifiedDate = DateTime.UtcNow;
+
+                var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, entity.Service, userProfileDetails, _language, entity.RequestOrder, false, string.Empty);
+
+                entity.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
+                await _requestRepository.UpdateAsync(entity);
+                var affectedRows = await _uow.CommitAsync();
+                //if (affectedRows <= 0) throw new YouxelException("Error Updating Request");
+                if (affectedRows <= 0)
+                {
+                    ++updatedRequestsResponse.NonUpdatedRequestsCount;
+                    continue;
+                } 
+
+                await RemoveOldAttachments(entity.Id);
+                var fileIds = await AddRequestSubmittedAttachment(entity.Id, item, employee);
+
+                if (entity.Service.IsBpmAttachmentRequired)
+                    if (fileIds.Count > 0)
+                    {
+                        var attachments = await GetAttachmentsBase64(fileIds);
+                        var bpmAttachments = new List<BpmInitiateAttachmentDto>();
+                        attachments.ForEach(e =>
+                        {
+                            var att = new BpmInitiateAttachmentDto
+                            {
+                                FileName = e.AttachmentName,
+                                FileContent = e.AttachmentContent
+                            };
+                            bpmAttachments.Add(att);
+                        });
+                        var at = p.Payload.FirstOrDefault(x => x.name == "attachments");
+                        if (at != null)
+                            at.value = JsonConvert.DeserializeObject<List<dynamic>>(
+                                JsonConvert.SerializeObject(bpmAttachments));
+                    }
+
+                var oldTasks = await _taskRepository.GetAllAsync(x => x.RequestId == entity.Id);
+                if (!item.UpdateBpm.HasValue || item.UpdateBpm.Value)
+                {
+                    var bpmResult = await _bpmRepository.InitiateBpmRequest(entity.Service, userProfileDetails, _language, p,
+                      entity.RequestOrder, true, userEmail);
+
+                    if (!bpmResult)
+                    {
+                        var message = SystemMessages.GetErrorMessage("ERR_INT_06");
+                        throw new YouxelException(message);
+                    }
+                }
+
+                foreach (var oldTaskObject in oldTasks)
+                {
+                    oldTaskObject.IsCompleted = true;
+                }
+                _taskRepository.UpdateRange(oldTasks);
+                await _uow.CommitAsync();
+                if (item.ControllersNamesAr.Count > 0 || item.ControllersNamesEn.Count > 0)
+                {
+                    var controllersNamesAr = string.Empty;
+                    var controllersNamesEn = string.Empty;
+
+                    if (item.ControllersNamesAr.Count > 0)
+                        controllersNamesAr = item.ControllersNamesAr.Aggregate(controllersNamesAr,
+                            (current, name) => current + " ' " + name + " ' ");
+                    if (item.ControllersNamesEn.Count > 0)
+                        controllersNamesEn = item.ControllersNamesEn.Aggregate(controllersNamesEn,
+                            (current, name) => current + " ' " + name + " ' ");
+
+                    await AddSystemTask(entity, employee,
+                        "Request modified (" + controllersNamesEn + " )| (" + controllersNamesAr + " ) تم تعديل الطلب",
+                        Action.Updated);
+
+                    ++updatedRequestsResponse.UpdatedRequestsCount;
+                    updatedRequestsResponse.UpdatedRequestsOrders.Add(entity.RequestOrder);
+                }
+                else
+                {
+                    await AddSystemTask(entity, employee, "Request modified | تم تعديل الطلب", Action.Updated);
+                    ++updatedRequestsResponse.UpdatedRequestsCount;
+                    updatedRequestsResponse.UpdatedRequestsOrders.Add(entity.RequestOrder);
+                }
+
+            }
+            return GetResponse(updatedRequestsResponse, "SUCCESS_08");
+
         }
 
         public async Task<ServiceOutput> ResubmitRequest(string userEmail, string requestOrder, Language language)

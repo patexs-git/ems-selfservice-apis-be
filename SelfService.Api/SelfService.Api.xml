@@ -1255,6 +1255,13 @@
             <param name="payload"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.ResubmitMultipleRequestsAsync(System.Collections.Generic.List{SelfService.Domain.DTO.InitiateRequestDtoRoot})">
+            <summary>
+            Resubmit Multiple Requests (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.RequestController.ResubmitRequestAsync(System.String)">
             <summary>
             Resubmit Request (Portal JWT) (Calling BPM)
