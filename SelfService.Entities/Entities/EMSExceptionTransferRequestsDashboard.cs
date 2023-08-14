@@ -9,10 +9,10 @@ namespace SelfService.Entities.Entities
     public class EMSExceptionTransferRequestsDashboard : Entity
     {
         public string RequestOrder { get; set; }
-        public DateTime? RequestDate { get; set; }
+        //public DateTime? RequestDate { get; set; }
         public string PendingOnRoleEn { get; set; }
         public string PendingOnRoleAr { get; set; }
-        public int statusId { get; set; }
+        public int? statusId { get; set; }
         public string statusEn { get; set; }
         public string statusAr { get; set; }
         public DateTime? CreatedDate { get; set; } = DateTime.Now;
@@ -21,6 +21,8 @@ namespace SelfService.Entities.Entities
         public int? EmployeeId { get; set; }
         public string EmployeeName { get; set; }
         public DateTime? EnrollDate { get; set; }
+        public string GradeAr { get; set; }
+        public string GradeEn { get; set; }
         public string CurrentSectorId { get; set; }
         public string CurrentSectorEn { get; set; }
         public string CurrentSectorAr { get; set; }
