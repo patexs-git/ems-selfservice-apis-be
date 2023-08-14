@@ -9,9 +9,9 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService.DTO
     {
         [JsonProperty("processType")]
         public Guid ProcessType { get; set; }
-        [JsonProperty("fromY")]
+        [JsonProperty("fromYear")]
         public int FromYear { get; set; }
-        [JsonProperty("toY")]
+        [JsonProperty("toYear")]
         public int ToYear { get; set; }
     }
 }

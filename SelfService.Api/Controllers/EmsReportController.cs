@@ -44,15 +44,42 @@ namespace SelfService.Api.Controllers
         }
 
         /// <summary>
-        /// Get Requests For Internal Job Posting
+        /// Get Requests For transfer process
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
         [AllowAnonymous]
-        [HttpPost("get-requests-for-Transfer-Process")]
+        [HttpPost("get-requests-for-transfer-process")]
         public async Task<IActionResult> GetRequestsForTransferProcess(EMSReportTransferProcessRequest dto)
         {
             var Response = await _eMSReportService.GetRequestsForLogReportTransferProcess(dto);
+            return Ok(new ApiResponse(Response));
+        }
+
+
+        /// <summary>
+        /// Get Requests For Exceptional Transfer
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost("get-requests-for-exceptional-transfer")]
+        public async Task<IActionResult> GetRequestsForExceptionalTransfer(EMSReportExceptionalTransferRequest dto)
+        {
+            var Response = await _eMSReportService.GetRequestsForLogReportExceptionalTransfer(dto);
+            return Ok(new ApiResponse(Response));
+        }
+
+        /// <summary>
+        /// Get Requests For Rotation Extension
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost("get-requests-for-rotation-extension")]
+        public async Task<IActionResult> GetRequestsForRotationExtension(EMSReportRotationExtensionRequest dto)
+        {
+            var Response = await _eMSReportService.GetRequestsForLogReportRotationExtension(dto);
             return Ok(new ApiResponse(Response));
         }
     }

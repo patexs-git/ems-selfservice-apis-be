@@ -282,7 +282,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 case var processId when (processId == ServicesTypes.TransferProcess):
 
                     result = await GetSourceDestResponseTransferProcess(request.FromDate, request.ToDate);
-                    if (result.Count() == 0)
+                    if (result == null)
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
 
                     return GetResponse(result);
@@ -290,19 +290,26 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 case var processId when (processId == ServicesTypes.ExceptionalTransfer):
 
                     result = await GetSourceDestResponseExceptionalTransfer(request.FromDate, request.ToDate);
-                    if (result.Count() == 0)
+                    if (result == null)
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
 
                     return GetResponse(result);
             }
             return GetResponse(null, "ERR_EMS_Internal_47", false);
         }
-        public async Task<ServiceOutput> GetDropDownYears()
+        public async Task<ServiceOutput> GetDropDownYears(Guid processType)
         {
-            var years = _emsTransferProcessDashboardRepositoy.GetYears();
-            if (!years.Any())
-                return GetResponse(null, "ERR_EMS_Internal_47", false);
-            return GetResponse(years);
+            List<int> result = new List<int>();
+
+            switch (processType)
+            {
+                case var processId when (processId == ServicesTypes.TransferProcess):
+                    var years = _emsTransferProcessDashboardRepositoy.GetYears();
+                    if (!years.Any())
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+                    return GetResponse(years);
+            }
+            return GetResponse(null, "ERR_EMS_Internal_47", false);
         }
         #endregion
 
@@ -652,6 +659,9 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         {
             var requests = await _emsTransferProcessDashboardRepositoy.GetRequestsOfTransferProcess(FromDate, ToDate);
 
+            if (requests.Count() <= 0)
+                return null;
+
             var sourcePortRequests = requests.GroupBy(x => x.SourcePortId)
                 .Select(g => new FlowsBasedSourceDestinationResponse
                 {
@@ -676,14 +686,17 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                     PortId = a.Key,
                     PortAr = a.FirstOrDefault().PortAr,
                     PortEn = a.FirstOrDefault().PortEn,
-                    CountOfDes = a.FirstOrDefault(c => c.CountOfDes > 0).CountOfDes,
-                    CountOfSrc = a.FirstOrDefault(c => c.CountOfSrc > 0).CountOfSrc,
+                    CountOfDes = a.FirstOrDefault(c => c.CountOfDes > 0)?.CountOfDes ?? 0,
+                    CountOfSrc = a.FirstOrDefault(c => c.CountOfSrc > 0)?.CountOfSrc ?? 0,
                 });
             return result.ToList();
         }
         private async Task<List<FlowsBasedSourceDestinationResponse>> GetSourceDestResponseExceptionalTransfer(DateTime? FromDate, DateTime? ToDate)
         {
             var requests = await _emsExceptionalTransferRequestsDashboardsRepository.GetRequestsOfExceptionalTransfer(FromDate, ToDate);
+
+            if (requests.Count() <= 0)
+                return null;
 
             var sourcePortRequests = requests.GroupBy(x => x.CurrentLocationId)
                .Select(g => new FlowsBasedSourceDestinationResponse
@@ -709,8 +722,8 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                     PortId = a.Key,
                     PortAr = a.FirstOrDefault().PortAr,
                     PortEn = a.FirstOrDefault().PortEn,
-                    CountOfDes = a.FirstOrDefault(c => c.CountOfDes > 0).CountOfDes,
-                    CountOfSrc = a.FirstOrDefault(c => c.CountOfSrc > 0).CountOfSrc,
+                    CountOfDes = a.FirstOrDefault(c => c.CountOfDes > 0)?.CountOfDes ?? 0,
+                    CountOfSrc = a.FirstOrDefault(c => c.CountOfSrc > 0)?.CountOfSrc ?? 0,
                 });
             return result.ToList();
         }

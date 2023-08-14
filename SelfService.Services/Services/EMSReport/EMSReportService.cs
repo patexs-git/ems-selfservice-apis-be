@@ -18,6 +18,7 @@ using DocumentFormat.OpenXml.Wordprocessing;
 using SelfService.Domain.Enum;
 using SelfService.Services.Helpers.EMS.EMSReport;
 using ServiceStack;
+using DocumentFormat.OpenXml.Drawing;
 
 namespace SelfService.Services.Services.EMSReport
 {
@@ -27,6 +28,8 @@ namespace SelfService.Services.Services.EMSReport
         private readonly IIRequestRepository _requestRepository;
         private readonly IEMSTransferProcessDashboardRepositoy _transferProcessDashboardRepositoy;
         private readonly IEMSTempAssignmentRequestsDashboardsRepository _empAssignmentRequestsDashboardsRepository;
+        private readonly IEMSExceptionalTransferRequestsDashboardsRepository _exceptionalTransferRequestsDashboardsRepository;
+        private readonly IEMSRotationExtensionRequestsDashboardRepository _rotationExtensionRequestsDashboardRepository;
 
         public EMSReportService(IEMSRepository emsRepository,
             IAdminDashboardRequestRepository adminDashboardRequestRepository,
@@ -35,12 +38,16 @@ namespace SelfService.Services.Services.EMSReport
             IJobVacancyRepository jobVacancyRepository,
             IIRequestRepository requestRepository,
             IEMSTransferProcessDashboardRepositoy transferProcessDashboardRepositoy,
-            IEMSTempAssignmentRequestsDashboardsRepository empAssignmentRequestsDashboardsRepository)
+            IEMSTempAssignmentRequestsDashboardsRepository empAssignmentRequestsDashboardsRepository,
+            IEMSExceptionalTransferRequestsDashboardsRepository exceptionalTransferRequestsDashboardsRepository,
+            IEMSRotationExtensionRequestsDashboardRepository rotationExtensionRequestsDashboardRepository)
         {
             _mapper = mapper;
             _requestRepository = requestRepository;
             _transferProcessDashboardRepositoy = transferProcessDashboardRepositoy;
             _empAssignmentRequestsDashboardsRepository = empAssignmentRequestsDashboardsRepository;
+            _exceptionalTransferRequestsDashboardsRepository = exceptionalTransferRequestsDashboardsRepository;
+            _rotationExtensionRequestsDashboardRepository = rotationExtensionRequestsDashboardRepository;
         }
 
         public ServiceOutput GetRequestsForLogReportInternalJobPosting(InternalJobPostingDto dto)
@@ -75,7 +82,7 @@ namespace SelfService.Services.Services.EMSReport
                 LocationAR = x.JobApplication.JobVacancy.LocationAR,
                 LocationEN = x.JobApplication.JobVacancy.LocationEN,
                 Grade = x.JobApplication.JobVacancy.PayGradCode,
-                
+
                 ApplicantRequestId = x.JobApplication.RequestOrder,
                 EmployeeCode = x.CreatedByPersonId,
                 EmployeeNameEn = x.CreatedForNameEn,
@@ -107,7 +114,7 @@ namespace SelfService.Services.Services.EMSReport
                 Qualification = x.JobApplication.Qualification,
                 LinkedInProfile = x.JobApplication.LinkedInLink,
                 HasRelatives = x.JobApplication.HasRelatives,
-                
+
                 HiringManagerActionAr = x.JobApplication.JobVacancy.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.HiringManager && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
@@ -239,7 +246,7 @@ namespace SelfService.Services.Services.EMSReport
 
         public async Task<ServiceOutput> GetRequestsForLogReportTransferProcess(EMSReportTransferProcessRequest dto)
         {
-            var Result = await _transferProcessDashboardRepositoy.FindAllAsync(x=> 
+            var Result = await _transferProcessDashboardRepositoy.FindAllAsync(x =>
                 x.CreatedDate >= dto.DateFrom
                 && x.CreatedDate <= dto.DateTo);
 
@@ -256,7 +263,28 @@ namespace SelfService.Services.Services.EMSReport
                 && x.CreatedDate <= dto.DateTo);
 
             var Mapping = _mapper.Map<IEnumerable<EMSReportTempAssignResponse>>(Result);
+
+            return GetResponse(Mapping);
+        }
+
+        public async Task<ServiceOutput> GetRequestsForLogReportExceptionalTransfer(EMSReportExceptionalTransferRequest dto)
+        {
+            var Result = await _exceptionalTransferRequestsDashboardsRepository.FindAllAsync(x =>
+                x.CreatedDate >= dto.DateFrom
+                && x.CreatedDate <= dto.DateTo);
             
+            var Mapping = _mapper.Map<IEnumerable<EMSReportExceptionalTransferResponse>>(Result);
+
+            return GetResponse(Mapping);
+        }
+        public async Task<ServiceOutput> GetRequestsForLogReportRotationExtension(EMSReportRotationExtensionRequest dto)
+        {
+            var Result = await _rotationExtensionRequestsDashboardRepository.FindAllAsync(x =>
+                x.CreatedDate >= dto.DateFrom
+                && x.CreatedDate <= dto.DateTo);
+
+            var Mapping = _mapper.Map<IEnumerable<EMSReportRotationExtensionResponse>>(Result);
+
             return GetResponse(Mapping);
         }
         public async Task<ServiceOutput> AddTempAssignRequestAsync(EMSTempAssignReportDto model)

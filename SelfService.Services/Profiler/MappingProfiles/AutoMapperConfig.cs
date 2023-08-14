@@ -80,6 +80,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
             MapCompensationConfigurations();
             MapFillVacancy();
             MapMobilityFillVacancyCandidates();
+            MapEMSExceptionalTransferReportsProfile();
+            MapEMSRotationExtensionReportsProfile();
         }
     }
 }
