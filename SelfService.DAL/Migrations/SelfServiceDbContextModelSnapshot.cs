@@ -2455,6 +2455,12 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("GovernorOfHCActionNote")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("GradeAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GradeEn")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("HrbpActionAr")
                         .HasColumnType("nvarchar(max)");
 
@@ -2518,9 +2524,6 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("PendingOnRoleEn")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime?>("RequestDate")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("RequestOrder")
                         .HasColumnType("nvarchar(max)");
 
@@ -2569,7 +2572,7 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("statusEn")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("statusId")
+                    b.Property<int?>("statusId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");

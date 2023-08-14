@@ -110,7 +110,8 @@ namespace SelfService.Services.Services.RequestServices
             IEMSReportService eMSReportService,
             ITemporaryAssignmentInternalService temporaryAssignmentInternalService,
             IEMSFillVacancyService fillVacancyService,
-            IEMSTransferProcessDashboardRepositoy eMSTransferProcessDashboardRepositoy)
+            IEMSTransferProcessDashboardRepositoy eMSTransferProcessDashboardRepositoy,
+            IEMSExceptionalTransferRequestsDashboardsRepository eMSExceptionalTransferRequestsDashboardsRepository)
             
         {
             _uow = unitOfWork;
@@ -152,7 +153,8 @@ namespace SelfService.Services.Services.RequestServices
             _taskActionRepository = unitOfWork.GetRepository<IRepository<TaskAction>>();
             _eMSReportService = eMSReportService;
             _fillVacancyService = fillVacancyService;
-            _eMSTransferProcessDashboardRepositoy = eMSTransferProcessDashboardRepositoy;           
+            _eMSTransferProcessDashboardRepositoy = eMSTransferProcessDashboardRepositoy;
+            _eMSExceptionalTransferRequestsDashboardsRepository = eMSExceptionalTransferRequestsDashboardsRepository;
         }
 
         #region private fields
@@ -195,6 +197,7 @@ namespace SelfService.Services.Services.RequestServices
         private readonly IEMSReportService _eMSReportService;
         private readonly IEMSFillVacancyService _fillVacancyService;
         private readonly IEMSTransferProcessDashboardRepositoy _eMSTransferProcessDashboardRepositoy;
+        private readonly IEMSExceptionalTransferRequestsDashboardsRepository _eMSExceptionalTransferRequestsDashboardsRepository;
 
 
         #endregion
@@ -3572,7 +3575,7 @@ namespace SelfService.Services.Services.RequestServices
                     var message = SystemMessages.GetErrorMessage("ERR_INT_06");
                     throw new YouxelException(message);
                 }
-
+                await AddExceptionalTransferRequest(payload.Payload, entity);
                 return GetResponse(request.RequestOrder);
             }
             catch (YouxelException message)
@@ -5289,6 +5292,65 @@ namespace SelfService.Services.Services.RequestServices
                 LocationEN = payload.value[0]["LocationEN"],
             };
            return await _fillVacancyService.CreateFillVacancyRequest(fillVacancyReqeust);
+        }
+        private async Task<ServiceOutput> AddExceptionalTransferRequest(InitiateRequestDto[] payload, Request request)
+        {
+            try
+            {
+                var existEntity = await _eMSExceptionalTransferRequestsDashboardsRepository.FirstOrDefaultAsync(x => x.RequestOrder == request.RequestOrder);
+
+                if (existEntity == null)
+                {
+                    string empId = payload[1].value[0]["employeeId"];
+                    var employeeInfo = await _emsRepository.GetEmployeeInfoById(empId);
+                    if (employeeInfo != null)
+                    {
+
+                        var entity = new EMSExceptionTransferRequestsDashboard
+                        {
+                            RequestOrder = request.RequestOrder,
+                            CreatedDate = request.CreatedDate,
+                            statusId = request.StatusId,
+                            EmployeeId = payload[1].value[0]["employeeId"],
+                            EmployeeName = payload[1].value[0]["employeeName"],
+                            EnrollDate = Convert.ToDateTime(employeeInfo.HiringDate),
+                            GradeAr = employeeInfo.GradeAr,
+                            GradeEn = employeeInfo.GradeEn,
+                            CurrentJobTitle = employeeInfo.JobTitleEn,
+                            CurrentJobCode = employeeInfo.JobCode,
+                            CurrentSectorId = employeeInfo.SectorId,
+                            CurrentSectorAr = employeeInfo.SectorAr,
+                            CurrentSectorEn = employeeInfo.SectorEn,
+                            CurrentGeneralDepartmentEn = employeeInfo.GeneralDepartmentEn,
+                            CurrentGeneralDepartmentAr = employeeInfo.GeneralDepartmentEn,
+                            CurrentLineManager = payload[1].value[0]["employeeId"],
+                            CurrentLocationAr = employeeInfo.LocationAr,
+                            CurrentLocationEn = employeeInfo.LocationEn,
+                            CurrentLocationId = employeeInfo.LocationId,
+                            FutureSectorId = payload[1].value[0]["fSector"],
+                            FutureSectorAr = payload[1].value[0]["fSector"],
+                            FutureSectorEn = payload[1].value[0]["fSector"],
+                            FutureLocationId = payload[1].value[0]["newJobLocation"]["key"],
+                            FutureLocationEn = payload[1].value[0]["newJobLocation"]["text"],
+                            FutureLocationAr = payload[1].value[0]["newJobLocation"]["text"],
+                            FutureJobCode = payload[1].value[0]["jobCode"] ?? payload[1].value[0]["cjobCode"],
+                        };
+                        await _eMSExceptionalTransferRequestsDashboardsRepository.AddAsync(entity);
+                    }
+                }
+
+                var affectedRows = await _uow.CommitAsync();
+                if (affectedRows <= 0)
+                {
+                    return GetResponse(null, "ERR_Internal_23", false);
+                }
+
+                return GetResponse(null, "SUCCESS_09");
+            }
+            catch (Exception ex)
+            {
+                return GetResponse(null, "ERR_Internal_23", false);
+            }
         }
 
         public async Task<ServiceOutput> ResubmitFillVacancyRequest(string userEmail,
