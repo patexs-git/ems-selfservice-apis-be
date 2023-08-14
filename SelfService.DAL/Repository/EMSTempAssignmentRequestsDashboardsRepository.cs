@@ -18,8 +18,9 @@ namespace SelfService.DAL.Repository
         public async Task<IEnumerable<EMSTempAssignmentRequestsDashboard>> GetRequestsOfTemporaryAssign(DateTime? FromDate, DateTime? ToDate)
         {
             var requests = await FindAllAsync(x =>
-              (FromDate == null || x.CreatedDate >= FromDate)
-              && (ToDate == null || x.CreatedDate <= ToDate));
+             (FromDate == null || x.CreatedDate >= FromDate)
+             && (ToDate == null || x.CreatedDate <= ToDate),
+             include: src => src.Include(x => x.Status));
 
             return requests;
         }
