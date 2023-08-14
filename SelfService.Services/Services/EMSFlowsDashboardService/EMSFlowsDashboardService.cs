@@ -297,12 +297,19 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
             }
             return GetResponse(null, "ERR_EMS_Internal_47", false);
         }
-        public async Task<ServiceOutput> GetDropDownYears()
+        public async Task<ServiceOutput> GetDropDownYears(Guid ProcessType)
         {
-            var years = _emsTransferProcessDashboardRepositoy.GetYears();
-            if (!years.Any())
-                return GetResponse(null, "ERR_EMS_Internal_47", false);
-            return GetResponse(years);
+            List<int> result = new List<int>();
+
+            switch (ProcessType)
+            {
+                case var processId when (processId == ServicesTypes.TransferProcess):
+                    var years = _emsTransferProcessDashboardRepositoy.GetYears();
+                    if (!years.Any())
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+                    return GetResponse(years);
+            }
+            return GetResponse(null, "ERR_EMS_Internal_47", false);
         }
         #endregion
 
