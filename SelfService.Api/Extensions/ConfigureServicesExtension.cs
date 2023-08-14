@@ -122,6 +122,9 @@ using SelfService.Services.Services.SavingDeductionActionsService;
 using SelfService.Services.Services.ExternalDataSharingService;
 using SelfService.Integration.Repositories.EDSRepository;
 using SelfService.Integration.Repositories.DependentsIntegrationRepository;
+using SelfService.Services.Services.EMSFillVacancyService;
+using SelfService.Services.Services.EMSFillVacancy;
+using SelfService.Services.Services.FireForgetRepositoryHandlerService;
 
 namespace SelfService.Api.Extensions
 {
@@ -348,6 +351,10 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IEMSRotationExtensionRequestsDashboardRepository, EMSRotationExtensionRequestsDashboardRepository>();
 
             services.AddTransient<ICompensationConfigurationsRepository, CompensationConfigurationsRepository>();
+            services.AddScoped<IEMSMobilityFillVacancyRepository, EMSMobilityFillVacancyRepository>();
+            services.AddScoped<IEMSMobilityFillVacancyCandidateRepository, EMSMobilityFillVacancyCandidateRepository>();
+            services.AddScoped<IEMSMobilityFillVacancyCandidateRepository, EMSMobilityFillVacancyCandidateRepository>();
+
         }
 
         /// <summary>
@@ -417,9 +424,8 @@ namespace SelfService.Api.Extensions
             services.AddTransient<ISavingDeductionActionService, SavingDeductionActionService>();
             services.AddTransient<IExternalDataSharingService, ExternalDataSharingService>();
             services.AddTransient<ICompensationService, CompensationService>();
-
-
-
+            services.AddTransient<IEMSFillVacancyService, EMSFillVacancyService>();
+            services.AddTransient<IFireForgetRepositoryHandler, FireForgetRepositoryHandler>();
             // services.AddTransient<IHangFireService, HangFireService > ();
 
             services.AddScoped<NewEmployeeDirect>();

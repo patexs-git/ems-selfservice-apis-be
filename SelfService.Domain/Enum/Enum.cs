@@ -164,5 +164,13 @@ namespace SelfService.Domain.Enum
         public const string Governor = "GOVERNOR";
         public const string HRBP = "HRBP";       
     }
-   
+    public enum FillingCandidateStatus
+    {
+        BpmFaild = 1,
+        NotFoundCandidates = 2,
+        CandidatePreparing = 3,
+        CandidateReady = 4,
+        CandidateSubmiteFiald = 5
+    }
+
 }

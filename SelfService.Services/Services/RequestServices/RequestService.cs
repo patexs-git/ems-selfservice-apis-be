@@ -85,6 +85,14 @@ using System.ComponentModel.DataAnnotations;
 using SelfService.Services.Services.ExternalDataSharingService;
 using SelfService.Services.Services.ExternalDataSharingService.Dto;
 using MoreLinq;
+using SelfService.Services.Services.EMSReport;
+using SelfService.Domain.DTO.EmsReport;
+using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
+using SelfService.Services.Services.EMS.Dto;
+using System.Runtime.Remoting;
+using DocumentFormat.OpenXml.Presentation;
+using SelfService.Services.Services.EMSFillVacancyService;
+using SelfService.Domain.DTO.EMSFillVacancy;
 
 namespace SelfService.Services.Services.RequestServices
 {
@@ -99,7 +107,11 @@ namespace SelfService.Services.Services.RequestServices
             IAdminDashboardRequestRepository adminDashboardRequestRepository, IJobApplicationRepository jobApplicationRepository, IEMSRepository emsRepository,
             IGeneralSettingsConfigRepository generalSettingsConfigRepository, IDomainEventManager domainEventManager, ISelfServiceValidation selfServiceValidation
             , ITrainingBudgetService trainingBudgetService, ISavingDeductionService savingDeductionService, ISavingDeductionActionService savingDeductionActionService, INotificationRepository notificationRepository, IExternalDataSharingService externalDataSharingService,
-            ITemporaryAssignmentInternalService temporaryAssignmentInternalService)
+            IEMSReportService eMSReportService,
+            ITemporaryAssignmentInternalService temporaryAssignmentInternalService,
+            IEMSFillVacancyService fillVacancyService,
+            IEMSTransferProcessDashboardRepositoy eMSTransferProcessDashboardRepositoy)
+            
         {
             _uow = unitOfWork;
             _mapper = mapper;
@@ -138,6 +150,9 @@ namespace SelfService.Services.Services.RequestServices
             _externalDataSharingService = externalDataSharingService;
             _temporaryAssignmentInternalService = temporaryAssignmentInternalService;
             _taskActionRepository = unitOfWork.GetRepository<IRepository<TaskAction>>();
+            _eMSReportService = eMSReportService;
+            _fillVacancyService = fillVacancyService;
+            _eMSTransferProcessDashboardRepositoy = eMSTransferProcessDashboardRepositoy;           
         }
 
         #region private fields
@@ -177,6 +192,10 @@ namespace SelfService.Services.Services.RequestServices
         private readonly IExternalDataSharingService _externalDataSharingService;
         private readonly ITemporaryAssignmentInternalService _temporaryAssignmentInternalService;
         private readonly IRepository<TaskAction> _taskActionRepository;
+        private readonly IEMSReportService _eMSReportService;
+        private readonly IEMSFillVacancyService _fillVacancyService;
+        private readonly IEMSTransferProcessDashboardRepositoy _eMSTransferProcessDashboardRepositoy;
+
 
         #endregion
 
@@ -3373,13 +3392,15 @@ namespace SelfService.Services.Services.RequestServices
                     entity.RequestOrder, false, requestedBy);
 
                 //_logger.LogError("after receive bpm response " + entity.RequestOrder );
-                //if (bpmResult)
-                //{
-                //    //request.SubmittedProvisionServiceJson = bpmResult.Item2;
-                //    //_requestRepository.Update(request);
-                //    affectedRows = await _uow.CommitAsync();
-                //    if (affectedRows <= 0) throw new YouxelException("Error Updating Request With ProvisionService Json");
-                //}
+                if (bpmResult)
+                {
+                    //request.SubmittedProvisionServiceJson = bpmResult.Item2;
+                    _requestRepository.Update(request);
+                    affectedRows = await _uow.CommitAsync();
+                    var reportDto = GetEmsTemAssignReportDto(payload.Payload[1].value, request.Id, request.RequestOrder);
+                    await _eMSReportService.AddTempAssignRequestAsync(reportDto);
+                    if (affectedRows <= 0) throw new YouxelException("Error Updating Request With ProvisionService Json");
+                }
 
                 if (!bpmResult)
                 {
@@ -5055,6 +5076,7 @@ namespace SelfService.Services.Services.RequestServices
                 request.IsWithdrawal = payload.isWithdrawal == "TRUE";
                 var entity = await _requestRepository.AddAsync(request);
 
+
                 var affectedRows = await _uow.CommitAsync();
 
                 if (affectedRows <= 0) throw new YouxelException("Error Adding Request");
@@ -5062,6 +5084,8 @@ namespace SelfService.Services.Services.RequestServices
                 if (entity == null) throw new Exception("Request Not Added To Database");
 
                 var fileIds = await AddRequestSubmittedAttachment(entity.Id, payload, employeeData);
+
+                await AddIntoTransferProcesRequests(entity.Id,payload.Payload, (int)entity.StatusId);
 
                 if (service.IsBpmAttachmentRequired)
                     if (fileIds.Count > 0)
@@ -5101,6 +5125,131 @@ namespace SelfService.Services.Services.RequestServices
                     throw new YouxelException(message);
                 }
 
+                return GetResponse(request.RequestOrder);
+            }
+            catch (YouxelException message)
+            {
+                throw new YouxelException(message.Message);
+            }
+            catch (Exception e)
+            {
+                _logger.LogError("Error At initiating Request" + JsonConvert.SerializeObject(e.Message));
+                var message = SystemMessages.GetErrorMessage("ERR_INT_05");
+                throw new YouxelException(message);
+            }
+        }
+
+        public async Task<ServiceOutput> InitiateFillVacancyRequest(Guid serviceId, string userEmail,
+           InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null)
+        {
+            try
+            {
+                var service = await _serviceRepository.GetAsync(a => a.Id == serviceId, x => x.VisibilityManagements);
+                var validate = await _serviceValidator.Validate(service);
+                string requestedBy = string.Empty;
+                if (!validate.Item1)
+                {
+                    throw new Exception(validate.Item2);
+                }
+                var p = new InitiateRequestPayload
+                {
+                    Payload = payload.Payload
+                };
+
+                var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+
+                _logger.LogError("requester data At initiating Request" + JsonConvert.SerializeObject(createdUserDetails));
+                if (createdUserDetails == null)
+                {
+                    throw new Exception("Requester user is not found");
+                }
+
+                /* Add validation "user can't submit more than 3 requests in a minute" */
+                string userId = userEmail.Split('@')[0];
+                var numberOfRequestsPerMinute = (await _requestRepository.FindAllSelectAsync(s => new
+                {
+                    CreatedDate = s.CreatedDate
+                }, x => x.ServiceId == serviceId && x.UserId == userId && x.CreatedDate.Date == DateTime.UtcNow.Date && x.CreatedDate.Hour == DateTime.UtcNow.Hour))
+                .OrderByDescending(x => x.CreatedDate).Take(3).ToList();
+                if (numberOfRequestsPerMinute.Count == 3)
+                {
+                    var minuteDiffernace = (numberOfRequestsPerMinute[0].CreatedDate - numberOfRequestsPerMinute[2].CreatedDate).Minutes;
+                    var minuteDiffernaceNow = (DateTime.UtcNow - numberOfRequestsPerMinute[0].CreatedDate).Minutes;
+                    if (minuteDiffernace == 0 && minuteDiffernaceNow == 0)
+                    {
+                        throw new YouxelException("Requester user can't submit more than 3 requests in a minute");
+                    }
+                }
+
+                var createdForUserDetails =
+                payload.OnBehalf != null && payload.OnBehalf == true && payload.CreatedForUsername != null
+                    ? await _userCacheService.RestoreUserFromCache(payload.CreatedForUsername, languageCode)
+                    : null;
+                //Sent request on behalf with selected user details as a creator
+                if ((payload.OnBehalfReplace != null && payload.OnBehalfReplace == true) && (payload.OnBehalf != null && payload.OnBehalf == true))
+                {
+                    createdUserDetails = createdForUserDetails;
+                    requestedBy = userEmail;
+                }
+                var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
+
+                var employeeData = GetEmployeeData(createdUserDetails);
+
+
+                var requestDto = new AddRequestDto
+                {
+                    OnBehalf = payload.OnBehalf,
+                    Employee = createdUserDetails,
+                    CreatedByEmployee = createdForUserDetails,
+                    SubmittedRowDataJson = JsonConvert.SerializeObject(payload.Payload),
+                    ServiceId = serviceId
+                };
+                var request = _mapper.Map<Request>(requestDto);
+                request.FormCode = payload.FormCode;
+                request.RequestOrder = service.ServiceRequestPrefix + "-" +
+                                       _requestRepository.GetNextSequenceValue("RequestSequence");
+                request.FormVersion = payload.FormVersion;
+                request.LeaveRequestId = leaveRequestId;
+                request.ServiceVersionNumber = service.VersionNumber;
+                request.IsWithdrawal = true;
+
+                var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, service, userProfileDetails, languageCode, request.RequestOrder, false, requestedBy);
+
+                request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
+
+                var entity = await _requestRepository.AddAsync(request);
+
+                var affectedRows = await _uow.CommitAsync();
+
+                if (affectedRows <= 0) throw new YouxelException("Error Adding Request");
+
+                if (entity == null) throw new Exception("Request Not Added To Database");
+                
+
+
+                var fileIds = await AddRequestSubmittedAttachment(entity.Id, payload, employeeData);
+
+
+                var bpmResult = await _bpmRepository.InitiateBpmRequest(service, userProfileDetails, languageCode, p,
+                    entity.RequestOrder, false, requestedBy);
+
+                if (!bpmResult)
+                {
+                    await _requestMonitorRepository.AddAsync(new RequestsMonitor()
+                    {
+                        RequestId = entity.Id,
+                        RequestOrder = entity.RequestOrder,
+                        NumberOfRetry = 0,
+                        Status = "1"
+                    });
+                    await _uow.CommitAsync();
+                    _logger.LogError(" initiating Request Response" + JsonConvert.SerializeObject(p));
+                    var message = SystemMessages.GetErrorMessage("ERR_INT_06");
+                    throw new YouxelException(message);
+                }
+                
+                await AddFillVacancyRequest(p.Payload[1], entity);
+                
                 return GetResponse(new
                 {
                     id = request.Id,
@@ -5118,6 +5267,183 @@ namespace SelfService.Services.Services.RequestServices
                 throw new YouxelException(message);
             }
         }
+        private async Task<ServiceOutput> AddFillVacancyRequest(InitiateRequestDto payload, Request request)
+        {
+            var fillVacancyReqeust = new FillVacancyRequestDto
+            {
+                RequestOrder = request.RequestOrder,
+                StatusId = request.StatusId,
+                VacancyCode = payload.value[0]["jobCode"],
+                VacancyGrade = payload.value[0]["VacancyGrade"],
+                VacancyJobTitleCode = payload.value[0]["VacancyJobTitleCode"],
+                VacancyJobTitleEN = payload.value[0]["VacancyJobTitleEN"],
+                VacancyJobTitleAR = payload.value[0]["VacancyJobTitleAR"],
+                RequestPendingOnId = request.RequestPendingOnId,
+                RequestDate = request.CreatedDate,
+                RequesterName = request.RequestedBy,
+                SectorCode = payload.value[0]["SectorCode"],
+                SectorEN = payload.value[0]["SectorEN"],
+                SectorAR = payload.value[0]["SectorAR"],
+                LocationCode = payload.value[0]["LocationCode"],
+                LocationAR = payload.value[0]["LocationAR"],
+                LocationEN = payload.value[0]["LocationEN"],
+            };
+           return await _fillVacancyService.CreateFillVacancyRequest(fillVacancyReqeust);
+        }
+
+        public async Task<ServiceOutput> ResubmitFillVacancyRequest(string userEmail,
+           InitiateRequestDtoRoot payload, Request entity = null)
+        {
+            var service = await _serviceRepository.GetAsync(a => a.FormCode == payload.FormCode);
+            if (service == null)
+                throw new Exception("Service Not Found!");
+            var validate = await _serviceValidator.Validate(service);
+            if (entity is null)
+            {
+                entity = await _requestRepository.GetAsync(x => x.RequestOrder == payload.RequestId, sr => sr.Service);
+                if (entity == null) throw new EntityNotFoundException(payload.RequestId);
+            }
+            var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, _language);
+
+            var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
+            var employee = GetEmployeeData(createdUserDetails);
+
+            var p = new InitiateRequestPayload
+            {
+                Payload = payload.Payload
+            };
+
+            entity.SubmittedRowDataJson = JsonConvert.SerializeObject(payload.Payload);
+            entity.ModifiedDate = DateTime.UtcNow;
+
+            var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, entity.Service, userProfileDetails, _language, entity.RequestOrder, false, string.Empty);
+
+            entity.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
+            await _requestRepository.UpdateAsync(entity);
+            var affectedRows = await _uow.CommitAsync();
+            if (affectedRows <= 0) throw new YouxelException("Error Updating Request");
+
+            
+            var oldTasks = await _taskRepository.GetAllAsync(x => x.RequestId == entity.Id);
+            if (!payload.UpdateBpm.HasValue || payload.UpdateBpm.Value)
+            {
+                var bpmResult = await _bpmRepository.InitiateBpmRequest(entity.Service, userProfileDetails, _language, p,
+                  entity.RequestOrder, true, userEmail);
+
+                if (!bpmResult)
+                {
+                    var message = SystemMessages.GetErrorMessage("ERR_INT_06");
+                    throw new YouxelException(message);
+                }
+            }
+
+            foreach (var item in oldTasks)
+            {
+                item.IsCompleted = true;
+            }
+            _taskRepository.UpdateRange(oldTasks);
+            await _uow.CommitAsync();
+            if (payload.ControllersNamesAr.Count > 0 || payload.ControllersNamesEn.Count > 0)
+            {
+                var controllersNamesAr = string.Empty;
+                var controllersNamesEn = string.Empty;
+
+                if (payload.ControllersNamesAr.Count > 0)
+                    controllersNamesAr = payload.ControllersNamesAr.Aggregate(controllersNamesAr,
+                        (current, name) => current + " ' " + name + " ' ");
+                if (payload.ControllersNamesEn.Count > 0)
+                    controllersNamesEn = payload.ControllersNamesEn.Aggregate(controllersNamesEn,
+                        (current, name) => current + " ' " + name + " ' ");
+
+                await AddSystemTask(entity, employee,
+                    "Request modified (" + controllersNamesEn + " )| (" + controllersNamesAr + " ) تم تعديل الطلب",
+                    Action.Updated);
+            }
+            else
+            {
+                await AddSystemTask(entity, employee, "Request modified | تم تعديل الطلب", Action.Updated);
+            }
+
+            return GetResponse(entity.RequestOrder, "SUCCESS_08");
+        }
+
+        private async System.Threading.Tasks.Task AddIntoTransferProcesRequests(Guid requestId, InitiateRequestDto[] payload,int StatusId)
+        {
+                string employeeId = payload[1].value[0]["employeeId"];
+                string newSector = string.Empty;
+                string newLocation = string.Empty;
+                try
+                {
+                    newSector = payload[1].value[0]["newSector"]["text"];
+                }
+                catch
+                {
+                    newSector = payload[1].value[0]["newSector"];
+                }
+                try
+                {
+                    newLocation = payload[1].value[0]["newJobLocation"]["text"];
+                }
+                catch
+                {
+                    newLocation = payload[1].value[0]["newJobLocation"];
+                }
+
+                var employeeInfo = await _emsRepository.GetEmployeeInfoById(employeeId);
+                if (employeeInfo != null)
+                {
+                    var request = new EMSTransferProcesRequestsDashboard()
+                    {
+                        Id = Guid.NewGuid(),
+                        RequestId = requestId,
+                        StatusId = StatusId,
+                        EmployeeId = employeeId,
+                        EmployeeName = employeeInfo.NameEn,
+                        EnrollDate = Convert.ToDateTime(employeeInfo.HiringDate),
+                        GradeAr = employeeInfo.GradeAr,
+                        GradeEn = employeeInfo.GradeEn,
+                        JobTitle = employeeInfo.JobTitleEn,
+                        CurrentJobCode = employeeInfo.JobCode,
+                        CurrentSectorAr = employeeInfo.SectorAr,
+                        CurrentSectorEn = employeeInfo.SectorEn,
+                        CurrentGeneralDepartmentEn = employeeInfo.GeneralDepartmentEn,
+                        CurrentGeneralDepartmentAr = employeeInfo.GeneralDepartmentEn,
+                        CurrentDepartmentAr = employeeInfo.DepartmentAr,
+                        CurrentDepartmentEn = employeeInfo.DepartmentEn,
+                        CurrentDivisionAr = employeeInfo.DivisionAr,
+                        CurrentDivisionEn = employeeInfo.DivisionEn,
+                        CurrentSectionEn = employeeInfo.SectionEn,
+                        CurrentSectionAr = employeeInfo.SectionAr,
+                        CurrentUnitEn = employeeInfo.UnitEn,
+                        CurrentUnitAr = employeeInfo.UnitAr,
+                        CurrentLineManager = payload[1].value[0]["managerId"],
+                        SourcePortAr = employeeInfo.LocationAr,
+                        SourcePortEn = employeeInfo.LocationEn,
+                        SourcePortId = employeeInfo.LocationId,
+                        Justification = payload[1].value[0]["justification"],
+                        UpComingGeneralDepartmentEn = payload[1].value[0]["newGeneralDepartment"]["text"],
+                        UpComingGeneralDepartmentAr = payload[1].value[0]["newGeneralDepartment"]["text"],
+                        UpComingDepartmentAr = payload[1].value[0]["newDepartment"]["text"],
+                        UpComingDepartmentEn = payload[1].value[0]["newDepartment"]["text"],
+                        UpComingDivisionAr = payload[1].value[0]["newDivision"] != null ? payload[1].value[0]["newDivision"]["text"] : null,
+                        UpComingDivisionEn = payload[1].value[0]["newDivision"] != null ? payload[1].value[0]["newDivision"]["text"] : null,
+                        UpComingSectionAr = payload[1].value[0]["newSection"] != null ? payload[1].value[0]["newSection"]["text"] : null,
+                        UpComingSectionEn = payload[1].value[0]["newSection"] != null ? payload[1].value[0]["newSection"]["text"] : null,
+                        UpComingUnitEn = payload[1].value[0]["newUnit"] != null ? payload[1].value[0]["newUnit"]["text"] : null,
+                        UpComingUnitAr = payload[1].value[0]["newUnit"] != null ? payload[1].value[0]["newUnit"]["text"] : null,
+                        UpComingSectorAr = newSector,
+                        UpComingSectorEn = newSector,
+                        DestinsionPortEn = newLocation,
+                        DestinsionPortAr = newLocation,
+                        IsDeleted = false,
+
+
+                    };
+
+                    await _eMSTransferProcessDashboardRepositoy.AddAsync(request);
+                    await _uow.CommitAsync();
+                }
+       }
 
 
 
@@ -5224,7 +5550,34 @@ namespace SelfService.Services.Services.RequestServices
         }
 
 
+        private SelfService.Domain.DTO.EmsReport.EMSTempAssignReportDto GetEmsTemAssignReportDto(List<dynamic> list,Guid requestId,string requestOrder)
+        {
+            SelfService.Domain.DTO.EmsReport.EMSTempAssignReportDto dto = new SelfService.Domain.DTO.EmsReport.EMSTempAssignReportDto
+            {
+                RequestId = requestId,
+                EmployeeId = list[0]["employeeId"],
+                EmployeeName = list[0]["emplyeeName"],
+                EnrollDate = list[0]["enrollDate"],
+                CurrentDepartmentAr = list[0]["cDepartment"],
+                CurrentDepartmentEn = list[0]["cDepartment"],
+                CurrentJobCode = list[0]["cjobCode"],
+                CurrentLineManager = list[0]["cjobIdManager"],
+                CurrentLocationAr = list[0]["cCurrentLocation"],
+                CurrentLocationEn = list[0]["cCurrentLocation"],
+                CurrentSectionAr = list[0]["cSection"],
+                CurrentSectionEn = list[0]["cSection"],
+                UpComingDepartmentAr = list[0]["fDepartment"],
+                UpComingDepartmentEn = list[0]["fDepartment"],
+                UpComingSectionAr = list[0]["fSection"],
+                UpComingSectionEn = list[0]["fSection"],
+                Justification = list[0]["justification"],
+                MovingFromDate = list[0]["fromDate"],
+                MovingToDate = list[0]["toDate"],
+                RequestOrder = requestOrder
+            };
 
+            return dto;
+        }
 
 
 

@@ -37,6 +37,7 @@ using RestSharp.Extensions;
 using ServiceStack;
 using SelfService.Entities.Consts;
 using System.Reflection.Metadata;
+using SelfService.Integration.Repositories.BpmCandidatesFillingVacancy;
 
 namespace SelfService.Integration.Repositories.BpmRepository
 {
@@ -851,6 +852,36 @@ namespace SelfService.Integration.Repositories.BpmRepository
             if (result == null)
             {
                 _logger.LogError("Bpm-ERROR: MainServiceSummaryDto " + result?.ErrorDescription);
+                return null;
+            }
+
+            return result;
+        }
+
+        public async Task<BpmCandidatesFillingVacancyResponse> BpmCandidatesFillingVacancy(BpmCandidatesFillingVacancyReq requestsBody)
+        {
+            var result =
+                await _restSharpContainer.SendBasicRequest<BpmCandidatesFillingVacancyResponse>(
+                    _externalServicesUrls.GetBpmCandidatesFillingVacancy, Method.POST, requestsBody);
+
+            if (result == null)
+            {
+                _logger.LogError("Bpm-ERROR: BpmCandidatesFillingVacancy " + result?.ErrorDescription);
+                return null;
+            }
+
+            return result;
+        }
+
+        public async Task<BpmCandidatesFillingVacancyResponse> BpmCandidatesFillingVacancyByFileEmpIds(BpmCandidatesFillingVacancyByEmpIdsReq requestsBody)
+        {
+            var result =
+                await _restSharpContainer.SendBasicRequest<BpmCandidatesFillingVacancyResponse>(
+                    _externalServicesUrls.GetBpmCandidatesFillingVacancyByEmpIds, Method.POST, requestsBody);
+
+            if (result == null)
+            {
+                _logger.LogError("Bpm-ERROR: BpmCandidatesFillingVacancy " + result?.ErrorDescription);
                 return null;
             }
 
