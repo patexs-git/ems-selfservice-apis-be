@@ -84,7 +84,7 @@ namespace SelfService.Api.Controllers
 
         [AllowAnonymous]
         [HttpPost("requests-based-source-destination")]
-        [ProducesResponseType(typeof(FlowsBasedLocationResponse), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(FlowsBasedSourceDestinationResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> RequestsBasedSoruceDestination(FlowsDashboardRequest request)
         {
             var result = await _eMSFlowsDashboardService.GetRequestsBasedSourceDestination(request);

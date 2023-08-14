@@ -78,6 +78,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
             MapEMSTransferProcessReportsProfile();
             MapEMSTempAssignmentProfiler();
             MapCompensationConfigurations();
+            MapEMSExceptionalTransferReportsProfile();
+            MapEMSRotationExtensionReportsProfile();
         }
     }
 }

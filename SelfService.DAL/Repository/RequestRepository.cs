@@ -30,29 +30,35 @@ namespace SelfService.DAL.Repository
         private DbContext _context;
         public RequestRepository(DbContext context) : base(context)
         {
-            
+
             _context = context;
-           
+
         }
 
         public IIncludableQueryable<Request, RequestStatus> GetRequestsForInternalJobPosting(InternalJobPostingDto dto)
         {
-            var Query = _context.Set<Request>()
-                .Where(x => x.ServiceId.Equals(ServicesTypes.InternalJobPosting)
-                        && x.CreatedDate > dto.DateFrom
-                        && x.CreatedDate < dto.DateTo
-                        && (String.IsNullOrEmpty(dto.RequestId) || x.RequestOrder.Equals(dto.RequestId))
-                        && (String.IsNullOrEmpty(dto.EmployeeEmail) || x.CreatedByEmail.Contains(dto.EmployeeEmail))
-                        && (dto.Status == null || (dto.Status != null && dto.Status.Contains(x.StatusId))));
-            
-            var Result = Query
-                .Include(x => x.JobVacancy)
-                    .ThenInclude(x => x.JobApplications)
-                .Include(x => x.Tasks)
-                    .ThenInclude(x => x.TakenAction)
-                .Include(x => x.Tasks)
-                    .ThenInclude(x => x.RequestPendingOn)
+            // JVA
+            var Requests = _context.Set<Request>()
+                .Where(x => x.ServiceId.Equals(ServicesTypes.AllInternalJobs)
+                    && x.CreatedDate > dto.DateFrom
+                    && x.CreatedDate < dto.DateTo
+                    && (String.IsNullOrEmpty(dto.RequestId) || x.RequestOrder.Equals(dto.RequestId))
+                    && (String.IsNullOrEmpty(dto.EmployeeEmail) || x.CreatedByEmail.Contains(dto.EmployeeEmail))
+                    && (dto.Status == null || (dto.Status != null && dto.Status.Contains(x.StatusId))));
+
+            var Result = Requests
+                .Include(x => x.JobApplication)
+                    .ThenInclude(x => x.JobVacancy)
+                        .ThenInclude(x => x.Request)
+                            .ThenInclude(x => x.Tasks)
+                                .ThenInclude(x => x.TakenAction)
+                .Include(x => x.JobApplication)
+                    .ThenInclude(x => x.JobVacancy)
+                        .ThenInclude(x => x.Request)
+                            .ThenInclude(x => x.Tasks)
+                                .ThenInclude(x => x.RequestPendingOn)
                 .Include(x => x.Status);
+
             return Result;
         }
     }
