@@ -1,6 +1,8 @@
-﻿using SelfService.Domain.Abstraction;
+﻿using Microsoft.AspNetCore.Http;
+using SelfService.Domain.Abstraction;
 using SelfService.Services.Services.EMSRotationPlanPreparation;
 using System;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
@@ -15,36 +17,41 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
         private readonly IMobilityEngineConfigurationRepository _emsMobilityEngineConfigurationRepository;
         private readonly IEMSMobIndexConfigRepository _emsMobilityIndexConfigurationRepository;
         private readonly IEMSGeneralConfigurationRepository _emsGeneralConfigurationRepository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly string _userName;
 
         public EMSRotationPlanPreparationService(IUnitOfWork unitOfWork, IEMSRotationPlanPreparationRepository emsRotationPlanPreparationRepository,
-            IMobilityEngineConfigurationRepository emsMobilityEngineConfigurationRepository, IEMSMobIndexConfigRepository emsMobilityIndexConfigurationRepository, IEMSGeneralConfigurationRepository emsGeneralConfigurationRepository)
+            IMobilityEngineConfigurationRepository emsMobilityEngineConfigurationRepository, IEMSMobIndexConfigRepository emsMobilityIndexConfigurationRepository, IEMSGeneralConfigurationRepository emsGeneralConfigurationRepository,
+            IHttpContextAccessor httpContextAccessor)
         {
             _unitOfWork = unitOfWork;
             _emsRotationPlanPreparationRepository = emsRotationPlanPreparationRepository;
             _emsMobilityEngineConfigurationRepository = emsMobilityEngineConfigurationRepository;
             _emsMobilityIndexConfigurationRepository = emsMobilityIndexConfigurationRepository;
             _emsGeneralConfigurationRepository = emsGeneralConfigurationRepository;
+            _httpContextAccessor = httpContextAccessor;
+            _userName = _httpContextAccessor.HttpContext.User.FindFirstValue("user");
         }
 
-        public async Task<ServiceOutput> AddAsync(string rotationPlanPreparation, string userName)
+        public async Task<ServiceOutput> AddAsync(string rotationPlanPreparation)
         {
-            var oldConfig = await _emsRotationPlanPreparationRepository.GetAsync(c => c.IsDeleted == false);
-            if (oldConfig != null)
+            var oldPlan = await _emsRotationPlanPreparationRepository.GetAsync(c => c.IsDeleted == false);
+            if (oldPlan != null)
             {
-                oldConfig.IsDeleted = true;
-                await _emsRotationPlanPreparationRepository.UpdateAsync(oldConfig);
+                oldPlan.IsDeleted = true;
+                await _emsRotationPlanPreparationRepository.UpdateAsync(oldPlan);
             }
 
-            var newConfig = new Entities.Entities.EMSRotationPlanPreparation
+            var newPlan = new Entities.Entities.EMSRotationPlanPreparation
             {
                 EMSRotationPlanPreparationDetails = rotationPlanPreparation,
                 EMSMobilityEngineConfigurationId = (await _emsMobilityEngineConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,
                 EMSMobilityIndexConfigurationId = (await _emsMobilityIndexConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,
                 EMSGeneralConfigurationId = (await _emsGeneralConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,
-                CreatedById = userName
+                CreatedById = _userName
             };
 
-            await _emsRotationPlanPreparationRepository.AddAsync(newConfig);
+            await _emsRotationPlanPreparationRepository.AddAsync(newPlan);
 
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)
@@ -55,11 +62,11 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
 
         public async Task<ServiceOutput> GetAsync()
         {
-            var config = await _emsRotationPlanPreparationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false);
-            if (config == null)
+            var plan = await _emsRotationPlanPreparationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false);
+            if (plan == null)
                 return GetResponse(null);
 
-            return GetResponse(config.EMSRotationPlanPreparationDetails);
+            return GetResponse(plan.EMSRotationPlanPreparationDetails);
         }
     }
 }

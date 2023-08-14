@@ -26,8 +26,8 @@ namespace SelfService.Api.Controllers
         [HttpPost("add")]
         public async Task<IActionResult> Add([FromBody] string rotationPlanPreparation)
         {
-            var userName = GetUserClaimByValue("user");
-            var result = await _emsRotationPlanPreparationervice.AddAsync(rotationPlanPreparation, userName);
+            //var userName = GetUserClaimByValue("user");
+            var result = await _emsRotationPlanPreparationervice.AddAsync(rotationPlanPreparation);
             return Ok(new ApiResponse(result));
         }
 

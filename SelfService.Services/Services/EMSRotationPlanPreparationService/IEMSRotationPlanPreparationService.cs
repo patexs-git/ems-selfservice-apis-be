@@ -5,7 +5,7 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparation
 {
     public interface IEMSRotationPlanPreparationService
     {
-        Task<ServiceOutput> AddAsync(string rotationPlanPreparation, string userName);
+        Task<ServiceOutput> AddAsync(string rotationPlanPreparation);
         Task<ServiceOutput> GetAsync();
     }
 }
