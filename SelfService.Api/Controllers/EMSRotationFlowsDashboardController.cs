@@ -94,7 +94,6 @@ namespace SelfService.Api.Controllers
 
         [AllowAnonymous]
         [HttpPost("years-drop-down")]
-        [ProducesResponseType(typeof(GetYearsRespone), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> YearsDropDown([FromQuery] Guid ProcessType)
         {
             var result = await _eMSFlowsDashboardService.GetDropDownYears(ProcessType);
