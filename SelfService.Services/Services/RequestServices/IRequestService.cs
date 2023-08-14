@@ -330,5 +330,11 @@ namespace SelfService.Services.Services.RequestServices
         Task<ServiceOutput> ResubmitTemporaryAssignmentRequest(string userEmail, InitiateRequestDtoRoot payload);
         Task<ServiceOutput> ResubmitExceptionalTransferRequest(string userEmail, InitiateRequestDtoRoot payload, Request entity = null);
         Task<ServiceOutput> ResubmitRotationExtentionRequest(string userEmail, InitiateRequestDtoRoot payload);
+
+        
+        Task<ServiceOutput> InitiateFillVacancyRequest(Guid serviceId, string userEmail,
+           InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
+
+        Task<ServiceOutput> ResubmitFillVacancyRequest(string userEmail, InitiateRequestDtoRoot payload, Request entity = null);
     }
 }

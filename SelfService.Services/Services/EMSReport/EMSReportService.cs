@@ -287,5 +287,12 @@ namespace SelfService.Services.Services.EMSReport
 
             return GetResponse(Mapping);
         }
+        public async Task<ServiceOutput> AddTempAssignRequestAsync(EMSTempAssignReportDto model)
+        {
+            var dto = _mapper.Map<EMSTempAssignmentRequestsDashboard>(model);
+            var Result = await _empAssignmentRequestsDashboardsRepository.AddAsync(dto);
+
+            return GetResponse(Result);
+        }
     }
 }

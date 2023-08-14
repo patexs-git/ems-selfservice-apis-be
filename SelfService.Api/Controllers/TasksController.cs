@@ -500,5 +500,14 @@ namespace SelfService.Api.Controllers
             var ex = await _tasksService.ExecuteActionRotationExtentionProcess(dto, userEmail, Language);
             return Ok(new ApiResponse(ex));
         }
+        
+        [HttpPost("execute-action-fill-vacancy")]
+        public async Task<IActionResult> ExecuteActionFillVacancy([FromBody] ExecuteActionDto dto)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"]; 
+            var ex = await _tasksService.ExecuteActionFillVacancy(dto, userEmail, Language);
+            return Ok(new ApiResponse(ex));
+        }
     }
 }

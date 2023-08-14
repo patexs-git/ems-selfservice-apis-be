@@ -706,6 +706,26 @@ namespace SelfService.Api.Controllers
             var result = await _requestService.ResubmitExceptionalTransferRequest( userEmail, payload);
             return Ok(new ApiResponse(result));
         }
+
+        
+        [HttpPost("initiate-fill-vacancy-request/{serviceId}")]
+        public async Task<IActionResult> InitiateFillVacancyRequest(Guid serviceId, [FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            payload.CreatedForUsername = string.IsNullOrEmpty(payload.CreatedForUsername) ? null : payload.CreatedForUsername + _configuration["MailDomainName"]; ;
+            var result = await _requestService.InitiateFillVacancyRequest(serviceId, userEmail, payload, Language);
+            return Ok(new ApiResponse(result));
+        }
+
+        [HttpPost("resubmit-fill-vacancy-request")]
+        public async Task<IActionResult> ResubmitFillVacancyRequest( [FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            var result = await _requestService.ResubmitFillVacancyRequest( userEmail, payload);
+            return Ok(new ApiResponse(result));
+        }
     }
 
 }

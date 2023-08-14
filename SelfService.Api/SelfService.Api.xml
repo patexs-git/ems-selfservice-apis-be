@@ -673,6 +673,11 @@
             </summary>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EMSFillVacancyController.#ctor(SelfService.Services.Services.EMSFillVacancyService.IEMSFillVacancyService,SelfService.Services.Services.FireForgetRepositoryHandlerService.IFireForgetRepositoryHandler)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
         <member name="M:SelfService.Api.Controllers.EmsReportController.#ctor(SelfService.Services.Services.EMSReport.IEMSReportService)">
             <inheritdoc />
         </member>

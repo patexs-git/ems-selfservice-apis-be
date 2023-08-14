@@ -40,6 +40,7 @@ namespace SelfService.Services.Services.TasksService
         Task<ServiceOutput> ExecuteActionProcessTransfer(ExecuteActionDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> ExecuteActionExceptionalTransfer(ExecuteActionDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> ExecuteActionRotationExtentionProcess(ExecuteActionDto dto, string userEmail, Language languageCode);
+        Task<ServiceOutput> ExecuteActionFillVacancy(ExecuteActionDto dto, string userEmail, Language languageCode);
 
 
     }

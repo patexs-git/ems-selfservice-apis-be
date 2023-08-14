@@ -1,0 +1,75 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using SelfService.Domain.DTO.EMSFillVacancy;
+using SelfService.Domain.DTO.MobilityCandidatesFillingVacancyDto;
+using SelfService.Integration.Repositories.BpmCandidatesFillingVacancy;
+using SelfService.Services.Services.EMSFillVacancyService;
+using SelfService.Services.Services.FireForgetRepositoryHandlerService;
+using System.Threading;
+using System.Threading.Tasks;
+using Youxel.Responses;
+
+namespace SelfService.Api.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class EMSFillVacancyController : ControllerBase
+    {
+        private readonly IEMSFillVacancyService _fillVacancyService;
+        private readonly IFireForgetRepositoryHandler _fireForgetRepositoryHandler;
+
+        /// <summary>
+        /// Constructor
+        /// </summary>
+        public EMSFillVacancyController(IEMSFillVacancyService fillVacancyService, IFireForgetRepositoryHandler fireForgetRepositoryHandler)
+        {
+            _fillVacancyService = fillVacancyService;
+            _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
+        }
+        [HttpGet("get-vacancy-details/{jobcode}")]
+        public async Task<ActionResult> GetVacancyDetails(string jobCode)
+        {
+            var result = await _fillVacancyService.GetVacancyDetails(jobCode);
+            return Ok(result);
+        }
+        
+        [HttpPost("get-vacancy-list")]
+        public async Task<ActionResult> GetVacancyList(FillVacancyListFilterDto filter)
+        {
+            var result = await _fillVacancyService.GetVacancyList(filter);
+            return Ok(result);
+        }
+        [HttpPost("bpm-fetch-vacancy-candidates")]
+        public async Task<IActionResult> BpmFetchVacancyCandidates(BpmCandidatesFillingVacancyReq bpmCandidatesFillingVacancyReq)
+        {
+            var result = await _fillVacancyService.BpmFetchVacancyCandidates(bpmCandidatesFillingVacancyReq);
+            _fillVacancyService.UpdateCadidateVacancy(bpmCandidatesFillingVacancyReq.RequestId);
+            return Ok(new ApiResponse(result));
+        }
+        [HttpPost("bpm-get-score-candidates-by-emp-ids")]
+        public async Task<IActionResult> BpmGetScoreCandidatesEmpIds([FromForm] CandidatesFillingVacancyByEmpIdsReq candidatesFillingVacancyByEmpIdsReq)
+        {
+            var result = await _fillVacancyService.BpmGetScoreCandidatesEmpIds(candidatesFillingVacancyByEmpIdsReq);
+            _fillVacancyService.UpdateCadidateVacancy(candidatesFillingVacancyByEmpIdsReq.RequestId);
+            return Ok(new ApiResponse(result));
+        }
+        [HttpPost("get-vacancy-candidates")]
+        public async Task<IActionResult> GetVacancyCandidate(GetCandidatesVacancyReq filter)
+        {
+            var result = await _fillVacancyService.GetVacancyCandidate(filter);
+            return Ok(new ApiResponse(result));
+        }
+        [HttpPost("get-candidate-detials")]
+        public async Task<IActionResult> GetCandidateDetials(GetCandidateDetialsReq candidateDetialsReq)
+        {
+            var result = await _fillVacancyService.GetCandidateDetials(candidateDetialsReq);
+            return Ok(new ApiResponse(result));
+        }
+        
+        [HttpPost("get-vacancy-Candidates-list")]
+        public async Task<ActionResult> GetVacancyCandidatesList(FillVacancyCandidateFilterDto filter)
+        {
+            var result = await _fillVacancyService.GetVacancyCandidatesPerRequest(filter);
+            return Ok(result);
+        }
+    }
+}
