@@ -1,0 +1,15 @@
+﻿using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace SelfService.Domain.DTO.EmsReport
+{
+    public class EMSReportRotationExtensionRequest
+    {
+        [JsonProperty("dateFrom")]
+        public DateTime? DateFrom { get; set; }
+        [JsonProperty("dateTo")]
+        public DateTime? DateTo { get; set; }
+    }
+}

@@ -18,6 +18,6 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         Task<ServiceOutput> GetRequestsBasedLocation(FlowsDashboardRequest request);
         Task<ServiceOutput> GetRequestsBasedFinanicalImapact(FlowsDashboardRequest request);
         Task<ServiceOutput> GetRequestsBasedSourceDestination(FlowsDashboardRequest request);
-        Task<ServiceOutput> GetDropDownYears();
+        Task<ServiceOutput> GetDropDownYears(Guid ProcessType);
     }
 }

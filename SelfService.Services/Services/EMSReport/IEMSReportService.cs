@@ -15,5 +15,7 @@ namespace SelfService.Services.Services.EMSReport
 
         Task<ServiceOutput> GetRequestsForLogReportTransferProcess(EMSReportTransferProcessRequest dto);
         Task<ServiceOutput> GetRequestsForLogReportTempAssign(EMSReportTempAssignRequest dto);
+        Task<ServiceOutput> GetRequestsForLogReportExceptionalTransfer(EMSReportExceptionalTransferRequest dto);
+        Task<ServiceOutput> GetRequestsForLogReportRotationExtension(EMSReportRotationExtensionRequest dto);
     }
 }
