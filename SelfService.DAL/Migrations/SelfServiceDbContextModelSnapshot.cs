@@ -2802,7 +2802,7 @@ namespace SelfService.DAL.Migrations
 
                     b.HasIndex("EMSMobilityIndexConfigurationId");
 
-                    b.ToTable("EMSRotationPlanPreparation");
+                    b.ToTable("EMSRotationPlanPreparations");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>
