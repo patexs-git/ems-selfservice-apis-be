@@ -2791,6 +2791,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("EMSRotationPlanPreparationDetails")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("EmployeeExemptionIds")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -2802,7 +2805,7 @@ namespace SelfService.DAL.Migrations
 
                     b.HasIndex("EMSMobilityIndexConfigurationId");
 
-                    b.ToTable("EMSRotationPlanPreparation");
+                    b.ToTable("EMSRotationPlanPreparations");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>
@@ -3218,6 +3221,69 @@ namespace SelfService.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("EmployeeEvaluations");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EmployeeExemption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ExemptionEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LocationId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedById")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SectorId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EmployeeExemptions");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EmployeeProfile", b =>

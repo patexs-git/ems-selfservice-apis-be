@@ -124,6 +124,7 @@ using SelfService.Integration.Repositories.EDSRepository;
 using SelfService.Integration.Repositories.DependentsIntegrationRepository;
 using SelfService.Services.Services.EMSRotationPlanPreparation;
 using SelfService.Services.Services.EMSRotationPlanPreparationService;
+using SelfService.Services.Services.EmployeeExemptionService;
 
 namespace SelfService.Api.Extensions
 {
@@ -350,6 +351,7 @@ namespace SelfService.Api.Extensions
 
             services.AddTransient<ICompensationConfigurationsRepository, CompensationConfigurationsRepository>();
             services.AddTransient<IEMSRotationPlanPreparationRepository, EMSRotationPlanPreparationRepository>();
+            services.AddTransient<IEmployeeExemptionRepository, EmployeeExemptionRepository>();
         }
 
         /// <summary>
@@ -420,6 +422,7 @@ namespace SelfService.Api.Extensions
             services.AddTransient<IExternalDataSharingService, ExternalDataSharingService>();
             services.AddTransient<ICompensationService, CompensationService>();
             services.AddTransient<IEMSRotationPlanPreparationService, EMSRotationPlanPreparationService>();
+            services.AddTransient<IEmployeeExemptionService, EmployeeExemptionService>();
 
 
 

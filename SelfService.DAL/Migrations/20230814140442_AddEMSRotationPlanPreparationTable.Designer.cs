@@ -10,7 +10,7 @@ using SelfService.DAL.DataContext;
 namespace SelfService.DAL.Migrations
 {
     [DbContext(typeof(SelfServiceDbContext))]
-    [Migration("20230813173848_AddEMSRotationPlanPreparationTable")]
+    [Migration("20230814140442_AddEMSRotationPlanPreparationTable")]
     partial class AddEMSRotationPlanPreparationTable
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -2804,7 +2804,7 @@ namespace SelfService.DAL.Migrations
 
                     b.HasIndex("EMSMobilityIndexConfigurationId");
 
-                    b.ToTable("EMSRotationPlanPreparation");
+                    b.ToTable("EMSRotationPlanPreparations");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>

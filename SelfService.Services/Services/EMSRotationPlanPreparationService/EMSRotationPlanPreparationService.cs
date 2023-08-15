@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Http;
 using SelfService.Domain.Abstraction;
 using SelfService.Services.Services.EMSRotationPlanPreparation;
+using ServiceStack;
 using System;
+using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
@@ -14,18 +16,20 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IEMSRotationPlanPreparationRepository _emsRotationPlanPreparationRepository;
+        private readonly IEmployeeExemptionRepository _employeeExemptionRepository;
         private readonly IMobilityEngineConfigurationRepository _emsMobilityEngineConfigurationRepository;
         private readonly IEMSMobIndexConfigRepository _emsMobilityIndexConfigurationRepository;
         private readonly IEMSGeneralConfigurationRepository _emsGeneralConfigurationRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly string _userName;
 
-        public EMSRotationPlanPreparationService(IUnitOfWork unitOfWork, IEMSRotationPlanPreparationRepository emsRotationPlanPreparationRepository,
+        public EMSRotationPlanPreparationService(IUnitOfWork unitOfWork, IEMSRotationPlanPreparationRepository emsRotationPlanPreparationRepository, IEmployeeExemptionRepository employeeExemptionRepository,
             IMobilityEngineConfigurationRepository emsMobilityEngineConfigurationRepository, IEMSMobIndexConfigRepository emsMobilityIndexConfigurationRepository, IEMSGeneralConfigurationRepository emsGeneralConfigurationRepository,
             IHttpContextAccessor httpContextAccessor)
         {
             _unitOfWork = unitOfWork;
             _emsRotationPlanPreparationRepository = emsRotationPlanPreparationRepository;
+            _employeeExemptionRepository = employeeExemptionRepository;
             _emsMobilityEngineConfigurationRepository = emsMobilityEngineConfigurationRepository;
             _emsMobilityIndexConfigurationRepository = emsMobilityIndexConfigurationRepository;
             _emsGeneralConfigurationRepository = emsGeneralConfigurationRepository;
@@ -41,10 +45,12 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
                 oldPlan.IsDeleted = true;
                 await _emsRotationPlanPreparationRepository.UpdateAsync(oldPlan);
             }
+            var employeeExemptionIds = (await _employeeExemptionRepository.GetEmployeeExemptions())?.Select(e => e.EmployeeId);
 
             var newPlan = new Entities.Entities.EMSRotationPlanPreparation
             {
                 EMSRotationPlanPreparationDetails = rotationPlanPreparation,
+                EmployeeExemptionIds = employeeExemptionIds.ToJson(),
                 EMSMobilityEngineConfigurationId = (await _emsMobilityEngineConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,
                 EMSMobilityIndexConfigurationId = (await _emsMobilityIndexConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,
                 EMSGeneralConfigurationId = (await _emsGeneralConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,

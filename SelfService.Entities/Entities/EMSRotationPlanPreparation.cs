@@ -10,6 +10,8 @@ namespace SelfService.Entities.Entities
         public DateTime? CreatedDate { get; set; } = DateTime.Now;
         public string CreatedById { get; set; }
 
+        public string EmployeeExemptionIds { get; set; }//jsonString
+
         public Guid? EMSMobilityEngineConfigurationId { get; set; }
         public virtual EMSMobilityEngineConfiguration EMSMobilityEngineConfiguration { get; set; }
 

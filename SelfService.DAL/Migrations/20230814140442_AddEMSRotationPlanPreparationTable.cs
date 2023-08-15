@@ -8,7 +8,7 @@ namespace SelfService.DAL.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "EMSRotationPlanPreparation",
+                name: "EMSRotationPlanPreparations",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(nullable: false, defaultValueSql: "NEWID()"),
@@ -22,21 +22,21 @@ namespace SelfService.DAL.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_EMSRotationPlanPreparation", x => x.Id);
+                    table.PrimaryKey("PK_EMSRotationPlanPreparations", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_EMSRotationPlanPreparation_EMSGeneralConfigurations_EMSGeneralConfigurationId",
+                        name: "FK_EMSRotationPlanPreparations_EMSGeneralConfigurations_EMSGeneralConfigurationId",
                         column: x => x.EMSGeneralConfigurationId,
                         principalTable: "EMSGeneralConfigurations",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_EMSRotationPlanPreparation_EMSMobilityEngineConfigurations_EMSMobilityEngineConfigurationId",
+                        name: "FK_EMSRotationPlanPreparations_EMSMobilityEngineConfigurations_EMSMobilityEngineConfigurationId",
                         column: x => x.EMSMobilityEngineConfigurationId,
                         principalTable: "EMSMobilityEngineConfigurations",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_EMSRotationPlanPreparation_EMSMobilityIndexConfigurations_EMSMobilityIndexConfigurationId",
+                        name: "FK_EMSRotationPlanPreparations_EMSMobilityIndexConfigurations_EMSMobilityIndexConfigurationId",
                         column: x => x.EMSMobilityIndexConfigurationId,
                         principalTable: "EMSMobilityIndexConfigurations",
                         principalColumn: "Id",
@@ -44,25 +44,25 @@ namespace SelfService.DAL.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_EMSRotationPlanPreparation_EMSGeneralConfigurationId",
-                table: "EMSRotationPlanPreparation",
+                name: "IX_EMSRotationPlanPreparations_EMSGeneralConfigurationId",
+                table: "EMSRotationPlanPreparations",
                 column: "EMSGeneralConfigurationId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_EMSRotationPlanPreparation_EMSMobilityEngineConfigurationId",
-                table: "EMSRotationPlanPreparation",
+                name: "IX_EMSRotationPlanPreparations_EMSMobilityEngineConfigurationId",
+                table: "EMSRotationPlanPreparations",
                 column: "EMSMobilityEngineConfigurationId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_EMSRotationPlanPreparation_EMSMobilityIndexConfigurationId",
-                table: "EMSRotationPlanPreparation",
+                name: "IX_EMSRotationPlanPreparations_EMSMobilityIndexConfigurationId",
+                table: "EMSRotationPlanPreparations",
                 column: "EMSMobilityIndexConfigurationId");
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "EMSRotationPlanPreparation");
+                name: "EMSRotationPlanPreparations");
         }
     }
 }
