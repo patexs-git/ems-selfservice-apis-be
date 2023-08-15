@@ -304,26 +304,38 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
             switch (processType)
             {
                 case var processId when (processId == ServicesTypes.TransferProcess):
-                    var years = _emsTransferProcessDashboardRepositoy.GetYears();
-                    if (!years.Any())
+                    result = _emsTransferProcessDashboardRepositoy.GetYears();
+                    if (!result.Any())
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
-                    return GetResponse(years);
+                    return GetResponse(result);
+                
+                case var processId when (processId == ServicesTypes.TemporaryAssignment):
+                    result = _emsTempAssignRepository.GetYears();
+                    if (!result.Any())
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+                    return GetResponse(result);
+                
+                case var processId when (processId == ServicesTypes.ExceptionalTransfer):
+                    result = _emsTransferProcessDashboardRepositoy.GetYears();
+                    if (!result.Any())
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+                    return GetResponse(result);
             }
-            return GetResponse(null, "ERR_EMS_Internal_47", false);
+            return null;
         }
         #endregion
 
         #region Requests Based On Status
         private async Task<List<FlowsBasedStatusResponse>> GetStatusResponseTransferProcess(Guid processId, DateTime? FromDate, DateTime? ToDate)
         {
-            var requests = await _emsTransferProcessDashboardRepositoy.GetRequestsOfTransferProcess(FromDate, ToDate);
+            var requests = await _emsTransferProcessDashboardRepositoy.GetRequestsOfTransferProcessByStatus(FromDate, ToDate);
 
-            var result = requests.GroupBy(x => x.StatusId)
+            var result = requests.GroupBy(x => x.Requests.Status.Id)
                 .Select(g => new FlowsBasedStatusResponse
                 {
                     StatusId = g.Key,
-                    StatusAR = g.FirstOrDefault().Status.NameAr,
-                    StatusEN = g.FirstOrDefault().Status.NameEn,
+                    StatusAR = g.FirstOrDefault().Requests.Status.NameAr,
+                    StatusEN = g.FirstOrDefault().Requests.Status.NameEn,
                     CountOfReuqests = g.Count()
                 });
 
@@ -331,14 +343,14 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         }
         private async Task<List<FlowsBasedStatusResponse>> GetStatusResponseTempAssignment(Guid processId, DateTime? FromDate, DateTime? ToDate)
         {
-            var requests = await _emsTempAssignRepository.GetRequestsOfTemporaryAssign(FromDate, ToDate);
+            var requests = await _emsTempAssignRepository.GetRequestsOfTemporaryAssignByStatus(FromDate, ToDate);
 
-            var result = requests.GroupBy(x => x.statusId)
+            var result = requests.GroupBy(x => x.Requests.Status.Id)
                 .Select(g => new FlowsBasedStatusResponse
                 {
                     StatusId = g.Key,
-                    StatusAR = g.FirstOrDefault().Status.NameAr,
-                    StatusEN = g.FirstOrDefault().Status.NameEn,
+                    StatusAR = g.FirstOrDefault().Requests.Status.NameAr,
+                    StatusEN = g.FirstOrDefault().Requests.Status.NameEn,
                     CountOfReuqests = g.Count()
                 });
 
@@ -346,9 +358,9 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         }
         private async Task<List<FlowsBasedStatusResponse>> GetStatusResponseExceptionalTransfer(DateTime? FromDate, DateTime? ToDate)
         {
-            var requests = await _emsExceptionalTransferRequestsDashboardsRepository.GetRequestsOfExceptionalTransfer(FromDate, ToDate);
+            var requests = await _emsExceptionalTransferRequestsDashboardsRepository.GetRequestsOfExceptionalTransferByStatus(FromDate, ToDate);
 
-            var result = requests.GroupBy(x => x.statusId)
+            var result = requests.GroupBy(x => x.Requests.StatusId)
                .Select(g => new FlowsBasedStatusResponse
                {
                    StatusId = g.Key,
@@ -642,7 +654,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         {
             var requests = await _emsExceptionalTransferRequestsDashboardsRepository.GetRequestsOfExceptionalTransfer(FromDate, ToDate);
 
-            var result = requests.GroupBy(x => x.FutureLocationEn)
+            var result = requests.GroupBy(x => x.FutureLocationId)
                 .Select(g => new FlowsBasedFinanicalImapctResponse
                 {
                     FurturePortEn = g.FirstOrDefault().FutureLocationEn,

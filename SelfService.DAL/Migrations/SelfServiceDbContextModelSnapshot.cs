@@ -2524,6 +2524,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("PendingOnRoleEn")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("RequestOrder")
                         .HasColumnType("nvarchar(max)");
 
@@ -2576,6 +2579,8 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RequestId");
 
                     b.ToTable("EMSExceptionTransferRequestsDashboards");
                 });
@@ -3373,6 +3378,8 @@ namespace SelfService.DAL.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("RequestId");
+
                     b.HasIndex("statusId");
 
                     b.ToTable("EMSTempAssignmentRequestsDashboards");
@@ -3408,7 +3415,7 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("CurrentJobCode")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("CurrentLineManager")
+                    b.Property<string>("CurrentManagerId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CurrentSectionAr")
@@ -3450,6 +3457,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<bool?>("FinanicalImpact")
                         .HasColumnType("bit");
 
+                    b.Property<string>("FutureJobCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("FutureManagerActionAr")
                         .HasColumnType("nvarchar(max)");
 
@@ -3457,6 +3467,9 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("FutureManagerActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureManagerId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FutureManagerNote")
@@ -3479,6 +3492,9 @@ namespace SelfService.DAL.Migrations
 
                     b.Property<Guid?>("RequestId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RequesterManagerActionAr")
                         .HasColumnType("nvarchar(max)");
@@ -3562,6 +3578,8 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RequestId");
 
                     b.HasIndex("StatusId");
 
@@ -11568,6 +11586,13 @@ namespace SelfService.DAL.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSExceptionTransferRequestsDashboard", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.Request", "Requests")
+                        .WithMany()
+                        .HasForeignKey("RequestId");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EMSMobilityFillVacancy", b =>
                 {
                     b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
@@ -11577,6 +11602,10 @@ namespace SelfService.DAL.Migrations
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>
                 {
+                    b.HasOne("SelfService.Entities.Entities.Request", "Requests")
+                        .WithMany()
+                        .HasForeignKey("RequestId");
+
                     b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
                         .WithMany()
                         .HasForeignKey("statusId")
@@ -11586,6 +11615,10 @@ namespace SelfService.DAL.Migrations
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTransferProcesRequestsDashboard", b =>
                 {
+                    b.HasOne("SelfService.Entities.Entities.Request", "Requests")
+                        .WithMany()
+                        .HasForeignKey("RequestId");
+
                     b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
                         .WithMany()
                         .HasForeignKey("StatusId")

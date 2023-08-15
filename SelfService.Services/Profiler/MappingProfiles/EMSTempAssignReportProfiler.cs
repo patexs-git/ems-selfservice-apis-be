@@ -11,6 +11,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
         public void MapEMSTempAssignmentProfiler()
         {
             CreateMap<EMSTempAssignmentRequestsDashboard, EMSReportTempAssignResponse>().ReverseMap();
+            CreateMap<EMSTempAssignReportDto, EMSTempAssignmentRequestsDashboard>().ReverseMap();
         }
     }
 }

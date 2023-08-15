@@ -11,5 +11,7 @@ namespace SelfService.Domain.Abstraction
     {
         Task<IEnumerable<EMSExceptionTransferRequestsDashboard>> GetRequestsOfExceptionalTransfer(DateTime? FromDate, DateTime? ToDate);
         Task<List<DateTime?>> GetRequestsOfExceptionalTransferByYear(int FromDate, int ToDate);
+        Task<IEnumerable<EMSExceptionTransferRequestsDashboard>> GetRequestsOfExceptionalTransferByStatus(DateTime? FromDate, DateTime? ToDate);
+        List<int> GetYears();
     }
 }

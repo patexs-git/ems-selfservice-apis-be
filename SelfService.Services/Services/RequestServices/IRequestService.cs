@@ -336,5 +336,8 @@ namespace SelfService.Services.Services.RequestServices
            InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
 
         Task<ServiceOutput> ResubmitFillVacancyRequest(string userEmail, InitiateRequestDtoRoot payload, Request entity = null);
+
+        Task<ServiceOutput> RotationWithdrawRequest(WithdrawRequestDto dto, string email);
+
     }
 }

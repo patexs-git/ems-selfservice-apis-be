@@ -439,6 +439,14 @@ namespace SelfService.Api.Controllers
             userEmail = userEmail + _configuration["MailDomainName"]; ;
             return Ok(new ApiResponse(await _requestService.WithdrawRequest(dto, userEmail)));
         }
+        [HttpPost("rotation-withdraw-request")]
+
+        public async Task<IActionResult> RotationWithdrawRequestAsync([FromBody] WithdrawRequestDto dto)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"]; ;
+            return Ok(new ApiResponse(await _requestService.RotationWithdrawRequest(dto, userEmail)));
+        }
 
         /// <summary>
         /// Withdraw Job Application Request (Portal JWT)  (Calling BPM) (EMS)

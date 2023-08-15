@@ -2246,7 +2246,7 @@ namespace SelfService.Services.Services.RequestServices
         }
 
         /// <summary>
-        ///     Withdraw Request
+        ///     Withdraw Request 
         /// </summary>
         /// <param name="dto"></param>
         /// <param name="email"></param>
@@ -3399,8 +3399,8 @@ namespace SelfService.Services.Services.RequestServices
                 {
                     //request.SubmittedProvisionServiceJson = bpmResult.Item2;
                     _requestRepository.Update(request);
+                    var reportDto = GetEmsTemAssignReportDto(payload.Payload[1].value, request.Id, request.RequestOrder,request.StatusId);
                     affectedRows = await _uow.CommitAsync();
-                    var reportDto = GetEmsTemAssignReportDto(payload.Payload[1].value, request.Id, request.RequestOrder);
                     await _eMSReportService.AddTempAssignRequestAsync(reportDto);
                     if (affectedRows <= 0) throw new YouxelException("Error Updating Request With ProvisionService Json");
                 }
@@ -5127,8 +5127,11 @@ namespace SelfService.Services.Services.RequestServices
                     var message = SystemMessages.GetErrorMessage("ERR_INT_06");
                     throw new YouxelException(message);
                 }
-
-                return GetResponse(request.RequestOrder);
+                      return GetResponse(new
+                      {
+                          id = request.Id,
+                          requestOrder = request.RequestOrder,
+                      });
             }
             catch (YouxelException message)
             {
@@ -5478,7 +5481,7 @@ namespace SelfService.Services.Services.RequestServices
                         CurrentSectionAr = employeeInfo.SectionAr,
                         CurrentUnitEn = employeeInfo.UnitEn,
                         CurrentUnitAr = employeeInfo.UnitAr,
-                        CurrentLineManager = payload[1].value[0]["managerId"],
+                        FutureManagerId = payload[1].value[0]["managerId"],
                         SourcePortAr = employeeInfo.LocationAr,
                         SourcePortEn = employeeInfo.LocationEn,
                         SourcePortId = employeeInfo.LocationId,
@@ -5612,14 +5615,18 @@ namespace SelfService.Services.Services.RequestServices
         }
 
 
-        private SelfService.Domain.DTO.EmsReport.EMSTempAssignReportDto GetEmsTemAssignReportDto(List<dynamic> list,Guid requestId,string requestOrder)
+        private SelfService.Domain.DTO.EmsReport.EMSTempAssignReportDto GetEmsTemAssignReportDto(List<dynamic> list,Guid requestId,string requestOrder,int? statusId)
         {
+            string startdate = list[0]["fromDate"];
+            string enddate = list[0]["toDate"];
+            string enrolldate = list[0]["enrollDate"];
+      
             SelfService.Domain.DTO.EmsReport.EMSTempAssignReportDto dto = new SelfService.Domain.DTO.EmsReport.EMSTempAssignReportDto
             {
                 RequestId = requestId,
                 EmployeeId = list[0]["employeeId"],
                 EmployeeName = list[0]["emplyeeName"],
-                EnrollDate = list[0]["enrollDate"],
+                EnrollDate = DateTime.ParseExact(enrolldate, "dd-MM-yyyy", CultureInfo.InvariantCulture),
                 CurrentDepartmentAr = list[0]["cDepartment"],
                 CurrentDepartmentEn = list[0]["cDepartment"],
                 CurrentJobCode = list[0]["cjobCode"],
@@ -5633,14 +5640,74 @@ namespace SelfService.Services.Services.RequestServices
                 UpComingSectionAr = list[0]["fSection"],
                 UpComingSectionEn = list[0]["fSection"],
                 Justification = list[0]["justification"],
-                MovingFromDate = list[0]["fromDate"],
-                MovingToDate = list[0]["toDate"],
-                RequestOrder = requestOrder
+                MovingFromDate = DateTime.ParseExact(startdate, "dd/MM/yyyy", CultureInfo.InvariantCulture),
+                MovingToDate = DateTime.ParseExact(enddate, "dd/MM/yyyy", CultureInfo.InvariantCulture),
+                RequestOrder = requestOrder,
+                statusId=statusId.Value
             };
 
             return dto;
         }
 
+        /// <summary>
+        ///     Withdraw Request  for rotation
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <param name="email"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> RotationWithdrawRequest(WithdrawRequestDto dto, string email)
+        {
+            var entity = await _requestRepository.GetAsync(x => x.RequestOrder == dto.RequestId, i => i.Service);
+            if (entity == null) throw new EntityNotFoundException(dto.RequestId);
+            var employee = await GetEmployeeData(email);
+            await AddRequestComment(entity, "Request Withdrawn | تم إلغاء الطلب", employee);
+
+            var reopenBodyDto = new TerminateProcessBody
+            {
+                ProcessId = entity.BpmProcessId.ToString(),
+                ActionType = Action.Withdraw
+            };
+            var oldTasks = await _taskRepository.GetAllAsync(x => x.RequestId == entity.Id);
+            //if request is sent back no need to withdrawn form bpm side
+            var sentBackState = await _statusRepository.GetAsync(x => x.StatusCode == StatusCode.SentBack);
+            if (entity.StatusId != sentBackState.Id)
+            {
+                var bpmResult = await _bpmRepository.TerminateProcess(reopenBodyDto, entity.RequestOrder);
+                if (!bpmResult) throw new YouxelException("Bpm-Error : Error Withdraw Request In Bpm");
+            }
+            foreach (var item in oldTasks)
+            {
+                item.IsCompleted = true;
+            }
+            _taskRepository.UpdateRange(oldTasks);
+            await _uow.CommitAsync();
+            //var pendingOnEntity =
+            //    await _pendingOnRepository.GetAsync(pending => pending.PendingOnCode == "NONE");
+            //var status = await _statusRepository.GetAsync(x => x.StatusCode == StatusCode.Withdrawn);
+            //// for mobile to hide reopen section
+            //entity.IsWithdrawal = false;
+            //entity.IsCompleted = true;
+            //entity.IsEditable = false;
+            //entity.StatusId = status.Id;
+            //entity.RequestPendingOnId = pendingOnEntity.Id;
+            //entity.ModifiedDate = DateTime.UtcNow;
+            //await _requestRepository.UpdateAsync(entity);
+            //await _uow.CommitAsync();
+            //var root = new UpdateRequestStatusDto
+            //{
+            //    RequestOrder = entity.RequestOrder,
+            //    StatusAr = status.NameAr,
+            //    StatusEn = status.NameEn
+            //};
+
+            // var url = _microServicesUrls.UpdateRequest + "?reportType=" + entity.Service.BusinessServiceName;
+
+            // var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+
+            await AddSystemTask(entity, employee, dto.Comment, Action.Withdraw);
+
+            return GetResponse(true, "SUCCESS_05");
+        }
 
 
 
