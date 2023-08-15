@@ -13,6 +13,6 @@ namespace SelfService.Domain.Abstraction
         Task<List<DateTime>> GetRequestsOfTransferProcesByYear(int FromDate, int ToDate);
         Task<IEnumerable<EMSTransferProcesRequestsDashboard>> GetRequestsOfTransferProcessFinanicalImapct(DateTime? FromDate, DateTime? ToDate);
         List<int> GetYears();
-        
+        Task<IEnumerable<EMSTransferProcesRequestsDashboard>> GetRequestsOfTransferProcessByStatus(DateTime? FromDate, DateTime? ToDate);
     }
 }

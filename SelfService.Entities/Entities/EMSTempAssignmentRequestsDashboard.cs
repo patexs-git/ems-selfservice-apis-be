@@ -9,7 +9,7 @@ namespace SelfService.Entities.Entities
     public class EMSTempAssignmentRequestsDashboard : Entity
     {
         public Guid? RequestId { get; set; }
-            public string RequestOrder { get; set; }
+        public string RequestOrder { get; set; }
         public DateTime? RequestDate { get; set; }
         public string PendingOnRoleEn { get; set; }
         public string PendingOnRoleAr { get; set; }
@@ -62,5 +62,6 @@ namespace SelfService.Entities.Entities
         public string UpComingLocationEn { get; set; }
         public string UpComingLocationAr { get; set; }
         public virtual RequestStatus Status { get; set; }
+        public virtual Request Requests { get; set; }
     }
 }

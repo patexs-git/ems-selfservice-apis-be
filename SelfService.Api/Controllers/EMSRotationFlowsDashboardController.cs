@@ -93,7 +93,7 @@ namespace SelfService.Api.Controllers
         }
 
         [AllowAnonymous]
-        [HttpPost("years-drop-down/{processType}")]
+        [HttpGet("years-drop-down/{processType}")]
         public async Task<IActionResult> YearsDropDown(Guid processType)
         {
             var result = await _eMSFlowsDashboardService.GetDropDownYears(processType);
