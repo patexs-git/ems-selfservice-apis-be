@@ -343,5 +343,18 @@
     "Message_ID": "ERR_EMS_Internal_55",
     "Message_Description_EN": "The file has not been uploaded",
     "Message_Description_AR": "لم يتم رفع الملف"
+  },
+
+  {
+    "Message_ID": "ERR_INT_59",
+    "Message_Description_EN": "Error candidates request At BPM",
+    "Message_Description_AR": "خطأ عند طلب المرشحين بنظام ال BPM"
+  },
+
+  {
+    "Message_ID": "ERR_INT_60",
+    "Message_Description_EN": "Candidates is not found At BPM",
+    "Message_Description_AR": "لا يوجد مرشحين بنظام ال BPM"
   }
+
 ]

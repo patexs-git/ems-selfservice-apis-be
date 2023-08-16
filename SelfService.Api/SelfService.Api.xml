@@ -673,6 +673,11 @@
             </summary>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EMSFillVacancyController.#ctor(SelfService.Services.Services.EMSFillVacancyService.IEMSFillVacancyService,SelfService.Services.Services.FireForgetRepositoryHandlerService.IFireForgetRepositoryHandler)">
+            <summary>
+            Constructor
+            </summary>
+        </member>
         <member name="M:SelfService.Api.Controllers.EmsReportController.#ctor(SelfService.Services.Services.EMSReport.IEMSReportService)">
             <inheritdoc />
         </member>
@@ -685,7 +690,21 @@
         </member>
         <member name="M:SelfService.Api.Controllers.EmsReportController.GetRequestsForTransferProcess(SelfService.Domain.DTO.EmsReport.EMSReportTransferProcessRequest)">
             <summary>
-            Get Requests For Internal Job Posting
+            Get Requests For transfer process
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EmsReportController.GetRequestsForExceptionalTransfer(SelfService.Domain.DTO.EmsReport.EMSReportExceptionalTransferRequest)">
+            <summary>
+            Get Requests For Exceptional Transfer
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EmsReportController.GetRequestsForRotationExtension(SelfService.Domain.DTO.EmsReport.EMSReportRotationExtensionRequest)">
+            <summary>
+            Get Requests For Rotation Extension
             </summary>
             <param name="id"></param>
             <returns></returns>
@@ -1251,6 +1270,13 @@
         <member name="M:SelfService.Api.Controllers.RequestController.ResubmitRequestAsync(SelfService.Domain.DTO.InitiateRequestDtoRoot)">
             <summary>
             Resubmit Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.ResubmitMultipleRequestsAsync(System.Collections.Generic.List{SelfService.Domain.DTO.InitiateRequestDtoRoot})">
+            <summary>
+            Resubmit Multiple Requests (Portal JWT) (Calling BPM)
             </summary>
             <param name="payload"></param>
             <returns></returns>

@@ -4530,8 +4530,8 @@ namespace SelfService.DAL.DataInitializer
             new RequestPendingOn
             {
             Id = new Guid("e87a4ef2-f141-4db9-925d-32d8f838a2df"),
-            NameAr = "المدير الثاني1  (الحالي)",
-            NameEn = "Second Manager 1 (Current)",
+            NameAr = "المدير الثاني (الحالي)",
+            NameEn = "Second Manager (Current)",
             PendingOnCode = "EMSSecondManager"
             },
             new RequestPendingOn
@@ -4558,8 +4558,8 @@ namespace SelfService.DAL.DataInitializer
             new RequestPendingOn
             {
             Id = new Guid("44c46ad7-3279-4e2f-8199-d14ffd9c0439"),
-            NameAr = " المدير المباشر المستقبلي",
-            NameEn = "Future Line Manager",
+           NameAr = " المدير المباشر المستقبلي",
+            NameEn = "Future Line Manager", 
             PendingOnCode = "EMSFutureManagerGMBU"
             },
             new RequestPendingOn
@@ -4590,7 +4590,7 @@ namespace SelfService.DAL.DataInitializer
             NameEn = "Governor",
             PendingOnCode = "EMSGoverner"
             },
-             new RequestPendingOn
+            new RequestPendingOn
             {
             Id = new Guid("a9891ed7-490f-470c-a172-d93ce87003ff"),
             NameAr = "وكيل المحافظ لرأس المال البشري",
@@ -4733,36 +4733,36 @@ namespace SelfService.DAL.DataInitializer
             new RequestPendingOn
             {
             Id = new Guid("5c9439e3-0731-42c9-809d-9a06ab4a39c7"),
-            NameAr = "المدير الثاني2 (الحالي)",
-            NameEn = "Second Manager 2 (Current)",
+            NameAr = "مدير عام الإدارة الحالية",
+            NameEn = "GM of Current Department",
             PendingOnCode = "EMSSecondManagerN2"
             },
             new RequestPendingOn
             {
             Id = new Guid("20fb31c9-8f90-4906-903c-54d4a5e9e516"),
-            NameAr = "المدير الثاني3 (الحالي)",
-            NameEn = "Second Manager 3 (Current)",
+            NameAr = "المدير الثاني (الحالي)",
+            NameEn = "Second Manager (Current)",
             PendingOnCode = "EMSSecondManagerN3"
             },
             new RequestPendingOn
             {
             Id = new Guid("7ca77705-1a78-4cc5-b642-b2a64134262b"),
-            NameAr = "1 المدير المباشر المستقبلي",
-            NameEn = "Future Line Manager 1",
+            NameAr = "مدير عام الإدارة المنتقل إليها",
+            NameEn = "GM of Future Department" ,
             PendingOnCode = "EMSFutureManagerGMBUN1"
             },
             new RequestPendingOn
             {
             Id = new Guid("1284dedf-a353-4bd0-b339-8a85dd7c8e43"),
-            NameAr = "2 المدير المباشر المستقبلي",
-            NameEn = "Future Line Manager 2",
+            NameAr = "المدير الثاني (المستقبلي)",
+            NameEn = "Second Manager (Future)",
             PendingOnCode = "EMSFutureManagerGMBUN2"
             },
             new RequestPendingOn
             {
             Id = new Guid("f675e760-cf8f-4404-ae52-aa181032a79e"),
-            NameAr = "3 المدير المباشر المستقبلي",
-            NameEn = "Future Line Manager 3",
+            NameAr = "المدير المباشر المستقبلي",
+            NameEn = "Future Line Manager",
             PendingOnCode = "EMSFutureManagerGMBUN3"
             },
             new RequestPendingOn
@@ -4772,6 +4772,34 @@ namespace SelfService.DAL.DataInitializer
             NameEn = "ERAD Execution Team",
             PendingOnCode = "ExecutionTeamERADIssueReporting"
             },
+            new RequestPendingOn
+            {
+            Id = new Guid("ea094b94-d446-41fd-84ba-a5c9512103d1"),
+            NameAr = "نائب/ وكيل المحافظ للقطاع",
+            NameEn = "Deputy Governor of Business Unit",
+            PendingOnCode = "EMSDeputyViceGovernorBusiness"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("ea094b94-d446-41fd-84ba-c6c9512103d1"),
+            NameAr = "فريق التدوير الوظيفي",
+            NameEn = "Mobility Team",
+            PendingOnCode = "EMSMobilityTeam"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("ea094b94-d446-41fd-84ba-b6c9512103d1"),
+            NameAr = "مدير إدارة التدوير الوظيفي",
+            NameEn = "Mobility Director",
+            PendingOnCode = "EMSMobilityDirector"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("ea094b94-d446-41fd-84ba-f6c9512103d1"),
+            NameAr = "المحافظ",
+            NameEn = "Governor",
+            PendingOnCode = "EMSGOVERNOR"
+            }
             };
 
         }

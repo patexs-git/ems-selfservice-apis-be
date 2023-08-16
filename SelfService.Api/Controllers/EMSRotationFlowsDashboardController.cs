@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SelfService.Services.Services.EMSFlowsDashboardService;
 using SelfService.Services.Services.EMSFlowsDashboardService.DTO;
+using System;
 using System.Net;
 using System.Threading.Tasks;
 using Youxel.Responses;
@@ -58,7 +59,7 @@ namespace SelfService.Api.Controllers
         [AllowAnonymous]
         [HttpPost("requests-based-year")]
         [ProducesResponseType(typeof(FlowsBasedYearResponse), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> RequestsBasedYear(FlowsDashboardRequest request)
+        public async Task<IActionResult> RequestsBasedYear(FlowsBasedYearRequest request)
         {
             var result = await _eMSFlowsDashboardService.GetRequestsBasedYear(request);
             return Ok(new ApiResponse(result));
@@ -84,10 +85,18 @@ namespace SelfService.Api.Controllers
 
         [AllowAnonymous]
         [HttpPost("requests-based-source-destination")]
-        [ProducesResponseType(typeof(FlowsBasedLocationResponse), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(FlowsBasedSourceDestinationResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> RequestsBasedSoruceDestination(FlowsDashboardRequest request)
         {
             var result = await _eMSFlowsDashboardService.GetRequestsBasedSourceDestination(request);
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpGet("years-drop-down/{processType}")]
+        public async Task<IActionResult> YearsDropDown(Guid processType)
+        {
+            var result = await _eMSFlowsDashboardService.GetDropDownYears(processType);
             return Ok(new ApiResponse(result));
         }
 

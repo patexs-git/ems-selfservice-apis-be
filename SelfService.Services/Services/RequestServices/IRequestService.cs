@@ -188,6 +188,16 @@ namespace SelfService.Services.Services.RequestServices
         Task<ServiceOutput> ResubmitRequest(string userEmail,
             InitiateRequestDtoRoot payload, Request entity = null);
 
+        /// <summary>
+        /// Resubmit Multiple Requests
+        /// </summary>
+        /// <param name="userEmail"></param>
+        /// <param name="payload"></param>
+        /// <param name="entity"></param>
+        /// <returns></returns>
+        Task<ServiceOutput> ResubmitMultipleRequests(string userEmail,
+            List<InitiateRequestDtoRoot> payload, Request entity = null);
+
 
         /// <summary>
         /// Resubmit Request
@@ -320,5 +330,14 @@ namespace SelfService.Services.Services.RequestServices
         Task<ServiceOutput> ResubmitTemporaryAssignmentRequest(string userEmail, InitiateRequestDtoRoot payload);
         Task<ServiceOutput> ResubmitExceptionalTransferRequest(string userEmail, InitiateRequestDtoRoot payload, Request entity = null);
         Task<ServiceOutput> ResubmitRotationExtentionRequest(string userEmail, InitiateRequestDtoRoot payload);
+
+        
+        Task<ServiceOutput> InitiateFillVacancyRequest(Guid serviceId, string userEmail,
+           InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
+
+        Task<ServiceOutput> ResubmitFillVacancyRequest(string userEmail, InitiateRequestDtoRoot payload, Request entity = null);
+
+        Task<ServiceOutput> RotationWithdrawRequest(WithdrawRequestDto dto, string email);
+
     }
 }

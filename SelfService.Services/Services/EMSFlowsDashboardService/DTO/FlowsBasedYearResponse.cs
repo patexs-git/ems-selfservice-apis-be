@@ -9,7 +9,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService.DTO
     {
         [JsonProperty("year")]
         public int? Year { get; set; }
-        [JsonProperty("countsOfRqs")]
+        [JsonProperty("countReqs")]
         public int? CountOfRqs { get; set; }
     }
 }

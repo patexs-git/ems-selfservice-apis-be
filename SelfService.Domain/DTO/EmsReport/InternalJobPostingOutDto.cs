@@ -10,9 +10,9 @@ namespace SelfService.Domain.DTO.EmsReport
         [JsonProperty("requestNo")]
         public string RequestOrder { get; set; }
         [JsonProperty("requestStatusEn")]
-        public string NameEn { get; set; }
+        public string ReqStatusNameEn { get; set; }
         [JsonProperty("requestStatusAr")]
-        public string NameAr { get; set; }
+        public string ReqStatusNameAr { get; set; }
         [JsonProperty("pendingOnRoleEn")]
         public string RequestPendingOnEn { get; set; }
         [JsonProperty("pendingOnRoleAr")]
@@ -24,9 +24,9 @@ namespace SelfService.Domain.DTO.EmsReport
         [JsonProperty("requestDate")]
         public DateTime CreatedDate { get; set; }
         [JsonProperty("jobCode")]
-        public string Code { get; set; }
+        public string JobVacancyJobCode { get; set; }
         [JsonProperty("jobTitle")]
-        public string Title { get; set; }
+        public string JobVacancyJobTitle { get; set; }
         [JsonProperty("sectorCode")]
         public string SectorId { get; set; }
         [JsonProperty("sectorNameEn")]
@@ -59,6 +59,12 @@ namespace SelfService.Domain.DTO.EmsReport
         public string ApplicantJobCode { get; set; }
         [JsonProperty("applicantJobTitle")]
         public string ApplicantJobTitle { get; set; }
+        [JsonProperty("applicantGeneralDepartmentId")]
+        public string ApplicantGeneralDepartmentId { get; set; }
+        [JsonProperty("applicantGeneralDepartmentEn")]
+        public string ApplicantGeneralDepartmentEn { get; set; }
+        [JsonProperty("applicantGeneralDepartmentAr")]
+        public string ApplicantGeneralDepartmentAr { get; set; }
         [JsonProperty("applicantLocationAr")]
         public string ApplicantLocationAr { get; set; }
         [JsonProperty("applicantLocationEn")]

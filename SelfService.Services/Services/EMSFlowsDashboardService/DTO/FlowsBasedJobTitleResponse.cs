@@ -7,8 +7,11 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService.DTO
 {
     public class FlowsBasedJobTitleResponse
     {
-        [JsonProperty("jobName")]
-        public string JobTitle { get; set; }
+
+        [JsonProperty("jobNameEn")]
+        public string JobTitleEn { get; set; }
+        [JsonProperty("jobNameAr")]
+        public string JobTitleAr { get; set; }
         [JsonProperty("countReqs")]
         public int? CountOfReuqests { get; set; }
     }

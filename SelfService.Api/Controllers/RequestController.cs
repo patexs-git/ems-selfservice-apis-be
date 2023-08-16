@@ -17,6 +17,7 @@ using Youxel.Responses;
 using Youxel.Helpers;
 using SelfService.Api.Controllers.Base;
 using Youxel.Dtos;
+using System.Collections.Generic;
 
 namespace SelfService.Api.Controllers
 {
@@ -373,6 +374,19 @@ namespace SelfService.Api.Controllers
         }
 
         /// <summary>
+        /// Resubmit Multiple Requests (Portal JWT) (Calling BPM)
+        /// </summary>
+        /// <param name="payload"></param>
+        /// <returns></returns>
+        [HttpPost("ResubmitMultipleRequests")]
+        public async Task<IActionResult> ResubmitMultipleRequestsAsync([FromBody] List<InitiateRequestDtoRoot> payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            return Ok(new ApiResponse(await _requestService.ResubmitMultipleRequests(userEmail, payload)));
+        }
+
+        /// <summary>
         /// Resubmit Request (Portal JWT) (Calling BPM)
         /// </summary>
         /// <param name="requestOrder"></param>
@@ -424,6 +438,14 @@ namespace SelfService.Api.Controllers
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"]; ;
             return Ok(new ApiResponse(await _requestService.WithdrawRequest(dto, userEmail)));
+        }
+        [HttpPost("rotation-withdraw-request")]
+
+        public async Task<IActionResult> RotationWithdrawRequestAsync([FromBody] WithdrawRequestDto dto)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"]; ;
+            return Ok(new ApiResponse(await _requestService.RotationWithdrawRequest(dto, userEmail)));
         }
 
         /// <summary>
@@ -690,6 +712,26 @@ namespace SelfService.Api.Controllers
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"];
             var result = await _requestService.ResubmitExceptionalTransferRequest( userEmail, payload);
+            return Ok(new ApiResponse(result));
+        }
+
+        
+        [HttpPost("initiate-fill-vacancy-request/{serviceId}")]
+        public async Task<IActionResult> InitiateFillVacancyRequest(Guid serviceId, [FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            payload.CreatedForUsername = string.IsNullOrEmpty(payload.CreatedForUsername) ? null : payload.CreatedForUsername + _configuration["MailDomainName"]; ;
+            var result = await _requestService.InitiateFillVacancyRequest(serviceId, userEmail, payload, Language);
+            return Ok(new ApiResponse(result));
+        }
+
+        [HttpPost("resubmit-fill-vacancy-request")]
+        public async Task<IActionResult> ResubmitFillVacancyRequest( [FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            var result = await _requestService.ResubmitFillVacancyRequest( userEmail, payload);
             return Ok(new ApiResponse(result));
         }
     }

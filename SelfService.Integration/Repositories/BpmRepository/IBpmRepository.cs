@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using SelfService.Domain.DTO;
 using SelfService.Domain.DTO.UserDetails;
+using SelfService.Integration.Repositories.BpmCandidatesFillingVacancy;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.AddComment;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.CompleteTask;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.Dashboard;
@@ -58,5 +59,7 @@ namespace SelfService.Integration.Repositories.BpmRepository
         Task<VPDashboardRequestsStatusesCountsResponse> GetMainDashboardStatistics(MainServiceSummaryDto input);
         Task<GetTaskAssigneeResponse> GetTasksListAssignee(List<string> parallelTasks, Language language, string userEmail);
         Task<bool> HoldResumeTask(CompleteTaskBody completeTaskBody, string requestId, InitiateRequestPayload payload);
+        Task<BpmCandidatesFillingVacancyResponse> BpmCandidatesFillingVacancy(BpmCandidatesFillingVacancyReq requestsBody);
+        Task<BpmCandidatesFillingVacancyResponse> BpmCandidatesFillingVacancyByFileEmpIds(BpmCandidatesFillingVacancyByEmpIdsReq requestsBody);
     }
 }
