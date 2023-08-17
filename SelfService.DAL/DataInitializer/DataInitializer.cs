@@ -1,4 +1,5 @@
-﻿using SelfService.Entities.Entities;
+﻿using SelfService.DAL.Migrations;
+using SelfService.Entities.Entities;
 using SelfService.Entities.Enum;
 using System;
 using System.Collections.Generic;
@@ -5295,6 +5296,229 @@ namespace SelfService.DAL.DataInitializer
                 }
             };
         }
+
+        #region EMSSuperDelegation
+        public List<EMSService> SeedEMSServices()
+        {
+            return new List<EMSService>
+            {
+                new EMSService
+                {
+                    Id = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    NameEn = "Internal Job Request",
+                    NameAr = "طلب وظيفة داخلية"
+                },
+                new EMSService
+                {
+                    Id = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
+                    NameEn = "Apply for Internal Job",
+                    NameAr = "التقدم لوظيفة داخلية"
+                }
+            };
+        }
+
+        public List<EMSGroup> SeedEMSGroups()
+        {
+            return new List<EMSGroup>
+            {
+                new EMSGroup
+                {
+                    Id = new Guid("437f9059-d29f-4157-b79b-75a9c5896e3e"),
+                    NameAr = "شريك الأعمال لرأس المال البشري",
+                    NameEn = "HR Business Partner",
+                    Code = "EMSHRBusinessPartner"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("6EEA2D4B-8BBD-6545-BDEC-0410111E23DB"),
+                    NameAr = "المدير المباشر",
+                    NameEn = "Direct Manager",
+                    Code = "DM"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
+                    NameAr = "اخصائي التوظيف",
+                    NameEn = "Recruiter",
+                    Code = "Recruiter"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("739b23c0-dae2-460f-b9aa-e927ef03b236"),
+                    NameAr = "أكاديمية الزكاة",
+                    NameEn = "Zatca Academy",
+                    Code = "ZATCAAcademy"
+                },
+                 new EMSGroup
+                {
+                    Id = new Guid("1ec58bfc-dd7f-47f8-baaa-b714a6e9fd76"),
+                    NameAr = "لجنة التقييم",
+                    NameEn = "Evaluation Committee",
+                    Code = "InterviewPanel"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("fcaee50c-0540-48bc-9c47-853e3b846319"),
+                    NameAr = "مدير التوظيف",
+                    NameEn = "Hiring Manager",
+                    Code = "HiringManager"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("014340e7-2614-46b6-9797-0a8395dc01bd"),
+                    NameAr = "المدير العام للقطاع",
+                    NameEn = "GM of Business Unit",
+                    Code = "GMOfHiringManager"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("71ba92ef-9c64-447b-b2bb-e0d97b0b0715"),
+                    NameAr = "نائب المحافظ عن القطاع",
+                    NameEn = "Deputy Governor of Business Unit",
+                    Code = "DeputyGovernorOfHiringManager"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("490b22b4-ecab-4a71-a998-a8b5b2c8d7cd"),
+                    NameAr = "وحدة التحري الأمني",
+                    NameEn = "Security Unit",
+                    Code = "SecurityUnit"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("bb916ef8-799a-4314-ac4e-4bb0e39dd754"),
+                    NameAr = "فريق التعويضات",
+                    NameEn = "Compensation Team",
+                    Code = "EMSCompensation"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("66466cef-764b-4e52-916a-818fae15fe4b"),
+                    NameAr = "مدير التعويضات",
+                    NameEn = "Compensation Manager",
+                    Code = "EMSCompensationTeamManager"
+                },
+                new EMSGroup
+                {
+                    Id=new Guid("882ea42e-1881-4b1d-b191-94124088eb11"),
+                    NameAr = "المدير العام للمواهب والأداء",
+                    NameEn = "GM of Talent & Performance",
+                    Code = "EMSGMTalentManagementAndPerformance"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("6153118E-33F3-456A-8BDD-210D506C754D"),
+                    NameAr = "نائب المحافظ",
+                    NameEn = "Deputy Governor HR",
+                    Code = "EMSDeputyGovernorHR"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("D19920E5-871E-41CC-863D-6ADE504DDF22"),
+                    NameAr = "المحافظ",
+                    NameEn = "Governor",
+                    Code = "GOVERNOR"
+                },
+
+            };           
+        }
+        public List<EMSServiceGroup> SeedEMSServiceGroups()
+        {
+            return new List<EMSServiceGroup>
+            {
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("437f9059-d29f-4157-b79b-75a9c5896e3e"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("fcaee50c-0540-48bc-9c47-853e3b846319"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("014340e7-2614-46b6-9797-0a8395dc01bd"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("71ba92ef-9c64-447b-b2bb-e0d97b0b0715"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("490b22b4-ecab-4a71-a998-a8b5b2c8d7cd"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("bb916ef8-799a-4314-ac4e-4bb0e39dd754"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("66466cef-764b-4e52-916a-818fae15fe4b"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("882ea42e-1881-4b1d-b191-94124088eb11"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("6153118E-33F3-456A-8BDD-210D506C754D"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("D19920E5-871E-41CC-863D-6ADE504DDF22"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
+                    EMSGroupId = new Guid("6EEA2D4B-8BBD-6545-BDEC-0410111E23DB"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
+                    EMSGroupId = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
+                    EMSGroupId = new Guid("739b23c0-dae2-460f-b9aa-e927ef03b236"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = Guid.NewGuid(),
+                    EMSServiceId = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
+                    EMSGroupId = new Guid("1ec58bfc-dd7f-47f8-baaa-b714a6e9fd76"),
+                },
+            };
+        }
+        #endregion
 
     }
 }

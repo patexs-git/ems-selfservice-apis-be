@@ -1009,6 +1009,12 @@
             </summary>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.LookupsController.GetEmsServices">
+            <summary>
+            Get EMS Services with its Groups
+            </summary>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.OnboardingChecklistConfigurationController.AddOnboardingChecklistConfigurationRequest(SelfService.Services.Services.OnboardingChecklistConfigurationService.Dto.AddOnboardingChecklistConfigurationDto)">
             <summary>
             add-spic-circle-trans-req

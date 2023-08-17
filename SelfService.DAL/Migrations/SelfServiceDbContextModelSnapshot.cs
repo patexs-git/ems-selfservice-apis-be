@@ -2640,6 +2640,131 @@ namespace SelfService.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EMSGroups");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("437f9059-d29f-4157-b79b-75a9c5896e3e"),
+                            Code = "EMSHRBusinessPartner",
+                            NameAr = "شريك الأعمال لرأس المال البشري",
+                            NameEn = "HR Business Partner"
+                        },
+                        new
+                        {
+                            Id = new Guid("6eea2d4b-8bbd-6545-bdec-0410111e23db"),
+                            Code = "DM",
+                            NameAr = "المدير المباشر",
+                            NameEn = "Direct Manager"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
+                            Code = "Recruiter",
+                            NameAr = "اخصائي التوظيف",
+                            NameEn = "Recruiter"
+                        },
+                        new
+                        {
+                            Id = new Guid("739b23c0-dae2-460f-b9aa-e927ef03b236"),
+                            Code = "ZATCAAcademy",
+                            NameAr = "أكاديمية الزكاة",
+                            NameEn = "Zatca Academy"
+                        },
+                        new
+                        {
+                            Id = new Guid("1ec58bfc-dd7f-47f8-baaa-b714a6e9fd76"),
+                            Code = "InterviewPanel",
+                            NameAr = "لجنة التقييم",
+                            NameEn = "Evaluation Committee"
+                        },
+                        new
+                        {
+                            Id = new Guid("fcaee50c-0540-48bc-9c47-853e3b846319"),
+                            Code = "HiringManager",
+                            NameAr = "مدير التوظيف",
+                            NameEn = "Hiring Manager"
+                        },
+                        new
+                        {
+                            Id = new Guid("014340e7-2614-46b6-9797-0a8395dc01bd"),
+                            Code = "GMOfHiringManager",
+                            NameAr = "المدير العام للقطاع",
+                            NameEn = "GM of Business Unit"
+                        },
+                        new
+                        {
+                            Id = new Guid("71ba92ef-9c64-447b-b2bb-e0d97b0b0715"),
+                            Code = "DeputyGovernorOfHiringManager",
+                            NameAr = "نائب المحافظ عن القطاع",
+                            NameEn = "Deputy Governor of Business Unit"
+                        },
+                        new
+                        {
+                            Id = new Guid("490b22b4-ecab-4a71-a998-a8b5b2c8d7cd"),
+                            Code = "SecurityUnit",
+                            NameAr = "وحدة التحري الأمني",
+                            NameEn = "Security Unit"
+                        },
+                        new
+                        {
+                            Id = new Guid("bb916ef8-799a-4314-ac4e-4bb0e39dd754"),
+                            Code = "EMSCompensation",
+                            NameAr = "فريق التعويضات",
+                            NameEn = "Compensation Team"
+                        },
+                        new
+                        {
+                            Id = new Guid("66466cef-764b-4e52-916a-818fae15fe4b"),
+                            Code = "EMSCompensationTeamManager",
+                            NameAr = "مدير التعويضات",
+                            NameEn = "Compensation Manager"
+                        },
+                        new
+                        {
+                            Id = new Guid("882ea42e-1881-4b1d-b191-94124088eb11"),
+                            Code = "EMSGMTalentManagementAndPerformance",
+                            NameAr = "المدير العام للمواهب والأداء",
+                            NameEn = "GM of Talent & Performance"
+                        },
+                        new
+                        {
+                            Id = new Guid("6153118e-33f3-456a-8bdd-210d506c754d"),
+                            Code = "EMSDeputyGovernorHR",
+                            NameAr = "نائب المحافظ",
+                            NameEn = "Deputy Governor HR"
+                        },
+                        new
+                        {
+                            Id = new Guid("d19920e5-871e-41cc-863d-6ade504ddf22"),
+                            Code = "GOVERNOR",
+                            NameAr = "المحافظ",
+                            NameEn = "Governor"
+                        });
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EMSMobilityEngineConfiguration", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3209,6 +3334,152 @@ namespace SelfService.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("EMSRotationExtensionRequestsDashboards");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSService", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EMSServices");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049"),
+                            NameAr = "طلب وظيفة داخلية",
+                            NameEn = "Internal Job Request"
+                        },
+                        new
+                        {
+                            Id = new Guid("5d3f284e-08b4-4162-9616-6354595b0026"),
+                            NameAr = "التقدم لوظيفة داخلية",
+                            NameEn = "Apply for Internal Job"
+                        });
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSServiceGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EMSGroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EMSServiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EMSGroupId");
+
+                    b.HasIndex("EMSServiceId");
+
+                    b.ToTable("EMSServiceGroups");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("9e5c6108-5a4c-49d7-83ca-4cdc8f9dcf3c"),
+                            EMSGroupId = new Guid("437f9059-d29f-4157-b79b-75a9c5896e3e"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("f42f884c-e741-49b2-be63-82cc716ccfd0"),
+                            EMSGroupId = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("2f3b371f-5370-4199-b262-b145591c7467"),
+                            EMSGroupId = new Guid("fcaee50c-0540-48bc-9c47-853e3b846319"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("167b5a8d-2840-4b65-befb-83dc98ebdc28"),
+                            EMSGroupId = new Guid("014340e7-2614-46b6-9797-0a8395dc01bd"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("6f9b48fb-6083-4957-9bbb-78e9521cc677"),
+                            EMSGroupId = new Guid("71ba92ef-9c64-447b-b2bb-e0d97b0b0715"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("ce78d833-5ebd-400b-8eaf-3afca62a5d41"),
+                            EMSGroupId = new Guid("490b22b4-ecab-4a71-a998-a8b5b2c8d7cd"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("b573c1de-4f94-40e1-96c8-305d7a4ee92d"),
+                            EMSGroupId = new Guid("bb916ef8-799a-4314-ac4e-4bb0e39dd754"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("4316bcdf-0053-451e-a5a9-3ab053a779c3"),
+                            EMSGroupId = new Guid("66466cef-764b-4e52-916a-818fae15fe4b"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("d12c8048-b25e-408c-a358-eea9885a3eff"),
+                            EMSGroupId = new Guid("882ea42e-1881-4b1d-b191-94124088eb11"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("b2312160-b52d-4963-8d8e-9d016fd7ff3c"),
+                            EMSGroupId = new Guid("6153118e-33f3-456a-8bdd-210d506c754d"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("9969489e-7f66-4112-a858-da1c2167194b"),
+                            EMSGroupId = new Guid("d19920e5-871e-41cc-863d-6ade504ddf22"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("3c6f78c7-8c46-42bd-be53-1e7234b92c2b"),
+                            EMSGroupId = new Guid("6eea2d4b-8bbd-6545-bdec-0410111e23db"),
+                            EMSServiceId = new Guid("5d3f284e-08b4-4162-9616-6354595b0026")
+                        },
+                        new
+                        {
+                            Id = new Guid("779d6044-0f7b-4a04-95dd-c370dc79954a"),
+                            EMSGroupId = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
+                            EMSServiceId = new Guid("5d3f284e-08b4-4162-9616-6354595b0026")
+                        },
+                        new
+                        {
+                            Id = new Guid("910bf980-413f-4a80-b7fb-6c5326167bad"),
+                            EMSGroupId = new Guid("739b23c0-dae2-460f-b9aa-e927ef03b236"),
+                            EMSServiceId = new Guid("5d3f284e-08b4-4162-9616-6354595b0026")
+                        },
+                        new
+                        {
+                            Id = new Guid("c5b3bc8f-a6a5-4a28-a798-36335f0080d8"),
+                            EMSGroupId = new Guid("1ec58bfc-dd7f-47f8-baaa-b714a6e9fd76"),
+                            EMSServiceId = new Guid("5d3f284e-08b4-4162-9616-6354595b0026")
+                        });
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>
@@ -11598,6 +11869,21 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
                         .WithMany()
                         .HasForeignKey("StatusId");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSServiceGroup", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.EMSGroup", "EMSGroup")
+                        .WithMany("EMSServiceGroups")
+                        .HasForeignKey("EMSGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SelfService.Entities.Entities.EMSService", "EMSService")
+                        .WithMany("EMSServiceGroups")
+                        .HasForeignKey("EMSServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>
