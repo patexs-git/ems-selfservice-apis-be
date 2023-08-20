@@ -19,6 +19,7 @@ using SelfService.Domain.Enum;
 using SelfService.Services.Helpers.EMS.EMSReport;
 using ServiceStack;
 using DocumentFormat.OpenXml.Drawing;
+using IUnitOfWork = Youxel.EntityFramework.IUnitOfWork;
 
 namespace SelfService.Services.Services.EMSReport
 {
@@ -30,6 +31,7 @@ namespace SelfService.Services.Services.EMSReport
         private readonly IEMSTempAssignmentRequestsDashboardsRepository _empAssignmentRequestsDashboardsRepository;
         private readonly IEMSExceptionalTransferRequestsDashboardsRepository _exceptionalTransferRequestsDashboardsRepository;
         private readonly IEMSRotationExtensionRequestsDashboardRepository _rotationExtensionRequestsDashboardRepository;
+        private readonly IUnitOfWork _uow;
         private readonly IEMSMobilityFillVacancyRepository _emsMobilityFillVacancyRepository;
 
         public EMSReportService(IEMSRepository emsRepository,
@@ -43,6 +45,8 @@ namespace SelfService.Services.Services.EMSReport
             IEMSExceptionalTransferRequestsDashboardsRepository exceptionalTransferRequestsDashboardsRepository,
             IEMSRotationExtensionRequestsDashboardRepository rotationExtensionRequestsDashboardRepository,
             IEMSMobilityFillVacancyRepository emsMobilityFillVacancyRepository)
+            IEMSRotationExtensionRequestsDashboardRepository rotationExtensionRequestsDashboardRepository,
+            IUnitOfWork uow)
         {
             _mapper = mapper;
             _requestRepository = requestRepository;
@@ -51,6 +55,7 @@ namespace SelfService.Services.Services.EMSReport
             _exceptionalTransferRequestsDashboardsRepository = exceptionalTransferRequestsDashboardsRepository;
             _rotationExtensionRequestsDashboardRepository = rotationExtensionRequestsDashboardRepository;
             _emsMobilityFillVacancyRepository = emsMobilityFillVacancyRepository;
+            _uow = uow;
         }
 
         public ServiceOutput GetRequestsForLogReportInternalJobPosting(InternalJobPostingDto dto)
@@ -294,7 +299,7 @@ namespace SelfService.Services.Services.EMSReport
         {
             var dto = _mapper.Map<EMSTempAssignmentRequestsDashboard>(model);
             var Result = await _empAssignmentRequestsDashboardsRepository.AddAsync(dto);
-
+            await _uow.CommitAsync();
             return GetResponse(Result);
         }
 

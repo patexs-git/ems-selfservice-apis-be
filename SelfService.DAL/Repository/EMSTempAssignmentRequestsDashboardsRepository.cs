@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Abstraction;
 using SelfService.Entities.Entities;
+using SelfService.Services.Helpers.EMS.EMSReport;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,9 +19,19 @@ namespace SelfService.DAL.Repository
         public async Task<IEnumerable<EMSTempAssignmentRequestsDashboard>> GetRequestsOfTemporaryAssign(DateTime? FromDate, DateTime? ToDate)
         {
             var requests = await FindAllAsync(x =>
-             (FromDate == null || x.CreatedDate >= FromDate)
-             && (ToDate == null || x.CreatedDate <= ToDate),
-             include: src => src.Include(x => x.Status));
+              (FromDate == null || (FromDate.HasValue && x.CreatedDate.Value.Date >= FromDate.Value.Date))
+              && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Value.Date <= ToDate.Value.Date)));
+
+            return requests;
+        }
+
+        public async Task<IEnumerable<EMSTempAssignmentRequestsDashboard>> GetRequestsOfTemporaryAssignByStatus(DateTime? FromDate, DateTime? ToDate)
+        {
+            var requests = await FindAllAsync(x =>
+              (FromDate == null || (FromDate.HasValue && x.CreatedDate.Value.Date >= FromDate.Value.Date))
+              && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Value.Date <= ToDate.Value.Date))
+              && ServicesTypes.FilteringStatus.Contains(x.Requests.Status.StatusCode),
+              include: src => src.Include(x => x.Requests).ThenInclude(x => x.Status));
 
             return requests;
         }
@@ -36,5 +47,10 @@ namespace SelfService.DAL.Repository
             return requests;
         }
 
+        public List<int> GetYears()
+        {
+            var requests = Query().Select(x => x.CreatedDate.Value.Year).Distinct().ToList();
+            return requests;
+        }
     }
 }
