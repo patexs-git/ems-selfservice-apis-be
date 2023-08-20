@@ -121,6 +121,9 @@ namespace SelfService.DAL.DataContext
 
 
         public virtual DbSet<CompensationConfigurations> CompensationConfigurations { get; set; }
+        public virtual DbSet<EMSService> EMSServices { get; set; }
+        public virtual DbSet<EMSGroup> EMSGroups { get; set; }
+        public virtual DbSet<EMSServiceGroup> EMSServiceGroups { get; set; }
 
         //#region Internal Job live dashboard
         //public virtual DbSet<OpenedVacanciesList> OpenedVacancies { get; set; }
@@ -203,6 +206,9 @@ namespace SelfService.DAL.DataContext
             modelBuilder.ApplyConfiguration(new RelativesDeclarationConfig());
             modelBuilder.ApplyConfiguration(new JobApplicationInterviewQuestionsResultConfig());
             modelBuilder.ApplyConfiguration(new JobApplicationAssessmentResultConfig());
+            modelBuilder.ApplyConfiguration(new EMSServiceConfig());
+            modelBuilder.ApplyConfiguration(new EMSGroupConfig());
+            modelBuilder.ApplyConfiguration(new EMSServiceGroupConfig());
 
 
 
@@ -243,6 +249,9 @@ namespace SelfService.DAL.DataContext
 
             //===================================Phaase2=====================================
             modelBuilder.Entity<JobStatus>().HasData(_dataInitializer.SeedJobStatuses());
+            modelBuilder.Entity<EMSService>().HasData(_dataInitializer.SeedEMSServices());
+            modelBuilder.Entity<EMSGroup>().HasData(_dataInitializer.SeedEMSGroups());
+            modelBuilder.Entity<EMSServiceGroup>().HasData(_dataInitializer.SeedEMSServiceGroups());
 
             //===================================Phaase3=====================================
             modelBuilder.Entity<TemporaryAssignmentConfiguration>().HasData(_dataInitializer.SeedTemporaryAssignmentConfiguration());

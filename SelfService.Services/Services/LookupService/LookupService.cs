@@ -4,6 +4,7 @@ using SelfService.Domain.Abstraction;
 using SelfService.Domain.Lookup.EMS;
 using SelfService.Entities.Entities;
 using SelfService.Services.Common.Dtos;
+using SelfService.Services.Services.LookupService.Dto;
 using SelfService.Services.Services.TasksService.Dto;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,17 +24,19 @@ namespace SelfService.Services.Services.LookupService
         private readonly IMapper _mapper;
         private readonly IConsoleRepository _Repository;
         private readonly IRepository<ConsoleUserService> _GRepository;
+        private readonly IRepository<EMSService> _emsServiceRepository;
         public LookupService(IMapper mapper, IUnitOfWork unitOfWork)
         {
             _mapper = mapper;
             _unitOfWork = unitOfWork;
             _Repository = _unitOfWork.GetRepository<IConsoleRepository>();
             _GRepository = _unitOfWork.GetRepository<IRepository<ConsoleUserService>>();
+            _emsServiceRepository = _unitOfWork.GetRepository<IRepository<EMSService>>();
         }
 
         public async Task<ServiceOutput> GetAllServicesAsync()
         {
-            var entities = await _unitOfWork.GetRepositoryInstance<Service>().GetAllAsync(a=>a.ParentId == null && a.IsActive == true &&
+            var entities = await _unitOfWork.GetRepositoryInstance<Service>().GetAllAsync(a => a.ParentId == null && a.IsActive == true &&
                          (a.HasSubService == false || (a.HasSubService && a.SubServices.Any())) && a.HasPage == false);
             var data = _mapper.Map<IEnumerable<DropDownDto>>(entities);
             return GetResponse(data);
@@ -112,6 +115,27 @@ namespace SelfService.Services.Services.LookupService
         {
             var relativesRelationship = RelativeRelationship.GetAll;
             return GetResponse(relativesRelationship);
+        }
+
+        public async Task<ServiceOutput> GetEMSServices()
+        {
+            var emsServices = (await _emsServiceRepository.GetAllAsync(include:
+                src => src.Include(s => s.EMSServiceGroups).ThenInclude(sg => sg.EMSGroup)))
+                .Select(s => new GetEMSServiceDto
+                {
+                    Id = s.Id,
+                    NameAr = s.NameAr,
+                    NameEn = s.NameEn,
+                    EMSGroups = new List<GetEMSGroup>(s.EMSServiceGroups.Select(sg => new GetEMSGroup
+                    {
+                        Id = sg.EMSGroup.Id,
+                        NameAr = sg.EMSGroup.NameAr,
+                        NameEn = sg.EMSGroup.NameEn,
+                        Code = sg.EMSGroup.Code,
+                    }))
+                });
+
+            return GetResponse(emsServices);
         }
     }
 }
