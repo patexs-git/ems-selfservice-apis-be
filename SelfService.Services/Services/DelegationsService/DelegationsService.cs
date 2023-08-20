@@ -312,6 +312,79 @@ namespace SelfService.Services.Services.DelegationsService
             return GetResponse(false);
         }
 
+        /// <summary>
+        ///     Delegate EMS Tasks
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <param name="domain"></param>
+        /// <param name="assignFromUsername"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> DelegateEMSTasks(DelegateEMSTasksDto dto, string domain, string assignFromUsername, string userEmail)
+        {
+            dto.ActionType = "Complete";
+            dto.AssignTo = Regex.GetUserId(dto.AssignTo);
+            var employee = await _userRepository.UserInfo(assignFromUsername, domain, Language.En);
+            var employeeDto = await GetEmployeeData(userEmail, Language.En);
+            Entities.Entities.Action action;
+            if (dto.ChangeReassignFlag == true)
+                action = await _actionRepository.GetAsync(x => x.ActionCode == "ASSIGN");
+            else
+                action = await _actionRepository.GetAsync(x => x.ActionCode == "DELEGATION");
+
+            foreach (var emsTask in dto.DelegateEmployeeEMSTaskDetails)
+            {
+                var delegateTaskDto = new DelegateTaskDto()
+                {
+                    ActionType = dto.ActionType,
+                    AssignTo = dto.AssignTo,
+                    AssignToNameAr = dto.AssignToNameAr,
+                    AssignToNameEn = dto.AssignToNameEn,
+                    ChangeReassignFlag = dto.ChangeReassignFlag,
+                    RequestId = emsTask.RequestId,
+                    TaskId = emsTask.TaskId,
+                };
+                var body = _mapper.Map<DelegateTaskBody>(delegateTaskDto);
+                body.AssignFrom = employee.MailNickname;
+                body.AssignFromNameAr = employee.GivenName;
+                body.AssignFromNameEn = employee.UserProfileInfoAd.DisplayName;
+                var result = await _bpmRepository.DelegateTask(body);
+                var oldTask = await _taskRepository.GetAsync(x => x.BpmTaskId == emsTask.TaskId, a => a.Request);
+                oldTask.IsReassignRequired = false;
+                oldTask.Request.IsAssignUser = false;
+                oldTask.TaskOnUserDepartmentNameAr = employeeDto.CreatedByDepartmentNameAr;
+                oldTask.TaskOnUserDepartmentNameEn = employeeDto.CreatedByDepartmentNameEn;
+                oldTask.TaskOnUserEmail = employeeDto.CreatedByEmail;
+                oldTask.TaskOnUserEmployeeNumber = employeeDto.CreatedByEmployeeNumber;
+                oldTask.IsOwner = employeeDto.IsOwner;
+                oldTask.TakenActionId = action.Id;
+                await _taskRepository.UpdateAsync(oldTask);
+
+                var newTask = new Entities.Entities.Task() { };
+                newTask.RequestId = oldTask.RequestId;
+                newTask.TaskPendingOnId = oldTask.Request.RequestPendingOnId;
+                newTask.IsReassignRequired = false;
+                newTask.IsCompleted = true;
+                newTask.TaskOnUserDepartmentNameAr = employeeDto.CreatedByDepartmentNameAr;
+                newTask.TaskOnUserDepartmentNameEn = employeeDto.CreatedByDepartmentNameEn;
+                newTask.TaskOnUserEmail = employeeDto.CreatedByEmail;
+                newTask.TaskOnUserJobTitleAr = (!String.IsNullOrEmpty(employeeDto.CreatedByJobTitleAr)) ? employeeDto.CreatedByJobTitleAr : employeeDto.CreatedByJobTitleEn;
+                newTask.TaskOnUserJobTitleEn = (!String.IsNullOrEmpty(employeeDto.CreatedByJobTitleEn)) ? employeeDto.CreatedByJobTitleEn : employeeDto.CreatedByJobTitleAr;
+                newTask.TaskOnUserNameAr = employeeDto.CreatedByNameAr;
+                newTask.TaskOnUserNameEn = employeeDto.CreatedByNameEn;
+                newTask.TaskOnUserPersonId = employeeDto.CreatedByPersonId;
+                newTask.TaskOnUserEmployeeNumber = employeeDto.CreatedByEmployeeNumber;
+                newTask.IsOwner = employeeDto.IsOwner;
+                newTask.TakenActionId = action.Id;
+                newTask.CreatedDate = DateTime.UtcNow;
+                newTask.CompletionDate = DateTime.UtcNow;
+                newTask.TaskOnUserId = Regex.GetUserId(employee.Mail);
+                await _taskRepository.AddAsync(newTask);
+            }
+
+            var affectedRows = await _uow.CommitAsync();
+            return GetResponse(affectedRows > 0);
+        }
+
         #endregion Public Methods
 
         #region Private Methods

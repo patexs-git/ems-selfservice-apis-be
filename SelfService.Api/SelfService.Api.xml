@@ -445,6 +445,13 @@
             <param name="dto"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.DelegationsController.DelegateEMSTask(SelfService.Services.Services.TasksService.Dto.DelegateEMSTasksDto)">
+            <summary> 
+            Delegate EMS Tasks On Super Delegation Screen (Portal JWT)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.DependentController.#ctor(SelfService.Services.Services.DependentService.IDependentService)">
             <summary>
             Constructor
@@ -1877,6 +1884,13 @@
             Execute Action For Requests For Governor Dashboard (Approve , Reject ,,etc)  (Portal JWT)
             </summary>
             <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetAllEMSTasks(Youxel.BaseServices.Models.BaseParam{SelfService.Services.Services.TasksService.Dto.EMSTasks.EmployeeEMSTasksFilter})">
+            <summary>
+            Calling BPM to Get Users Tasks For EMS Services (Portal JWT)
+            </summary>
+            <param name="model"></param>
             <returns></returns>
         </member>
         <member name="M:SelfService.Api.Controllers.TieBreakCriteriaConfigController.#ctor(SelfService.Services.Services.TieBreakCriteriaConfig.ITieBreakCriteriaConfigService)">
