@@ -699,12 +699,19 @@
             <summary>
             Get Requests For Exceptional Transfer
             </summary>
-            <param name="id"></param>
+            <param name="id"></param>m
             <returns></returns>
         </member>
         <member name="M:SelfService.Api.Controllers.EmsReportController.GetRequestsForRotationExtension(SelfService.Domain.DTO.EmsReport.EMSReportRotationExtensionRequest)">
             <summary>
             Get Requests For Rotation Extension
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EmsReportController.GetRequestsForFillVacancy(SelfService.Domain.DTO.EmsReport.EMSReportFillVacancyRequest)">
+            <summary>
+            Get Requests For Fill Vacancy
             </summary>
             <param name="id"></param>
             <returns></returns>

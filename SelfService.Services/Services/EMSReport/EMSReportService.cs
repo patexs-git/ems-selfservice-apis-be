@@ -30,6 +30,7 @@ namespace SelfService.Services.Services.EMSReport
         private readonly IEMSTempAssignmentRequestsDashboardsRepository _empAssignmentRequestsDashboardsRepository;
         private readonly IEMSExceptionalTransferRequestsDashboardsRepository _exceptionalTransferRequestsDashboardsRepository;
         private readonly IEMSRotationExtensionRequestsDashboardRepository _rotationExtensionRequestsDashboardRepository;
+        private readonly IEMSMobilityFillVacancyRepository _emsMobilityFillVacancyRepository;
 
         public EMSReportService(IEMSRepository emsRepository,
             IAdminDashboardRequestRepository adminDashboardRequestRepository,
@@ -40,7 +41,8 @@ namespace SelfService.Services.Services.EMSReport
             IEMSTransferProcessDashboardRepositoy transferProcessDashboardRepositoy,
             IEMSTempAssignmentRequestsDashboardsRepository empAssignmentRequestsDashboardsRepository,
             IEMSExceptionalTransferRequestsDashboardsRepository exceptionalTransferRequestsDashboardsRepository,
-            IEMSRotationExtensionRequestsDashboardRepository rotationExtensionRequestsDashboardRepository)
+            IEMSRotationExtensionRequestsDashboardRepository rotationExtensionRequestsDashboardRepository,
+            IEMSMobilityFillVacancyRepository emsMobilityFillVacancyRepository)
         {
             _mapper = mapper;
             _requestRepository = requestRepository;
@@ -48,6 +50,7 @@ namespace SelfService.Services.Services.EMSReport
             _empAssignmentRequestsDashboardsRepository = empAssignmentRequestsDashboardsRepository;
             _exceptionalTransferRequestsDashboardsRepository = exceptionalTransferRequestsDashboardsRepository;
             _rotationExtensionRequestsDashboardRepository = rotationExtensionRequestsDashboardRepository;
+            _emsMobilityFillVacancyRepository = emsMobilityFillVacancyRepository;
         }
 
         public ServiceOutput GetRequestsForLogReportInternalJobPosting(InternalJobPostingDto dto)
@@ -293,6 +296,17 @@ namespace SelfService.Services.Services.EMSReport
             var Result = await _empAssignmentRequestsDashboardsRepository.AddAsync(dto);
 
             return GetResponse(Result);
+        }
+
+        public async Task<ServiceOutput> GetRequestsForLogReportFillVacancy(EMSReportFillVacancyRequest dto)
+        {
+            var Result = await _emsMobilityFillVacancyRepository.FindAllAsync(x =>
+                x.CreatedDate >= dto.DateFrom
+                && x.CreatedDate <= dto.DateTo);
+
+            var Mapping = _mapper.Map<IEnumerable<EMSReportFillVacancyResponse>>(Result);
+
+            return GetResponse(Mapping);
         }
     }
 }

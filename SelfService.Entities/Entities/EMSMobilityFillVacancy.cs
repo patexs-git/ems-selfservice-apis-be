@@ -30,5 +30,15 @@ namespace SelfService.Entities.Entities
         public string FutureManagerName { get;set; }
         public DateTime? EffectiveDate { get; set; }
         public int? CandidateStatusCode { get; set; }
+
+        public DateTime? CreatedDate { get; set; } = DateTime.Now;
+        public bool? IsDeleted { get; set; }
+        public string EmployeeLocationCode { get; set; }
+        public string EmployeeLocationAR { get; set; }
+        public string EmployeeLocationEN { get; set; }
+        public string EmployeeGrade { get; set; }
+        public string EmployeeSectorId { get; set; }
+        public string EmployeeSectorAR { get; set; }
+        public string EmployeeSectorEN { get; set; }
     }
 }
