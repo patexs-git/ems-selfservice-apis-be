@@ -44,8 +44,8 @@ namespace SelfService.Services.Services.EMSReport
             IEMSTempAssignmentRequestsDashboardsRepository empAssignmentRequestsDashboardsRepository,
             IEMSExceptionalTransferRequestsDashboardsRepository exceptionalTransferRequestsDashboardsRepository,
             IEMSRotationExtensionRequestsDashboardRepository rotationExtensionRequestsDashboardRepository,
-            IEMSMobilityFillVacancyRepository emsMobilityFillVacancyRepository)
-            IEMSRotationExtensionRequestsDashboardRepository rotationExtensionRequestsDashboardRepository,
+            IEMSMobilityFillVacancyRepository emsMobilityFillVacancyRepository,
+            IEMSRotationExtensionRequestsDashboardRepository _rotationExtensionRequestsDashboardRepository,
             IUnitOfWork uow)
         {
             _mapper = mapper;
