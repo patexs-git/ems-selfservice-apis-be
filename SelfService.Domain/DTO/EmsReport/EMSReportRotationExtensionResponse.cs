@@ -18,13 +18,13 @@ namespace SelfService.Domain.DTO.EmsReport
         [JsonProperty("pendingOnRoleAr")]
         public string PendingOnRoleAr { get; set; }
         [JsonProperty("requestStatusId")]
-        public int statusId { get; set; }
+        public int? statusId { get; set; }
         [JsonProperty("requestStatusEn")]
         public string statusEn { get; set; }
         [JsonProperty("requestStatusAr")]
         public string statusAr { get; set; }
         [JsonProperty("employeeId")]
-        public int? EmployeeId { get; set; }
+        public string EmployeeId { get; set; }
         [JsonProperty("employeeName")]
         public string EmployeeName { get; set; }
         [JsonProperty("enrollDate")]
@@ -49,8 +49,10 @@ namespace SelfService.Domain.DTO.EmsReport
         public string CurrentLineManager { get; set; }
         [JsonProperty("currJobCode")]
         public string CurrentJobCode { get; set; }
-        [JsonProperty("currJobTitle")]
-        public string CurrentJobTitle { get; set; }
+        [JsonProperty("currJobTitleEn")]
+        public string CurrentJobTitleEn { get; set; }
+        [JsonProperty("currJobTitleAr")]
+        public string CurrentJobTitleAr { get; set; }
         [JsonProperty("extentDate")]
         public DateTime? ExtensionDate { get; set; }
         [JsonProperty("just")]

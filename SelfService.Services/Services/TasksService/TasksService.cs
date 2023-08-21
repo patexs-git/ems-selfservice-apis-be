@@ -3764,7 +3764,7 @@ namespace SelfService.Services.Services.TasksService
             var temp = dto.Payload.Payload.ToList();
             temp.Add(additionalItem);
 
-            int additionalDataEditableLevel=1;
+            int additionalDataEditableLevel;
             var compensationFocalPoint = new InitiateRequestDto(); ; 
 
             if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel))
@@ -3785,7 +3785,7 @@ namespace SelfService.Services.Services.TasksService
                     compensationFocalPoint.value.Add(data?.FocalPoint?.Id);
                     temp[1].value.Add(compensationFocalPoint);
                 }
-                else if ((action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.HRBusinessPartner)
+                if ((action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.HRBusinessPartner)
                     || (action.ActionCode.Trim() == ActionEnum.SendBack && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.CompensationDirector))
                 {
                     var data = await _specialCircuTransferRequestInternalServices.GetByCriteria(

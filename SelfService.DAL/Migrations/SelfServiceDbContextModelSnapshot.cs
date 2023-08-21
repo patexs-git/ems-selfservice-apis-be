@@ -3179,6 +3179,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("RequestDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("RequestOrder")
                         .HasColumnType("nvarchar(max)");
 
@@ -3207,6 +3210,8 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RequestId");
 
                     b.ToTable("EMSRotationExtensionRequestsDashboards");
                 });
@@ -11598,6 +11603,13 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
                         .WithMany()
                         .HasForeignKey("StatusId");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationExtensionRequestsDashboard", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.Request", "Requests")
+                        .WithMany()
+                        .HasForeignKey("RequestId");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>

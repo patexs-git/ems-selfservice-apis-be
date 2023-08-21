@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Abstraction;
 using SelfService.Entities.Entities;
+using SelfService.Services.Helpers.EMS.EMSReport;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +21,9 @@ namespace SelfService.DAL.Repository
         {
             var requests = await FindAllAsync(x =>
               (FromDate == null || x.CreatedDate >= FromDate)
-              && (ToDate == null || x.CreatedDate <= ToDate));
+              && (ToDate == null || x.CreatedDate <= ToDate)
+              && ServicesTypes.FilteringStatus.Contains(x.Requests.Status.StatusCode),
+              include: src => src.Include(x => x.Requests).ThenInclude(x => x.Status));
 
             return requests;
         }
@@ -32,6 +35,32 @@ namespace SelfService.DAL.Repository
                .Where(g => (String.IsNullOrEmpty(FromDate.ToString()) || g.Value.Year >= FromDate)
                && (String.IsNullOrEmpty(ToDate.ToString()) || g.Value.Year <= ToDate))
            .ToListAsync();
+
+            return requests;
+        }
+
+        public async Task<IEnumerable<EMSRotationExtensionRequestsDashboard>> GetRequestsOfRotationExtensionForLog(DateTime? FromDate, DateTime? ToDate)
+        {
+            var requests = await FindAllAsync(x =>
+             (FromDate == null || (FromDate.HasValue && x.CreatedDate.Value.Date >= FromDate.Value.Date))
+             && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Value.Date <= ToDate.Value.Date))
+             && x.RequestId != null
+             && x.Requests.Tasks.All(x => x.IsCompleted != false),
+             include: src => src
+
+                            .Include(x => x.Requests)
+                                .ThenInclude(x => x.Tasks.Where(o => o.IsCompleted != false))
+                                    .ThenInclude(x => x.TakenAction)
+
+                            .Include(x => x.Requests)
+                                .ThenInclude(x => x.Tasks.Where(o => o.IsCompleted != false))
+                                    .ThenInclude(x => x.RequestPendingOn)
+
+                            .Include(x => x.Requests)
+                                .ThenInclude(x => x.RequestPendingOn)
+
+                            .Include(x => x.Requests)
+                                .ThenInclude(x => x.Status));
 
             return requests;
         }

@@ -18,13 +18,13 @@ namespace SelfService.Domain.DTO.EmsReport
         [JsonProperty("pendingOnRoleAr")]
         public string PendingOnRoleAr { get; set; }
         [JsonProperty("requestStatusId")]
-        public int statusId { get; set; }
+        public int? statusId { get; set; }
         [JsonProperty("requestStatusEn")]
         public string statusEn { get; set; }
         [JsonProperty("requestStatusAr")]
         public string statusAr { get; set; }
         [JsonProperty("employeeId")]
-        public int? EmployeeId { get; set; }
+        public string EmployeeId { get; set; }
         [JsonProperty("employeeName")]
         public string EmployeeName { get; set; }
         [JsonProperty("enrollDate")]

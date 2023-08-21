@@ -333,7 +333,7 @@ namespace SelfService.Services.Services.RequestServices
 
         
         Task<ServiceOutput> InitiateFillVacancyRequest(Guid serviceId, string userEmail,
-           InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
+           InitiateRequestDtoRoot payload, Language languageCode, bool fetchCandidate);
 
         Task<ServiceOutput> ResubmitFillVacancyRequest(string userEmail, InitiateRequestDtoRoot payload, Request entity = null);
 

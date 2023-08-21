@@ -61,7 +61,7 @@ namespace SelfService.Services.InternalServices.TemporaryAssignmentService
                 
                 TimeSpan ts = endDate - startDate;
                 //TODO INTEGRAT GET
-                int numberOfWorkingDays = ts.Days;
+                int numberOfWorkingDays = ts.Days+1;
                 var url = _externalServicesUrls.EmsBpmGetHolidays + $"/{startDate.ToString("dd-MM-yyyy")}AND{endDate.ToString("dd-MM-yyyy")}";
                 var headers = new Dictionary<string, string>()
                         {
