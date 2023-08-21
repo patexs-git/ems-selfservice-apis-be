@@ -33,6 +33,8 @@ namespace SelfService.DAL.DataInitializer
         List<EMSGeneralConfiguration> SeedEMSGeneralConfiguration();
         List<EMSMobilityEngineConfiguration> SeedMobilityEngineConfiguration();
         List<EMSMobilityIndexConfiguration> SeedEMSMobilityIndexConfiguration();
-
+        List<EMSService> SeedEMSServices();
+        List<EMSGroup> SeedEMSGroups();
+        List<EMSServiceGroup> SeedEMSServiceGroups();
     }
 }

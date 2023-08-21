@@ -11,5 +11,6 @@ namespace SelfService.Services.Services.LookupService
         Task<ServiceOutput> GetAllActionsAsync();
         Task<ServiceOutput> GetConsoleServices(string userId);
         ServiceOutput GetRelativeRelationship();
+        Task<ServiceOutput> GetEMSServices();
     }
 }

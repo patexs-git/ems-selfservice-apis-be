@@ -67,6 +67,14 @@ namespace SelfService.Api.Controllers
             var userId = GetUserClaimByValue("user");
             return Ok(new ApiResponse(await _service.GetConsoleServices(userId)));
         }
-
+        /// <summary>
+        /// Get EMS Services with its Groups
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        public async Task<IActionResult> GetEmsServices()
+        {
+            return Ok(new ApiResponse(await _service.GetEMSServices()));
+        }
     }
 }

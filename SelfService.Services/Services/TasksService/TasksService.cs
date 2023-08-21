@@ -77,6 +77,7 @@ using SelfService.Services.Services.SpecialCircuTransferRequestService.Dto;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
 using ActionEnum = SelfService.Domain.Enum.Action;
 using SelfService.Services.Services.EMSFillVacancy.Enum;
+using SelfService.Services.Services.TasksService.Dto.EMSTasks;
 
 namespace SelfService.Services.Services.TasksService
 {
@@ -1835,6 +1836,58 @@ namespace SelfService.Services.Services.TasksService
             }
         }
 
+        /// <summary>
+        ///     Get Tasks Of Employees For EMS Services
+        /// </summary>
+        /// <param name="filter"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> GetAllEMSTasksAsync(BaseParam<EmployeeEMSTasksFilter> filter, string userEmail)
+        {
+            var taskList = new List<TaskListRs>();
+            int? startIndex = (filter.PageNumber - 1) * filter.PageSize;
+            int? endIndex = (filter.PageNumber - 1) * filter.PageSize + filter.PageSize;
+            var bpmUserTasksResponse = await _bpmRepository.GetBpmTasks(filter.Filter.UserEmails, Language.En, startIndex, endIndex);
+            if (bpmUserTasksResponse.Item1?.Tasks != null)
+                taskList.AddRange(bpmUserTasksResponse.Item1.Tasks);
+
+            //delegation
+            foreach (var email in filter.Filter.UserEmails)
+            {
+                var delegationsUsers = await _delegationsService.GetUsersDelegateUSerAsync(email);
+                if (delegationsUsers != null && delegationsUsers.Any())
+                    foreach (var user in delegationsUsers)
+                    {
+                        var delegationTasks = await _bpmRepository.GetDelegatedTasks(user);
+                        if (delegationTasks != null)
+                            taskList.AddRange(delegationTasks.TasksList);
+                    }
+            }
+            var taskListIds = taskList.Select(a => a.TaskId).Distinct();
+            var limit = filter.PageSize;
+            var offset = --filter.PageNumber * filter.PageSize;
+            var predicate = PredicateBuilderFunctionForEMSTasks(filter.Filter, limit, offset, taskListIds);
+
+            var (count, tasks) = await _taskRepository.FindPagedAsync(predicate, offset, limit, filter.OrderByValue,
+                include: src =>
+                    src.Include(s => s.Request).ThenInclude(r => r.Status)
+                       .Include(p => p.Request).ThenInclude(r => r.RequestPendingOn)
+                       .Include(sr => sr.Request).ThenInclude(r => r.Service));
+
+            var employeesTasks = _mapper.Map<IEnumerable<Task>, IEnumerable<TaskPagedList>>(tasks);
+            foreach (var employeeTask in employeesTasks)
+            {
+                var taskAssignees = await _bpmRepository.GetTaskAssignee(employeeTask.Id, _language, userEmail);
+                if (taskAssignees.Emails.Count > 1)
+                    employeeTask.Assignee = employeeTask.RequestPendingOn.Name;
+                else
+                    employeeTask.Assignee = Regex.GetUserId(taskAssignees.Emails.FirstOrDefault());
+
+                employeeTask.IsOwner = taskList.Where(r => r.TaskId == employeeTask.Id).Select(r => r.IsOwner).FirstOrDefault() == "true";
+            }
+   
+            return GetPaginatedResponse(employeesTasks, count, count / filter.PageSize);
+        }
+
         #endregion
 
         #region Private Methods
@@ -2028,6 +2081,33 @@ namespace SelfService.Services.Services.TasksService
                 predicate = predicate.And(e => e.Request.CreatedDate.Date >= filter.From.Value.Date);
 
             if (filter?.To != null) predicate = predicate.And(e => e.Request.CreatedDate.Date <= filter.To.Value.Date);
+
+            return predicate;
+        }
+
+        /// <summary>
+        ///     Predicate Builder For Employee Tasks For EMS Services
+        /// </summary>
+        /// <param name="filter"></param>
+        /// <param name="tasksIds"></param>
+        /// <returns></returns>
+        private Expression<Func<Task, bool>> PredicateBuilderFunctionForEMSTasks(EmployeeEMSTasksFilter filter, int limit, int offset, IEnumerable<string> tasksIds)
+        {
+            var predicate = PredicateBuilder.New<Task>(true);
+
+            predicate = predicate.And(t => tasksIds.Contains(t.BpmTaskId) && !t.IsCompleted && !t.IsHidden);
+            predicate = predicate.And(e => e.Request.ServiceId == filter.ServiceId);
+            predicate = predicate.And(e => e.Request.RequestPendingOn.PendingOnCode == filter.GroupCode);
+
+            if (!string.IsNullOrWhiteSpace(filter?.RequestId))
+                predicate = predicate.And(e =>
+                    e.Request.RequestOrder.ToLower().Trim().Contains(filter.RequestId.ToLower().Trim()));
+
+            if(filter.FromDate.HasValue)
+                predicate = predicate.And(e => e.Request.CreatedDate.Date >= filter.FromDate.Value.Date);
+
+            if (filter.ToDate.HasValue)
+                predicate = predicate.And(e => e.Request.CreatedDate.Date <= filter.ToDate.Value.Date);
 
             return predicate;
         }

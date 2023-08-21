@@ -6,6 +6,7 @@ using Youxel.BaseServices.Models;
 using SelfService.Services.Common.Dtos;
 using System;
 using System.Collections.Generic;
+using SelfService.Services.Services.TasksService.Dto.EMSTasks;
 
 namespace SelfService.Services.Services.TasksService
 {
@@ -41,7 +42,7 @@ namespace SelfService.Services.Services.TasksService
         Task<ServiceOutput> ExecuteActionExceptionalTransfer(ExecuteActionDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> ExecuteActionRotationExtentionProcess(ExecuteActionDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> ExecuteActionFillVacancy(ExecuteActionDto dto, string userEmail, Language languageCode);
-
+        Task<ServiceOutput> GetAllEMSTasksAsync(BaseParam<EmployeeEMSTasksFilter> filter, string userEmail);
 
     }
 }
