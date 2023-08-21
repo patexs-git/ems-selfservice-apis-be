@@ -2095,7 +2095,7 @@ namespace SelfService.Services.Services.TasksService
         {
             var predicate = PredicateBuilder.New<Task>(true);
 
-            predicate = predicate.And(t => tasksIds.Contains(t.BpmTaskId));
+            predicate = predicate.And(t => tasksIds.Contains(t.BpmTaskId) && !t.IsCompleted && !t.IsHidden);
             predicate = predicate.And(e => e.Request.ServiceId == filter.ServiceId);
             predicate = predicate.And(e => e.Request.RequestPendingOn.PendingOnCode == filter.GroupCode);
 
