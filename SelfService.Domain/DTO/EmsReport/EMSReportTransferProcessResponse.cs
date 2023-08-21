@@ -8,7 +8,11 @@ namespace SelfService.Domain.DTO.EmsReport
     public class EMSReportTransferProcessResponse
     {
         [JsonProperty("statusId")]
-        public int StatusId { get; set; }
+        public int? StatusId { get; set; }
+        [JsonProperty("statusAr")]
+        public string StatusAr { get; set; }
+        [JsonProperty("statusEn")]
+        public string StatusEn { get; set; }
         [JsonProperty("gradeEn")]
         public string GradeEn { get; set; }
         [JsonProperty("gradeAr")]
@@ -47,52 +51,80 @@ namespace SelfService.Domain.DTO.EmsReport
         public string EmployeeName { get; set; }
         [JsonProperty("enrollDate")]
         public DateTime? EnrollDate { get; set; }
-        [JsonProperty("currSector")]
-        public string CurrentSector { get; set; }
-        [JsonProperty("currGeneralDept")]
-        public string CurrentGeneralDepartment { get; set; }
-        [JsonProperty("currDept")]
-        public string CurrentDepartment { get; set; }
-        [JsonProperty("currDivision")]
-        public string CurrentDivision { get; set; }
-        [JsonProperty("currSection")]
-        public string CurrentSection { get; set; }
-        [JsonProperty("currUnit")]
-        public string CurrentUnit { get; set; }
-        [JsonProperty("currLoc")]
-        public string CurrentLocation { get; set; }
+        [JsonProperty("currSectorEn")]
+        public string CurrentSectorEn { get; set; }
+        [JsonProperty("currSectorAr")]
+        public string CurrentSectorAr { get; set; }
+        [JsonProperty("currGeneralDeptEn")]
+        public string CurrentGeneralDepartmentEn { get; set; }
+         [JsonProperty("currGeneralDeptAr")]
+        public string CurrentGeneralDepartmentAr { get; set; }
+        [JsonProperty("currDeptEn")]
+        public string CurrentDepartmentEn { get; set; }
+        [JsonProperty("currDeptAr")]
+        public string CurrentDepartmentAr { get; set; }
+        [JsonProperty("currDivisionEn")]
+        public string CurrentDivisionEn { get; set; }
+        [JsonProperty("currDivisionAr")]
+        public string CurrentDivisionAr { get; set; }
+        [JsonProperty("currSectionEn")]
+        public string CurrentSectionEn { get; set; }
+        [JsonProperty("currSectionAr")]
+        public string CurrentSectionAr { get; set; }
+        [JsonProperty("currUnitEn")]
+        public string CurrentUnitEn { get; set; }
+        [JsonProperty("currUnitAr")]
+        public string CurrentUnitAr { get; set; }
         [JsonProperty("currLineManager")]
-        public string CurrentLineManager { get; set; }
+        public string CurrentManagerId { get; set; }
         [JsonProperty("currJobCode")]
         public string CurrentJobCode { get; set; }
-        [JsonProperty("upComSector")]
-        public string UpComingSector { get; set; }
-        [JsonProperty("upComGeneralDept")]
-        public string UpComingGeneralDepartment { get; set; }
-        [JsonProperty("upComDept")]
-        public string UpComingDepartment { get; set; }
-        [JsonProperty("upComDivision")]
-        public string UpComingDivision { get; set; }
-        [JsonProperty("upComSection")]
-        public string UpComingSection { get; set; }
-        [JsonProperty("upComUnit")]
-        public string UpComingUnit { get; set; }
+        [JsonProperty("upComSectorEn")]
+        public string UpComingSectorEn { get; set; }
+        [JsonProperty("upComSectorAr")]
+        public string UpComingSectorAr { get; set; }
+        [JsonProperty("upComGeneralDeptEn")]
+        public string UpComingGeneralDepartmentEn { get; set; }
+        [JsonProperty("upComGeneralDeptAr")]
+        public string UpComingGeneralDepartmentAr { get; set; }
+        [JsonProperty("upComDeptEn")]
+        public string UpComingDepartmentEn { get; set; }
+        [JsonProperty("upComDeptAr")]
+        public string UpComingDepartmentAr { get; set; }
+        [JsonProperty("upComDivisionEn")]
+        public string UpComingDivisionEn { get; set; }
+        [JsonProperty("upComDivisionAr")]
+        public string UpComingDivisionAr { get; set; }
+        [JsonProperty("upComSectionEn")]
+        public string UpComingSectionEn { get; set; }
+        [JsonProperty("upComSectionAr")]
+        public string UpComingSectionAr { get; set; }
+        [JsonProperty("upComUnitEn")]
+        public string UpComingUnitEn { get; set; }
+        [JsonProperty("upComUnitAr")]
+        public string UpComingUnitAr { get; set; }
         [JsonProperty("just")]
         public string Justification { get; set; }
-        [JsonProperty("feqrManagerAction")]
-        public string RequesterManagerAction { get; set; }
+        [JsonProperty("feqrManagerActionEn")]
+        public string RequesterManagerActionEn { get; set; }
+        [JsonProperty("feqrManagerActionAr")]
+        public string RequesterManagerActionAr { get; set; }
         [JsonProperty("feqrManagerActionDate")]
         public DateTime? RequesterManagerActionDate { get; set; }
         [JsonProperty("feqrManagerNote")]
         public string RequesterManagerNote { get; set; }
-        [JsonProperty("furManagerAction")]
-        public string FutureManagerAction { get; set; }
+        [JsonProperty("furManagerActionEn")]
+        public string FutureManagerActionEn { get; set; }
+        [JsonProperty("furManagerActionAr")]
+        public string FutureManagerActionAr { get; set; }
         [JsonProperty("furManagerActionDate")]
         public DateTime? FutureManagerActionDate { get; set; }
         [JsonProperty("furManagerNote")]
         public string FutureManagerNote { get; set; }
-        [JsonProperty("ndManagerAction")]
-        public string SecondManagerAction { get; set; }
+        [JsonProperty("ndManagerActionEn")]
+        public string SecondManagerActionEn { get; set; }
+        [JsonProperty("ndManagerActionAr")]
+        public string SecondManagerActionAr { get; set; }
         [JsonProperty("ndManagerActiondate")]
         public DateTime? SecondManagerActionDate { get; set; }
         [JsonProperty("ndManagerNote")]

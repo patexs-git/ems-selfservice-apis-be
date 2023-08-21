@@ -353,8 +353,6 @@ namespace SelfService.Api.Extensions
             services.AddTransient<ICompensationConfigurationsRepository, CompensationConfigurationsRepository>();
             services.AddScoped<IEMSMobilityFillVacancyRepository, EMSMobilityFillVacancyRepository>();
             services.AddScoped<IEMSMobilityFillVacancyCandidateRepository, EMSMobilityFillVacancyCandidateRepository>();
-            services.AddScoped<IEMSMobilityFillVacancyCandidateRepository, EMSMobilityFillVacancyCandidateRepository>();
-
         }
 
         /// <summary>

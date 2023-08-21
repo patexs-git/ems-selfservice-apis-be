@@ -11,6 +11,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
         public void MapEMSRotationExtensionReportsProfile()
         {
             CreateMap<EMSRotationExtensionRequestsDashboard, EMSReportRotationExtensionResponse>().ReverseMap();
+            CreateMap<EMSRotationExtensionRequestsDashboard,EMSReportRotationExtentionDashDto>().ReverseMap();
         }
     }
 }

@@ -81,6 +81,7 @@ namespace SelfService.Entities.Entities
         public string GovernorActionAr { get; set; }
         public string GovernorActionNote { get; set; }
         public DateTime? GovernorActionDate { get; set; }
-
+        public Guid? RequestId { get; set; }
+        public virtual Request Requests { get; set; }
     }
 }

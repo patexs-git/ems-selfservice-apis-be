@@ -98,6 +98,14 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                     
                     return GetResponse(result);
                 
+                case var processId when (processId == ServicesTypes.ExceptionalTransfer):
+
+                    result = await GetGradeResponseExceptionalTransfer(request.FromDate, request.ToDate);
+                    if (result.Count() == 0)
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+                    return GetResponse(result);
+
                 case var processId when (processId == ServicesTypes.RotationExtension):
 
                     result = await GetGradeResponseRotationExtension(request.FromDate, request.ToDate);
@@ -316,7 +324,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                     return GetResponse(result);
                 
                 case var processId when (processId == ServicesTypes.ExceptionalTransfer):
-                    result = _emsTransferProcessDashboardRepositoy.GetYears();
+                    result = _emsExceptionalTransferRequestsDashboardsRepository.GetYears();
                     if (!result.Any())
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
                     return GetResponse(result);
@@ -364,8 +372,8 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                .Select(g => new FlowsBasedStatusResponse
                {
                    StatusId = g.Key,
-                   StatusAR = g.FirstOrDefault().statusAr,
-                   StatusEN = g.FirstOrDefault().statusEn,
+                   StatusAR = g.FirstOrDefault().Requests.Status.NameAr,
+                   StatusEN = g.FirstOrDefault().Requests.Status.NameEn,
                    CountOfReuqests = g.Count()
                });
 
@@ -375,12 +383,12 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         {
             var requests = await _emsRotationExtensionRequestsDashboardRepository.GetRequestsOfRotationExtension(FromDate, ToDate);
 
-            var result = requests.GroupBy(x => x.StatusId)
+            var result = requests.GroupBy(x => x.Requests.StatusId)
                .Select(g => new FlowsBasedStatusResponse
                {
                    StatusId = g.Key,
-                   StatusAR = g.FirstOrDefault().StatusAr,
-                   StatusEN = g.FirstOrDefault().StatusEn,
+                   StatusAR = g.FirstOrDefault().Requests.Status.NameAr,
+                   StatusEN = g.FirstOrDefault().Requests.Status.NameEn,
                    CountOfReuqests = g.Count()
                });
 
@@ -406,6 +414,20 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         private async Task<List<FlowsBasedGradeResponse>> GetGradeResponseTempAssignment(Guid processId, DateTime? FromDate, DateTime? ToDate)
         {
             var requests = await _emsTempAssignRepository.GetRequestsOfTemporaryAssign(FromDate, ToDate);
+
+            var result = requests.GroupBy(x => x.GradeEn)
+                .Select(g => new FlowsBasedGradeResponse
+                {
+                    CountOfReuqests = g.Count(),
+                    GradeAR = g.FirstOrDefault().GradeAr,
+                    GradeEN = g.FirstOrDefault().GradeEn,
+                });
+
+            return result.ToList();
+        }
+        private async Task<List<FlowsBasedGradeResponse>> GetGradeResponseExceptionalTransfer(DateTime? FromDate, DateTime? ToDate)
+        {
+            var requests = await _emsExceptionalTransferRequestsDashboardsRepository.GetRequestsOfExceptionalTransfer(FromDate, ToDate);
 
             var result = requests.GroupBy(x => x.GradeEn)
                 .Select(g => new FlowsBasedGradeResponse
@@ -497,12 +519,12 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         {
             var requests = await _emsTransferProcessDashboardRepositoy.GetRequestsOfTransferProcess(FromDate, ToDate);
 
-            var result = requests.GroupBy(x => x.SectorId)
+            var result = requests.GroupBy(x => x.UpComingSectorEn)
                 .Select(g => new FlowsBasedSectorResponse
                 {
                     CountOfReuqests = g.Count(),
-                    SectorAR = g.FirstOrDefault().SectorAr,
-                    SectorEN = g.FirstOrDefault().SectorEn,
+                    SectorAR = g.FirstOrDefault()?.UpComingSectorAr,
+                    SectorEN = g.FirstOrDefault()?.UpComingSectorEn,
                 });
 
             return result.ToList();
@@ -611,12 +633,12 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         {
             var requests = await _emsTempAssignRepository.GetRequestsOfTemporaryAssign(FromDate, ToDate);
 
-            var result = requests.GroupBy(x => x.UpComingLocationEn)
+            var result = requests.GroupBy(x => x.CurrentLocationEn)
                .Select(g => new FlowsBasedLocationResponse
                {
                    CountOfReuqests = g.Count(),
-                   LocationEn = g.FirstOrDefault().UpComingLocationEn,
-                   LocationAr = g.FirstOrDefault().UpComingLocationAr,
+                   LocationEn = g.FirstOrDefault().CurrentLocationEn,
+                   LocationAr = g.FirstOrDefault().CurrentLocationAr,
                });
             return result.ToList();
         }
@@ -660,7 +682,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                     FurturePortEn = g.FirstOrDefault().FutureLocationEn,
                     FurturePortAr = g.FirstOrDefault().FutureLocationAr,
                     CountOfReuqestsWithFinanicalImapct = g.Where(x => x.FinanicalImpact == true).Count(),
-                    CountOfReuqestsWithoutFinanicalImapct = g.Where(x => x.FinanicalImpact != true).Count()
+                    CountOfReuqestsWithoutFinanicalImapct = g.Where(x => x.FinanicalImpact != true && x.FinanicalImpact != null).Count()
                 });
             return result.ToList();
         }

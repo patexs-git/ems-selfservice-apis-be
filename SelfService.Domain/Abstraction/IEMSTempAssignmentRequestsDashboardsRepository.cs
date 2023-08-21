@@ -13,5 +13,8 @@ namespace SelfService.Domain.Abstraction
         Task<List<DateTime?>> GetRequestsOfTemporaryAssignByYear(int FromDate, int ToDate);
         Task<IEnumerable<EMSTempAssignmentRequestsDashboard>> GetRequestsOfTemporaryAssignByStatus(DateTime? FromDate, DateTime? ToDate);
         List<int> GetYears();
+
+        Task<IEnumerable<EMSTempAssignmentRequestsDashboard>> GetRequestsOfTemporaryAssignForLog(DateTime? FromDate, DateTime? ToDate);
+
     }
 }
