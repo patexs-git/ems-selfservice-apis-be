@@ -5428,91 +5428,91 @@ namespace SelfService.DAL.DataInitializer
             {
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("76080136-de21-444a-8d41-5101f7288ce2"),
                     EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
                     EMSGroupId = new Guid("437f9059-d29f-4157-b79b-75a9c5896e3e"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("3840111d-aba3-4964-9f1d-fdac8440146f"),
                     EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
                     EMSGroupId = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("8ceb1429-dbaa-4427-a0c8-60d550a7247d"),
                     EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
                     EMSGroupId = new Guid("fcaee50c-0540-48bc-9c47-853e3b846319"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("6901a8fe-25bb-4557-912b-edb35490e919"),
                     EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
                     EMSGroupId = new Guid("014340e7-2614-46b6-9797-0a8395dc01bd"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("00f5df76-7d34-4251-9eef-67f30ad60741"),
                     EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
                     EMSGroupId = new Guid("71ba92ef-9c64-447b-b2bb-e0d97b0b0715"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("92a564a6-d28c-42b0-b384-8129c1592ccb"),
                     EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
                     EMSGroupId = new Guid("490b22b4-ecab-4a71-a998-a8b5b2c8d7cd"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("773276b2-cfd8-46f0-a884-b82753f714f4"),
                     EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
                     EMSGroupId = new Guid("bb916ef8-799a-4314-ac4e-4bb0e39dd754"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("8d2f74f5-1068-478b-8d53-9f5344c2a486"),
                     EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
                     EMSGroupId = new Guid("66466cef-764b-4e52-916a-818fae15fe4b"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("7f7d81ce-c9fd-429e-ab9b-9b006542f871"),
                     EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
                     EMSGroupId = new Guid("882ea42e-1881-4b1d-b191-94124088eb11"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("634b4a07-951b-4b3a-bf26-00de74080c5e"),
                     EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
                     EMSGroupId = new Guid("6153118E-33F3-456A-8BDD-210D506C754D"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("cd5fb8fb-8821-441b-891a-2da5e8a1b953"),
                     EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
                     EMSGroupId = new Guid("D19920E5-871E-41CC-863D-6ADE504DDF22"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("1165b944-76f8-4888-bfc7-313bb6bc2f2f"),
                     EMSServiceId = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
                     EMSGroupId = new Guid("6EEA2D4B-8BBD-6545-BDEC-0410111E23DB"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("d2544d83-cef5-48fd-9e6d-48a894af56ea"),
                     EMSServiceId = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
                     EMSGroupId = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("8f6f614c-8eff-4d23-95e5-05a02658ea9c"),
                     EMSServiceId = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
                     EMSGroupId = new Guid("739b23c0-dae2-460f-b9aa-e927ef03b236"),
                 },
                 new EMSServiceGroup
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid("d0421c58-c030-42fc-af1c-b0ba4bd2213e"),
                     EMSServiceId = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
                     EMSGroupId = new Guid("1ec58bfc-dd7f-47f8-baaa-b714a6e9fd76"),
                 },
