@@ -60,7 +60,7 @@ namespace SelfService.Api.Controllers
         /// <summary>
         /// Get Requests For Exceptional Transfer
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id"></param>m
         /// <returns></returns>
         [AllowAnonymous]
         [HttpPost("get-requests-for-exceptional-transfer")]
@@ -82,5 +82,19 @@ namespace SelfService.Api.Controllers
             var Response = await _eMSReportService.GetRequestsForLogReportRotationExtension(dto);
             return Ok(new ApiResponse(Response));
         }
+        
+        /// <summary>
+        /// Get Requests For Fill Vacancy
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost("get-requests-for-fill-vacancy")]
+        public async Task<IActionResult> GetRequestsForFillVacancy(EMSReportFillVacancyRequest dto)
+        {
+            var Response = await _eMSReportService.GetRequestsForLogReportFillVacancy(dto);
+            return Ok(new ApiResponse(Response));
+        }
+        
     }
 }
