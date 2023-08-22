@@ -4772,6 +4772,38 @@ namespace SelfService.DAL.DataInitializer
             NameAr = "فريق التنفيذ إيراد",
             NameEn = "ERAD Execution Team",
             PendingOnCode = "ExecutionTeamERADIssueReporting"
+            }, new RequestPendingOn
+            {
+            Id = new Guid("cb24a4f9-ee8f-4dbe-9bf4-f749ee10cdaa"),
+            NameAr = "نائب المحافظ لخدمات اوتار",
+            NameEn = "Deputy of Awtar",
+            PendingOnCode = "AwtarDPT"
+            }, new RequestPendingOn
+            {
+            Id = new Guid("cb24a4f9-ee8f-4dbe-9bf4-f759ee10cdaa"),
+            NameAr = "المحافظ",
+            NameEn = "Governor",
+            PendingOnCode = "AwtarGovernor"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("cd859ad8-ff7a-4b6a-94ff-a347a46dd875"),
+            NameAr = "مدير فريق البنية التحتية",
+            NameEn = "Infrastructure Team Director",
+            PendingOnCode = "InfrastructureTeamDirector"
+            }, new RequestPendingOn
+            {
+            Id = new Guid("feebf526-a0c9-47e8-bd10-44bdd58e77d7"),
+            NameAr = "مدير عام فريق البنية التحتية",
+            NameEn = "Infrastructure Team GM",
+            PendingOnCode = "InfrastructureTeamGM"
+            }, 
+            new RequestPendingOn
+            {
+            Id = new Guid("fa165cb2-cbd8-4864-984f-e90888209687"),
+            NameAr = "الموظف المختار",
+            NameEn = "Selected Employee",
+            PendingOnCode = "SelectedEmployee"
             },
             new RequestPendingOn
             {
