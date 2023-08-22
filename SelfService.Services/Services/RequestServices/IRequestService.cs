@@ -339,5 +339,8 @@ namespace SelfService.Services.Services.RequestServices
 
         Task<ServiceOutput> RotationWithdrawRequest(WithdrawRequestDto dto, string email);
 
+        Task<ServiceOutput> InitiateConsultationRequest(Guid serviceId, string userEmail,
+            InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
+
     }
 }
