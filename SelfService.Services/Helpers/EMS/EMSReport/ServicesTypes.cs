@@ -14,7 +14,7 @@ namespace SelfService.Services.Helpers.EMS.EMSReport
         public static Guid FillingVacancy = new Guid("76EF4A3F-6B67-4575-BE39-A36BF3E1F3E2");
         public static Guid RotationExtension = new Guid("87BFFE81-463B-46AD-85EF-F037E78470A7");
         public static Guid AllInternalJobs = new Guid("5D3F284E-08B4-4162-9616-6354595B0026");
-        public static List<string> FilteringStatus = new List<string> { "IN_PROGRESS", "REJECTED", "APPROVED" };
+        public static List<string> FilteringStatus = new List<string> { "IN_PROGRESS", "REJECTED", "COMPLETED" };
 
     }
 }

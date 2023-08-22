@@ -24,6 +24,11 @@ namespace SelfService.Services.Services.EMSFillVacancyService
         bool UpdateCadidateVacancy( string requestOrder);
         Task<ServiceOutput> GetVacancyCandidate(GetCandidatesVacancyReq filter);
         Task<ServiceOutput> GetCandidateDetials(GetCandidateDetialsReq candidatesDetialsReq);
+        Task<ServiceOutput> GetAllVacancy();
+        Task<ServiceOutput> GetAllLocation();
+        Task<ServiceOutput> GetAllSector();
+        Task<ServiceOutput> GetAllCandidatesJobTitles(string RequestOrder);
+        Task<ServiceOutput> GetAllCandidatesLocations(string RequestOrder);
 
     }
 }

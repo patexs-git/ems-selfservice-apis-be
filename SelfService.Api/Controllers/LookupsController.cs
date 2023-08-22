@@ -71,7 +71,7 @@ namespace SelfService.Api.Controllers
         /// Get EMS Services with its Groups
         /// </summary>
         /// <returns></returns>
-        [HttpGet("get-ems-services")]
+        [HttpGet]
         public async Task<IActionResult> GetEmsServices()
         {
             return Ok(new ApiResponse(await _service.GetEMSServices()));

@@ -37,6 +37,7 @@ using Youxel.Dtos.ERPUserInfo;
 using RequestSearchDto = SelfService.Services.Services.DashboardService.Dto.RequestSearchDto;
 using MainServiceSummaryDto = SelfService.Services.Services.DashboardService.Dto.MainServiceSummaryDto;
 using MainServiceSummaryResponseDto = SelfService.Services.Services.DashboardService.Dto.MainServiceSummaryResponseDto;
+using SelfService.Integration.Repositories.AssetsRepository;
 
 namespace SelfService.Services.Services.DashboardService
 {
@@ -52,9 +53,10 @@ namespace SelfService.Services.Services.DashboardService
         private readonly IRepository<Service> _serviceRepository;
         private readonly IUnitOfWork _uow;
         private readonly IRepository<Request> _requestRepository;
+        private readonly IAssetsRepository _assetsRepository;
 
 
-        public DashboardService(IRepository<Request> requestRepository, IRepository<Service> serviceRepository, IRepository<Category, Guid> categoryRepository, IMapper mapper, MicroServicesUrls microServicesUrls, IRestSharpContainer restSharpContainer, IBpmRepository bpmRepository, ILogger<DashboardService> logger)
+        public DashboardService(IRepository<Request> requestRepository, IRepository<Service> serviceRepository, IRepository<Category, Guid> categoryRepository, IMapper mapper, MicroServicesUrls microServicesUrls, IRestSharpContainer restSharpContainer, IBpmRepository bpmRepository, ILogger<DashboardService> logger , IAssetsRepository assetsRepository)
         {
             _microServicesUrls = microServicesUrls;
             _restSharpContainer = restSharpContainer;
@@ -67,6 +69,7 @@ namespace SelfService.Services.Services.DashboardService
             this._categoryRepository = categoryRepository;
             this._serviceRepository = serviceRepository;
             _requestRepository = requestRepository;
+            _assetsRepository = assetsRepository;
             _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
                 ? Language.En
                 : Language.Ar;
@@ -614,6 +617,24 @@ namespace SelfService.Services.Services.DashboardService
                 
 
                 return GetResponse(result);
+            }
+            catch (Exception)
+            {
+                return new ServiceOutput();
+            }
+        }
+        public async Task<ServiceOutput> GetUserAssets(string userName)
+        {
+            try
+            {
+                var assetResult = await _assetsRepository.GetAssets(userName);
+
+                if (assetResult == null)
+                {
+                    return new ServiceOutput();
+                }
+
+                return GetResponse(assetResult);
             }
             catch (Exception)
             {

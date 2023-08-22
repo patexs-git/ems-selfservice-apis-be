@@ -455,7 +455,7 @@ namespace SelfService.Services.Services.TasksService
 
 
             //Save national id for device report
-            if (task.Request.ServiceId == new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b"))
+            if (task.Request.ServiceId == new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b") || task.Request.ServiceId == new Guid("3dd921b5-ad72-4f9d-9075-72aca8f3f2d9") )
             {
                 task.TaskOnUserEmpId = dto.Payload.Payload[dto.Payload.Payload.Length - 1].value[0];
             }
@@ -518,13 +518,13 @@ namespace SelfService.Services.Services.TasksService
                     UserAction = action.ActionCode
                 };
 
-                if (task.Request.ServiceId == new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b") && action.ActionCode == "SUSPEND")
+                if ( ( task.Request.ServiceId == new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b") || task.Request.ServiceId == new Guid("3dd921b5-ad72-4f9d-9075-72aca8f3f2d9") ) && action.ActionCode == "SUSPEND")
                 {
                     var requestSubmittedForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
               .GetAsync(x => x.RequestId == task.RequestId) ?? new RequestSubmittedForms();
                     requestSubmittedForm.RequestId = task.RequestId;
                     var values = new List<ViewValue>();
-                    if (dto.Payload.Payload[1].name.Contains("holdReasonText"))
+                    if (dto.Payload.Payload.Length > 1 && dto.Payload.Payload[1].name.Contains("holdReasonText"))
                     {
                         dto.Payload.Payload[0].value[0] = dto.Payload.Payload[0].value[0] + "-" + dto.Payload.Payload[1].value[0];
                     }
@@ -1083,6 +1083,7 @@ namespace SelfService.Services.Services.TasksService
                 //IF NOT HOUSING TASK AND DEVICE
                 if (requestEntity.ServiceId != new Guid("E472F2E6-2B99-44DA-B0BF-6041D45BF6B0")
                     && requestEntity.ServiceId != new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b")
+                    && requestEntity.ServiceId != new Guid("3dd921b5-ad72-4f9d-9075-72aca8f3f2d9")
                     && requestEntity.ServiceId != new Guid("f1813554-29e8-4af6-8a68-c76cb1639238"))
                 {
                     var taskIdExist = await _taskRepository.GetAsync(task => task.BpmTaskId == dto.TaskId);
@@ -1190,7 +1191,7 @@ namespace SelfService.Services.Services.TasksService
                 }
                 //call report service 
                 if (requestEntity.FormCode == "OvertimeRequestForm" || requestEntity.FormCode == "RFPInitiationForm" ||
-                    requestEntity.FormCode == "DevicesForm" || requestEntity.FormCode == "ProcessDocumentationRequestForm" || requestEntity.FormCode == "UpdatingEnforcementPoliciesRequestForm"
+                    requestEntity.FormCode == "DevicesForm" || requestEntity.FormCode == "NewDevicesForm" || requestEntity.FormCode == "ProcessDocumentationRequestForm" || requestEntity.FormCode == "UpdatingEnforcementPoliciesRequestForm"
                     || requestEntity.FormCode == "VendorInvoicePaymentForm" || requestEntity.FormCode == "SRV32" ||
                     requestEntity.FormCode == "newauthorizedeconomicoperatorprogram" || requestEntity.FormCode == "SMSNotificationForm"
                     || requestEntity.FormCode == "RequestForApprovalToPostponeCustomDuties" || requestEntity.FormCode == "EmployeeAppreciationRequest"
@@ -1215,16 +1216,38 @@ namespace SelfService.Services.Services.TasksService
                         CurrentApprover = dto?.CurrentApprover,
                         PendingOn = dto?.PendingOn,
                         PendingOnName = _language == Language.Ar ? pendingOnEntity?.NameAr : pendingOnEntity?.NameEn,
-                        PendingOnEmployeeEmail = taskEntity?.TaskOnUserEmail,
                         RequesterName = requestEntity.UserId,
                         RequesterRoleEn = requestEntity.CreatedByJobTitleEn,
                         RequesterRoleAr = requestEntity.CreatedByJobTitleAr,
                     };
 
-                    if (dto.NextApprover != null && dto.CurrentApprover != null)
+                    if (dto.CurrentApprover != null)
+                    {
+                        var pendingOnDataUrl = _microServicesUrls.GetUserProfileByUsername + $"/{dto?.CurrentApprover}";
+
+                        var headers = new Dictionary<string, string>()
+                        {
+                            {"languageCode",_language.ToString()},
+                            {"platForm","Web"}
+                        };
+
+                        var pendingOn = await _restSharpContainer.SendBasicRequest<GenericGlobalResponse<EmployeeInfoDto>>(pendingOnDataUrl, Method.GET, null, headers);
+                        if (pendingOn.Result != null && pendingOn.Result.Data != null)
+                        {
+                            if (pendingOn.Result.Data.GivenName != null)
+                            {
+                                root.PendingOn = pendingOn.Result.Data.GivenName;
+                                root.PendingOnEmployeeEmail = pendingOn.Result.Data.Mail;
+                            }
+
+                        }
+                    }
+
+
+
+                    if (dto.NextApprover != null)
                     {
                         var nextApproverDataUrl = _microServicesUrls.GetUserProfileByUsername + $"/{dto?.NextApprover}";
-                        var pendingOnDataUrl = _microServicesUrls.GetUserProfileByUsername + $"/{dto?.CurrentApprover}";
 
                         var headers = new Dictionary<string, string>()
                         {
@@ -1237,13 +1260,6 @@ namespace SelfService.Services.Services.TasksService
                         {
                             if (result.Result.Data.GivenName != null)
                                 root.NextApprover = result.Result.Data.GivenName;
-                        }
-
-                        var pendingOn = await _restSharpContainer.SendBasicRequest<GenericGlobalResponse<EmployeeInfoDto>>(pendingOnDataUrl, Method.GET, null, headers);
-                        if (pendingOn.Result != null && pendingOn.Result.Data != null)
-                        {
-                            if (pendingOn.Result.Data.GivenName != null)
-                                root.PendingOn = pendingOn.Result.Data.GivenName;
                         }
                     }
 
@@ -1265,7 +1281,7 @@ namespace SelfService.Services.Services.TasksService
                         else if (requestEntity.FormCode == "TravelRequestForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=TravelRequest";
 
-                        else if (requestEntity.FormCode == "DevicesForm")
+                        else if (requestEntity.FormCode == "DevicesForm" || requestEntity.FormCode == "NewDevicesForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=DevicesRequest";
 
                         else if (requestEntity.FormCode == "ProcessDocumentationRequestForm")
@@ -1448,7 +1464,7 @@ namespace SelfService.Services.Services.TasksService
 
                 //call report service 
                 if (requestEntity.FormCode == "OvertimeRequestForm" || requestEntity.FormCode == "RFPInitiationForm" ||
-                    requestEntity.FormCode == "DevicesForm" || requestEntity.FormCode == "ProcessDocumentationRequestForm" || requestEntity.FormCode == "UpdatingEnforcementPoliciesRequestForm"
+                    requestEntity.FormCode == "DevicesForm" || requestEntity.FormCode == "NewDevicesForm" || requestEntity.FormCode == "ProcessDocumentationRequestForm" || requestEntity.FormCode == "UpdatingEnforcementPoliciesRequestForm"
                     || requestEntity.FormCode == "VendorInvoicePaymentForm" || requestEntity.FormCode == "SRV32" ||
                     requestEntity.FormCode == "newauthorizedeconomicoperatorprogram" || requestEntity.FormCode == "SMSNotificationForm"
                     || requestEntity.FormCode == "RequestForApprovalToPostponeCustomDuties" || requestEntity.FormCode == "EmployeeAppreciationRequest"
@@ -1487,7 +1503,7 @@ namespace SelfService.Services.Services.TasksService
                         else if (requestEntity.FormCode == "TravelRequestForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=TravelRequest";
 
-                        else if (requestEntity.FormCode == "DevicesForm")
+                        else if (requestEntity.FormCode == "DevicesForm" || requestEntity.FormCode == "NewDevicesForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=DevicesRequest";
 
                         else if (requestEntity.FormCode == "ProcessDocumentationRequestForm")
@@ -2095,7 +2111,7 @@ namespace SelfService.Services.Services.TasksService
         {
             var predicate = PredicateBuilder.New<Task>(true);
 
-            predicate = predicate.And(t => tasksIds.Contains(t.BpmTaskId));
+            predicate = predicate.And(t => tasksIds.Contains(t.BpmTaskId) && !t.IsCompleted && !t.IsHidden);
             predicate = predicate.And(e => e.Request.ServiceId == filter.ServiceId);
             predicate = predicate.And(e => e.Request.RequestPendingOn.PendingOnCode == filter.GroupCode);
 
@@ -2517,7 +2533,8 @@ namespace SelfService.Services.Services.TasksService
         //get log actions for device report
         public async System.Threading.Tasks.Task<ServiceOutput> GetPreviousActionsForDeviceRequest(string From, string To, string Language)
         {
-            var completedTasks = await _taskRepository.FindAllAsync(x => x.Request.ServiceId == new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b")
+            var completedTasks = await _taskRepository.FindAllAsync(x => ( x.Request.ServiceId == new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b")
+          || x.Request.ServiceId == new Guid("3dd921b5-ad72-4f9d-9075-72aca8f3f2d9") )
           && (!string.IsNullOrWhiteSpace(From) ? x.Request.CreatedDate.Date >= Convert.ToDateTime(From).Date : true)
           && (!string.IsNullOrWhiteSpace(To) ? x.Request.CreatedDate.Date <= Convert.ToDateTime(To).Date : true)
           ,
@@ -3844,7 +3861,7 @@ namespace SelfService.Services.Services.TasksService
             var temp = dto.Payload.Payload.ToList();
             temp.Add(additionalItem);
 
-            int additionalDataEditableLevel=1;
+            int additionalDataEditableLevel;
             var compensationFocalPoint = new InitiateRequestDto(); ; 
 
             if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel))
@@ -3865,7 +3882,7 @@ namespace SelfService.Services.Services.TasksService
                     compensationFocalPoint.value.Add(data?.FocalPoint?.Id);
                     temp[1].value.Add(compensationFocalPoint);
                 }
-                else if ((action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.HRBusinessPartner)
+                if ((action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.HRBusinessPartner)
                     || (action.ActionCode.Trim() == ActionEnum.SendBack && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.CompensationDirector))
                 {
                     var data = await _specialCircuTransferRequestInternalServices.GetByCriteria(

@@ -37,5 +37,7 @@ namespace SelfService.Domain.DTO.EmsReport
         public DateTime? MovingToDate { get; set; }
         public string Justification { get; set; }
         public int statusId { get; set; }
+        public string GradeEn { get; set; }
+        public string GradeAr { get; set; }
     }
 }

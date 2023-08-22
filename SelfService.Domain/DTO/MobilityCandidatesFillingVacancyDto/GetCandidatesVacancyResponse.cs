@@ -8,7 +8,7 @@ namespace SelfService.Domain.DTO.MobilityCandidatesFillingVacancyDto
 {
     public class GetCandidatesVacancyResponse
     {
-        [JsonIgnore]
+        [JsonProperty("employeeId")]
         public string EmployeeId { get; set; }
         [JsonIgnore]
         public string EmployeeNameAr { get; set; }

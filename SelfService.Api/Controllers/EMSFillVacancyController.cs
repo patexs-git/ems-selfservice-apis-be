@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SelfService.DAL.Migrations;
 using SelfService.Domain.DTO.EMSFillVacancy;
 using SelfService.Domain.DTO.MobilityCandidatesFillingVacancyDto;
 using SelfService.Integration.Repositories.BpmCandidatesFillingVacancy;
@@ -45,9 +47,15 @@ namespace SelfService.Api.Controllers
             _fillVacancyService.UpdateCadidateVacancy(bpmCandidatesFillingVacancyReq.RequestId);
             return Ok(new ApiResponse(result));
         }
+
         [HttpPost("bpm-get-score-candidates-by-emp-ids")]
-        public async Task<IActionResult> BpmGetScoreCandidatesEmpIds([FromForm] CandidatesFillingVacancyByEmpIdsReq candidatesFillingVacancyByEmpIdsReq)
+        public async Task<IActionResult> BpmGetScoreCandidatesEmpIds([FromForm]CandidatesFillingVacancyByEmpIdsReq candidatesFillingVacancyByEmpIdsReq)
         {
+            //var candidatesFillingVacancyByEmpIdsReq = new CandidatesFillingVacancyByEmpIdsReq
+            //{
+            //    File = file,
+            //    RequestId = requestId
+            //};
             var result = await _fillVacancyService.BpmGetScoreCandidatesEmpIds(candidatesFillingVacancyByEmpIdsReq);
             _fillVacancyService.UpdateCadidateVacancy(candidatesFillingVacancyByEmpIdsReq.RequestId);
             return Ok(new ApiResponse(result));
@@ -71,5 +79,38 @@ namespace SelfService.Api.Controllers
             var result = await _fillVacancyService.GetVacancyCandidatesPerRequest(filter);
             return Ok(result);
         }
+        [HttpGet("get-all-vacancy")]
+        public async Task<ActionResult> GetAllVacancy()
+        {
+            var result = await _fillVacancyService.GetAllVacancy();
+            return Ok(result);
+        }
+        [HttpGet("get-all-sector")]
+        public async Task<ActionResult> GetAllSector()
+        {
+            var result = await _fillVacancyService.GetAllSector();
+            return Ok(result);
+        }
+        [HttpGet("get-all-location")]
+        public async Task<ActionResult> GetAllLocation()
+        {
+            var result = await _fillVacancyService.GetAllLocation();
+            return Ok(result);
+        }
+        
+        [HttpGet("get-all-candidates-locations/{RequestOrder}")]
+        public async Task<ActionResult> GetAllCandidatesLocations( string RequestOrder)
+        {
+            var result = await _fillVacancyService.GetAllCandidatesLocations(RequestOrder);
+            return Ok(result);
+        }
+        [HttpGet("get-all-candidates-jobTitles/{RequestOrder}")]
+        public async Task<ActionResult> GetAllCandidatesJobTitles(string RequestOrder)
+        {
+            var result = await _fillVacancyService.GetAllCandidatesJobTitles(RequestOrder);
+            return Ok(result);
+        }
+
+        
     }
 }

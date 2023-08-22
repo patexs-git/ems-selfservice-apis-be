@@ -20,7 +20,9 @@ namespace SelfService.DAL.Repository
         {
             var requests = await FindAllAsync(x =>
               (FromDate == null || (FromDate.HasValue && x.CreatedDate.Value.Date >= FromDate.Value.Date))
-              && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Value.Date <= ToDate.Value.Date)));
+              && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Value.Date <= ToDate.Value.Date))
+              && ServicesTypes.FilteringStatus.Contains(x.Requests.Status.StatusCode),
+              include: src => src.Include(x => x.Requests).ThenInclude(x => x.Status));
 
             return requests;
         }
@@ -50,6 +52,31 @@ namespace SelfService.DAL.Repository
         public List<int> GetYears()
         {
             var requests = Query().Select(x => x.CreatedDate.Value.Year).Distinct().ToList();
+            return requests;
+        }
+        
+        public async Task<IEnumerable<EMSTempAssignmentRequestsDashboard>> GetRequestsOfTemporaryAssignForLog(DateTime? FromDate, DateTime? ToDate)
+        {
+            var requests = await FindAllAsync(x =>
+              (FromDate == null || (FromDate.HasValue && x.CreatedDate.Value.Date >= FromDate.Value.Date))
+              && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Value.Date <= ToDate.Value.Date))
+              && x.RequestId != null 
+              && x.Requests.Tasks.All(x => x.IsCompleted != false),
+              include: src => src
+                            .Include(x => x.Requests)
+                                .ThenInclude(x => x.Tasks)
+                                    .ThenInclude(x => x.TakenAction)
+
+                            .Include(x => x.Requests)
+                                .ThenInclude(x => x.Tasks)
+                                    .ThenInclude(x => x.RequestPendingOn)
+
+                            .Include(x => x.Requests)
+                                .ThenInclude(x => x.RequestPendingOn)
+
+                            .Include(x => x.Requests)
+                                .ThenInclude(x => x.Status));
+
             return requests;
         }
     }

@@ -26,6 +26,7 @@ using System.Globalization;
 using System.Threading;
 using Antlr.Runtime.Tree;
 using SelfService.Services.Services.FireForgetRepositoryHandlerService;
+using SelfService.Services.Common.Dtos;
 
 namespace SelfService.Services.Services.EMSFillVacancy
 {
@@ -38,19 +39,25 @@ namespace SelfService.Services.Services.EMSFillVacancy
         private readonly IEMSMobilityFillVacancyCandidateRepository _fillVacancyCandidateRepo;
         private readonly IBpmRepository _bpmRepository;
         private readonly IEMSRepository _emsRepository;
+        private readonly IRequestStatusRepository _requestStatusRepository;
         private readonly IFireForgetRepositoryHandler _fireForgetRepositoryHandler;
 
         public EMSFillVacancyService(IUnitOfWork uow,IMapper mapper, IJobVacancyRepository jobVacancyRepository,
             IBpmRepository bpmRepository, IEMSRepository emsRepository, IEMSMobilityFillVacancyCandidateRepository fillVacancyCandidateRepo,
-            IFireForgetRepositoryHandler fireForgetRepositoryHandler)
+            IFireForgetRepositoryHandler fireForgetRepositoryHandler,
+            IRequestStatusRepository requestStatusRepository
+            //,IEMSMobilityFillVacancyRepository fillVacancyRepo
+            )
         {
             _uow = uow;
             _jobVacancyRepository = jobVacancyRepository;
             _fillVacancyRepo = _uow.GetRepository<IEMSMobilityFillVacancyRepository>();
+            //_fillVacancyRepo = fillVacancyRepo;
             _fillVacancyCandidateRepo = fillVacancyCandidateRepo;
             _mapper = mapper;
             _bpmRepository = bpmRepository;
             _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
+            _requestStatusRepository = requestStatusRepository;
         }
         public async Task<ServiceOutput> GetVacancyDetails(string code)
         {
@@ -64,17 +71,17 @@ namespace SelfService.Services.Services.EMSFillVacancy
         public async Task<ServiceOutput> GetVacancyList(FillVacancyListFilterDto filter)
         {
             var MyJobdata = new List<FillVacancyListDto>();
-
+            //var x = filter.VacancyList.Contains("Fill1234");
             var MyJob = await _jobVacancyRepository.FindPagedAsync(x =>
-             (x.ToBeRecruited.Value && x.JobStatusId == 1 && x.Code == "Fill1234"
-                //(filter.YearExperienceFrom == null || x.Yearsofexperience >= filter.YearExperienceFrom) &&
-                //  (filter.YearExperienceFrom == null || filter.YearExperienceTo == null || x.Yearsofexperience <= filter.YearExperienceTo) &&
-                //   (filter.DatePostfrom == null || (x.StartDatePosting >= filter.DatePostfrom)) &&
-                //    (filter.DatePostfrom == null || filter.DatePostTo == null || (x.StartDatePosting <= filter.DatePostTo)) &&
-                //     (filter.DateRelaseFrom == null || (x.Request != null && x.Request.CreatedDate >= filter.DateRelaseFrom)) &&
-                //    (filter.DateRelaseFrom == null || filter.DateRelaseTo == null || (x.Request != null && x.Request.CreatedDate <= filter.DateRelaseTo))
-                //&& (filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId))
-                
+             (x.ToBeRecruited.Value && x.JobStatusId == 1  //&& x.Code == "Fill1234"
+             
+             && (
+             ((filter.From == null && filter.To == null) || (filter.From <= x.CreatedDate && filter.To >= x.CreatedDate)) &&
+             ( filter.Location == null || (filter.Location.Count() > 0 &&filter.Location == x.LocationCode)) &&
+             (filter.Sector == null || (filter.Sector.Count() > 0 &&  filter.Sector == x.SectorCode)) &&
+             (filter.VacancyList == null || (filter.VacancyList.Count() > 0 && filter.VacancyList.Contains(x.Code)))
+             )
+
                 ),
             skip: (int)filter.Skip, 
             take: (int)filter.Take == 0 ? 10 : (int)filter.Take);
@@ -82,7 +89,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
 
             foreach (var job in MyJobdata)
             {
-                var existEntity = await _fillVacancyRepo.FirstOrDefaultAsync(x => x.VacancyCode == job.Code, 
+                var existEntity = await _fillVacancyRepo.FirstOrDefaultAsync(x => (x.VacancyCode == job.Code), 
                     include: src => src.Include(ta => ta.Status));
                 if( existEntity != null)
                 {
@@ -101,7 +108,10 @@ namespace SelfService.Services.Services.EMSFillVacancy
                     job.StatusEn = null;
                 }
             };
-
+            if(filter.Status!=null && filter.Status.Count() > 0)
+            {
+                MyJobdata = MyJobdata.FindAll(x => filter.Status.Contains(x.StatusId.ToString()));
+            }
             if (MyJobdata == null)
                 return GetResponse(null, null, false);
 
@@ -260,23 +270,23 @@ namespace SelfService.Services.Services.EMSFillVacancy
 
                 if (bpmResult == null)
                 {
-                    UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.BpmFaild, bpmCandidatesFillingVacancyReq.RequestId);
+                    await UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.BpmFaild, bpmCandidatesFillingVacancyReq.RequestId);
                     return GetResponse((int)FillingCandidateStatus.BpmFaild, "ERR_INT_59", false);
                 }
                 if (bpmResult.Candidates == null)
                 {
-                    UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.NotFoundCandidates, bpmCandidatesFillingVacancyReq.RequestId);
+                    await UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.NotFoundCandidates, bpmCandidatesFillingVacancyReq.RequestId);
                     return GetResponse((int)FillingCandidateStatus.NotFoundCandidates, "ERR_INT_60", false);
                 }
                
                bool resSubmit =await SubmiteCadidateVacancy(bpmResult.Candidates, bpmCandidatesFillingVacancyReq.RequestId);
                 if (resSubmit == false)
                 {
-                    UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.CandidateSubmiteFiald, bpmCandidatesFillingVacancyReq.RequestId);
+                    await UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.CandidateSubmiteFiald, bpmCandidatesFillingVacancyReq.RequestId);
                     return GetResponse((int)FillingCandidateStatus.CandidateSubmiteFiald, "ERR_Internal_23", false);
                 }
 
-                UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.CandidatePreparing, bpmCandidatesFillingVacancyReq.RequestId);
+                await UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.CandidatePreparing, bpmCandidatesFillingVacancyReq.RequestId);
                 return GetResponse((int)FillingCandidateStatus.CandidatePreparing, "SUCCESS_10");
             }
             catch (Exception)
@@ -311,16 +321,16 @@ namespace SelfService.Services.Services.EMSFillVacancy
 
                 if (bpmResult == null)
                 {
-                    UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.BpmFaild, bpmCandidatesGetScoreByEmpIdsReq.RequestId);
+                    await UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.BpmFaild, bpmCandidatesGetScoreByEmpIdsReq.RequestId);
                     return GetResponse((int)FillingCandidateStatus.BpmFaild, "ERR_INT_59", false);
                 }
                 bool resSubmit = await SubmiteCadidateVacancy(bpmResult.Candidates, bpmCandidatesGetScoreByEmpIdsReq.RequestId);
                 if (resSubmit == false)
                 {
-                    UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.CandidateSubmiteFiald, bpmCandidatesGetScoreByEmpIdsReq.RequestId);
+                    await UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.CandidateSubmiteFiald, bpmCandidatesGetScoreByEmpIdsReq.RequestId);
                     return GetResponse((int)FillingCandidateStatus.CandidateSubmiteFiald, "ERR_Internal_23", false);
                 }
-                UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.CandidatePreparing, bpmCandidatesGetScoreByEmpIdsReq.RequestId);
+                await UpdateEMSMobilityFillVacancy((int)FillingCandidateStatus.CandidatePreparing, bpmCandidatesGetScoreByEmpIdsReq.RequestId);
                 return GetResponse((int)FillingCandidateStatus.CandidatePreparing, "SUCCESS_10");
             }
             catch (Exception)
@@ -341,7 +351,8 @@ namespace SelfService.Services.Services.EMSFillVacancy
                     filter.Take = filter.Take == 0 ? 10 : filter.Take;
                     var (totalCount, data) = await _fillVacancyCandidateRepo.FindPagedAsync(PredicateBuilderFunctionForVacancyCandidate(filter),
                                                    skip: (int)filter.Skip,
-                                                  take: (int)filter.Take);
+                                                  take: (int)filter.Take,
+                                                  orderBy: c => c.OrderByDescending(can => can.TotaleScore));
                     var candidatesVacancyList = _mapper.Map<List<EMSMobilityFillVacancyCandidate>, List<GetCandidatesVacancyResponse>>(data.ToList());
 
 
@@ -460,19 +471,28 @@ namespace SelfService.Services.Services.EMSFillVacancy
 
             return true;
         }
-        private void UpdateEMSMobilityFillVacancy(int CandidateStatusCode, string requestOrder)
+        private async Task<ServiceOutput> UpdateEMSMobilityFillVacancy(int CandidateStatusCode, string requestOrder)
         {
-            var mobVacncyFilling = _fillVacancyRepo.GetAll(x => x.RequestOrder == requestOrder).FirstOrDefault();
-            if (mobVacncyFilling == null)
+            try
             {
-                var addMobVacncyFilling = new EMSMobilityFillVacancy {CandidateStatusCode= CandidateStatusCode ,RequestOrder= requestOrder };
-                _fillVacancyRepo.Add(addMobVacncyFilling);
+                var mobVacncyFilling = await _fillVacancyRepo.GetAsync(x => x.RequestOrder == requestOrder);
+                if (mobVacncyFilling == null)
+                {
+                    var addMobVacncyFilling = new EMSMobilityFillVacancy { CandidateStatusCode = CandidateStatusCode, RequestOrder = requestOrder };
+                    _fillVacancyRepo.Add(addMobVacncyFilling);
+                }
+                else
+                {
+                    mobVacncyFilling.CandidateStatusCode = CandidateStatusCode;
+                    _fillVacancyRepo.Update(mobVacncyFilling);
+                }
+                _uow.Commit();
+                return null;
             }
-           else {
-                mobVacncyFilling.CandidateStatusCode = CandidateStatusCode;
-                _fillVacancyRepo.Update(mobVacncyFilling);
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_Internal_23", false);
             }
-            _uow.Commit();
         }
         private Expression<Func<EMSMobilityFillVacancyCandidate, bool>> PredicateBuilderFunctionForVacancyCandidate(GetCandidatesVacancyReq filter)
         {
@@ -494,6 +514,124 @@ namespace SelfService.Services.Services.EMSFillVacancy
             return predicate;
         }
        
+        #endregion
+
+        #region DDLs
+        public async Task<ServiceOutput> GetAllVacancy()
+        {
+            try
+            {
+                var vac = await _jobVacancyRepository.GetAllAsync(x => (x.ToBeRecruited.Value && x.JobStatusId == 1));
+                if (!vac.Any())
+                    return GetResponse(null);
+
+                var data = vac.Select(a => new DDLDto
+                {
+                    Id = a.Code,
+                    NameEn = a.JobTitleEN,
+                    NameAr = a.JobTitleAR
+                });
+
+                return GetResponse(data);
+            }
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_Internal_23", false);
+            }
+        }
+        
+        
+        public async Task<ServiceOutput> GetAllLocation()
+        {
+            try
+            {
+                var vac = await _fillVacancyRepo.GetAllAsync();
+                if (!vac.Any())
+                    return GetResponse(null);
+
+                var data = vac.GroupBy(v=>v.LocationCode).Select(l => l.FirstOrDefault()).Select(a=> new DDLDto
+                {
+                    Id = a.LocationCode,
+                    NameEn = a.LocationEN,
+                    NameAr = a.LocationAR
+                });
+
+                return GetResponse(data);
+            }
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_Internal_23", false);
+            }
+        }
+        
+        public async Task<ServiceOutput> GetAllSector()
+        {
+            try
+            {
+                var vac = await _fillVacancyRepo.GetAllAsync();
+                if (!vac.Any())
+                    return GetResponse(null);
+
+                var data = vac.GroupBy(v=>v.SectorCode).Select(l => l.FirstOrDefault()).Select(a=> new DDLDto
+                {
+                    Id = a.SectorCode,
+                    NameEn = a.SectorEN,
+                    NameAr = a.SectorAR
+                });
+
+                return GetResponse(data);
+            }
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_Internal_23", false);
+            }
+        }
+        
+        public async Task<ServiceOutput> GetAllCandidatesJobTitles(string RequestOrder)
+        {
+            try
+            {
+                var candidates = _fillVacancyCandidateRepo.GetAll(x => x.RequestOrder == RequestOrder);
+                if (!candidates.Any())
+                    return GetResponse(null);
+
+                var data = candidates.GroupBy(v => v.JobCode).Select(l => l.FirstOrDefault()).Select(a => new DDLDto
+                {
+                    Id = a.JobCode,
+                    NameEn = a.JobTitleEN,
+                    NameAr = a.JobTitleAR
+                });
+
+                return GetResponse(data);
+            }
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_Internal_23", false);
+            }
+        }
+        public async Task<ServiceOutput> GetAllCandidatesLocations(string RequestOrder)
+        {
+            try
+            {
+                var candidates = _fillVacancyCandidateRepo.GetAll(x => x.RequestOrder == RequestOrder);
+                if (!candidates.Any())
+                    return GetResponse(null);
+
+                var data = candidates.GroupBy(v => v.LocationCode).Select(l => l.FirstOrDefault()).Select(a => new DDLDto
+                {
+                    Id = a.LocationCode,
+                    NameEn = a.LocationEN,
+                    NameAr = a.LocationAR
+                });
+
+                return GetResponse(data);
+            }
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_Internal_23", false);
+            }
+        }
+        
         #endregion
     }
 }
