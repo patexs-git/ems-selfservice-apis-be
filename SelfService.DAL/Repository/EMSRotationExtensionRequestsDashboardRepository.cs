@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.EmsReport;
 using SelfService.Entities.Entities;
 using SelfService.Services.Helpers.EMS.EMSReport;
 using System;
@@ -39,21 +40,24 @@ namespace SelfService.DAL.Repository
             return requests;
         }
 
-        public async Task<IEnumerable<EMSRotationExtensionRequestsDashboard>> GetRequestsOfRotationExtensionForLog(DateTime? FromDate, DateTime? ToDate)
+        public async Task<IEnumerable<EMSRotationExtensionRequestsDashboard>> GetRequestsOfRotationExtensionForLog(EMSReportRotationExtensionRequest dto)
         {
             var requests = await FindAllAsync(x =>
-             (FromDate == null || (FromDate.HasValue && x.CreatedDate.Value.Date >= FromDate.Value.Date))
-             && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Value.Date <= ToDate.Value.Date))
-             && x.RequestId != null
-             && x.Requests.Tasks.All(x => x.IsCompleted != false),
+             (dto.DateFrom == null || (dto.DateFrom.HasValue && x.CreatedDate.Value.Date >= dto.DateFrom.Value.Date))
+             && (dto.DateTo == null || (dto.DateTo.HasValue && x.CreatedDate.Value.Date <= dto.DateTo.Value.Date))
+              && (String.IsNullOrEmpty(dto.RequestId) || x.Requests.RequestOrder.Equals(dto.RequestId))
+             && (String.IsNullOrEmpty(dto.EmployeeEmail) || x.Requests.CreatedByEmail.Contains(dto.EmployeeEmail))
+             && (dto.Status == null || (dto.Status != null && dto.Status.Contains(x.Requests.StatusId)))
+             && x.RequestId != null,
+             //&& x.Requests.Tasks.All(x => x.IsCompleted != false),
              include: src => src
 
                             .Include(x => x.Requests)
-                                .ThenInclude(x => x.Tasks.Where(o => o.IsCompleted != false))
+                                .ThenInclude(x => x.Tasks)
                                     .ThenInclude(x => x.TakenAction)
 
                             .Include(x => x.Requests)
-                                .ThenInclude(x => x.Tasks.Where(o => o.IsCompleted != false))
+                                .ThenInclude(x => x.Tasks)
                                     .ThenInclude(x => x.RequestPendingOn)
 
                             .Include(x => x.Requests)

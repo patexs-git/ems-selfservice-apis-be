@@ -1,4 +1,5 @@
-﻿using SelfService.Entities.Entities;
+﻿using SelfService.Domain.DTO.EmsReport;
+using SelfService.Entities.Entities;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,7 +12,7 @@ namespace SelfService.Domain.Abstraction
     {
         Task<IEnumerable<EMSRotationExtensionRequestsDashboard>> GetRequestsOfRotationExtension(DateTime? FromDate, DateTime? ToDate);
         Task<List<DateTime?>> GetRequestsOfRotationExtensionByYear(int FromDate, int ToDate);
-        Task<IEnumerable<EMSRotationExtensionRequestsDashboard>> GetRequestsOfRotationExtensionForLog(DateTime? FromDate, DateTime? ToDate);
+        Task<IEnumerable<EMSRotationExtensionRequestsDashboard>> GetRequestsOfRotationExtensionForLog(EMSReportRotationExtensionRequest dto);
 
     }
 }

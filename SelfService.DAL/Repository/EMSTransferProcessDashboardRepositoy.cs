@@ -3,6 +3,7 @@ using DocumentFormat.OpenXml.InkML;
 using Microsoft.EntityFrameworkCore;
 using SelfService.DAL.DataContext;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.EmsReport;
 using SelfService.Entities.Entities;
 using SelfService.Services.Helpers.EMS.EMSReport;
 using ServiceStack;
@@ -71,13 +72,16 @@ namespace SelfService.DAL.Repository
             return requests;
         }
 
-        public async Task<IEnumerable<EMSTransferProcesRequestsDashboard>> GetRequestsOfTransferProcessByLog(DateTime? FromDate, DateTime? ToDate)
+        public async Task<IEnumerable<EMSTransferProcesRequestsDashboard>> GetRequestsOfTransferProcessByLog(EMSReportTransferProcessRequest dto)
         {
             var requests = await FindAllAsync(x =>
-            (FromDate == null || (FromDate.HasValue && x.CreatedDate.Date >= FromDate.Value.Date))
-            && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Date <= ToDate.Value.Date))
-            && x.RequestId != null
-            && x.Requests.Tasks.All(x => x.IsCompleted != false),
+            (dto.DateFrom == null || (dto.DateFrom.HasValue && x.CreatedDate.Date >= dto.DateFrom.Value.Date))
+            && (dto.DateTo == null || (dto.DateTo.HasValue && x.CreatedDate.Date <= dto.DateTo.Value.Date))
+            && (String.IsNullOrEmpty(dto.RequestId) || x.Requests.RequestOrder.Equals(dto.RequestId))
+            && (String.IsNullOrEmpty(dto.EmployeeEmail) || x.Requests.CreatedByEmail.Contains(dto.EmployeeEmail))
+            && (dto.Status == null || (dto.Status != null && dto.Status.Contains(x.Requests.StatusId)))
+            && x.RequestId != null,
+            //&& x.Requests.Tasks.All(x => x.IsCompleted != false),
             include: src => src
 
                            .Include(x => x.Requests)

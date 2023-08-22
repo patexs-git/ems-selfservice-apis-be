@@ -105,29 +105,38 @@ namespace SelfService.Domain.DTO.EmsReport
         public string UpComingUnitAr { get; set; }
         [JsonProperty("just")]
         public string Justification { get; set; }
-        [JsonProperty("feqrManagerActionEn")]
-        public string RequesterManagerActionEn { get; set; }
-        [JsonProperty("feqrManagerActionAr")]
-        public string RequesterManagerActionAr { get; set; }
-        [JsonProperty("feqrManagerActionDate")]
-        public DateTime? RequesterManagerActionDate { get; set; }
-        [JsonProperty("feqrManagerNote")]
-        public string RequesterManagerNote { get; set; }
-        [JsonProperty("furManagerActionEn")]
-        public string FutureManagerActionEn { get; set; }
-        [JsonProperty("furManagerActionAr")]
-        public string FutureManagerActionAr { get; set; }
+      
+        [JsonProperty("furManagerGmbun1ActionEn")]
+        public string FutureManagerGmbun1ActionEn { get; set; }
+        [JsonProperty("furManagerGmbun1ActionAr")]
+        public string FutureManagerGmbun1ActionAr { get; set; }
+        [JsonProperty("furManagerGmbun2ActionEn")]
+        public string FutureManagerGmbun2ActionEn { get; set; }
+        [JsonProperty("furManagerGmbun2ActionAr")]
+        public string FutureManagerGmbun2ActionAr { get; set; }
+        [JsonProperty("furManagerGmbun3ActionEn")]
+        public string FutureManagerGmbun3ActionEn { get; set; }
+        [JsonProperty("furManagerGmbun3ActionAr")]
+        public string FutureManagerGmbun3ActionAr { get; set; }
         [JsonProperty("furManagerActionDate")]
         public DateTime? FutureManagerActionDate { get; set; }
         [JsonProperty("furManagerNote")]
         public string FutureManagerNote { get; set; }
-        [JsonProperty("ndManagerActionEn")]
+        [JsonProperty("secManagerActionEn")]
         public string SecondManagerActionEn { get; set; }
-        [JsonProperty("ndManagerActionAr")]
+        [JsonProperty("secManagerActionAr")]
         public string SecondManagerActionAr { get; set; }
-        [JsonProperty("ndManagerActiondate")]
+        [JsonProperty("secManager2ActionEn")]
+        public string SecondManager2ActionEn { get; set; }
+        [JsonProperty("secManager2ActionAr")]
+        public string SecondManager2ActionAr { get; set; }
+        [JsonProperty("secManager3ActionEn")]
+        public string SecondManager3ActionEn { get; set; }
+        [JsonProperty("secManager3ActionAr")]
+        public string SecondManager3ActionAr { get; set; }
+        [JsonProperty("secManagerActiondate")]
         public DateTime? SecondManagerActionDate { get; set; }
-        [JsonProperty("ndManagerNote")]
+        [JsonProperty("secManagerNote")]
         public string SecondManagerNote { get; set; }
     }
 }

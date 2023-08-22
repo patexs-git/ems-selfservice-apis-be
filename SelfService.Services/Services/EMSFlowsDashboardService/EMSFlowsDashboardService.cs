@@ -516,7 +516,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         {
             var requests = await _emsRotationExtensionRequestsDashboardRepository.GetRequestsOfRotationExtension(FromDate, ToDate);
 
-            var result = requests.GroupBy(x => x.CurrentGradeId)
+            var result = requests.GroupBy(x => x.CurrentGradeEn)
                 .Select(g => new FlowsBasedGradeResponse
                 {
                     CountOfReuqests = g.Count(),
@@ -790,13 +790,13 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         {
             var requests = await _emsTransferProcessDashboardRepositoy.GetRequestsOfTransferProcess(FromDate, ToDate);
 
-            var result = requests.GroupBy(x => x.DestinsionPortId)
+            var result = requests.GroupBy(x => x.DestinsionPortEn)
                 .Select(g => new FlowsBasedFinanicalImapctResponse
                 {
                     FurturePortEn = g.FirstOrDefault().DestinsionPortEn,
                     FurturePortAr = g.FirstOrDefault().DestinsionPortAr,
                     CountOfReuqestsWithFinanicalImapct = g.Where(x=>x.FinanicalImpact == true).Count(),
-                    CountOfReuqestsWithoutFinanicalImapct = g.Where(x => x.FinanicalImpact != true).Count()
+                    CountOfReuqestsWithoutFinanicalImapct = g.Where(x => x.FinanicalImpact != true && x.FinanicalImpact != null).Count()
                 });
             return result.ToList();
         }
@@ -838,25 +838,25 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
             if (requests.Count() <= 0)
                 return null;
 
-            var sourcePortRequests = requests.GroupBy(x => x.SourcePortId)
+            var sourcePortRequests = requests.GroupBy(x => x.SourcePortEn)
                 .Select(g => new FlowsBasedSourceDestinationResponse
                 {
-                    PortId = g.Key,
-                    PortAr = g.FirstOrDefault().SourcePortAr,
+                    PortId = g.FirstOrDefault().SourcePortId,
+                    PortAr = g.FirstOrDefault().SourcePortEn,
                     PortEn = g.FirstOrDefault().SourcePortEn,
                     CountOfSrc = g.Count()
                 });
 
-            var destinationPortRequests = requests.GroupBy(x => x.DestinsionPortId)
+            var destinationPortRequests = requests.GroupBy(x => x.DestinsionPortEn)
                 .Select(g => new FlowsBasedSourceDestinationResponse
                 {
-                    PortId = g.Key,
+                    PortId = g.FirstOrDefault().DestinsionPortId,
                     PortAr = g.FirstOrDefault().DestinsionPortAr,
                     PortEn = g.FirstOrDefault().DestinsionPortEn,
                     CountOfDes = g.Count()
                 });
 
-            var result = sourcePortRequests.Concat(destinationPortRequests).GroupBy(x => x.PortId)
+            var result = sourcePortRequests.Concat(destinationPortRequests).GroupBy(x => x.PortEn)
                 .Select(a => new FlowsBasedSourceDestinationResponse
                 {
                     PortId = a.Key,
