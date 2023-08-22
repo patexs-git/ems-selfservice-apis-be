@@ -734,6 +734,22 @@ namespace SelfService.Api.Controllers
             var result = await _requestService.ResubmitFillVacancyRequest( userEmail, payload);
             return Ok(new ApiResponse(result));
         }
+
+        /// <summary>
+        /// Initiate Consultation Request (Portal JWT) (Calling BPM)
+        /// </summary>
+        /// <param name="serviceId"></param>
+        /// <param name="payload"></param>
+        /// <returns></returns>
+        [HttpPost("initiate-consultation-request/{serviceId}")]
+        public async Task<IActionResult> InitiateConsulationRequest(Guid serviceId, [FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            payload.CreatedForUsername = string.IsNullOrEmpty(payload.CreatedForUsername) ? null : payload.CreatedForUsername + _configuration["MailDomainName"]; ;
+            var result = await _requestService.InitiateConsultationRequest(serviceId, userEmail, payload, Language);
+            return Ok(new ApiResponse(result));
+        }
     }
 
 }
