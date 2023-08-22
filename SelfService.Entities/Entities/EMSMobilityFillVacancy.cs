@@ -40,5 +40,7 @@ namespace SelfService.Entities.Entities
         public string EmployeeSectorId { get; set; }
         public string EmployeeSectorAR { get; set; }
         public string EmployeeSectorEN { get; set; }
+        public Guid? RequestId { get; set; }
+        public virtual Request Requests { get; set; }
     }
 }

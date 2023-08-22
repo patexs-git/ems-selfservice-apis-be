@@ -2,6 +2,7 @@
 using SelfService.DAL.DataContext;
 using SelfService.Domain.Abstraction;
 using SelfService.Entities.Entities;
+using SelfService.Services.Helpers.EMS.EMSReport;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,8 +24,9 @@ namespace SelfService.DAL.Repository
         {
             var requests = await FindAllAsync(x =>
              (FromDate == null || x.CreatedDate >= FromDate)
-             && (ToDate == null || x.CreatedDate <= ToDate),
-             include: src => src.Include(x => x.Status));
+             && (ToDate == null || x.CreatedDate <= ToDate)
+             && ServicesTypes.FilteringStatus.Contains(x.Requests.Status.StatusCode),
+             include: src => src.Include(x => x.Requests).ThenInclude(x => x.Status));
 
             return requests;    
         }

@@ -456,12 +456,12 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         {
             var requests = await _emsMobilityFillVacancyRepository.GetRequestsOfFillVacancy(FromDate, ToDate);
 
-            var result = requests.GroupBy(x => x.StatusId)
+            var result = requests.GroupBy(x => x.Requests.Status.Id)
                .Select(g => new FlowsBasedStatusResponse
                {
                    StatusId = g.Key,
-                   StatusAR = g.FirstOrDefault().Status.NameAr,
-                   StatusEN = g.FirstOrDefault().Status.NameEn,
+                   StatusAR = g.FirstOrDefault().Requests.Status.NameAr,
+                   StatusEN = g.FirstOrDefault().Requests.Status.NameEn,
                    CountOfReuqests = g.Count()
                });
 
@@ -603,7 +603,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         {
             var requests = await _emsMobilityFillVacancyRepository.GetRequestsOfFillVacancy(FromDate, ToDate);
 
-            var result = requests.GroupBy(x => x.VacancyJobTitleCode)
+            var result = requests.GroupBy(x => x.VacancyJobTitleEN)
                 .Select(g => new FlowsBasedJobTitleResponse
                 {
                     CountOfReuqests = g.Count(),
@@ -676,7 +676,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         {
             var requests = await _emsMobilityFillVacancyRepository.GetRequestsOfFillVacancy(FromDate, ToDate);
 
-            var result = requests.GroupBy(x => x.SectorCode)
+            var result = requests.GroupBy(x => x.SectorEN)
                .Select(g => new FlowsBasedSectorResponse
                {
                    CountOfReuqests = g.Count(),
@@ -914,7 +914,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                .Select(g => new FlowsBasedSourceDestinationResponse
                {
                    PortId = g.Key,
-                   PortAr = g.FirstOrDefault().EmployeeLocationAR,
+                   PortAr = g.FirstOrDefault().EmployeeLocationEN,
                    PortEn = g.FirstOrDefault().EmployeeLocationEN,
                    CountOfSrc = g.Count()
                });
@@ -923,7 +923,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 .Select(g => new FlowsBasedSourceDestinationResponse
                 {
                     PortId = g.Key,
-                    PortAr = g.FirstOrDefault().LocationAR,
+                    PortAr = g.FirstOrDefault().LocationEN,
                     PortEn = g.FirstOrDefault().LocationEN,
                     CountOfDes = g.Count()
                 });
@@ -932,7 +932,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 .Select(a => new FlowsBasedSourceDestinationResponse
                 {
                     PortId = a.Key,
-                    PortAr = a.FirstOrDefault().PortAr,
+                    PortAr = a.FirstOrDefault().PortEn,
                     PortEn = a.FirstOrDefault().PortEn,
                     CountOfDes = a.FirstOrDefault(c => c.CountOfDes > 0)?.CountOfDes ?? 0,
                     CountOfSrc = a.FirstOrDefault(c => c.CountOfSrc > 0)?.CountOfSrc ?? 0,
