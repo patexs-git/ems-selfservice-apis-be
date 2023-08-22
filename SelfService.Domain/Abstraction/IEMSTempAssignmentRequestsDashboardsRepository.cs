@@ -1,4 +1,5 @@
-﻿using SelfService.Entities.Entities;
+﻿using SelfService.Domain.DTO.EmsReport;
+using SelfService.Entities.Entities;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -14,7 +15,7 @@ namespace SelfService.Domain.Abstraction
         Task<IEnumerable<EMSTempAssignmentRequestsDashboard>> GetRequestsOfTemporaryAssignByStatus(DateTime? FromDate, DateTime? ToDate);
         List<int> GetYears();
 
-        Task<IEnumerable<EMSTempAssignmentRequestsDashboard>> GetRequestsOfTemporaryAssignForLog(DateTime? FromDate, DateTime? ToDate);
+        Task<IEnumerable<EMSTempAssignmentRequestsDashboard>> GetRequestsOfTemporaryAssignForLog(EMSReportTempAssignRequest dto);
 
     }
 }
