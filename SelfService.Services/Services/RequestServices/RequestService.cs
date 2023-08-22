@@ -2553,7 +2553,7 @@ namespace SelfService.Services.Services.RequestServices
 
                 var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, deserilized).Result;
             }
-            if (request.FormCode == "DevicesForm")
+            if (request.FormCode == "DevicesForm" || request.FormCode == "NewDevicesForm")
             {
                 var res = JsonConvert.DeserializeObject<InitiateRequestDto[]>(requestSubmittedForm.SubmittedRowDataJson);
                 var deserilized = PrepareForm(JsonConvert.DeserializeObject<InitiateRequestDto[]>(JsonConvert.SerializeObject(res[1].value)), userEmail);
@@ -5780,7 +5780,9 @@ namespace SelfService.Services.Services.RequestServices
                 MovingFromDate = DateTime.ParseExact(startdate, "dd/MM/yyyy", CultureInfo.InvariantCulture),
                 MovingToDate = DateTime.ParseExact(enddate, "dd/MM/yyyy", CultureInfo.InvariantCulture),
                 RequestOrder = requestOrder,
-                statusId=statusId.Value
+                statusId=statusId.Value,
+                GradeAr= list[0]["grade"],
+                GradeEn=list[0]["grade"]
             };
 
             return dto;
