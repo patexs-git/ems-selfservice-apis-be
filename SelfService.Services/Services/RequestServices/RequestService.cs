@@ -5867,6 +5867,9 @@ namespace SelfService.Services.Services.RequestServices
                 CurrentSectorEn = list[0]["CurrentSection"],
                 RequestOrder = requestOrder,
                 ExtensionDate= DateTime.ParseExact(extention, "dd/MM/yyyy", CultureInfo.InvariantCulture),
+                CurrentGradeId = list[0]["grade"],
+                CurrentGradeAr = list[0]["grade"],
+                CurrentGradeEn = list[0]["grade"],
             };
 
             return dto;

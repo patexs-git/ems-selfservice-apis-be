@@ -2868,8 +2868,32 @@ namespace SelfService.DAL.Migrations
                     b.Property<int?>("CandidateStatusCode")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("EffectiveDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("EmployeeGrade")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeLocationAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeLocationCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeLocationEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeSectorAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeSectorEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeSectorId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FutureManagerId")
                         .HasColumnType("nvarchar(max)");
@@ -2878,6 +2902,9 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool?>("HasFinancialImpact")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<string>("LocationAR")
@@ -2891,6 +2918,9 @@ namespace SelfService.DAL.Migrations
 
                     b.Property<DateTime>("RequestDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("RequestOrder")
                         .HasColumnType("nvarchar(max)");
@@ -2929,6 +2959,8 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RequestId");
 
                     b.HasIndex("StatusId");
 
@@ -11906,6 +11938,10 @@ namespace SelfService.DAL.Migrations
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSMobilityFillVacancy", b =>
                 {
+                    b.HasOne("SelfService.Entities.Entities.Request", "Requests")
+                        .WithMany()
+                        .HasForeignKey("RequestId");
+
                     b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
                         .WithMany()
                         .HasForeignKey("StatusId");

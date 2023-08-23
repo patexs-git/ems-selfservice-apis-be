@@ -32,6 +32,8 @@ namespace SelfService.Services.Services.EMSReport
         private readonly IEMSExceptionalTransferRequestsDashboardsRepository _exceptionalTransferRequestsDashboardsRepository;
         private readonly IEMSRotationExtensionRequestsDashboardRepository _rotationExtensionRequestsDashboardRepository;
         private readonly IUnitOfWork _uow;
+        private readonly IEMSMobilityFillVacancyRepository _emsMobilityFillVacancyRepository;
+
         public EMSReportService(IEMSRepository emsRepository,
             IAdminDashboardRequestRepository adminDashboardRequestRepository,
             IMapper mapper,
@@ -42,6 +44,8 @@ namespace SelfService.Services.Services.EMSReport
             IEMSTempAssignmentRequestsDashboardsRepository empAssignmentRequestsDashboardsRepository,
             IEMSExceptionalTransferRequestsDashboardsRepository exceptionalTransferRequestsDashboardsRepository,
             IEMSRotationExtensionRequestsDashboardRepository rotationExtensionRequestsDashboardRepository,
+            IEMSMobilityFillVacancyRepository emsMobilityFillVacancyRepository,
+            IEMSRotationExtensionRequestsDashboardRepository _rotationExtensionRequestsDashboardRepository,
             IUnitOfWork uow)
         {
             _mapper = mapper;
@@ -50,6 +54,7 @@ namespace SelfService.Services.Services.EMSReport
             _empAssignmentRequestsDashboardsRepository = empAssignmentRequestsDashboardsRepository;
             _exceptionalTransferRequestsDashboardsRepository = exceptionalTransferRequestsDashboardsRepository;
             _rotationExtensionRequestsDashboardRepository = rotationExtensionRequestsDashboardRepository;
+            _emsMobilityFillVacancyRepository = emsMobilityFillVacancyRepository;
             _uow = uow;
         }
 
@@ -713,6 +718,17 @@ namespace SelfService.Services.Services.EMSReport
             var Result = await _empAssignmentRequestsDashboardsRepository.AddAsync(dto);
             await _uow.CommitAsync();
             return GetResponse(Result);
+        }
+
+        public async Task<ServiceOutput> GetRequestsForLogReportFillVacancy(EMSReportFillVacancyRequest dto)
+        {
+            var Result = await _emsMobilityFillVacancyRepository.FindAllAsync(x =>
+                x.CreatedDate >= dto.DateFrom
+                && x.CreatedDate <= dto.DateTo);
+
+            var Mapping = _mapper.Map<IEnumerable<EMSReportFillVacancyResponse>>(Result);
+
+            return GetResponse(Mapping);
         }
 
         public async Task<ServiceOutput> AddRotationExtentionAsync(EMSReportRotationExtentionDashDto model)

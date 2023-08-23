@@ -2,12 +2,15 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading.Tasks;
 using Youxel.EntityFramework;
 
 namespace SelfService.Domain.Abstraction
 {
     public interface IEMSMobilityFillVacancyRepository : IRepository<EMSMobilityFillVacancy>
     {
-
+        Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancy(DateTime? FromDate, DateTime? ToDate);
+        Task<List<DateTime?>> GetRequestsOfFillVacancyByYear(int FromDate, int ToDate);
+        List<int> GetYears();
     }
 }
