@@ -24,5 +24,8 @@ namespace SelfService.Domain.DTO.EmsReport
         public DateTime? ExtensionDate { get; set; }
         public string Justification { get; set; }
         public Guid? RequestId { get; set; }
+        public string CurrentGradeId { get; set; }
+        public string CurrentGradeEn { get; set; }
+        public string CurrentGradeAr { get; set; }
     }
 }
