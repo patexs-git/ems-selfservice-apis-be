@@ -23,6 +23,7 @@ namespace SelfService.Services.Services.EMS
         Task<ServiceOutput> GetUnits(string sectionId);
         Task<ServiceOutput> GetRoleMembers(string roleName);
         Task<ServiceOutput> GetUserRole(string userId);
+        Task<ServiceOutput> GetUserRoleAdv(string userId);
         Task<ServiceOutput> GetUserRoleForSpecialCircumstancesRequest(string userId);
         Task<ServiceOutput> GetGrades();
         Task<ServiceOutput> AddEmployeeMovement(AddEmployeeMovementDto dto);

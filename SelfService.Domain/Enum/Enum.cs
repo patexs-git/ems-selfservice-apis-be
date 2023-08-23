@@ -130,6 +130,9 @@ namespace SelfService.Domain.Enum
         public static string EMSFutureManagerGMBUN1 = "EMSFutureManagerGMBUN1";
         public static string EMSFutureManagerGMBUN2 = "EMSFutureManagerGMBUN2";
         public static string EMSFutureManagerGMBUN3 = "EMSFutureManagerGMBUN3";
+        public static string EMSHRAdmin = "EMSHRAdmin";
+        public static string HRBPTeam = "HRBPTeam";
+            
     }
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum JobType

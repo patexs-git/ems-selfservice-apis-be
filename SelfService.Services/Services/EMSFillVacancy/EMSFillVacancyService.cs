@@ -1,33 +1,26 @@
 ﻿using AutoMapper;
+using LinqKit;
 using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.EMSFillVacancy;
+using SelfService.Domain.DTO.MobilityCandidatesFillingVacancyDto;
 using SelfService.Domain.Enum;
 using SelfService.Entities.Entities;
+using SelfService.Integration.Repositories.BpmCandidatesFillingVacancy;
+using SelfService.Integration.Repositories.BpmRepository;
+using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Services.Services.EMSFillVacancyService;
-using SelfService.Services.Services.JobInternal.DTO;
+using SelfService.Services.Services.FireForgetRepositoryHandlerService;
+using ServiceStack;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
-using Youxel.EntityFramework;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
-using SelfService.Integration.Repositories.BpmRepository;
-using SelfService.Integration.Repositories.BpmCandidatesFillingVacancy;
-using SelfService.Integration.Repositories.EMSRepository;
-using ServiceStack;
-using OfficeOpenXml;
-using SelfService.Domain.DTO.MobilityCandidatesFillingVacancyDto;
-using LinqKit;
-using System.Linq.Expressions;
-using SelfService.Services.Services.InternalJobLiveDashboardService.OpenedVacanciesService.Dto;
-using System.Globalization;
-using System.Threading;
-using Antlr.Runtime.Tree;
-using SelfService.Services.Services.FireForgetRepositoryHandlerService;
-using SelfService.Services.Common.Dtos;
-
+using Youxel.EntityFramework;
 namespace SelfService.Services.Services.EMSFillVacancy
 {
     public class EMSFillVacancyService : ServiceResponse, IEMSFillVacancyService

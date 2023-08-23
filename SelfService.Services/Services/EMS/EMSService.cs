@@ -228,6 +228,41 @@ namespace SelfService.Services.Services.EMS
             }
             return GetResponse(null, null, false);
         }
+
+        public async Task<ServiceOutput> GetUserRoleAdv(string userId)
+        {
+            var roles = new List<string>()
+            {
+                PendingOn.EMSMobilityTeam, 
+                //PendingOn.EMSMedicalInsurance,
+                PendingOn.EMSHRBusinessPartner,
+                //PendingOn.EMSCompensation,
+                PendingOn.Governor,
+                PendingOn.EMSGoverner,
+                PendingOn.EMSSpecialCircumstancesGroup,
+                PendingOn.EMSGMTalentManagementAndPerformance,
+                PendingOn.EMSDeputyGovernorHR,
+                PendingOn.EMSHRAdmin,
+                PendingOn.HRBPTeam,
+                PendingOn.Recruiter,
+                PendingOn.ZatcaAcademy,
+                PendingOn.SecurityUnit,
+                PendingOn.EMSCompensation,
+                PendingOn.EMSMobilityDirector,
+                PendingOn.EMSCompensationTeamManager
+            };
+
+            var assignedUserRoles = new List<string>();
+            foreach (var role in roles)
+            {
+                var roleMembers = await _emsRepository.GetRoleMembers(role);
+                if (roleMembers != null && roleMembers.Count() > 0 && roleMembers.Contains(userId))
+                    assignedUserRoles.Add(role);
+                //if (roleMembers != null && roleMembers.Count() > 0 && roleMembers.Contains(userId))
+                //    return GetResponse(role);
+            }
+            return GetResponse(assignedUserRoles);//always success - in case of fialure the list will be empty
+        }
         public async Task<ServiceOutput> GetUserRoleForSpecialCircumstancesRequest(string userId)
         {
             var roles = new List<string>()
