@@ -193,6 +193,13 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(await _emsService.GetUserRole(userId)));
         }
 
+        [HttpGet("get-user-role-adv")]
+        public async Task<IActionResult> GetUserRoleAdv()
+        {
+            var userId = GetUserClaimByValue("user");
+            return Ok(new ApiResponse(await _emsService.GetUserRoleAdv(userId)));
+        }
+
         /// <summary>
         /// Get Login User Role For Transfer Request for Special Circumstances Service  (Portal JWT - Calling BPM)
         /// </summary>
