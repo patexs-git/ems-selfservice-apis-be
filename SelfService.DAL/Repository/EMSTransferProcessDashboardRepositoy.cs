@@ -46,7 +46,7 @@ namespace SelfService.DAL.Repository
 
         public async Task<List<DateTime>> GetRequestsOfTransferProcesByYear(int FromDate, int ToDate)
         {
-            var requests = await Query()
+            var requests = await Query().Where(x => ServicesTypes.FilteringStatus.Contains(x.Requests.Status.StatusCode))
                  .Select(x => x.CreatedDate)
                  .Where(g => (String.IsNullOrEmpty(FromDate.ToString()) || g.Year >= FromDate)
                     && (String.IsNullOrEmpty(ToDate.ToString()) || g.Year <= ToDate))

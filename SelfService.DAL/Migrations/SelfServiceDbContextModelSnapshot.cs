@@ -2386,8 +2386,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("DeputyGovernorOfHCActionNote")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("EmployeeId")
-                        .HasColumnType("int");
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmployeeName")
                         .HasColumnType("nvarchar(max)");

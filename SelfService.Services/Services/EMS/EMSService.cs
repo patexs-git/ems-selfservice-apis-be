@@ -263,6 +263,7 @@ namespace SelfService.Services.Services.EMS
             }
             return GetResponse(assignedUserRoles);//always success - in case of fialure the list will be empty
         }
+
         public async Task<ServiceOutput> GetUserRoleForSpecialCircumstancesRequest(string userId)
         {
             var roles = new List<string>()

@@ -95,6 +95,5 @@ namespace SelfService.Api.Controllers
             var Response = await _eMSReportService.GetRequestsForLogReportFillVacancy(dto);
             return Ok(new ApiResponse(Response));
         }
-        
     }
 }
