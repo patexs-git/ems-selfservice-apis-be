@@ -21,6 +21,7 @@ using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.EntityFramework;
+
 namespace SelfService.Services.Services.EMSFillVacancy
 {
     public class EMSFillVacancyService : ServiceResponse, IEMSFillVacancyService

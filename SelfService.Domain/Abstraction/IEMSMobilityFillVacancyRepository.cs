@@ -1,4 +1,5 @@
-﻿using SelfService.Entities.Entities;
+﻿using SelfService.Domain.DTO.EmsReport;
+using SelfService.Entities.Entities;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,5 +13,6 @@ namespace SelfService.Domain.Abstraction
         Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancy(DateTime? FromDate, DateTime? ToDate);
         Task<List<DateTime?>> GetRequestsOfFillVacancyByYear(int FromDate, int ToDate);
         List<int> GetYears();
+        Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancyForLog(EMSReportFillVacancyRequest dto);
     }
 }

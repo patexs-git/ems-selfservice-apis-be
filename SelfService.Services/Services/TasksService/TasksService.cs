@@ -1202,7 +1202,7 @@ namespace SelfService.Services.Services.TasksService
                     || requestEntity.FormCode == "TransferRequestHRForm" || requestEntity.FormCode == "ContinueEducationForm"
                     || requestEntity.FormCode == "ResignationForm" || requestEntity.FormCode == "WithdrawalFromCompetencyProgramForm"
                     || requestEntity.FormCode == "NonRenewalOfAContractForm" || requestEntity.FormCode == "DependentsForm" || requestEntity.FormCode == "DrugTestingForm"
-                    || requestEntity.FormCode == "AccessManagementForm")
+                    || requestEntity.FormCode == "AccessManagementForm" || requestEntity.FormCode == "CybersecurityIncidentForm")
                 {
 
 
@@ -1369,6 +1369,9 @@ namespace SelfService.Services.Services.TasksService
 
                         else if (requestEntity.FormCode == "AccessManagementForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=AccessManagementForm";
+
+                        else if (requestEntity.FormCode == "CybersecurityIncidentForm")
+                            url = _microServicesUrls.UpdateRequest + "?reportType=CybersecurityIncident";
 
                         if (!string.IsNullOrEmpty(url))
                             _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;

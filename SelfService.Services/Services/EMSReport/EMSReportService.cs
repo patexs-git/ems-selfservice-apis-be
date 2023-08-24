@@ -252,7 +252,7 @@ namespace SelfService.Services.Services.EMSReport
         public async Task<ServiceOutput> GetRequestsForLogReportTransferProcess(EMSReportTransferProcessRequest dto)
         {
             var Requests = await _transferProcessDashboardRepositoy.GetRequestsOfTransferProcessByLog(dto);
-           
+
             var Result = Requests
             .Select(R => new EMSReportTransferProcessResponse()
             {
@@ -351,14 +351,17 @@ namespace SelfService.Services.Services.EMSReport
                 FutureManagerNote = R.Requests.Tasks.FirstOrDefault()?.Comment,
 
             }).ToList();
-               
+
             return GetResponse(Result);
         }
         public async Task<ServiceOutput> GetRequestsForLogReportTempAssign(EMSReportTempAssignRequest dto)
         {
             var Requests = await _empAssignmentRequestsDashboardsRepository.GetRequestsOfTemporaryAssignForLog(dto);
             
-            var Result  = Requests
+            if (Requests.Count() == 0)
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
+            
+            var Result = Requests
                 .Select(R => new EMSReportTempAssignResponse()
                 {
                     RequestId = R.RequestId,
@@ -429,14 +432,17 @@ namespace SelfService.Services.Services.EMSReport
                     PortManagerActionDate = R.Requests.Tasks.FirstOrDefault()?.CreatedDate,
                     PortManagerActionNote = R.Requests.Tasks.FirstOrDefault()?.Comment,
                 }).ToList();
-           
-           
+
+
             return GetResponse(Result);
         }
         public async Task<ServiceOutput> GetRequestsForLogReportExceptionalTransfer(EMSReportExceptionalTransferRequest dto)
         {
             var Requests = await _exceptionalTransferRequestsDashboardsRepository.GetRequestsOfExceptionalTransferForLog(dto);
-
+            
+            if (Requests.Count() == 0)
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
+            
             var Result = Requests
 
             .Select(R => new EMSReportExceptionalTransferResponse()
@@ -578,7 +584,10 @@ namespace SelfService.Services.Services.EMSReport
         public async Task<ServiceOutput> GetRequestsForLogReportRotationExtension(EMSReportRotationExtensionRequest dto)
         {
             var Requests = await _rotationExtensionRequestsDashboardRepository.GetRequestsOfRotationExtensionForLog(dto);
-           
+
+            if (Requests.Count() == 0)
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
+
             var Result = Requests
             .Select(R => new EMSReportRotationExtensionResponse()
             {
@@ -616,7 +625,7 @@ namespace SelfService.Services.Services.EMSReport
                 SecondManagerActionEn = R.Requests.Tasks
                                 .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.ManagerOfFutureManager && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
-                SecondManagerActionDate =  R.Requests.Tasks.FirstOrDefault()?.CreatedDate,
+                SecondManagerActionDate = R.Requests.Tasks.FirstOrDefault()?.CreatedDate,
                 SecondManagerNote = R.Requests.Tasks.FirstOrDefault()?.Comment,
 
                 GMOfBUActionAr = R.Requests.Tasks
@@ -706,10 +715,10 @@ namespace SelfService.Services.Services.EMSReport
                 GovernorActionEn = R.Requests.Tasks
                                 .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.Governor && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
-                GovernorActionDate =R.Requests.Tasks.FirstOrDefault()?.CreatedDate,
+                GovernorActionDate = R.Requests.Tasks.FirstOrDefault()?.CreatedDate,
                 GovernorActionNote = R.Requests.Tasks.FirstOrDefault()?.Comment,
             });
-           
+
             return GetResponse(Result);
         }
         public async Task<ServiceOutput> AddTempAssignRequestAsync(EMSTempAssignReportDto model)
@@ -722,13 +731,132 @@ namespace SelfService.Services.Services.EMSReport
 
         public async Task<ServiceOutput> GetRequestsForLogReportFillVacancy(EMSReportFillVacancyRequest dto)
         {
-            var Result = await _emsMobilityFillVacancyRepository.FindAllAsync(x =>
-                x.CreatedDate >= dto.DateFrom
-                && x.CreatedDate <= dto.DateTo);
+            var Requests = await _emsMobilityFillVacancyRepository.GetRequestsOfFillVacancyForLog(dto);
 
-            var Mapping = _mapper.Map<IEnumerable<EMSReportFillVacancyResponse>>(Result);
+            if (Requests.Count() == 0)
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
 
-            return GetResponse(Mapping);
+            var Result = Requests
+            .Select(R => new EMSReportFillVacancyResponse()
+            {
+                RequestOrder = R.RequestOrder,
+                StatusId = R.Requests.StatusId,
+                StatusEn = R.Requests.Status.NameEn,
+                StatusAr = R.Requests.Status.NameAr,
+                PendingOnRoleAr = R.Requests.RequestPendingOn.NameAr,
+                PendingOnRoleEn = R.Requests.RequestPendingOn.NameEn,
+                RequesterName = R.RequesterName,
+                RequestDate = R.Requests.CreatedDate,
+
+                VacancyCode = R.VacancyCode,
+                VacancyJobTitleCode = R.VacancyJobTitleCode,
+                VacancyJobTitleAR = R.VacancyJobTitleAR,
+                VacancyJobTitleEN = R.VacancyJobTitleEN,
+                VacancyGrade = R.VacancyGrade,
+                SectorCode = R.SectorCode,
+                SectorAR = R.SectorAR,
+                SectorEN = R.SectorEN,
+
+                EmployeeGrade = R.EmployeeGrade,
+                EmployeeSectorId = R.EmployeeSectorId,
+                EmployeeSectorAR = R.EmployeeSectorAR,
+                EmployeeSectorEN = R.EmployeeSectorEN,
+                EmployeeLocationEN = R.EmployeeLocationEN,
+                EmployeeLocationAR = R.EmployeeLocationAR,
+                EmployeeLocationCode = R.EmployeeLocationCode,
+
+                CandidateStatusCode = R.CandidateStatusCode,
+                LocationCode = R.LocationCode,
+                LocationAR = R.LocationAR,
+                LocationEN = R.LocationEN,
+                HasFinancialImpact = R.HasFinancialImpact,
+                FutureManagerId = R.FutureManagerId,
+                FutureManagerName = R.FutureManagerName,
+                EffectiveDate = R.EffectiveDate,
+
+                MobilitySpecialistActionAr = R.Requests.Tasks
+                    .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityTeam && t.IsCompleted)
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
+                MobilitySpecialistActionEn = R.Requests.Tasks
+                    .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityTeam && t.IsCompleted)
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
+                MobilitySpecialistActionDate = R.Requests.Tasks.FirstOrDefault().CreatedDate,
+                MobilitySpecialistActionNote = R.Requests.Tasks.FirstOrDefault().Comment,
+
+                MobilityDirectorActionAr = R.Requests.Tasks
+                    .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityDirector && t.IsCompleted)
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
+                MobilityDirectorActionEn = R.Requests.Tasks
+                    .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityDirector && t.IsCompleted)
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
+                MobilityDirectorActionDate = R.Requests.Tasks.FirstOrDefault().CreatedDate,
+                MobilityDirectorActionNote = R.Requests.Tasks.FirstOrDefault().Comment,
+
+                HrbpActionAr = R.Requests.Tasks
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
+                                .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
+                HrbpActionEn = R.Requests.Tasks
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
+                                .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
+                HrbpActionDate = R.Requests.Tasks.FirstOrDefault()?.CreatedDate,
+                HrbpActionNote = R.Requests.Tasks.FirstOrDefault()?.Comment,
+
+                CompensationTeamActionAr = R.Requests.Tasks
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation && t.IsCompleted)
+                                .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
+                CompensationTeamActionEn = R.Requests.Tasks
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation && t.IsCompleted)
+                                .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
+                CompensationTeamActionDate = R.Requests.Tasks.FirstOrDefault()?.CreatedDate,
+                CompensationTeamActionNote = R.Requests.Tasks.FirstOrDefault()?.Comment,
+
+                CompensationDirectorActionAr = R.Requests.Tasks
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationDirector && t.IsCompleted)
+                                .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
+                CompensationDirectorActionEn = R.Requests.Tasks
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationDirector && t.IsCompleted)
+                                .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
+                CompensationDirectorActionDate = R.Requests.Tasks.FirstOrDefault()?.CreatedDate,
+                CompensationDirectorActionNote = R.Requests.Tasks.FirstOrDefault()?.Comment,
+
+                GMOfTalentPerformanceActionActionAr = R.Requests.Tasks
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGMTalentManagementAndPerformance && t.IsCompleted)
+                                .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
+                GMOfTalentPerformanceActionActionEn = R.Requests.Tasks
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGMTalentManagementAndPerformance && t.IsCompleted)
+                                .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
+                GMOfTalentPerformanceActionActionDate = R.Requests.Tasks.FirstOrDefault()?.CreatedDate,
+                GMOfTalentPerformanceActionActionNote = R.Requests.Tasks.FirstOrDefault()?.Comment,
+
+                ViceDeputyGovernorOfSectorActionAr = R.Requests.Tasks
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyViceGovernorBusiness && t.IsCompleted)
+                                .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
+                ViceDeputyGovernorOfSectorActionEn = R.Requests.Tasks
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyViceGovernorBusiness && t.IsCompleted)
+                                .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
+                ViceDeputyGovernorOfSectorActionDate = R.Requests.Tasks.FirstOrDefault()?.CreatedDate,
+                ViceDeputyGovernorOfSectorActionNote = R.Requests.Tasks.FirstOrDefault()?.Comment,
+                 
+                DeputyGovernorOfHCActionAr = R.Requests.Tasks
+                            .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR && t.IsCompleted)
+                            .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
+                DeputyGovernorOfHCActionEn = R.Requests.Tasks
+                            .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR && t.IsCompleted)
+                            .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
+                DeputyGovernorOfHCActionDate = R.Requests.Tasks.FirstOrDefault()?.CreatedDate,
+                DeputyGovernorOfHCActionNote = R.Requests.Tasks.FirstOrDefault()?.Comment,
+                
+                GovernorActionAr = R.Requests.Tasks
+                            .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGoverner && t.IsCompleted)
+                            .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
+                GovernorActionEn = R.Requests.Tasks
+                            .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGoverner && t.IsCompleted)
+                            .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
+                GovernorActionDate = R.Requests.Tasks.FirstOrDefault()?.CreatedDate,
+                GovernorActionNote = R.Requests.Tasks.FirstOrDefault()?.Comment,
+            });
+
+            return GetResponse(Result);
         }
 
         public async Task<ServiceOutput> AddRotationExtentionAsync(EMSReportRotationExtentionDashDto model)

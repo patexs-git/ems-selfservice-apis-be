@@ -18,7 +18,7 @@ namespace SelfService.Entities.Entities
         public DateTime? CreatedDate { get; set; } = DateTime.Now;
         public bool? IsDeleted { get; set; }
         public bool? FinanicalImpact { get; set; }
-        public int? EmployeeId { get; set; }
+        public string EmployeeId { get; set; }
         public string EmployeeName { get; set; }
         public DateTime? EnrollDate { get; set; }
         public string GradeAr { get; set; }
