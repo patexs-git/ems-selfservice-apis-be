@@ -78,6 +78,7 @@ using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
 using ActionEnum = SelfService.Domain.Enum.Action;
 using SelfService.Services.Services.EMSFillVacancy.Enum;
 using SelfService.Services.Services.TasksService.Dto.EMSTasks;
+using SelfService.Services.Services.EMS.DomainEvents.SAPUpdateExceptionalTransfer;
 
 namespace SelfService.Services.Services.TasksService
 {
@@ -3321,6 +3322,11 @@ namespace SelfService.Services.Services.TasksService
                 Task = task,
             });
             _domainEventManager.AddDomainEvent(new SapUpdatedInSpecialTransferRequestDomainEvent
+            {
+                Action = action,
+                Task = task,
+            });
+            _domainEventManager.AddDomainEvent(new SapUpdatedExceptionalTransferRequestDomainEvent
             {
                 Action = action,
                 Task = task,
