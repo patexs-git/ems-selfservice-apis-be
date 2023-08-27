@@ -124,6 +124,8 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<EMSService> EMSServices { get; set; }
         public virtual DbSet<EMSGroup> EMSGroups { get; set; }
         public virtual DbSet<EMSServiceGroup> EMSServiceGroups { get; set; }
+        public virtual DbSet<EmsRotationCandidateDestination> EmsRotationCandidatesDestintaion { get; set; }
+        public virtual DbSet<EmsRotationCandidateOriginal> EmsRotationCandidatesOriginal { get; set; }
 
         //#region Internal Job live dashboard
         //public virtual DbSet<OpenedVacanciesList> OpenedVacancies { get; set; }
@@ -210,6 +212,7 @@ namespace SelfService.DAL.DataContext
             modelBuilder.ApplyConfiguration(new EMSGroupConfig());
             modelBuilder.ApplyConfiguration(new EMSServiceGroupConfig());
 
+            modelBuilder.ApplyConfiguration(new EmsRotationCandidateConfig());
 
 
 

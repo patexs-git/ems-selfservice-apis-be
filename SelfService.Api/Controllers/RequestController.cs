@@ -750,6 +750,34 @@ namespace SelfService.Api.Controllers
             var result = await _requestService.InitiateConsultationRequest(serviceId, userEmail, payload, Language);
             return Ok(new ApiResponse(result));
         }
+
+        ///// <summary>
+        ///// Get UnSubmitted Requests
+        ///// </summary>
+        ///// <returns></returns>
+        //[Authorize]
+        //[HttpPost("GetUnSubmittedRequests")]
+        //[ProducesResponseType(typeof(GenericGlobalResponse<ListCountDto>), 200)]
+        //public async Task<IActionResult> GetUnSubmittedRequests(string sortOrder, int? pageNum, int? pageSize)
+        //{
+        //    var result = await _requestService.GetUnSubmittedRequests(sortOrder, pageNum, pageSize, Language);
+        //    return Success(result);
+        //}
+        /// <summary>
+        /// Initiate Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+        /// </summary>
+        /// <param name="serviceId"></param>
+        /// <param name="payload"></param>
+        /// <returns></returns>
+        [HttpPost("initiate-rotation-proccess-request/{serviceId}")]
+        public async Task<IActionResult> RotationProccess(Guid serviceId, [FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            payload.CreatedForUsername = string.IsNullOrEmpty(payload.CreatedForUsername) ? null : payload.CreatedForUsername + _configuration["MailDomainName"]; ;
+            var result = await _requestService.InitiateRotationProccessRequest(serviceId, userEmail, payload, Language);
+            return Ok(new ApiResponse(result));
+        }
     }
 
 }

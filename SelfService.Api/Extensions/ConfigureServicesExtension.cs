@@ -353,6 +353,8 @@ namespace SelfService.Api.Extensions
             services.AddTransient<ICompensationConfigurationsRepository, CompensationConfigurationsRepository>();
             services.AddScoped<IEMSMobilityFillVacancyRepository, EMSMobilityFillVacancyRepository>();
             services.AddScoped<IEMSMobilityFillVacancyCandidateRepository, EMSMobilityFillVacancyCandidateRepository>();
+            services.AddScoped<IEmsRotationCandidateRepository,EmsRotationCandidateRepository>();
+            services.AddScoped<IEmsRotationCandidateOriginalRepository, EmsRotationCandidateOriginalRepository>();
         }
 
         /// <summary>
@@ -440,6 +442,7 @@ namespace SelfService.Api.Extensions
                     _ => throw new NotImplementedException()
                 };
             });
+
         }
 
         /// <summary>

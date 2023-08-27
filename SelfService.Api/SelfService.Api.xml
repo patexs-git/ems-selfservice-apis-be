@@ -723,6 +723,48 @@
             <param name="id"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.RotationCandidateList(SelfService.Services.Services.EmsRotationCandidateService.Dto.RotationCandidateListFilter)">
+            <summary>
+            get all rotaion candidate list with pagination and filter
+            </summary>
+            <param name="filter"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.RotationCandidateListFilterData(System.String)">
+            <summary>
+            
+            </summary>
+            <param name="requestOrder"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.SaveFutureData(SelfService.Services.Services.EmsRotationCandidateService.Dto.FutureDataDto)">
+            <summary>
+            
+            </summary>
+            <param name="model"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.SaveCompensationData(SelfService.Services.Services.EmsRotationCandidateService.Dto.CompensationDataDto)">
+            <summary>
+            
+            </summary>
+            <param name="model"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.ExemptionCandidates(System.Collections.Generic.List{System.String})">
+            <summary>
+            
+            </summary>
+            <param name="model"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.SendBackCandidate(System.Collections.Generic.List{SelfService.Services.Services.EmsRotationCandidateService.Dto.CompensationSendBackModel})">
+            <summary>
+            
+            </summary>
+            <param name="model"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.GeneralSettingsConfigController.#ctor(SelfService.Services.Services.GeneralSettingsConfigService.IGeneralSettingsConfigService)">
             <summary>
             Constructor
@@ -1383,6 +1425,14 @@
         <member name="M:SelfService.Api.Controllers.RequestController.InitiateConsulationRequest(System.Guid,SelfService.Domain.DTO.InitiateRequestDtoRoot)">
             <summary>
             Initiate Consultation Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.RotationProccess(System.Guid,SelfService.Domain.DTO.InitiateRequestDtoRoot)">
+            <summary>
+            Initiate Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
             </summary>
             <param name="serviceId"></param>
             <param name="payload"></param>
