@@ -28,5 +28,12 @@ namespace SelfService.DAL.Repository
             _context.Set<EMSMobilityFillVacancy>().Update(eMSMobilityFillVacancies);
             _context.SaveChanges();
         }
+        
+        public void DeleteBulk(List<EMSMobilityFillVacancyCandidate> model)
+        {
+            _context.RemoveRange(model);
+            
+            _context.SaveChanges();
+        }
     }
 }

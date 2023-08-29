@@ -7,6 +7,7 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
     public class FillVacancyRequestDto
     {
         public string RequestOrder { get; set; }
+        public Guid? RequestId { get; set; }
         public int? StatusId { get; set; }
         public string VacancyCode { get; set; }
         public string VacancyGrade { get; set; }

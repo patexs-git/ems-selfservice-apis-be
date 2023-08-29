@@ -45,7 +45,6 @@ namespace SelfService.Services.Services.EMSReport
             IEMSExceptionalTransferRequestsDashboardsRepository exceptionalTransferRequestsDashboardsRepository,
             IEMSRotationExtensionRequestsDashboardRepository rotationExtensionRequestsDashboardRepository,
             IEMSMobilityFillVacancyRepository emsMobilityFillVacancyRepository,
-            IEMSRotationExtensionRequestsDashboardRepository _rotationExtensionRequestsDashboardRepository,
             IUnitOfWork uow)
         {
             _mapper = mapper;
@@ -53,9 +52,9 @@ namespace SelfService.Services.Services.EMSReport
             _transferProcessDashboardRepositoy = transferProcessDashboardRepositoy;
             _empAssignmentRequestsDashboardsRepository = empAssignmentRequestsDashboardsRepository;
             _exceptionalTransferRequestsDashboardsRepository = exceptionalTransferRequestsDashboardsRepository;
-            _rotationExtensionRequestsDashboardRepository = rotationExtensionRequestsDashboardRepository;
             _emsMobilityFillVacancyRepository = emsMobilityFillVacancyRepository;
             _uow = uow;
+            _rotationExtensionRequestsDashboardRepository = rotationExtensionRequestsDashboardRepository;
         }
 
         public ServiceOutput GetRequestsForLogReportInternalJobPosting(InternalJobPostingDto dto)
@@ -252,7 +251,10 @@ namespace SelfService.Services.Services.EMSReport
         public async Task<ServiceOutput> GetRequestsForLogReportTransferProcess(EMSReportTransferProcessRequest dto)
         {
             var Requests = await _transferProcessDashboardRepositoy.GetRequestsOfTransferProcessByLog(dto);
-
+            
+            if (Requests.Count() == 0)
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
+            
             var Result = Requests
             .Select(R => new EMSReportTransferProcessResponse()
             {

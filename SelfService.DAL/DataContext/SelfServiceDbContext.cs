@@ -126,7 +126,7 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<EMSServiceGroup> EMSServiceGroups { get; set; }
         public virtual DbSet<EmsRotationCandidateDestination> EmsRotationCandidatesDestintaion { get; set; }
         public virtual DbSet<EmsRotationCandidateOriginal> EmsRotationCandidatesOriginal { get; set; }
-
+        public virtual DbSet<EMSRotationFlow> EMSRotationFlows { get; set; }
         //#region Internal Job live dashboard
         //public virtual DbSet<OpenedVacanciesList> OpenedVacancies { get; set; }
         //public virtual DbSet<VacanciesRequestedForHiringList> VacanciesRequestedForHiring { get; set; }
@@ -213,7 +213,7 @@ namespace SelfService.DAL.DataContext
             modelBuilder.ApplyConfiguration(new EMSServiceGroupConfig());
 
             modelBuilder.ApplyConfiguration(new EmsRotationCandidateConfig());
-
+            modelBuilder.ApplyConfiguration(new EMSRotationFlowConfig());
 
 
             modelBuilder.Entity<Request>()
@@ -225,8 +225,6 @@ namespace SelfService.DAL.DataContext
                     .HasOne(r => r.SavingDeductionAction)
                     .WithOne(s => s.Request)
                     .HasForeignKey<SavingDeductionAction>(s => s.RequestId);
-
-
             #region SeedData
 
             modelBuilder.Entity<SelfService.Entities.Entities.Action>().HasData(_dataInitializer.SeedActions());

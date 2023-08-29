@@ -6,6 +6,7 @@ namespace SelfService.Domain.DTO.EmsReport
 {
     public class EMSReportRotationExtentionDashDto
     {
+        public Guid Id { get; set; }
         public string RequestOrder { get; set; }
         public DateTime? RequestDate { get; set; }
         public DateTime? CreatedDate { get; set; } = DateTime.Now;
@@ -27,5 +28,6 @@ namespace SelfService.Domain.DTO.EmsReport
         public string CurrentGradeId { get; set; }
         public string CurrentGradeEn { get; set; }
         public string CurrentGradeAr { get; set; }
+        public int StatusId { get; set; }
     }
 }

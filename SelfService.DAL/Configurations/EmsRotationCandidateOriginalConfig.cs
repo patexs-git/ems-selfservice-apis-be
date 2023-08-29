@@ -13,6 +13,7 @@ namespace SelfService.DAL.Configurations
         {
 
             builder.Property(e => e.Id).ValueGeneratedNever();
+           // builder.HasOne(x => x.EMSRotationFlow).WithMany(x => x.EmsRotationCandidateOriginals).HasForeignKey(x => x.EMSRotationFlowId);
         }
     }
 }

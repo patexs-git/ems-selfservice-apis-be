@@ -788,7 +788,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         #region Requests Based On Finanical Impact
         private async Task<List<FlowsBasedFinanicalImapctResponse>> GetFinancialImpactResponseTransferProcess(DateTime? FromDate, DateTime? ToDate)
         {
-            var requests = await _emsTransferProcessDashboardRepositoy.GetRequestsOfTransferProcess(FromDate, ToDate);
+            var requests = await _emsTransferProcessDashboardRepositoy.GetRequestsOfTransferProcessFinanicalImapct(FromDate, ToDate);
 
             var result = requests.GroupBy(x => x.DestinsionPortEn)
                 .Select(g => new FlowsBasedFinanicalImapctResponse
@@ -802,7 +802,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         }
         private async Task<List<FlowsBasedFinanicalImapctResponse>> GetFinancialImpactResponseExceptionTransfer(DateTime? FromDate, DateTime? ToDate)
         {
-            var requests = await _emsExceptionalTransferRequestsDashboardsRepository.GetRequestsOfExceptionalTransfer(FromDate, ToDate);
+            var requests = await _emsExceptionalTransferRequestsDashboardsRepository.GetRequestsOfExceptionalTransferByFinanicalImpact(FromDate, ToDate);
 
             var result = requests.GroupBy(x => x.FutureLocationId)
                 .Select(g => new FlowsBasedFinanicalImapctResponse
@@ -816,7 +816,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         }
         private async Task<List<FlowsBasedFinanicalImapctResponse>> GetFinancialImpactResponseFillingVacancy(DateTime? FromDate, DateTime? ToDate)
         {
-            var requests = await _emsMobilityFillVacancyRepository.GetRequestsOfFillVacancy(FromDate, ToDate);
+            var requests = await _emsMobilityFillVacancyRepository.GetRequestsOfFillVacancyByFinanicalImpact(FromDate, ToDate);
 
             var result = requests.GroupBy(x => x.LocationCode)
                 .Select(g => new FlowsBasedFinanicalImapctResponse

@@ -57,11 +57,11 @@ namespace SelfService.DAL.Repository
         public async Task<IEnumerable<EMSTransferProcesRequestsDashboard>> GetRequestsOfTransferProcessFinanicalImapct(DateTime? FromDate, DateTime? ToDate)
         {
             var requests = await FindAllAsync(x =>
-             (FromDate == null || x.CreatedDate >= FromDate)
-             && (ToDate == null || x.CreatedDate <= ToDate)
-             && x.FinanicalImpact != null 
-             && ServicesTypes.FilteringStatus.Contains(x.Requests.Status.StatusCode),
-             include: src => src.Include(x=>x.Requests).ThenInclude(x=>x.Status));
+              (FromDate == null || (FromDate.HasValue && x.CreatedDate.Date >= FromDate.Value.Date))
+              && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Date <= ToDate.Value.Date))
+              && ServicesTypes.FilteringStatus.Contains(x.Requests.Status.StatusCode)
+              && x.FinanicalImpact != null,
+              include: src => src.Include(x => x.Requests).ThenInclude(x => x.Status));
 
             return requests;
         }

@@ -64,4 +64,5 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
         [JsonProperty("grades")]
         public List<string> Lookup { get; set; }
     }
+   
 }

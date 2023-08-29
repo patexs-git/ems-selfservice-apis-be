@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Youxel.BaseServices.Models;
 using Youxel.Dtos;
+using Microsoft.AspNetCore.Mvc;
 
 namespace SelfService.Services.Services.RequestServices
 {
@@ -352,6 +353,8 @@ namespace SelfService.Services.Services.RequestServices
 
         Task<ServiceOutput> InitiateConsultationRequest(Guid serviceId, string userEmail,
             InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
+
+        Task<ActionResult<ServiceOutput>> UpdateRequestAction(BpmUpdateRequestActionDto dto);
 
     }
 }

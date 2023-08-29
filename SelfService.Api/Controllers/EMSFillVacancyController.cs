@@ -110,6 +110,44 @@ namespace SelfService.Api.Controllers
             var result = await _fillVacancyService.GetAllCandidatesJobTitles(RequestOrder);
             return Ok(result);
         }
+        [HttpPost("get-vacancy-unselected-candidates")]
+        public async Task<ActionResult> GetUnSelectedVacancyCandidates(GetUnSelectedCandidatesReq filter)
+        {
+            var result = await _fillVacancyService.GetUnSelectedVacancyCandidates(filter);
+            return Ok(result);
+        }
+        [HttpGet("get-vacancy-selected-candidate/{RequestId}")]
+        public async Task<ActionResult> GetSelectedVacancyCandidate(string RequestId)
+        {
+            var result = await _fillVacancyService.GetSelectedVacancyCandidate(RequestId);
+            return Ok(result);
+        }
+        [HttpPost("set-vacancy-selected-candidate")]
+        public async Task<ActionResult> SetVacancySelectedCandidate(GetUnSelectedCandidatesReq req)
+        {
+            var result = await _fillVacancyService.SetVacancySelectedCandidate( req);
+            return Ok(result);
+        }
+        
+        [HttpPost("save-vacancy-selection-reason")]
+        public async Task<ActionResult> SaveVacancyCandidatesSelectionReasons(SaveCandidatesSelectionReasons candidatesList)
+        {
+            var result = await _fillVacancyService.SaveVacancyCandidatesSelectionReasons(candidatesList);
+            return Ok(result);
+        }
+
+        [HttpGet("export-job-vacancies")]
+        public async Task<ActionResult> ExportJobVacancies()
+        {
+            var result = await _fillVacancyService.ExportJobVacancies();
+            return Ok(result);
+        }
+        [HttpGet("export-all-candidates/{RequestOrder}")]
+        public async Task<ActionResult> ExportJobVacancyCandidates(string RequestOrder)
+        {
+            var result = await _fillVacancyService.ExportJobVacancyCandidates(RequestOrder);
+            return Ok(result);
+        }
 
         
     }

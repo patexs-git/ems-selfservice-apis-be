@@ -14,5 +14,6 @@ namespace SelfService.Domain.Abstraction
         Task<List<DateTime?>> GetRequestsOfFillVacancyByYear(int FromDate, int ToDate);
         List<int> GetYears();
         Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancyForLog(EMSReportFillVacancyRequest dto);
+        Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancyByFinanicalImpact(DateTime? FromDate, DateTime? ToDate);
     }
 }

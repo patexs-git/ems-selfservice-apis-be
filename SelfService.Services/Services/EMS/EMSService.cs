@@ -7,6 +7,7 @@ using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
 using SelfService.Services.Services.EMS.Dto;
+using SelfService.Services.Services.EMSRotation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -295,6 +296,23 @@ namespace SelfService.Services.Services.EMS
 
             return GetResponse(lookupData);
         }
+        public async Task<ServiceOutput> GetNumericalGrades()
+        {
+            var data = await _emsRepository.GetGrades();
+            if (data == null)
+                return GetResponse(null, null, false);
+            List<int> lookupData = new List<int>();
+
+            foreach (string number in data)
+            {
+                if (Int32.TryParse(number, out int value))
+                {
+                    lookupData.Add(value);
+                }
+            }
+
+            return GetResponse(lookupData?.OrderBy(x=>x));
+        }
         #endregion
         public async Task<ServiceOutput> AddEmployeeMovement(AddEmployeeMovementDto dto)
         {
@@ -490,5 +508,33 @@ namespace SelfService.Services.Services.EMS
             }
 
         }
+
+        public async Task<ServiceOutput> GetEmployeesJobTitles( )
+        {
+            var response = await _emsRepository.GetEmployeesJobTitles();
+            if (response == null && !response.EmployeesJobTitles.Any())
+                return GetResponse(null, null, false);
+            var data = _mapper.Map< List<EmployeesJobTitle>,List<EmployeeJobTitleDto>>(response.EmployeesJobTitles);
+            return GetResponse(data);
+        }
+        public async Task<ServiceOutput> GetEmployeesByFilter(EmployeeFilter filter)
+        {
+            if(string.IsNullOrWhiteSpace(filter.SectorCode) && string.IsNullOrWhiteSpace(filter.LocationCode) && string.IsNullOrWhiteSpace(filter.JobTitleCode))
+                throw new YouxelException("at least job title, sector or location is mandatory");
+
+            var response = await _emsRepository.GetEmployeesByFilter(filter);
+            if (response == null && !response.Employees.Any())
+                return GetResponse(null, null, false);
+
+            if(!string.IsNullOrWhiteSpace(filter.Name))
+                response.Employees = response.Employees.Where(e => e.Name.Contains(filter.Name)).ToList();
+            var data = _mapper.Map< List<EmployeeEmployeesByFilte>,List<GetEmployeeByFilterResponseDto>>(response.Employees);
+            return GetResponse(data);
+        }
+
+
+
+
+
     }
 }

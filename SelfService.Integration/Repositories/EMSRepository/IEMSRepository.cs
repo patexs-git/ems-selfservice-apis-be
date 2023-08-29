@@ -33,6 +33,8 @@ namespace SelfService.Integration.Repositories.EMSRepository
         Task<bool> RejectJobApplication(RejectJobApplicationBody rejectJobApplicationBody);
         Task<EmployeeLatestRatingResponse> GetLatestEmployeeRating(string employeeId);
         Task<EmployeeSecondLatestRatingResponse> GetSecondLatestRating(string employeeId);
+        Task<EmployeesJobTitleResponse> GetEmployeesJobTitles();
+        Task<GetEmployeesByFilteResponse> GetEmployeesByFilter(EmployeeFilter filter);
 
     }
 }

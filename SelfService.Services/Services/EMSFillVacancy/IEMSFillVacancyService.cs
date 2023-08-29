@@ -18,7 +18,7 @@ namespace SelfService.Services.Services.EMSFillVacancyService
         Task<ServiceOutput> UpdateFillVacancyRequest(FillVacancyUpdateRequestDto fillVacancyRequest);
         Task<ServiceOutput> GetVacancyCandidatesPerRequest(FillVacancyCandidateFilterDto filter);
         Task<ServiceOutput> SaveVacancyCandidate(FillVacancyCandidateDto Candidate);
-        Task<ServiceOutput> SetVacancySelectedCandidate(Guid Id);
+        Task<ServiceOutput> SetVacancySelectedCandidate(GetUnSelectedCandidatesReq req);
         Task<ServiceOutput> BpmFetchVacancyCandidates(BpmCandidatesFillingVacancyReq bpmCandidatesFillingVacancyReq);
         Task<ServiceOutput> BpmGetScoreCandidatesEmpIds(CandidatesFillingVacancyByEmpIdsReq candidatesFillingVacancyByEmpIdsReq);
         bool UpdateCadidateVacancy( string requestOrder);
@@ -29,6 +29,11 @@ namespace SelfService.Services.Services.EMSFillVacancyService
         Task<ServiceOutput> GetAllSector();
         Task<ServiceOutput> GetAllCandidatesJobTitles(string RequestOrder);
         Task<ServiceOutput> GetAllCandidatesLocations(string RequestOrder);
+        Task<ServiceOutput> GetUnSelectedVacancyCandidates(GetUnSelectedCandidatesReq filter);
+        Task<ServiceOutput> GetSelectedVacancyCandidate(string RequestId);
+        Task<ServiceOutput> SaveVacancyCandidatesSelectionReasons(SaveCandidatesSelectionReasons candidatesList);
+        Task<ServiceOutput> ExportJobVacancies();
+        Task<ServiceOutput> ExportJobVacancyCandidates(string requestOrder);
 
     }
 }

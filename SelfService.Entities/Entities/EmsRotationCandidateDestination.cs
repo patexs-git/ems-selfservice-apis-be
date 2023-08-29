@@ -46,6 +46,8 @@ namespace SelfService.Entities.Entities
         public string JobNameEn { get; set; }
         public bool? IsSendBack { get; set; }
         public string CompensationSendBackComment { get; set; }
+        public Guid EMSRotationFlowId { get; set; }
+        public virtual EMSRotationFlow EMSRotationFlow { get; set; }
     }
 }
 

@@ -82,6 +82,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
             MapMobilityFillVacancyCandidates();
             MapEMSExceptionalTransferReportsProfile();
             MapEMSRotationExtensionReportsProfile();
+            MapEmployeesJobTitle();
+            MaptEmployeeByFilter();
         }
     }
 }
