@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Newtonsoft.Json;
 using SelfService.Domain.Abstraction;
 using SelfService.Services.Services.EMSRotationPlanPreparation;
-using ServiceStack;
 using System;
 using System.Linq;
 using System.Security.Claims;
@@ -50,7 +50,7 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
             var newPlan = new Entities.Entities.EMSRotationPlanPreparation
             {
                 EMSRotationPlanPreparationDetails = rotationPlanPreparation,
-                EmployeeExemptionIds = employeeExemptionIds.ToJson(),
+                EmployeeExemptionIds = JsonConvert.SerializeObject(employeeExemptionIds),
                 EMSMobilityEngineConfigurationId = (await _emsMobilityEngineConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,
                 EMSMobilityIndexConfigurationId = (await _emsMobilityIndexConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,
                 EMSGeneralConfigurationId = (await _emsGeneralConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,

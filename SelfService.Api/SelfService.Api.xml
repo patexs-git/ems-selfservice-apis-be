@@ -517,6 +517,35 @@
             <param name="dto"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EmployeeExemptionController.UploadFile(Microsoft.AspNetCore.Http.IFormFile)">
+            <summary>
+            Upload Employee Exemption Excel Sheet
+            Include Employee Ids
+            </summary>
+            <param name="file"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EmployeeExemptionController.GetAll(Youxel.BaseServices.Models.BaseParam{SelfService.Domain.DTO.EmployeeExemption.EmployeeExemptionFilter})">
+            <summary>
+            Get All Employee Exemptions That End Date Not Expired
+            </summary>
+            <param name="filter"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EmployeeExemptionController.GetById(System.Guid)">
+            <summary>
+            Get Employee Exemption Details By Id
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EmployeeExemptionController.DeleteById(System.Guid)">
+            <summary>
+            Delete Employee Exemption By Id
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
         <member name="T:SelfService.Api.Controllers.EMSController">
             <summary>
             EMS Controller

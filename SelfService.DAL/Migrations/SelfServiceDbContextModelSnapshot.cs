@@ -3373,6 +3373,49 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("EMSRotationExtensionRequestsDashboards");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationPlanPreparation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("EMSGeneralConfigurationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EMSMobilityEngineConfigurationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EMSMobilityIndexConfigurationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EMSRotationPlanPreparationDetails")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeExemptionIds")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EMSGeneralConfigurationId");
+
+                    b.HasIndex("EMSMobilityEngineConfigurationId");
+
+                    b.HasIndex("EMSMobilityIndexConfigurationId");
+
+                    b.ToTable("EMSRotationPlanPreparations");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EMSService", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3517,48 +3560,6 @@ namespace SelfService.DAL.Migrations
                             EMSGroupId = new Guid("1ec58bfc-dd7f-47f8-baaa-b714a6e9fd76"),
                             EMSServiceId = new Guid("5d3f284e-08b4-4162-9616-6354595b0026")
                         });
-                });
-
-            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationPlanPreparation", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasDefaultValueSql("NEWID()");
-
-                    b.Property<string>("CreatedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid?>("EMSGeneralConfigurationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("EMSMobilityEngineConfigurationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("EMSMobilityIndexConfigurationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("EMSRotationPlanPreparationDetails")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("EmployeeExemptionIds")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EMSGeneralConfigurationId");
-
-                    b.HasIndex("EMSMobilityEngineConfigurationId");
-
-                    b.HasIndex("EMSMobilityIndexConfigurationId");
-
-                    b.ToTable("EMSRotationPlanPreparations");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>
@@ -3991,55 +3992,132 @@ namespace SelfService.DAL.Migrations
                         .HasDefaultValueSql("NEWID()");
 
                     b.Property<string>("CreatedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedByName")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
 
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DepartmentAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DepartmentEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DepartmentId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DivisionAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DivisionEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DivisionId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
                     b.Property<string>("EmployeeId")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
 
                     b.Property<string>("EmployeeNameAr")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
 
                     b.Property<string>("EmployeeNameEn")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
 
                     b.Property<DateTime>("ExemptionEndDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("GeneralDepartmentAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("GeneralDepartmentEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("GeneralDepartmentId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<string>("JobCode")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("JobTitleAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("JobTitleEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("LocationAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("LocationEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
                     b.Property<string>("LocationId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LocationNameEn")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
 
                     b.Property<string>("ModifiedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ModifiedByName")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
 
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("SectionAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectionEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectionId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectorAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectorEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
                     b.Property<string>("SectorId")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
 
-                    b.Property<string>("SectorNameAr")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<string>("UnitAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
 
-                    b.Property<string>("SectorNameEn")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<string>("UnitEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("UnitId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
 
                     b.HasKey("Id");
 
@@ -12290,21 +12368,6 @@ namespace SelfService.DAL.Migrations
                         .HasForeignKey("RequestId");
                 });
 
-            modelBuilder.Entity("SelfService.Entities.Entities.EMSServiceGroup", b =>
-                {
-                    b.HasOne("SelfService.Entities.Entities.EMSGroup", "EMSGroup")
-                        .WithMany("EMSServiceGroups")
-                        .HasForeignKey("EMSGroupId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SelfService.Entities.Entities.EMSService", "EMSService")
-                        .WithMany("EMSServiceGroups")
-                        .HasForeignKey("EMSServiceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationPlanPreparation", b =>
                 {
                     b.HasOne("SelfService.Entities.Entities.EMSGeneralConfiguration", "EMSGeneralConfiguration")
@@ -12318,6 +12381,21 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.EMSMobilityIndexConfiguration", "EMSMobilityIndexConfiguration")
                         .WithMany()
                         .HasForeignKey("EMSMobilityIndexConfigurationId");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSServiceGroup", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.EMSGroup", "EMSGroup")
+                        .WithMany("EMSServiceGroups")
+                        .HasForeignKey("EMSGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SelfService.Entities.Entities.EMSService", "EMSService")
+                        .WithMany("EMSServiceGroups")
+                        .HasForeignKey("EMSServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>
