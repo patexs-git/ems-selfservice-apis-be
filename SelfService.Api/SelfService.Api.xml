@@ -1308,6 +1308,13 @@
             <param name="dto"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.UpdateRequestAction(SelfService.Services.Services.RequestServices.Dto.Bpm.BpmUpdateRequestActionDto)">
+            <summary>
+            Update Request Status (BPM Basic Authentication)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.RequestController.UpdateRequestItAsync(SelfService.Services.Services.RequestServices.Dto.Bpm.BpmUpdateRequestDto)">
             <summary>
             Update It Request (BPM Basic Authentication)

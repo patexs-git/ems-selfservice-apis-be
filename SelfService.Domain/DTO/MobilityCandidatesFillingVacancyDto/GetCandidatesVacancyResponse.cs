@@ -65,5 +65,7 @@ namespace SelfService.Domain.DTO.MobilityCandidatesFillingVacancyDto
         public decimal MobilityIndex { get; set; }
         [JsonProperty("specialCaseScore")]
         public decimal SpecialCaseScore { get; set; }
+        [JsonProperty("rank")]
+        public int? Rank { get; set; }
     }
 }

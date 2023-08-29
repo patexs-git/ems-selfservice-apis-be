@@ -3920,9 +3920,9 @@ namespace SelfService.Services.Services.TasksService
             {
                 if (task.AdditionalDataEditableLevel == "10")
                 {
-                    var (res, messageCode) = await FireDomainEventsForExecuteAction(action, task);
-                    if (!res)
-                        return GetResponse(null, messageCode, false);
+                    //var (res, messageCode) = await FireDomainEventsForExecuteAction(action, task);
+                    //if (!res)
+                    //    return GetResponse(null, messageCode, false);
                 }
                 await AddTaskAttachment(dto.Attachments, task.Id);
                 var completeTaskBody = new CompleteTaskBody

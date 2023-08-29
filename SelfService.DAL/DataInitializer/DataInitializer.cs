@@ -4814,6 +4814,13 @@ namespace SelfService.DAL.DataInitializer
             },
             new RequestPendingOn
             {
+            Id = new Guid("ea094b94-d446-41fd-84ba-a5c9512104d1"),
+            NameAr = "نائب/ وكيل المحافظ للقطاع",
+            NameEn = "Deputy Governor of Business Unit",
+            PendingOnCode = "EMSDeputyViceGovernerBusiness"
+            },
+            new RequestPendingOn
+            {
             Id = new Guid("ea094b94-d446-41fd-84ba-c6c9512103d1"),
             NameAr = "فريق التدوير الوظيفي",
             NameEn = "Mobility Team",
@@ -4832,6 +4839,48 @@ namespace SelfService.DAL.DataInitializer
             NameAr = "المحافظ",
             NameEn = "Governor",
             PendingOnCode = "EMSGOVERNOR"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("dab1f172-128c-4331-8974-5c8b68addf41"),
+            NameAr = "إدارة أصول البنية التحتية",
+            NameEn = "Infrastructure Asset Management",
+            PendingOnCode = "InfrastructureAssetManagement"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("a8d7cea4-ad53-41c5-9173-9d24d2da31b9"),
+            NameAr = "تسليم أصول تكنولوجيا المعلومات",
+            NameEn = "IT Asset Delivery",
+            PendingOnCode = "ITAssetDelivery"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("ca4065c5-3579-4337-8571-bb4a01d33bf1"),
+            NameAr = "المدير المباشر الجديد",
+            NameEn = "New Direct Manager",
+            PendingOnCode = "NewDM"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("7673621b-fee1-45dd-9453-94e28b0907df"),
+            NameAr = "مالك الإجراء",
+            NameEn = "Business Owner",
+            PendingOnCode = "IRBusinessOwner"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("7144dd02-ba58-4f82-9005-51bc9bda03e4"),
+            NameAr = "فريق الطلب",
+            NameEn = "Demand Team",
+            PendingOnCode = "IRDemandTeam"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("10753a88-f03b-4f83-8a68-ac3447f4eaee"),
+            NameAr = "مدير عام",
+            NameEn = "General Manager",
+            PendingOnCode = "IRGeneralManager"
             }
             };
 

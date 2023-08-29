@@ -34,6 +34,10 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
 
                 .ReverseMap();
+            CreateMap<JobVacancy, FillVacancyExportDto>()
+                .ForMember(dest => dest.Title, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.JobTitleEN : src.JobTitleAR))
+               .ReverseMap();
+            CreateMap<EMSMobilityFillVacancyCandidate, FillVacancyCandidateExportDto>().ReverseMap();
 
         }
     }

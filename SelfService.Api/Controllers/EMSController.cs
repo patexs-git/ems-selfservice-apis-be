@@ -217,6 +217,7 @@ namespace SelfService.Api.Controllers
         /// <returns></returns>
         [HttpGet("get-grades")]
         public async Task<IActionResult> GetGrades() => Ok(new ApiResponse(await _emsService.GetGrades()));
+       
 
         /// <summary>
         /// Add Employee Movement When HRBusinessPartner Fill Data (Portal JWT - Calling BPM)
@@ -337,6 +338,22 @@ namespace SelfService.Api.Controllers
             var result = await _compensationService.GetSalaryCompensationForEmployeeByJobId(employeeId, jobCode);
             return Ok(result);
         }
+        [HttpGet("get-employees-jobTitles-list")]
+     
+        public async Task<IActionResult> GetEmployeesJobTitles()
+        {
+            return Ok(new ApiResponse(await _emsService.GetEmployeesJobTitles()));
+        }
+
+        [HttpPost("get-employees-by-filter")]
+        public async Task<ActionResult> GetEmployeesByFilter(EmployeeFilter filter)
+        {
+            var result = await _emsService.GetEmployeesByFilter(filter);
+            return Ok(result);
+        }
+
+        [HttpGet("get-numerical-grades")]
+        public async Task<IActionResult> GetNumericalGrades() => Ok(new ApiResponse(await _emsService.GetNumericalGrades()));
 
     }
 }

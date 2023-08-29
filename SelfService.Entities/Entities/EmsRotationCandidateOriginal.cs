@@ -38,5 +38,7 @@ namespace SelfService.Entities.Entities
         public string JobId { get; set; }
         public string JobNameAr { get; set; }
         public string JobNameEn { get; set; }
+        public Guid EMSRotationFlowId { get; set; }
+        public virtual EMSRotationFlow EMSRotationFlow { get; set; }
     }
 }

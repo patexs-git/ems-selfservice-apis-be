@@ -38,7 +38,7 @@ namespace SelfService.Entities.Entities
         public string Qualification { get; set; }
         public string BirthDate { get; set; }
         public DateTime HiringDate { get; set; }
-        public bool? TopRanked { get; set; }
+        public int? Rank { get; set; }
         public bool? IsSelected { get; set; }
         public string UnSelectReason { get; set; }
         public decimal Score { get; set; }

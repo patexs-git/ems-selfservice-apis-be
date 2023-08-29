@@ -54,7 +54,7 @@ namespace SelfService.Services.Services.EmsRotationCandidateService
         {
             var request = await _requestRepository.FirstOrDefaultAsync(x => x.RequestOrder == model.RequestOrder);
             if (request == null) return null;
-            model.IsSenBack = request.StatusId == (int)Domain.Enum.Status.SentBack;
+            model.IsSenBack = request.StatusId == (int)Domain.Enum.Status.SentBack && model.Level=="3";
             var (totalCount, data) = (await Repository.FindPagedAsync(predicate: BuildPredicate(model), skip:(model.PageNumber-1)*model.PageSize,take:model.PageSize
                         ));
 
@@ -70,7 +70,7 @@ namespace SelfService.Services.Services.EmsRotationCandidateService
             if (model.HRBPUser != null) predicate.And(x => x.HRBPUser == model.HRBPUser);
             if (model.JobId != null) predicate.And(x => x.JobId == model.JobId.ToString());
             if (model.LocationId != null) predicate.And(x => x.FuturePortId == model.LocationId);
-            predicate.And(x => x.IsSendBack == model.IsSenBack);
+            if (model.IsSenBack) predicate.And(x => x.IsSendBack == model.IsSenBack);
             return predicate;
 
 

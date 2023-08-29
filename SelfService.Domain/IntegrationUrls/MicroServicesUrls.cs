@@ -103,8 +103,10 @@ namespace SelfService.Domain.IntegrationUrls
                                              _configuration["MicroServicesEndPoints:BusinessService:AddAddtionalFormData"];
         public string UpdateRequest => _businessServiceBaseUrl +
                                              _configuration["MicroServicesEndPoints:BusinessService:UpdateRequest"];
+        public string UpdateRequestAction => _businessServiceBaseUrl +
+                                             _configuration["MicroServicesEndPoints:BusinessService:UpdateRequestAction"];
 
-       
+
         public string AddSpecialCircumstancesTransferRequestUrl => _oracleServiceBaseUrl + _configuration["MicroServicesEndPoints:OracleService:AddSpecialCircumstancesTransferRequest"];
         public string AdminDashboardUpdateRequestUrl => _oracleServiceBaseUrl + _configuration["MicroServicesEndPoints:OracleService:AdminDashboardUpdateRequest"];
         public string UpdateSpecialCircumstancesTransferRequestUrl => _oracleServiceBaseUrl + _configuration["MicroServicesEndPoints:OracleService:UpdateSpecialCircumstancesTransferRequest"];

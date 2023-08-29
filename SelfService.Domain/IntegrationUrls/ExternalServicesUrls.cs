@@ -86,5 +86,8 @@ namespace SelfService.Domain.IntegrationUrls
     _bpmBaseUrl + _configuration["ExternalServicesEndPoints:Bpm:GetBpmCandidatesFillingVacancy"];
         public string GetBpmCandidatesFillingVacancyByEmpIds =>
    _bpmBaseUrl + _configuration["ExternalServicesEndPoints:Bpm:GetBpmCandidatesFillingVacancyByEmpIds"];
+        public string EmsGetEmployeesJobTitlesUrl => _emsBpmBaseUrl + _configuration["ExternalServicesEndPoints:EMS:GetEmployeesJobTitles"];
+        public string EmsGetEmployeesByFilter => _emsBpmBaseUrl + _configuration["ExternalServicesEndPoints:EMS:GetEmployeesByFilter"];
+
     }
 }

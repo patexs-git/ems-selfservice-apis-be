@@ -347,6 +347,20 @@ namespace SelfService.Api.Controllers
         }
 
         /// <summary>
+        /// Update Request Status (BPM Basic Authentication)
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [Authorize(AuthenticationSchemes = "BasicAuthentication")]
+        [HttpPost("UpdateRequestAction")]
+        [ProducesResponseType(typeof(GenericGlobalResponse<bool>), 200)]
+
+        public async Task<IActionResult> UpdateRequestAction([FromBody] BpmUpdateRequestActionDto dto)
+        {
+            return Success(await _requestService.UpdateRequestAction(dto));
+        }
+
+        /// <summary>
         /// Update It Request (BPM Basic Authentication)
         /// </summary>
         /// <param name="dto"></param>

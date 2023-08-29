@@ -42,5 +42,9 @@ namespace SelfService.Services.Services.EMS
         Task<ServiceOutput> GetLocation();
         Task<ServiceOutput> GetSectors();
         Task<ServiceOutput> GetUserRoleForLiveDashboard(string userId);
+        Task<ServiceOutput> GetNumericalGrades();
+        Task<ServiceOutput> GetEmployeesJobTitles();
+        Task<ServiceOutput> GetEmployeesByFilter(EmployeeFilter filter);
+
     }
 }

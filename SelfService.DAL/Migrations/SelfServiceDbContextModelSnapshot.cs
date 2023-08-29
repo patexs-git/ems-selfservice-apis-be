@@ -3042,6 +3042,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("Qualification")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("Rank")
+                        .HasColumnType("int");
+
                     b.Property<string>("RequestOrder")
                         .HasColumnType("nvarchar(max)");
 
@@ -3068,9 +3071,6 @@ namespace SelfService.DAL.Migrations
 
                     b.Property<decimal>("SpecialCaseScore")
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<bool?>("TopRanked")
-                        .HasColumnType("bit");
 
                     b.Property<decimal>("TotaleScore")
                         .HasColumnType("decimal(18,2)");
@@ -3371,6 +3371,30 @@ namespace SelfService.DAL.Migrations
                     b.HasIndex("RequestId");
 
                     b.ToTable("EMSRotationExtensionRequestsDashboards");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationFlow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("EffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RotationPeriodType")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("EMSRotationFlows");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSService", b =>
@@ -4224,6 +4248,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("DevisionNameEn")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid>("EMSRotationFlowId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime?>("EffectiveDate")
                         .HasColumnType("datetime2");
 
@@ -4316,6 +4343,8 @@ namespace SelfService.DAL.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("EMSRotationFlowId");
+
                     b.ToTable("EmsRotationCandidatesDestintaion");
                 });
 
@@ -4345,6 +4374,9 @@ namespace SelfService.DAL.Migrations
 
                     b.Property<string>("DevisionNameEn")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("EMSRotationFlowId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("EmployeeId")
                         .HasColumnType("nvarchar(max)");
@@ -4419,6 +4451,8 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("EMSRotationFlowId");
 
                     b.ToTable("EmsRotationCandidatesOriginal");
                 });
@@ -9992,6 +10026,13 @@ namespace SelfService.DAL.Migrations
                         },
                         new
                         {
+                            Id = new Guid("ea094b94-d446-41fd-84ba-a5c9512104d1"),
+                            NameAr = "نائب/ وكيل المحافظ للقطاع",
+                            NameEn = "Deputy Governor of Business Unit",
+                            PendingOnCode = "EMSDeputyViceGovernerBusiness"
+                        },
+                        new
+                        {
                             Id = new Guid("ea094b94-d446-41fd-84ba-c6c9512103d1"),
                             NameAr = "فريق التدوير الوظيفي",
                             NameEn = "Mobility Team",
@@ -10010,6 +10051,48 @@ namespace SelfService.DAL.Migrations
                             NameAr = "المحافظ",
                             NameEn = "Governor",
                             PendingOnCode = "EMSGOVERNOR"
+                        },
+                        new
+                        {
+                            Id = new Guid("dab1f172-128c-4331-8974-5c8b68addf41"),
+                            NameAr = "إدارة أصول البنية التحتية",
+                            NameEn = "Infrastructure Asset Management",
+                            PendingOnCode = "InfrastructureAssetManagement"
+                        },
+                        new
+                        {
+                            Id = new Guid("a8d7cea4-ad53-41c5-9173-9d24d2da31b9"),
+                            NameAr = "تسليم أصول تكنولوجيا المعلومات",
+                            NameEn = "IT Asset Delivery",
+                            PendingOnCode = "ITAssetDelivery"
+                        },
+                        new
+                        {
+                            Id = new Guid("ca4065c5-3579-4337-8571-bb4a01d33bf1"),
+                            NameAr = "المدير المباشر الجديد",
+                            NameEn = "New Direct Manager",
+                            PendingOnCode = "NewDM"
+                        },
+                        new
+                        {
+                            Id = new Guid("7673621b-fee1-45dd-9453-94e28b0907df"),
+                            NameAr = "مالك الإجراء",
+                            NameEn = "Business Owner",
+                            PendingOnCode = "IRBusinessOwner"
+                        },
+                        new
+                        {
+                            Id = new Guid("7144dd02-ba58-4f82-9005-51bc9bda03e4"),
+                            NameAr = "فريق الطلب",
+                            NameEn = "Demand Team",
+                            PendingOnCode = "IRDemandTeam"
+                        },
+                        new
+                        {
+                            Id = new Guid("10753a88-f03b-4f83-8a68-ac3447f4eaee"),
+                            NameAr = "مدير عام",
+                            NameEn = "General Manager",
+                            PendingOnCode = "IRGeneralManager"
                         });
                 });
 
@@ -12185,6 +12268,15 @@ namespace SelfService.DAL.Migrations
                         .HasForeignKey("RequestId");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationFlow", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.Request", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EMSServiceGroup", b =>
                 {
                     b.HasOne("SelfService.Entities.Entities.EMSGroup", "EMSGroup")
@@ -12237,6 +12329,24 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.JobVacancy", "JobVacancy")
                         .WithMany("EmployeesJobVacancies")
                         .HasForeignKey("JobVacancyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EmsRotationCandidateDestination", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.EMSRotationFlow", "EMSRotationFlow")
+                        .WithMany("EmsRotationCandidateDestinations")
+                        .HasForeignKey("EMSRotationFlowId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EmsRotationCandidateOriginal", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.EMSRotationFlow", "EMSRotationFlow")
+                        .WithMany("EmsRotationCandidateOriginals")
+                        .HasForeignKey("EMSRotationFlowId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
