@@ -7,12 +7,12 @@ namespace SelfService.Entities.Entities
 {
     public class EMSTransferProcesRequestsDashboard : Entity
     {
-        public int StatusId { get; set; }
+        public int StatusId { get; set; } // need to be removed
         public string GradeEn { get; set; }
         public string GradeAr { get; set; }
-        public string SectorId { get; set; }
-        public string SectorEn { get; set; }
-        public string SectorAr { get; set; }
+        public string SectorId { get; set; }  // need to be removed
+        public string SectorEn { get; set; }  // need to be removed
+        public string SectorAr { get; set; }  // need to be removed
         public string SourcePortId { get; set; }//location
         public string SourcePortEn { get; set; }
         public string SourcePortAr { get; set; }
@@ -21,11 +21,9 @@ namespace SelfService.Entities.Entities
         public string DestinsionPortAr { get; set; }
         public bool? FinanicalImpact { get; set; }
         public string JobTitle { get; set; }
-            public bool? IsDeleted { get; set; }
+        public bool? IsDeleted { get; set; }
         public DateTime CreatedDate { get; set; } = DateTime.Now;
         public Guid? RequestId { get; set; }
-
-
         public string EmployeeId { get; set; }
         public string EmployeeName { get; set; }
         public DateTime? EnrollDate { get; set; }
@@ -41,10 +39,10 @@ namespace SelfService.Entities.Entities
         public string CurrentSectionAr { get; set; }
         public string CurrentUnitEn { get; set; }
         public string CurrentUnitAr { get; set; }
-        public string CurrentLocationEn { get; set; }
-        public string CurrentLocationAr { get; set; }
-        public string CurrentLineManager { get; set; }  
+        public string CurrentManagerId { get; set; }   // rename ==> MangerId
         public string CurrentJobCode { get; set; }
+        public string FutureManagerId { get; set; }   
+        public string FutureJobCode { get; set; }
         public string UpComingSectorEn { get; set; }
         public string UpComingSectorAr { get; set; }
         public string UpComingGeneralDepartmentEn { get; set; }
@@ -58,10 +56,10 @@ namespace SelfService.Entities.Entities
         public string UpComingUnitEn { get; set; }
         public string UpComingUnitAr { get; set; }
         public string Justification { get; set; }
-        public string RequesterManagerActionEn { get; set; }
-        public string RequesterManagerActionAr { get; set; }
-        public DateTime? RequesterManagerActionDate { get; set; }
-        public string RequesterManagerNote { get; set; }
+        public string RequesterManagerActionEn { get; set; }// need to be removed
+        public string RequesterManagerActionAr { get; set; }// need to be removed
+        public DateTime? RequesterManagerActionDate { get; set; }// need to be removed
+        public string RequesterManagerNote { get; set; }// need to be removed
         public string FutureManagerActionEn { get; set; }
         public string FutureManagerActionAr { get; set; }
         public DateTime? FutureManagerActionDate { get; set; }
@@ -71,5 +69,7 @@ namespace SelfService.Entities.Entities
         public DateTime? SecondManagerActionDate { get; set; }
         public string SecondManagerNote { get; set; }
         public virtual RequestStatus Status { get; set; }
+        public string RequestOrder { get; set; }
+        public virtual Request Requests { get; set; }
     }
 }

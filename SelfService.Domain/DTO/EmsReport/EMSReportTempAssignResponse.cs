@@ -19,35 +19,45 @@ namespace SelfService.Domain.DTO.EmsReport
         [JsonProperty("pendingOnRoleAr")]
         public string PendingOnRoleAr { get; set; }
         [JsonProperty("requestStatusId")]
-        public int statusId { get; set; }
+        public int? statusId { get; set; }
         [JsonProperty("requestStatusEn")]
         public string statusEn { get; set; }
         [JsonProperty("requestStatusAr")]
         public string statusAr { get; set; }
         [JsonProperty("employeeId")]
-        public int? EmployeeId { get; set; }
+        public string EmployeeId { get; set; }
         [JsonProperty("employeeName")]
         public string EmployeeName { get; set; }
         [JsonProperty("enrollDate")]
         public DateTime? EnrollDate { get; set; }
-        [JsonProperty("currentDepartment")]
-        public string CurrentDept { get; set; }
-        [JsonProperty("currentSection")]
-        public string CurrentSection { get; set; }
-        [JsonProperty("currentLocation")]
-        public string CurrentLoc { get; set; }
+        [JsonProperty("currentDepartmentEn")]
+        public string CurrentDeptEn { get; set; }
+         [JsonProperty("currentDepartmentAr")]
+        public string CurrentDeptAr { get; set; }
+        [JsonProperty("currentSectionEn")]
+        public string CurrentSectionEn { get; set; }
+         [JsonProperty("currentSectionAr")]
+        public string CurrentSectionAr { get; set; }
+        [JsonProperty("currentLocationEn")]
+        public string CurrentLocEn { get; set; }
+         [JsonProperty("currentLocationAr")]
+        public string CurrentLocAr { get; set; }
         [JsonProperty("currentLineManager")]
         public string CurrentLineManager { get; set; } // Job Id
         [JsonProperty("currentJobCode")]
         public string CurrentJobCode { get; set; }
-        [JsonProperty("upComingDept")]
-        public string UpComingDepartment { get; set; }
-        [JsonProperty("upComingSec")]
-        public string UpComingSection { get; set; }
-        [JsonProperty("fromDate")]
-        public DateTime? FromDate { get; set; }
-        [JsonProperty("toDate")]
-        public DateTime? ToDate { get; set; }
+        [JsonProperty("upComingDeptEn")]
+        public string UpComingDepartmentEn { get; set; }
+        [JsonProperty("upComingDeptAr")]
+        public string UpComingDepartmentAr { get; set; }
+        [JsonProperty("upComingSecEn")]
+        public string UpComingSectionEn { get; set; }
+        [JsonProperty("upComingSecAr")]
+        public string UpComingSectionAr { get; set; }
+        [JsonProperty("moveFromDate")]
+        public DateTime? MovingFromDate { get; set; }
+        [JsonProperty("moveToDate")]
+        public DateTime? MovingToDate { get; set; }
         [JsonProperty("justification")]
         public string Justification { get; set; }
         [JsonProperty("RequesterLastUpdateDate")]

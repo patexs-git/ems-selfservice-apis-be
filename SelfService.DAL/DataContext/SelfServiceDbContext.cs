@@ -115,8 +115,17 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<EMSTransferProcesRequestsDashboard> EMSTransferProcesRequestsDashboards { get; set; }
         public virtual DbSet<EMSTempAssignmentRequestsDashboard> EMSTempAssignmentRequestsDashboards { get; set; }
         public virtual DbSet<EMSExceptionTransferRequestsDashboard> EMSExceptionTransferRequestsDashboards { get; set; }
+        public virtual DbSet<EMSRotationExtensionRequestsDashboard> EMSRotationExtensionRequestsDashboards { get; set; }
+        public virtual DbSet<EMSMobilityFillVacancy> EMSMobilityFillVacancies { get; set; }
+        public virtual DbSet<EMSMobilityFillVacancyCandidate> EMSMobilityFillVacancyCandidates { get; set; }
+
 
         public virtual DbSet<CompensationConfigurations> CompensationConfigurations { get; set; }
+        public virtual DbSet<EMSService> EMSServices { get; set; }
+        public virtual DbSet<EMSGroup> EMSGroups { get; set; }
+        public virtual DbSet<EMSServiceGroup> EMSServiceGroups { get; set; }
+        public virtual DbSet<EmsRotationCandidateDestination> EmsRotationCandidatesDestintaion { get; set; }
+        public virtual DbSet<EmsRotationCandidateOriginal> EmsRotationCandidatesOriginal { get; set; }
         public virtual DbSet<EMSRotationPlanPreparation> EMSRotationPlanPreparations { get; set; }
         public virtual DbSet<EmployeeExemption> EmployeeExemptions { get; set; }
 
@@ -202,9 +211,13 @@ namespace SelfService.DAL.DataContext
             modelBuilder.ApplyConfiguration(new RelativesDeclarationConfig());
             modelBuilder.ApplyConfiguration(new JobApplicationInterviewQuestionsResultConfig());
             modelBuilder.ApplyConfiguration(new JobApplicationAssessmentResultConfig());
+            modelBuilder.ApplyConfiguration(new EMSServiceConfig());
+            modelBuilder.ApplyConfiguration(new EMSGroupConfig());
+            modelBuilder.ApplyConfiguration(new EMSServiceGroupConfig());
             modelBuilder.ApplyConfiguration(new EMSRotationPlanPreparationConfig());
             modelBuilder.ApplyConfiguration(new EmployeeExemptionConfig());
 
+            modelBuilder.ApplyConfiguration(new EmsRotationCandidateConfig());
 
 
 
@@ -244,6 +257,9 @@ namespace SelfService.DAL.DataContext
 
             //===================================Phaase2=====================================
             modelBuilder.Entity<JobStatus>().HasData(_dataInitializer.SeedJobStatuses());
+            modelBuilder.Entity<EMSService>().HasData(_dataInitializer.SeedEMSServices());
+            modelBuilder.Entity<EMSGroup>().HasData(_dataInitializer.SeedEMSGroups());
+            modelBuilder.Entity<EMSServiceGroup>().HasData(_dataInitializer.SeedEMSServiceGroups());
 
             //===================================Phaase3=====================================
             modelBuilder.Entity<TemporaryAssignmentConfiguration>().HasData(_dataInitializer.SeedTemporaryAssignmentConfiguration());

@@ -1,4 +1,5 @@
-﻿using SelfService.Entities.Entities;
+﻿using SelfService.DAL.Migrations;
+using SelfService.Entities.Entities;
 using SelfService.Entities.Enum;
 using System;
 using System.Collections.Generic;
@@ -4530,8 +4531,8 @@ namespace SelfService.DAL.DataInitializer
             new RequestPendingOn
             {
             Id = new Guid("e87a4ef2-f141-4db9-925d-32d8f838a2df"),
-            NameAr = "المدير الثاني1  (الحالي)",
-            NameEn = "Second Manager 1 (Current)",
+            NameAr = "المدير الثاني (الحالي)",
+            NameEn = "Second Manager (Current)",
             PendingOnCode = "EMSSecondManager"
             },
             new RequestPendingOn
@@ -4558,8 +4559,8 @@ namespace SelfService.DAL.DataInitializer
             new RequestPendingOn
             {
             Id = new Guid("44c46ad7-3279-4e2f-8199-d14ffd9c0439"),
-            NameAr = " المدير المباشر المستقبلي",
-            NameEn = "Future Line Manager",
+           NameAr = " المدير المباشر المستقبلي",
+            NameEn = "Future Line Manager", 
             PendingOnCode = "EMSFutureManagerGMBU"
             },
             new RequestPendingOn
@@ -4590,7 +4591,7 @@ namespace SelfService.DAL.DataInitializer
             NameEn = "Governor",
             PendingOnCode = "EMSGoverner"
             },
-             new RequestPendingOn
+            new RequestPendingOn
             {
             Id = new Guid("a9891ed7-490f-470c-a172-d93ce87003ff"),
             NameAr = "وكيل المحافظ لرأس المال البشري",
@@ -4733,36 +4734,36 @@ namespace SelfService.DAL.DataInitializer
             new RequestPendingOn
             {
             Id = new Guid("5c9439e3-0731-42c9-809d-9a06ab4a39c7"),
-            NameAr = "المدير الثاني2 (الحالي)",
-            NameEn = "Second Manager 2 (Current)",
+            NameAr = "مدير عام الإدارة الحالية",
+            NameEn = "GM of Current Department",
             PendingOnCode = "EMSSecondManagerN2"
             },
             new RequestPendingOn
             {
             Id = new Guid("20fb31c9-8f90-4906-903c-54d4a5e9e516"),
-            NameAr = "المدير الثاني3 (الحالي)",
-            NameEn = "Second Manager 3 (Current)",
+            NameAr = "المدير الثاني (الحالي)",
+            NameEn = "Second Manager (Current)",
             PendingOnCode = "EMSSecondManagerN3"
             },
             new RequestPendingOn
             {
             Id = new Guid("7ca77705-1a78-4cc5-b642-b2a64134262b"),
-            NameAr = "1 المدير المباشر المستقبلي",
-            NameEn = "Future Line Manager 1",
+            NameAr = "مدير عام الإدارة المنتقل إليها",
+            NameEn = "GM of Future Department" ,
             PendingOnCode = "EMSFutureManagerGMBUN1"
             },
             new RequestPendingOn
             {
             Id = new Guid("1284dedf-a353-4bd0-b339-8a85dd7c8e43"),
-            NameAr = "2 المدير المباشر المستقبلي",
-            NameEn = "Future Line Manager 2",
+            NameAr = "المدير الثاني (المستقبلي)",
+            NameEn = "Second Manager (Future)",
             PendingOnCode = "EMSFutureManagerGMBUN2"
             },
             new RequestPendingOn
             {
             Id = new Guid("f675e760-cf8f-4404-ae52-aa181032a79e"),
-            NameAr = "3 المدير المباشر المستقبلي",
-            NameEn = "Future Line Manager 3",
+            NameAr = "المدير المباشر المستقبلي",
+            NameEn = "Future Line Manager",
             PendingOnCode = "EMSFutureManagerGMBUN3"
             },
             new RequestPendingOn
@@ -4771,7 +4772,67 @@ namespace SelfService.DAL.DataInitializer
             NameAr = "فريق التنفيذ إيراد",
             NameEn = "ERAD Execution Team",
             PendingOnCode = "ExecutionTeamERADIssueReporting"
+            }, new RequestPendingOn
+            {
+            Id = new Guid("cb24a4f9-ee8f-4dbe-9bf4-f749ee10cdaa"),
+            NameAr = "نائب المحافظ لخدمات اوتار",
+            NameEn = "Deputy of Awtar",
+            PendingOnCode = "AwtarDPT"
+            }, new RequestPendingOn
+            {
+            Id = new Guid("cb24a4f9-ee8f-4dbe-9bf4-f759ee10cdaa"),
+            NameAr = "المحافظ",
+            NameEn = "Governor",
+            PendingOnCode = "AwtarGovernor"
             },
+            new RequestPendingOn
+            {
+            Id = new Guid("cd859ad8-ff7a-4b6a-94ff-a347a46dd875"),
+            NameAr = "مدير فريق البنية التحتية",
+            NameEn = "Infrastructure Team Director",
+            PendingOnCode = "InfrastructureTeamDirector"
+            }, new RequestPendingOn
+            {
+            Id = new Guid("feebf526-a0c9-47e8-bd10-44bdd58e77d7"),
+            NameAr = "مدير عام فريق البنية التحتية",
+            NameEn = "Infrastructure Team GM",
+            PendingOnCode = "InfrastructureTeamGM"
+            }, 
+            new RequestPendingOn
+            {
+            Id = new Guid("fa165cb2-cbd8-4864-984f-e90888209687"),
+            NameAr = "الموظف المختار",
+            NameEn = "Selected Employee",
+            PendingOnCode = "SelectedEmployee"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("ea094b94-d446-41fd-84ba-a5c9512103d1"),
+            NameAr = "نائب/ وكيل المحافظ للقطاع",
+            NameEn = "Deputy Governor of Business Unit",
+            PendingOnCode = "EMSDeputyViceGovernorBusiness"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("ea094b94-d446-41fd-84ba-c6c9512103d1"),
+            NameAr = "فريق التدوير الوظيفي",
+            NameEn = "Mobility Team",
+            PendingOnCode = "EMSMobilityTeam"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("ea094b94-d446-41fd-84ba-b6c9512103d1"),
+            NameAr = "مدير إدارة التدوير الوظيفي",
+            NameEn = "Mobility Director",
+            PendingOnCode = "EMSMobilityDirector"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("ea094b94-d446-41fd-84ba-f6c9512103d1"),
+            NameAr = "المحافظ",
+            NameEn = "Governor",
+            PendingOnCode = "EMSGOVERNOR"
+            }
             };
 
         }
@@ -5267,6 +5328,229 @@ namespace SelfService.DAL.DataInitializer
                 }
             };
         }
+
+        #region EMSSuperDelegation
+        public List<EMSService> SeedEMSServices()
+        {
+            return new List<EMSService>
+            {
+                new EMSService
+                {
+                    Id = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    NameEn = "Internal Job Request",
+                    NameAr = "طلب وظيفة داخلية"
+                },
+                new EMSService
+                {
+                    Id = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
+                    NameEn = "Apply for Internal Job",
+                    NameAr = "التقدم لوظيفة داخلية"
+                }
+            };
+        }
+
+        public List<EMSGroup> SeedEMSGroups()
+        {
+            return new List<EMSGroup>
+            {
+                new EMSGroup
+                {
+                    Id = new Guid("437f9059-d29f-4157-b79b-75a9c5896e3e"),
+                    NameAr = "شريك الأعمال لرأس المال البشري",
+                    NameEn = "HR Business Partner",
+                    Code = "EMSHRBusinessPartner"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("6EEA2D4B-8BBD-6545-BDEC-0410111E23DB"),
+                    NameAr = "المدير المباشر",
+                    NameEn = "Direct Manager",
+                    Code = "DM"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
+                    NameAr = "اخصائي التوظيف",
+                    NameEn = "Recruiter",
+                    Code = "Recruiter"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("739b23c0-dae2-460f-b9aa-e927ef03b236"),
+                    NameAr = "أكاديمية الزكاة",
+                    NameEn = "Zatca Academy",
+                    Code = "ZATCAAcademy"
+                },
+                 new EMSGroup
+                {
+                    Id = new Guid("1ec58bfc-dd7f-47f8-baaa-b714a6e9fd76"),
+                    NameAr = "لجنة التقييم",
+                    NameEn = "Evaluation Committee",
+                    Code = "InterviewPanel"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("fcaee50c-0540-48bc-9c47-853e3b846319"),
+                    NameAr = "مدير التوظيف",
+                    NameEn = "Hiring Manager",
+                    Code = "HiringManager"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("014340e7-2614-46b6-9797-0a8395dc01bd"),
+                    NameAr = "المدير العام للقطاع",
+                    NameEn = "GM of Business Unit",
+                    Code = "GMOfHiringManager"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("71ba92ef-9c64-447b-b2bb-e0d97b0b0715"),
+                    NameAr = "نائب المحافظ عن القطاع",
+                    NameEn = "Deputy Governor of Business Unit",
+                    Code = "DeputyGovernorOfHiringManager"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("490b22b4-ecab-4a71-a998-a8b5b2c8d7cd"),
+                    NameAr = "وحدة التحري الأمني",
+                    NameEn = "Security Unit",
+                    Code = "SecurityUnit"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("bb916ef8-799a-4314-ac4e-4bb0e39dd754"),
+                    NameAr = "فريق التعويضات",
+                    NameEn = "Compensation Team",
+                    Code = "EMSCompensation"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("66466cef-764b-4e52-916a-818fae15fe4b"),
+                    NameAr = "مدير التعويضات",
+                    NameEn = "Compensation Manager",
+                    Code = "EMSCompensationTeamManager"
+                },
+                new EMSGroup
+                {
+                    Id=new Guid("882ea42e-1881-4b1d-b191-94124088eb11"),
+                    NameAr = "المدير العام للمواهب والأداء",
+                    NameEn = "GM of Talent & Performance",
+                    Code = "EMSGMTalentManagementAndPerformance"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("6153118E-33F3-456A-8BDD-210D506C754D"),
+                    NameAr = "نائب المحافظ",
+                    NameEn = "Deputy Governor HR",
+                    Code = "EMSDeputyGovernorHR"
+                },
+                new EMSGroup
+                {
+                    Id = new Guid("D19920E5-871E-41CC-863D-6ADE504DDF22"),
+                    NameAr = "المحافظ",
+                    NameEn = "Governor",
+                    Code = "GOVERNOR"
+                },
+
+            };           
+        }
+        public List<EMSServiceGroup> SeedEMSServiceGroups()
+        {
+            return new List<EMSServiceGroup>
+            {
+                new EMSServiceGroup
+                {
+                    Id = new Guid("76080136-de21-444a-8d41-5101f7288ce2"),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("437f9059-d29f-4157-b79b-75a9c5896e3e"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("3840111d-aba3-4964-9f1d-fdac8440146f"),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("8ceb1429-dbaa-4427-a0c8-60d550a7247d"),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("fcaee50c-0540-48bc-9c47-853e3b846319"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("6901a8fe-25bb-4557-912b-edb35490e919"),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("014340e7-2614-46b6-9797-0a8395dc01bd"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("00f5df76-7d34-4251-9eef-67f30ad60741"),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("71ba92ef-9c64-447b-b2bb-e0d97b0b0715"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("92a564a6-d28c-42b0-b384-8129c1592ccb"),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("490b22b4-ecab-4a71-a998-a8b5b2c8d7cd"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("773276b2-cfd8-46f0-a884-b82753f714f4"),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("bb916ef8-799a-4314-ac4e-4bb0e39dd754"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("8d2f74f5-1068-478b-8d53-9f5344c2a486"),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("66466cef-764b-4e52-916a-818fae15fe4b"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("7f7d81ce-c9fd-429e-ab9b-9b006542f871"),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("882ea42e-1881-4b1d-b191-94124088eb11"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("634b4a07-951b-4b3a-bf26-00de74080c5e"),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("6153118E-33F3-456A-8BDD-210D506C754D"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("cd5fb8fb-8821-441b-891a-2da5e8a1b953"),
+                    EMSServiceId = new Guid("43BC92F9-613E-44FB-ADEA-D517A4F85049"),
+                    EMSGroupId = new Guid("D19920E5-871E-41CC-863D-6ADE504DDF22"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("1165b944-76f8-4888-bfc7-313bb6bc2f2f"),
+                    EMSServiceId = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
+                    EMSGroupId = new Guid("6EEA2D4B-8BBD-6545-BDEC-0410111E23DB"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("d2544d83-cef5-48fd-9e6d-48a894af56ea"),
+                    EMSServiceId = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
+                    EMSGroupId = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("8f6f614c-8eff-4d23-95e5-05a02658ea9c"),
+                    EMSServiceId = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
+                    EMSGroupId = new Guid("739b23c0-dae2-460f-b9aa-e927ef03b236"),
+                },
+                new EMSServiceGroup
+                {
+                    Id = new Guid("d0421c58-c030-42fc-af1c-b0ba4bd2213e"),
+                    EMSServiceId = new Guid("5D3F284E-08B4-4162-9616-6354595B0026"),
+                    EMSGroupId = new Guid("1ec58bfc-dd7f-47f8-baaa-b714a6e9fd76"),
+                },
+            };
+        }
+        #endregion
 
     }
 }

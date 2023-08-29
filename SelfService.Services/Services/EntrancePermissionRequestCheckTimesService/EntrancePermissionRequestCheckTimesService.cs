@@ -41,7 +41,7 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
         #region Constructors
 
         public EntrancePermissionRequestCheckTimesService(
-            IServiceBaseParameter<EntrancePermissionRequestCheckTimes, Guid?> businessBaseParameter, MicroServicesUrls microServicesUrls, IConfiguration configuration ) : base(
+            IServiceBaseParameter<EntrancePermissionRequestCheckTimes, Guid?> businessBaseParameter, MicroServicesUrls microServicesUrls, IConfiguration configuration) : base(
             businessBaseParameter)
         {
             _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
@@ -65,7 +65,7 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
                 Mapper.Map<List<EntrancePermissionRequestCheckTimes>, List<RequestCheckTimesExportExcelDto>>(
                     query.ToList());
             //requestPagedList.Add(data.ToList());
-            var requestsExcelSheet = CreateExcelForEntrancePermissionRequestCheckTimes(data, _language,filter.CheckInOutDate);
+            var requestsExcelSheet = CreateExcelForEntrancePermissionRequestCheckTimes(data, _language, filter.CheckInOutDate);
             var sheet = requestsExcelSheet.ToArray();
             var sheetBase64 = Convert.ToBase64String(sheet);
             return GetResponse(sheetBase64);
@@ -80,13 +80,13 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
         {
             var predicate = PredicateBuilder.New<EntrancePermissionRequestCheckTimes>(true);
             if (filter == null) return predicate;
-           
-                if (filter.CheckInOutDate != null)
-                    predicate = predicate.And(e => e.CheckInTime.Value.Date == filter.CheckInOutDate.Value.Date || e.CheckOutTime.Value.Date == filter.CheckInOutDate.Value.Date);
-                return predicate;
+
+            if (filter.CheckInOutDate != null)
+                predicate = predicate.And(e => e.CheckInTime.Value.Date == filter.CheckInOutDate.Value.Date || e.CheckOutTime.Value.Date == filter.CheckInOutDate.Value.Date);
+            return predicate;
         }
 
-        private List<byte> CreateExcelForEntrancePermissionRequestCheckTimes(List<RequestCheckTimesExportExcelDto> checkTimes, Language language , DateTime? checkInOutDate)
+        private List<byte> CreateExcelForEntrancePermissionRequestCheckTimes(List<RequestCheckTimesExportExcelDto> checkTimes, Language language, DateTime? checkInOutDate)
         {
             var arabicDay = checkInOutDate?.ToString("ddd",
                 new CultureInfo("ar-AE"));
@@ -137,7 +137,6 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
             // Sheet Main Header
             workSheet.Cells["A1:E1"].Merge = true;
             workSheet.Cells["H1:N1"].Merge = true;
-
             workSheet.Row(1).Height = 80;
             workSheet.Row(1).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
             workSheet.Row(1).Style.VerticalAlignment = ExcelVerticalAlignment.Center;
@@ -161,6 +160,7 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
                 workSheet.Cells["H1:l1"].Value = checkInOutDate?.ToString("dd/MM/yyyy") + " " + "الموافق";
                 workSheet.Cells[2, 1].Value = "رقم الطلب";
                 workSheet.Cells[2, 2].Value = "رقم الهوية";
+                workSheet.Cells[2, 3].Value = "اسم الزائر";
                 workSheet.Cells[2, 3].Value = "اسم الزائر";
                 workSheet.Cells[2, 4].Value = "رقم الجوال";
                 workSheet.Cells[2, 5].Value = "المؤسسه";
@@ -248,13 +248,13 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
             workSheet.Column(12).AutoFit();
             workSheet.Column(13).AutoFit();
             workSheet.Column(14).AutoFit();
-   
+
 
             fileContent.AddRange(excel.GetAsByteArray());
             return fileContent.Count == 0 ? null : fileContent;
         }
 
-      
+
 
 
         #endregion Private Methods

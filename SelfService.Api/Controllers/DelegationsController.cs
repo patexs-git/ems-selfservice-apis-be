@@ -152,5 +152,21 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
+        /// <summary> 
+        /// Delegate EMS Tasks On Super Delegation Screen (Portal JWT)
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost("delegate-esm-tasks")]
+        [ProducesResponseType(typeof(GenericGlobalResponse<bool>), 200)]
+        public async Task<IActionResult> DelegateEMSTask([FromBody] DelegateEMSTasksDto dto)
+        {
+            var domain = GetUserClaimByValue("userdomain");
+            var assignFromUsername = GetUserClaimByValue("user");
+            var userEmail = assignFromUsername + _configuration["MailDomainName"]; ;
+            var result = await _delegationsService.DelegateEMSTasks(dto, domain, assignFromUsername, userEmail);
+
+            return Ok(new ApiResponse(result));
+        }
     }
 }

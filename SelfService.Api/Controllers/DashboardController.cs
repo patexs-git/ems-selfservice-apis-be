@@ -126,6 +126,13 @@ namespace SelfService.Api.Controllers
         {
             var result = await _dashboardService.GetDepartmentGroupsFromKey(categoryKey);
             return Ok(new ApiResponse(result));
+        } 
+        
+        [HttpGet("GetUserAssets/{userName}")]
+        public async Task<IActionResult> GetUserAssets(string userName)
+        {
+            var result = await _dashboardService.GetUserAssets(userName);
+            return Ok(new ApiResponse(result));
         }
     }
 }

@@ -20,5 +20,6 @@ namespace SelfService.Services.Services.DashboardService
         Task<ServiceOutput> GetDepartmentGroupsFromKey(string key);
         Task<ServiceOutput> requestPerStatus(SelfService.Integration.Repositories.BpmRepository.Dtos.Dashboard.RequestSearchChartDto input);
         Task<ServiceOutput> GetsubCategoryChart(SelfService.Integration.Repositories.BpmRepository.Dtos.Dashboard.RequestSearchChartDto input);
+        Task<ServiceOutput> GetUserAssets(string userName);
     }
 }

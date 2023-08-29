@@ -2386,8 +2386,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("DeputyGovernorOfHCActionNote")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("EmployeeId")
-                        .HasColumnType("int");
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmployeeName")
                         .HasColumnType("nvarchar(max)");
@@ -2407,7 +2407,10 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("FutureJobCode")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("FutureJobTitle")
+                    b.Property<string>("FutureJobTitleAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureJobTitleEn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FutureLocationAr")
@@ -2450,6 +2453,12 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("GovernorOfHCActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GradeAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GradeEn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HrbpActionAr")
@@ -2515,8 +2524,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("PendingOnRoleEn")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime?>("RequestDate")
-                        .HasColumnType("datetime2");
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("RequestOrder")
                         .HasColumnType("nvarchar(max)");
@@ -2566,10 +2575,12 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("statusEn")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("statusId")
+                    b.Property<int?>("statusId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RequestId");
 
                     b.ToTable("EMSExceptionTransferRequestsDashboards");
                 });
@@ -2626,6 +2637,131 @@ namespace SelfService.DAL.Migrations
                             MaxPercentagePerDept = 15,
                             MinGrade = 3,
                             NoDaysBeforeEnd = 3
+                        });
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EMSGroups");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("437f9059-d29f-4157-b79b-75a9c5896e3e"),
+                            Code = "EMSHRBusinessPartner",
+                            NameAr = "شريك الأعمال لرأس المال البشري",
+                            NameEn = "HR Business Partner"
+                        },
+                        new
+                        {
+                            Id = new Guid("6eea2d4b-8bbd-6545-bdec-0410111e23db"),
+                            Code = "DM",
+                            NameAr = "المدير المباشر",
+                            NameEn = "Direct Manager"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
+                            Code = "Recruiter",
+                            NameAr = "اخصائي التوظيف",
+                            NameEn = "Recruiter"
+                        },
+                        new
+                        {
+                            Id = new Guid("739b23c0-dae2-460f-b9aa-e927ef03b236"),
+                            Code = "ZATCAAcademy",
+                            NameAr = "أكاديمية الزكاة",
+                            NameEn = "Zatca Academy"
+                        },
+                        new
+                        {
+                            Id = new Guid("1ec58bfc-dd7f-47f8-baaa-b714a6e9fd76"),
+                            Code = "InterviewPanel",
+                            NameAr = "لجنة التقييم",
+                            NameEn = "Evaluation Committee"
+                        },
+                        new
+                        {
+                            Id = new Guid("fcaee50c-0540-48bc-9c47-853e3b846319"),
+                            Code = "HiringManager",
+                            NameAr = "مدير التوظيف",
+                            NameEn = "Hiring Manager"
+                        },
+                        new
+                        {
+                            Id = new Guid("014340e7-2614-46b6-9797-0a8395dc01bd"),
+                            Code = "GMOfHiringManager",
+                            NameAr = "المدير العام للقطاع",
+                            NameEn = "GM of Business Unit"
+                        },
+                        new
+                        {
+                            Id = new Guid("71ba92ef-9c64-447b-b2bb-e0d97b0b0715"),
+                            Code = "DeputyGovernorOfHiringManager",
+                            NameAr = "نائب المحافظ عن القطاع",
+                            NameEn = "Deputy Governor of Business Unit"
+                        },
+                        new
+                        {
+                            Id = new Guid("490b22b4-ecab-4a71-a998-a8b5b2c8d7cd"),
+                            Code = "SecurityUnit",
+                            NameAr = "وحدة التحري الأمني",
+                            NameEn = "Security Unit"
+                        },
+                        new
+                        {
+                            Id = new Guid("bb916ef8-799a-4314-ac4e-4bb0e39dd754"),
+                            Code = "EMSCompensation",
+                            NameAr = "فريق التعويضات",
+                            NameEn = "Compensation Team"
+                        },
+                        new
+                        {
+                            Id = new Guid("66466cef-764b-4e52-916a-818fae15fe4b"),
+                            Code = "EMSCompensationTeamManager",
+                            NameAr = "مدير التعويضات",
+                            NameEn = "Compensation Manager"
+                        },
+                        new
+                        {
+                            Id = new Guid("882ea42e-1881-4b1d-b191-94124088eb11"),
+                            Code = "EMSGMTalentManagementAndPerformance",
+                            NameAr = "المدير العام للمواهب والأداء",
+                            NameEn = "GM of Talent & Performance"
+                        },
+                        new
+                        {
+                            Id = new Guid("6153118e-33f3-456a-8bdd-210d506c754d"),
+                            Code = "EMSDeputyGovernorHR",
+                            NameAr = "نائب المحافظ",
+                            NameEn = "Deputy Governor HR"
+                        },
+                        new
+                        {
+                            Id = new Guid("d19920e5-871e-41cc-863d-6ade504ddf22"),
+                            Code = "GOVERNOR",
+                            NameAr = "المحافظ",
+                            NameEn = "Governor"
                         });
                 });
 
@@ -2723,6 +2859,239 @@ namespace SelfService.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSMobilityFillVacancy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("CandidateStatusCode")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmployeeGrade")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeLocationAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeLocationCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeLocationEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeSectorAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeSectorEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeSectorId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureManagerId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureManagerName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("HasFinancialImpact")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LocationAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RequestDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("RequestPendingOnId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequesterName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("StatusId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VacancyCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VacancyGrade")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VacancyJobTitleAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VacancyJobTitleCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VacancyJobTitleEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestId");
+
+                    b.HasIndex("StatusId");
+
+                    b.ToTable("EMSMobilityFillVacancies");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSMobilityFillVacancyCandidate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BirthDate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DepartmentAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DepartmentCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DepartmentEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DevisionAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DevisionCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DevisionEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GeneralDepartmentAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GeneralDepartmentCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GeneralDepartmentEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("HiringDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("IsSelected")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JobCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobTitleAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobTitleEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("MobilityIndex")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Qualification")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Score")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("SectionAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectionCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectionEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("SpecialCaseScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool?>("TopRanked")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("TotaleScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("UnSelectReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UnitAR")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UnitCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UnitEN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EMSMobilityFillVacancyCandidates");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EMSMobilityIndexConfiguration", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2763,6 +3132,390 @@ namespace SelfService.DAL.Migrations
                             Id = new Guid("bb5509d7-1f2a-4435-8ea2-8f1845d53a9b"),
                             EMSMobIndexConfigDetail = "",
                             IsDeleted = false
+                        });
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationExtensionRequestsDashboard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CompensationDirectorActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CompensationDirectorActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CompensationDirectorActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompensationDirectorActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompensationTeamActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CompensationTeamActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CompensationTeamActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompensationTeamActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CurrentDeputyGovernorOfBUActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CurrentDeputyGovernorOfBUActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CurrentDeputyGovernorOfBUActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentDeputyGovernorOfBUActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentGeneralDepartmentAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentGeneralDepartmentEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentGradeAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentGradeEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentGradeId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentJobCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentJobNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentJobNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentLineManager")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentLocationAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentLocationEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentLocationId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentSectorAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentSectorEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentSectorId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DeputyGovernorOfHCActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeputyGovernorOfHCActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeputyGovernorOfHCActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DeputyGovernorOfHCActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EmployeeName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EnrollDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ExtensionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GMOfBUActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("GMOfBUActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GMOfBUActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GMOfBUActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GovernorActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("GovernorActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GovernorActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GovernorActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HrbpActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("HrbpActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HrbpActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HrbpActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HrbpDirectorActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("HrbpDirectorActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HrbpDirectorActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HrbpDirectorActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Justification")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OdDirectorActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("OdDirectorActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OdDirectorActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OdDirectorActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OdTeamActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("OdTeamActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OdTeamActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OdTeamActionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PendingOnRoleAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PendingOnRoleEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RequestDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RequesterLastUpdateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SecondManagerActionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("SecondManagerActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SecondManagerActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecondManagerNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StatusAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StatusEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("StatusId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("EMSRotationExtensionRequestsDashboards");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSService", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EMSServices");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049"),
+                            NameAr = "طلب وظيفة داخلية",
+                            NameEn = "Internal Job Request"
+                        },
+                        new
+                        {
+                            Id = new Guid("5d3f284e-08b4-4162-9616-6354595b0026"),
+                            NameAr = "التقدم لوظيفة داخلية",
+                            NameEn = "Apply for Internal Job"
+                        });
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSServiceGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EMSGroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EMSServiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EMSGroupId");
+
+                    b.HasIndex("EMSServiceId");
+
+                    b.ToTable("EMSServiceGroups");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("76080136-de21-444a-8d41-5101f7288ce2"),
+                            EMSGroupId = new Guid("437f9059-d29f-4157-b79b-75a9c5896e3e"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("3840111d-aba3-4964-9f1d-fdac8440146f"),
+                            EMSGroupId = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("8ceb1429-dbaa-4427-a0c8-60d550a7247d"),
+                            EMSGroupId = new Guid("fcaee50c-0540-48bc-9c47-853e3b846319"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("6901a8fe-25bb-4557-912b-edb35490e919"),
+                            EMSGroupId = new Guid("014340e7-2614-46b6-9797-0a8395dc01bd"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("00f5df76-7d34-4251-9eef-67f30ad60741"),
+                            EMSGroupId = new Guid("71ba92ef-9c64-447b-b2bb-e0d97b0b0715"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("92a564a6-d28c-42b0-b384-8129c1592ccb"),
+                            EMSGroupId = new Guid("490b22b4-ecab-4a71-a998-a8b5b2c8d7cd"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("773276b2-cfd8-46f0-a884-b82753f714f4"),
+                            EMSGroupId = new Guid("bb916ef8-799a-4314-ac4e-4bb0e39dd754"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("8d2f74f5-1068-478b-8d53-9f5344c2a486"),
+                            EMSGroupId = new Guid("66466cef-764b-4e52-916a-818fae15fe4b"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("7f7d81ce-c9fd-429e-ab9b-9b006542f871"),
+                            EMSGroupId = new Guid("882ea42e-1881-4b1d-b191-94124088eb11"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("634b4a07-951b-4b3a-bf26-00de74080c5e"),
+                            EMSGroupId = new Guid("6153118e-33f3-456a-8bdd-210d506c754d"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("cd5fb8fb-8821-441b-891a-2da5e8a1b953"),
+                            EMSGroupId = new Guid("d19920e5-871e-41cc-863d-6ade504ddf22"),
+                            EMSServiceId = new Guid("43bc92f9-613e-44fb-adea-d517a4f85049")
+                        },
+                        new
+                        {
+                            Id = new Guid("1165b944-76f8-4888-bfc7-313bb6bc2f2f"),
+                            EMSGroupId = new Guid("6eea2d4b-8bbd-6545-bdec-0410111e23db"),
+                            EMSServiceId = new Guid("5d3f284e-08b4-4162-9616-6354595b0026")
+                        },
+                        new
+                        {
+                            Id = new Guid("d2544d83-cef5-48fd-9e6d-48a894af56ea"),
+                            EMSGroupId = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589962"),
+                            EMSServiceId = new Guid("5d3f284e-08b4-4162-9616-6354595b0026")
+                        },
+                        new
+                        {
+                            Id = new Guid("8f6f614c-8eff-4d23-95e5-05a02658ea9c"),
+                            EMSGroupId = new Guid("739b23c0-dae2-460f-b9aa-e927ef03b236"),
+                            EMSServiceId = new Guid("5d3f284e-08b4-4162-9616-6354595b0026")
+                        },
+                        new
+                        {
+                            Id = new Guid("d0421c58-c030-42fc-af1c-b0ba4bd2213e"),
+                            EMSGroupId = new Guid("1ec58bfc-dd7f-47f8-baaa-b714a6e9fd76"),
+                            EMSServiceId = new Guid("5d3f284e-08b4-4162-9616-6354595b0026")
                         });
                 });
 
@@ -2975,6 +3728,8 @@ namespace SelfService.DAL.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("RequestId");
+
                     b.HasIndex("statusId");
 
                     b.ToTable("EMSTempAssignmentRequestsDashboards");
@@ -3010,13 +3765,7 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("CurrentJobCode")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("CurrentLineManager")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CurrentLocationAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CurrentLocationEn")
+                    b.Property<string>("CurrentManagerId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CurrentSectionAr")
@@ -3058,6 +3807,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<bool?>("FinanicalImpact")
                         .HasColumnType("bit");
 
+                    b.Property<string>("FutureJobCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("FutureManagerActionAr")
                         .HasColumnType("nvarchar(max)");
 
@@ -3065,6 +3817,9 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("FutureManagerActionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureManagerId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FutureManagerNote")
@@ -3087,6 +3842,9 @@ namespace SelfService.DAL.Migrations
 
                     b.Property<Guid?>("RequestId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RequesterManagerActionAr")
                         .HasColumnType("nvarchar(max)");
@@ -3170,6 +3928,8 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RequestId");
 
                     b.HasIndex("StatusId");
 
@@ -3535,6 +4295,237 @@ namespace SelfService.DAL.Migrations
                     b.HasIndex("JobVacancyId");
 
                     b.ToTable("EmployeesJobVacancies");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EmsRotationCandidateDestination", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CompensationData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompensationSendBackComment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompensationUser")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DepartmentId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DepartmentNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DepartmentNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DevisionId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DevisionNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DevisionNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureManagerId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureManagerNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureManagerNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FuturePortId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FuturePortNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FuturePortNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GeneralDepartmentId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GeneralDepartmentNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GeneralDepartmentNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HRBPUser")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HRData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("IsAdded")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("IsExempt")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("IsRemoved")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("IsSendBack")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JobId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PreferedPort")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ReasonOfUpdate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UnitId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UnitNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UnitNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EmsRotationCandidatesDestintaion");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EmsRotationCandidateOriginal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CompensationUser")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DepartmentId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DepartmentNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DepartmentNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DevisionId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DevisionNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DevisionNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureManagerId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureManagerNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FutureManagerNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FuturePortId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FuturePortNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FuturePortNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GeneralDepartmentId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GeneralDepartmentNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GeneralDepartmentNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HRBPUser")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PreferedPort")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ReasonOfUpdate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectorNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UnitId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UnitNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UnitNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EmsRotationCandidatesOriginal");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EntrancePermissionRequestCheckTimes", b =>
@@ -8820,8 +9811,8 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("e87a4ef2-f141-4db9-925d-32d8f838a2df"),
-                            NameAr = "المدير الثاني1  (الحالي)",
-                            NameEn = "Second Manager 1 (Current)",
+                            NameAr = "المدير الثاني (الحالي)",
+                            NameEn = "Second Manager (Current)",
                             PendingOnCode = "EMSSecondManager"
                         },
                         new
@@ -9023,36 +10014,36 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("5c9439e3-0731-42c9-809d-9a06ab4a39c7"),
-                            NameAr = "المدير الثاني2 (الحالي)",
-                            NameEn = "Second Manager 2 (Current)",
+                            NameAr = "مدير عام الإدارة الحالية",
+                            NameEn = "GM of Current Department",
                             PendingOnCode = "EMSSecondManagerN2"
                         },
                         new
                         {
                             Id = new Guid("20fb31c9-8f90-4906-903c-54d4a5e9e516"),
-                            NameAr = "المدير الثاني3 (الحالي)",
-                            NameEn = "Second Manager 3 (Current)",
+                            NameAr = "المدير الثاني (الحالي)",
+                            NameEn = "Second Manager (Current)",
                             PendingOnCode = "EMSSecondManagerN3"
                         },
                         new
                         {
                             Id = new Guid("7ca77705-1a78-4cc5-b642-b2a64134262b"),
-                            NameAr = "1 المدير المباشر المستقبلي",
-                            NameEn = "Future Line Manager 1",
+                            NameAr = "مدير عام الإدارة المنتقل إليها",
+                            NameEn = "GM of Future Department",
                             PendingOnCode = "EMSFutureManagerGMBUN1"
                         },
                         new
                         {
                             Id = new Guid("1284dedf-a353-4bd0-b339-8a85dd7c8e43"),
-                            NameAr = "2 المدير المباشر المستقبلي",
-                            NameEn = "Future Line Manager 2",
+                            NameAr = "المدير الثاني (المستقبلي)",
+                            NameEn = "Second Manager (Future)",
                             PendingOnCode = "EMSFutureManagerGMBUN2"
                         },
                         new
                         {
                             Id = new Guid("f675e760-cf8f-4404-ae52-aa181032a79e"),
-                            NameAr = "3 المدير المباشر المستقبلي",
-                            NameEn = "Future Line Manager 3",
+                            NameAr = "المدير المباشر المستقبلي",
+                            NameEn = "Future Line Manager",
                             PendingOnCode = "EMSFutureManagerGMBUN3"
                         },
                         new
@@ -9061,6 +10052,69 @@ namespace SelfService.DAL.Migrations
                             NameAr = "فريق التنفيذ إيراد",
                             NameEn = "ERAD Execution Team",
                             PendingOnCode = "ExecutionTeamERADIssueReporting"
+                        },
+                        new
+                        {
+                            Id = new Guid("cb24a4f9-ee8f-4dbe-9bf4-f749ee10cdaa"),
+                            NameAr = "نائب المحافظ لخدمات اوتار",
+                            NameEn = "Deputy of Awtar",
+                            PendingOnCode = "AwtarDPT"
+                        },
+                        new
+                        {
+                            Id = new Guid("cb24a4f9-ee8f-4dbe-9bf4-f759ee10cdaa"),
+                            NameAr = "المحافظ",
+                            NameEn = "Governor",
+                            PendingOnCode = "AwtarGovernor"
+                        },
+                        new
+                        {
+                            Id = new Guid("cd859ad8-ff7a-4b6a-94ff-a347a46dd875"),
+                            NameAr = "مدير فريق البنية التحتية",
+                            NameEn = "Infrastructure Team Director",
+                            PendingOnCode = "InfrastructureTeamDirector"
+                        },
+                        new
+                        {
+                            Id = new Guid("feebf526-a0c9-47e8-bd10-44bdd58e77d7"),
+                            NameAr = "مدير عام فريق البنية التحتية",
+                            NameEn = "Infrastructure Team GM",
+                            PendingOnCode = "InfrastructureTeamGM"
+                        },
+                        new
+                        {
+                            Id = new Guid("fa165cb2-cbd8-4864-984f-e90888209687"),
+                            NameAr = "الموظف المختار",
+                            NameEn = "Selected Employee",
+                            PendingOnCode = "SelectedEmployee"
+                        },
+                        new
+                        {
+                            Id = new Guid("ea094b94-d446-41fd-84ba-a5c9512103d1"),
+                            NameAr = "نائب/ وكيل المحافظ للقطاع",
+                            NameEn = "Deputy Governor of Business Unit",
+                            PendingOnCode = "EMSDeputyViceGovernorBusiness"
+                        },
+                        new
+                        {
+                            Id = new Guid("ea094b94-d446-41fd-84ba-c6c9512103d1"),
+                            NameAr = "فريق التدوير الوظيفي",
+                            NameEn = "Mobility Team",
+                            PendingOnCode = "EMSMobilityTeam"
+                        },
+                        new
+                        {
+                            Id = new Guid("ea094b94-d446-41fd-84ba-b6c9512103d1"),
+                            NameAr = "مدير إدارة التدوير الوظيفي",
+                            NameEn = "Mobility Director",
+                            PendingOnCode = "EMSMobilityDirector"
+                        },
+                        new
+                        {
+                            Id = new Guid("ea094b94-d446-41fd-84ba-f6c9512103d1"),
+                            NameAr = "المحافظ",
+                            NameEn = "Governor",
+                            PendingOnCode = "EMSGOVERNOR"
                         });
                 });
 
@@ -11211,6 +12265,46 @@ namespace SelfService.DAL.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSExceptionTransferRequestsDashboard", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.Request", "Requests")
+                        .WithMany()
+                        .HasForeignKey("RequestId");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSMobilityFillVacancy", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.Request", "Requests")
+                        .WithMany()
+                        .HasForeignKey("RequestId");
+
+                    b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
+                        .WithMany()
+                        .HasForeignKey("StatusId");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationExtensionRequestsDashboard", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.Request", "Requests")
+                        .WithMany()
+                        .HasForeignKey("RequestId");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSServiceGroup", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.EMSGroup", "EMSGroup")
+                        .WithMany("EMSServiceGroups")
+                        .HasForeignKey("EMSGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SelfService.Entities.Entities.EMSService", "EMSService")
+                        .WithMany("EMSServiceGroups")
+                        .HasForeignKey("EMSServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationPlanPreparation", b =>
                 {
                     b.HasOne("SelfService.Entities.Entities.EMSGeneralConfiguration", "EMSGeneralConfiguration")
@@ -11228,6 +12322,10 @@ namespace SelfService.DAL.Migrations
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTempAssignmentRequestsDashboard", b =>
                 {
+                    b.HasOne("SelfService.Entities.Entities.Request", "Requests")
+                        .WithMany()
+                        .HasForeignKey("RequestId");
+
                     b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
                         .WithMany()
                         .HasForeignKey("statusId")
@@ -11237,6 +12335,10 @@ namespace SelfService.DAL.Migrations
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSTransferProcesRequestsDashboard", b =>
                 {
+                    b.HasOne("SelfService.Entities.Entities.Request", "Requests")
+                        .WithMany()
+                        .HasForeignKey("RequestId");
+
                     b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
                         .WithMany()
                         .HasForeignKey("StatusId")

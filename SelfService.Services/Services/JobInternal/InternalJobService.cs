@@ -427,39 +427,34 @@ namespace SelfService.Services.Services.JobInternal
         }
         private float GetTransportationAllowance(float basicSalary)
         {
-            float transportationAllowance = (basicSalary * ((float)10 / 100));
+            var transportationAllowanceRepo = _transportationConfigurationsRepository.Get();
 
-            var jobVacance = _transportationConfigurationsRepository.Get();
-            if(jobVacance!=null)
-            {
-                if (transportationAllowance > jobVacance.MaxsSlary)
+            float transportationAllowance = (basicSalary * ((float)transportationAllowanceRepo.Percentage.Value / 100));
+           
+                if (transportationAllowance > transportationAllowanceRepo.MaxsSlary)
                 {
-                    transportationAllowance = jobVacance.MaxsSlary.Value;
+                    transportationAllowance = transportationAllowanceRepo.MaxsSlary.Value;
                 }
-                if (transportationAllowance < jobVacance.MinSalary)
+                if (transportationAllowance < transportationAllowanceRepo.MinSalary)
                 {
-                    transportationAllowance = jobVacance.MinSalary.Value;
+                    transportationAllowance = transportationAllowanceRepo.MinSalary.Value;
                 }
-            }
 
             return transportationAllowance;
         }
         private float GetHousingAllowance(float basicSalary)
         {
-            float housingAllowance = (basicSalary * ((float)25 / 100));
-
-            var jobVacance = _housingConfigurationsRepository.Get();
-            if(jobVacance!=null)
-            {
-                if (housingAllowance > jobVacance.MaxsSlary)
+            var housingAllowanceRepo = _housingConfigurationsRepository.Get();
+            float housingAllowance = (basicSalary * ((float)housingAllowanceRepo.Percentage.Value / 100));
+          
+                if (housingAllowance > housingAllowanceRepo.MaxsSlary)
                 {
-                    housingAllowance = jobVacance.MaxsSlary.Value;
+                    housingAllowance = housingAllowanceRepo.MaxsSlary.Value;
                 }
-                if (housingAllowance < jobVacance.MinSalary)
+                if (housingAllowance < housingAllowanceRepo.MinSalary)
                 {
-                    housingAllowance = jobVacance.MinSalary.Value;
+                    housingAllowance = housingAllowanceRepo.MinSalary.Value;
                 }
-            }
 
             return housingAllowance;
         }

@@ -296,7 +296,7 @@ namespace SelfService.Integration.Repositories.EMSRepository
         #region Helper
         private bool IsValidResponse<T>(EMSResponse<T> emsResponse) where T : class
         {
-            if ((emsResponse == null || emsResponse?.Response == null) && emsResponse?.Errors?.Count > 0)
+            if ((emsResponse == null || emsResponse?.Response == null) && (emsResponse.Errors == null || emsResponse?.Errors?.Count > 0))
             {
                 _logger.LogError(string.Join(",", JsonConvert.SerializeObject(emsResponse?.Errors)));
                 return false;

@@ -16,6 +16,7 @@ using Youxel.Responses;
 using System;
 using DocumentFormat.OpenXml.Office2010.ExcelAc;
 using System.Collections.Generic;
+using SelfService.Services.Services.TasksService.Dto.EMSTasks;
 
 namespace SelfService.Api.Controllers
 {
@@ -499,6 +500,29 @@ namespace SelfService.Api.Controllers
             userEmail = userEmail + _configuration["MailDomainName"]; ;
             var ex = await _tasksService.ExecuteActionRotationExtentionProcess(dto, userEmail, Language);
             return Ok(new ApiResponse(ex));
+        }
+        
+        [HttpPost("execute-action-fill-vacancy")]
+        public async Task<IActionResult> ExecuteActionFillVacancy([FromBody] ExecuteActionDto dto)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"]; 
+            var ex = await _tasksService.ExecuteActionFillVacancy(dto, userEmail, Language);
+            return Ok(new ApiResponse(ex));
+        }
+
+        /// <summary>
+        /// Calling BPM to Get Users Tasks For EMS Services (Portal JWT)
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost("get-emloyees-tasks")]
+        public async Task<IActionResult> GetAllEMSTasks([FromBody] BaseParam<EmployeeEMSTasksFilter> model)
+        {
+            var useName = GetUserClaimByValue("user");
+            var userEmail = useName + _configuration["MailDomainName"];
+            var taskList = await _tasksService.GetAllEMSTasksAsync(model, userEmail);
+            return Ok(new ApiResponse(taskList));
         }
     }
 }

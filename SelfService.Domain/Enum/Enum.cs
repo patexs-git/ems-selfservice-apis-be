@@ -106,7 +106,32 @@ namespace SelfService.Domain.Enum
         public static string DeputyGovernorOfHiringManager = "DeputyGovernorOfHiringManager";
         public static string GMOfHiringManager = "GMOfHiringManager";
         public static string EMSCompensationTeamManager = "EMSCompensationTeamManager";
-
+        public static string EMSHRBusinessPartnerGM = "EMSHRBusinessPartnerGM";
+        public static string ODTeam = "ODTeam";
+        public static string EMSODTeam = " EMSODTeam";
+        public static string EMSODDirector = "EMSODDirector";
+        public static string HRBPDirector = "HRBPDirector";
+        public static string EMSCompensationDirector = "EMSCompensationDirector";
+        public static string DeputyGovernorOfCurrentSector = "DeputyGovernorOfCurrentSector";
+        public static string DeputyGovernorOfNewSector = "DeputyGovernorOfNewSector";
+        public static string DeputyGovernorHCDepartment = "DeputyGovernorHCDepartment";
+        public static string EMSHRBusinessPartnerDirector = "EMSHRBusinessPartnerDirector";
+        public static string EMSGoverner = "EMSGoverner";
+        public static string HCDeputyGovernor = "HCDeputyGovernor";
+        public static string LineManager = "LineManager";
+        public static string FutureManager = "FutureManager";
+        public static string ManagerOfFutureManager = "ManagerOfFutureManager";
+        public static string PortManager = "PortManager";
+        public static string EMSFutureManagerGMBU = "EMSFutureManagerGMBU";
+        public static string EMSDeputyViceGovernorBusiness = "EMSDeputyViceGovernorBusiness";
+        public static string EMSSecondManager = "EMSSecondManager";
+        public static string EMSSecondManagerN2 = "EMSSecondManagerN2";
+        public static string EMSSecondManagerN3 = "EMSSecondManagerN3";
+        public static string EMSFutureManagerGMBUN1 = "EMSFutureManagerGMBUN1";
+        public static string EMSFutureManagerGMBUN2 = "EMSFutureManagerGMBUN2";
+        public static string EMSFutureManagerGMBUN3 = "EMSFutureManagerGMBUN3";
+        public static string EMSHRAdmin = "EMSHRAdmin";
+        public static string HRBPTeam = "HRBPTeam";
     }
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum JobType
@@ -164,5 +189,13 @@ namespace SelfService.Domain.Enum
         public const string Governor = "GOVERNOR";
         public const string HRBP = "HRBP";       
     }
-   
+    public enum FillingCandidateStatus
+    {
+        BpmFaild = 1,
+        NotFoundCandidates = 2,
+        CandidatePreparing = 3,
+        CandidateReady = 4,
+        CandidateSubmiteFiald = 5
+    }
+
 }
