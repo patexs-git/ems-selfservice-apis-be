@@ -21,8 +21,8 @@ namespace SelfService.DAL.Repository
         public async Task<IEnumerable<EMSRotationExtensionRequestsDashboard>> GetRequestsOfRotationExtension(DateTime? FromDate, DateTime? ToDate)
         {
             var requests = await FindAllAsync(x =>
-              (FromDate == null || x.CreatedDate >= FromDate)
-              && (ToDate == null || x.CreatedDate <= ToDate)
+              (FromDate == null || (FromDate.HasValue && x.CreatedDate.Value.Date >= FromDate.Value.Date))
+              && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Value.Date <= ToDate.Value.Date))
               && ServicesTypes.FilteringStatus.Contains(x.Requests.Status.StatusCode),
               include: src => src.Include(x => x.Requests).ThenInclude(x => x.Status));
 
