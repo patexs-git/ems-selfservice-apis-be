@@ -5,8 +5,8 @@ namespace SelfService.Entities.Entities
 {
     public class EMSRotationPlanPreparation : BaseEntity<Guid>
     {
+        public string RotationType { get; set; }
         public string EMSRotationPlanPreparationDetails { get; set; }
-        public bool IsDeleted { get; set; }
         public DateTime? CreatedDate { get; set; } = DateTime.Now;
         public string CreatedById { get; set; }
 

@@ -1,11 +1,11 @@
-﻿using System.Threading.Tasks;
+﻿using SelfService.Services.Services.EMSRotationPlanPreparationService.Dto;
+using System.Threading.Tasks;
 using Youxel.BaseServices.Models;
 
 namespace SelfService.Services.Services.EMSRotationPlanPreparation
 {
     public interface IEMSRotationPlanPreparationService
     {
-        Task<ServiceOutput> AddAsync(string rotationPlanPreparation);
-        Task<ServiceOutput> GetAsync();
+        Task<ServiceOutput> AddAsync(AddRotationPlanPreparationDto dto);
     }
 }

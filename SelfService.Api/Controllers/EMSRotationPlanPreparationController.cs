@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using SelfService.Services.Services.EMSRotationPlanPreparation;
+using SelfService.Services.Services.EMSRotationPlanPreparationService.Dto;
 using System.Threading.Tasks;
 using Youxel;
 using Youxel.Responses;
@@ -22,24 +22,13 @@ namespace SelfService.Api.Controllers
         /// Add new Rotation Plan Preparation Configuration
         /// Update The Last Configuration Was Added (Set Flag IsDeleted True)
         /// </summary>
-        /// <param name="rotationPlanPreparation"></param>
+        /// <param name="dto"></param>
         /// <returns></returns>
         [HttpPost("add")]
-        public async Task<IActionResult> Add([FromBody] string rotationPlanPreparation)
+        public async Task<IActionResult> Add([FromBody] AddRotationPlanPreparationDto dto)
         {
             //var userName = GetUserClaimByValue("user");
-            var result = await _emsRotationPlanPreparationervice.AddAsync(rotationPlanPreparation);
-            return Ok(new ApiResponse(result));
-        }
-
-        /// <summary>
-        /// Get The Last Configuration Was Added
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet("get")]
-        public async Task<IActionResult> Get()
-        {
-            var result = await _emsRotationPlanPreparationervice.GetAsync();
+            var result = await _emsRotationPlanPreparationervice.AddAsync(dto);
             return Ok(new ApiResponse(result));
         }
     }

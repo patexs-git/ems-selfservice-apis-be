@@ -752,18 +752,12 @@
             <param name="id"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationPlanPreparationController.Add(System.String)">
+        <member name="M:SelfService.Api.Controllers.EMSRotationPlanPreparationController.Add(SelfService.Services.Services.EMSRotationPlanPreparationService.Dto.AddRotationPlanPreparationDto)">
             <summary>
             Add new Rotation Plan Preparation Configuration
             Update The Last Configuration Was Added (Set Flag IsDeleted True)
             </summary>
-            <param name="rotationPlanPreparation"></param>
-            <returns></returns>
-        </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationPlanPreparationController.Get">
-            <summary>
-            Get The Last Configuration Was Added
-            </summary>
+            <param name="dto"></param>
             <returns></returns>
         </member>
         <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.RotationCandidateList(SelfService.Services.Services.EmsRotationCandidateService.Dto.RotationCandidateListFilter)">

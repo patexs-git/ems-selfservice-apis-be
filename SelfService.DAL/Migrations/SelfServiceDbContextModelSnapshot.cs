@@ -3397,13 +3397,16 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("EMSRotationPlanPreparationDetails")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmployeeExemptionIds")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
+                    b.Property<string>("RotationType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
 
                     b.HasKey("Id");
 

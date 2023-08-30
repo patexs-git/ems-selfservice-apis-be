@@ -10,6 +10,8 @@ namespace SelfService.DAL.Configurations
         {
             builder.HasKey(e => e.Id);
             builder.Property(e => e.Id).HasDefaultValueSql("NEWID()");
+            builder.Property(e => e.RotationType).IsRequired().HasMaxLength(255);
+            builder.Property(e => e.EMSRotationPlanPreparationDetails).IsRequired();
             builder.Property(e => e.CreatedById).HasMaxLength(255);
 
         }

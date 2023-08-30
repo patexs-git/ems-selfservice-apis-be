@@ -2,6 +2,7 @@
 using Newtonsoft.Json;
 using SelfService.Domain.Abstraction;
 using SelfService.Services.Services.EMSRotationPlanPreparation;
+using SelfService.Services.Services.EMSRotationPlanPreparationService.Dto;
 using System;
 using System.Linq;
 using System.Security.Claims;
@@ -37,19 +38,14 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
             _userName = _httpContextAccessor.HttpContext.User.FindFirstValue("user");
         }
 
-        public async Task<ServiceOutput> AddAsync(string rotationPlanPreparation)
+        public async Task<ServiceOutput> AddAsync(AddRotationPlanPreparationDto dto)
         {
-            var oldPlan = await _emsRotationPlanPreparationRepository.GetAsync(c => c.IsDeleted == false);
-            if (oldPlan != null)
-            {
-                oldPlan.IsDeleted = true;
-                await _emsRotationPlanPreparationRepository.UpdateAsync(oldPlan);
-            }
             var employeeExemptionIds = (await _employeeExemptionRepository.GetEmployeeExemptions())?.Select(e => e.EmployeeId);
 
             var newPlan = new Entities.Entities.EMSRotationPlanPreparation
             {
-                EMSRotationPlanPreparationDetails = rotationPlanPreparation,
+                RotationType = dto.RotationType.ToString(),
+                EMSRotationPlanPreparationDetails = dto.RotationPlanPreparationDetails,
                 EmployeeExemptionIds = JsonConvert.SerializeObject(employeeExemptionIds),
                 EMSMobilityEngineConfigurationId = (await _emsMobilityEngineConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,
                 EMSMobilityIndexConfigurationId = (await _emsMobilityIndexConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,
@@ -64,15 +60,6 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
                 throw new Exception("Error Adding Rotation Plan Preparation");
 
             return GetResponse(true);
-        }
-
-        public async Task<ServiceOutput> GetAsync()
-        {
-            var plan = await _emsRotationPlanPreparationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false);
-            if (plan == null)
-                return GetResponse(null);
-
-            return GetResponse(plan.EMSRotationPlanPreparationDetails);
         }
     }
 }
