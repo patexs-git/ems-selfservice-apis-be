@@ -39,7 +39,7 @@ namespace SelfService.Api.Controllers
         /// </summary>
         /// <param name="filter"></param>
         /// <returns></returns>
-        [HttpGet("get-all")]
+        [HttpPost("get-all")]
         public async Task<IActionResult> GetAll(BaseParam<EmployeeExemptionFilter> filter)
         {
             var result = await _employeeExemptionService.GetAllAsync(filter);
@@ -63,7 +63,7 @@ namespace SelfService.Api.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        [HttpGet("delete-by-id/{id}")]
+        [HttpDelete("delete-by-id/{id}")]
         public async Task<IActionResult> DeleteById(Guid id)
         {
             var result = await _employeeExemptionService.DeleteByIdAsync(id);
