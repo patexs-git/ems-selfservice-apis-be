@@ -5990,14 +5990,17 @@ namespace SelfService.Services.Services.RequestServices
                 CurrentLineManager = list[0]["CurrentLineManagerId"],
                 CurrentLocationAr = list[0]["CurrentLocation"],
                 CurrentLocationEn = list[0]["CurrentLocation"],
-                CurrentSectorAr = list[0]["CurrentSection"],
-                CurrentSectorEn = list[0]["CurrentSection"],
+                CurrentSectorAr = list[0]["sector"],
+                CurrentSectorEn = list[0]["sector"],
                 RequestOrder = requestOrder,
                 ExtensionDate = DateTime.ParseExact(extention, "dd/MM/yyyy", CultureInfo.InvariantCulture),
                 CurrentGradeId = list[0]["grade"],
                 CurrentGradeAr = list[0]["grade"],
                 CurrentGradeEn = list[0]["grade"],
                 StatusId=1,
+                CurrentSectorId= list[0]["sectorId"],
+                CurrentJobNameAr= list[0]["jobTitle"],
+                CurrentJobNameEn= list[0]["jobTitle"],
             };
 
             return dto;

@@ -774,7 +774,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         {
             var requests = await _emsRotationExtensionRequestsDashboardRepository.GetRequestsOfRotationExtension(FromDate, ToDate);
 
-            var result = requests.GroupBy(x => x.CurrentLocationId)
+            var result = requests.GroupBy(x => x.CurrentLocationEn)
                .Select(g => new FlowsBasedLocationResponse
                {
                    CountOfReuqests = g.Count(),

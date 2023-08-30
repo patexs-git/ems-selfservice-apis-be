@@ -29,5 +29,7 @@ namespace SelfService.Domain.DTO.EmsReport
         public string CurrentGradeEn { get; set; }
         public string CurrentGradeAr { get; set; }
         public int StatusId { get; set; }
+        public string CurrentJobNameEn { get; set; }
+        public string CurrentJobNameAr { get; set; }
     }
 }

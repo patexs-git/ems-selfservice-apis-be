@@ -31,14 +31,14 @@ namespace SelfService.DAL.Repository
 
             return requests;
         }
-        public async Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancyByFinanicalImpact(DateTime? FromDate, DateTime? ToDate)
-        {
-            var requests = await FindAllAsync(x =>
-               (FromDate == null || (FromDate.HasValue && x.CreatedDate.Value.Date >= FromDate.Value.Date))
-             && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Value.Date <= ToDate.Value.Date))
-                && ServicesTypes.FilteringStatus.Contains(x.Requests.Status.StatusCode)
-                && x.HasFinancialImpact != null,
-                include: src => src.Include(x => x.Requests).ThenInclude(x => x.Status));
+         public async Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancyByFinanicalImpact(DateTime? FromDate, DateTime? ToDate)
+         {
+             var requests = await FindAllAsync(x =>
+                (FromDate == null || (FromDate.HasValue && x.CreatedDate.Value.Date >= FromDate.Value.Date))
+              && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Value.Date <= ToDate.Value.Date))
+                 && ServicesTypes.FilteringStatus.Contains(x.Requests.Status.StatusCode)
+                 && x.HasFinancialImpact != null,
+                 include: src => src.Include(x => x.Requests).ThenInclude(x => x.Status));
 
             return requests;
         }
