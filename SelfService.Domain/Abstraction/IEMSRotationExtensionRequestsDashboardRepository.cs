@@ -13,6 +13,7 @@ namespace SelfService.Domain.Abstraction
         Task<IEnumerable<EMSRotationExtensionRequestsDashboard>> GetRequestsOfRotationExtension(DateTime? FromDate, DateTime? ToDate);
         Task<List<DateTime?>> GetRequestsOfRotationExtensionByYear(int FromDate, int ToDate);
         Task<IEnumerable<EMSRotationExtensionRequestsDashboard>> GetRequestsOfRotationExtensionForLog(EMSReportRotationExtensionRequest dto);
+        List<int> GetYears();
 
     }
 }

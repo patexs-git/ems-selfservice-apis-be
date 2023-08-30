@@ -23,18 +23,27 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         private readonly IEMSExceptionalTransferRequestsDashboardsRepository _emsExceptionalTransferRequestsDashboardsRepository;
         private readonly IEMSRotationExtensionRequestsDashboardRepository _emsRotationExtensionRequestsDashboardRepository;
         private readonly IEMSMobilityFillVacancyRepository _emsMobilityFillVacancyRepository;
+        private readonly IEmsRotationCandidateOriginalRepository _emsRotationCandidateOriginalRepository;
+        private readonly IEmsRotationCandidateRepository _emsRotationCandidateRepository;
+        private readonly IIRequestRepository _RequestRepository;
         public EMSFlowsDashboardService(
            IEMSTransferProcessDashboardRepositoy emsTransferProcessDashboardRepositoy,
            IEMSTempAssignmentRequestsDashboardsRepository emsTempAssignRepository,
            IEMSExceptionalTransferRequestsDashboardsRepository emsExceptionalTransferRequestsDashboardsRepository,
            IEMSRotationExtensionRequestsDashboardRepository emsRotationExtensionRequestsDashboardRepository,
-           IEMSMobilityFillVacancyRepository emsMobilityFillVacancyRepository)
+           IEMSMobilityFillVacancyRepository emsMobilityFillVacancyRepository,
+           IEmsRotationCandidateOriginalRepository emsRotationCandidateOriginalRepository,
+           IIRequestRepository RequestRepository,
+           IEmsRotationCandidateRepository emsRotationCandidateRepository)
         {
             _emsTransferProcessDashboardRepositoy = emsTransferProcessDashboardRepositoy;
             _emsTempAssignRepository = emsTempAssignRepository;
             _emsExceptionalTransferRequestsDashboardsRepository = emsExceptionalTransferRequestsDashboardsRepository;
             _emsRotationExtensionRequestsDashboardRepository = emsRotationExtensionRequestsDashboardRepository;
             _emsMobilityFillVacancyRepository = emsMobilityFillVacancyRepository;
+            _emsRotationCandidateOriginalRepository = emsRotationCandidateOriginalRepository;
+            _RequestRepository = RequestRepository;
+            _emsRotationCandidateRepository = emsRotationCandidateRepository;
         }
 
         #region Main Method
@@ -79,6 +88,14 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 case var processId when (processId == ServicesTypes.FillingVacancy):
 
                     result = await GetStatusResponseFillVacancy(request.FromDate, request.ToDate);
+                    if (result.Count() == 0)
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+                    return GetResponse(result);
+
+                case var processId when (processId == ServicesTypes.RotationProcess):
+
+                    result = await GetStatusResponseRotationProcess(processId, request.FromDate, request.ToDate);
                     if (result.Count() == 0)
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
 
@@ -132,7 +149,6 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
 
                     return GetResponse(result);
-
             }
             return GetResponse(null, "ERR_EMS_Internal_47", false);
         }
@@ -174,6 +190,13 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 
                 case var processId when (processId == ServicesTypes.FillingVacancy):
                     result = await GetJobTitleResponseFillingVacancy(request.FromDate, request.ToDate);
+                    if (result.Count() == 0)
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+                    return GetResponse(result);
+                
+                case var processId when (processId == ServicesTypes.RotationProcess):
+                    result = await GetJobTitleResponseRotationProcess(request.FromDate, request.ToDate);
                     if (result.Count() == 0)
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
 
@@ -222,6 +245,14 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 case var processId when (processId == ServicesTypes.FillingVacancy):
 
                     result = await GetSectorResponseFillingVacancy(request.FromDate, request.ToDate);
+                    if (result.Count() == 0)
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+                    return GetResponse(result);
+
+                case var processId when (processId == ServicesTypes.RotationProcess):
+
+                    result = await GetSectorResponseRotationProcess(request.FromDate, request.ToDate);
                     if (result.Count() == 0)
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
 
@@ -360,6 +391,14 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
 
                     return GetResponse(result);
+
+                case var processId when (processId == ServicesTypes.RotationProcess):
+
+                    result = await GetSourceDestResponseRotationProcess(request.FromDate, request.ToDate);
+                    if (result == null)
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+                    return GetResponse(result);
             }
             return GetResponse(null, "ERR_EMS_Internal_47", false);
         }
@@ -383,6 +422,24 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 
                 case var processId when (processId == ServicesTypes.ExceptionalTransfer):
                     result = _emsExceptionalTransferRequestsDashboardsRepository.GetYears();
+                    if (!result.Any())
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+                    return GetResponse(result);
+               
+                case var processId when (processId == ServicesTypes.RotationExtension):
+                    result = _emsRotationExtensionRequestsDashboardRepository.GetYears();
+                    if (!result.Any())
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+                    return GetResponse(result);
+                
+                case var processId when (processId == ServicesTypes.FillingVacancy):
+                    result = _emsMobilityFillVacancyRepository.GetYears();
+                    if (!result.Any())
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+                    return GetResponse(result);
+                
+                case var processId when (processId == ServicesTypes.RotationProcess):
+                    result = _RequestRepository.GetYears();
                     if (!result.Any())
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
                     return GetResponse(result);
@@ -467,6 +524,22 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
 
             return result.ToList();
         }
+        private async Task<List<FlowsBasedStatusResponse>> GetStatusResponseRotationProcess(Guid ProcessId, DateTime? FromDate, DateTime? ToDate)
+        {
+            var requests = await _RequestRepository.GetStatusOfRequests(ProcessId, FromDate, ToDate);
+
+            var result = requests.GroupBy(x => x.Status.Id)
+              .Select(g => new FlowsBasedStatusResponse
+              {
+                  StatusId = g.Key,
+                  StatusAR = g.FirstOrDefault().Status.NameAr,
+                  StatusEN = g.FirstOrDefault().Status.NameEn,
+                  CountOfReuqests = g.Count()
+              });
+
+            return result.ToList();
+        }
+
         #endregion
 
         #region Requests Based On Grade
@@ -613,6 +686,20 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
 
             return result.ToList();
         }
+        private async Task<List<FlowsBasedJobTitleResponse>> GetJobTitleResponseRotationProcess(DateTime? FromDate, DateTime? ToDate)
+        {
+            var records = await _emsRotationCandidateOriginalRepository.GetEmployeesOfFRotationProcess(FromDate, ToDate);
+
+            var result = records.GroupBy(x => x.JobNameEn)
+                .Select(g => new FlowsBasedJobTitleResponse
+                {
+                    CountOfReuqests = g.Count(),
+                    JobTitleEn = g.FirstOrDefault().JobNameEn,
+                    JobTitleAr = g.FirstOrDefault().JobNameAr,
+                });
+
+            return result.ToList();
+        }
         #endregion
 
         #region Requests Based On Sector
@@ -682,6 +769,20 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                    CountOfReuqests = g.Count(),
                    SectorAR = g.FirstOrDefault().SectorAR,
                    SectorEN = g.FirstOrDefault().SectorEN,
+               });
+
+            return result.ToList();
+        }
+        private async Task<List<FlowsBasedSectorResponse>> GetSectorResponseRotationProcess(DateTime? FromDate, DateTime? ToDate)
+        {
+            var records = await _emsRotationCandidateOriginalRepository.GetEmployeesOfFRotationProcess(FromDate, ToDate);
+
+            var result = records.GroupBy(x => x.SectorNameEn)
+               .Select(g => new FlowsBasedSectorResponse
+               {
+                   CountOfReuqests = g.Count(),
+                   SectorAR = g.FirstOrDefault().SectorNameAr,
+                   SectorEN = g.FirstOrDefault().SectorNameEn,
                });
 
             return result.ToList();
@@ -939,6 +1040,41 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 });
             return result.ToList();
         }   
+        private async Task<List<FlowsBasedSourceDestinationResponse>> GetSourceDestResponseRotationProcess(DateTime? startDate, DateTime? endDate)
+        {
+            var recordsOfOriginal = await _emsRotationCandidateOriginalRepository.GetEmployeesOfFRotationProcess(startDate, endDate);
+            
+            var sourcePortEmployees = recordsOfOriginal.GroupBy(x => x.FuturePortNameEn)
+              .Select(g => new FlowsBasedSourceDestinationResponse
+              {
+                  PortId = g.Key,
+                  PortAr = g.FirstOrDefault().FuturePortNameEn,
+                  PortEn = g.FirstOrDefault().FuturePortNameEn,
+                  CountOfSrc = g.Count()
+              });
+
+            var recordsOfDestination = await _emsRotationCandidateRepository.GetEmployeesOfFRotationProcess(startDate, endDate);
+            
+            var DestinationPortEmployees = recordsOfDestination.GroupBy(x => x.FuturePortNameEn)
+             .Select(g => new FlowsBasedSourceDestinationResponse
+             {
+                 PortId = g.Key,
+                 PortAr = g.FirstOrDefault().FuturePortNameEn,
+                 PortEn = g.FirstOrDefault().FuturePortNameEn,
+                 CountOfSrc = g.Count()
+             });
+            
+            var result = sourcePortEmployees.Concat(DestinationPortEmployees).GroupBy(x => x.PortId)
+                .Select(a => new FlowsBasedSourceDestinationResponse
+                {
+                    PortId = a.Key,
+                    PortAr = a.FirstOrDefault().PortEn,
+                    PortEn = a.FirstOrDefault().PortEn,
+                    CountOfDes = a.FirstOrDefault(c => c.CountOfDes > 0)?.CountOfDes ?? 0,
+                    CountOfSrc = a.FirstOrDefault(c => c.CountOfSrc > 0)?.CountOfSrc ?? 0,
+                });
+            return result.ToList();
+        }
         #endregion
     }
 }

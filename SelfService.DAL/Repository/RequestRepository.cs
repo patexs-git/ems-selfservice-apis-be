@@ -22,6 +22,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore.Query;
 using SelfService.Domain.DTO.EmsReport;
 using SelfService.Services.Helpers.EMS.EMSReport;
+using Microsoft.AspNetCore.Mvc;
 
 namespace SelfService.DAL.Repository
 {
@@ -60,6 +61,22 @@ namespace SelfService.DAL.Repository
                 .Include(x => x.Status);
 
             return Result;
+        }
+    
+        public async Task<IEnumerable<Request>> GetStatusOfRequests(Guid ProcessId, DateTime? FromDate, DateTime? ToDate)
+        {
+            var Requests = await FindAllAsync(x =>
+            (FromDate == null || (FromDate.HasValue && x.CreatedDate.Date >= FromDate.Value.Date))
+              && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Date <= ToDate.Value.Date))
+             && ServicesTypes.FilteringStatus.Contains(x.Status.StatusCode));
+
+            return Requests;
+        }
+
+        public List<int> GetYears()
+        {
+            var requests = Query().Select(x => x.CreatedDate.Year).Distinct().ToList();
+            return requests;
         }
     }
 }
