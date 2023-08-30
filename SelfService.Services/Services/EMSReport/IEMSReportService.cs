@@ -20,5 +20,6 @@ namespace SelfService.Services.Services.EMSReport
         Task<ServiceOutput> GetRequestsForLogReportRotationExtension(EMSReportRotationExtensionRequest dto);
         Task<ServiceOutput> AddRotationExtentionAsync(SelfService.Domain.DTO.EmsReport.EMSReportRotationExtentionDashDto model);
         Task<ServiceOutput> GetRequestsForLogReportFillVacancy(EMSReportFillVacancyRequest dto);
+        Task<ServiceOutput> GetRequestsForLogReportRotation(EMSReportRotationRequest dto);
     }
 }

@@ -868,5 +868,14 @@ namespace SelfService.Services.Services.EMSReport
             await _uow.CommitAsync();
             return GetResponse(Result);
         }
+        
+        public async Task<ServiceOutput> GetRequestsForLogReportRotation(EMSReportRotationRequest dto)
+        {
+            var Requests = await _requestRepository.GetStatusOfRequestsForLog(dto);
+            
+            /// Writing your mapping here and return it.
+            
+            return null;
+        }
     }
 }

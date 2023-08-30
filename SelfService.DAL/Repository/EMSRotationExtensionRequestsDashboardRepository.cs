@@ -68,5 +68,11 @@ namespace SelfService.DAL.Repository
 
             return requests;
         }
+
+        public List<int> GetYears()
+        {
+            var requests = Query().Select(x => x.CreatedDate.Value.Year).Distinct().ToList();
+            return requests;
+        }
     }
 }

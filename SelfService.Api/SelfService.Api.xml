@@ -723,6 +723,13 @@
             <param name="id"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EmsReportController.GetRequestsForRotation(SelfService.Domain.DTO.EmsReport.EMSReportRotationRequest)">
+            <summary>
+            Get Requests For Rotation Process
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.RotationCandidateList(SelfService.Services.Services.EmsRotationCandidateService.Dto.RotationCandidateListFilter)">
             <summary>
             get all rotaion candidate list with pagination and filter
