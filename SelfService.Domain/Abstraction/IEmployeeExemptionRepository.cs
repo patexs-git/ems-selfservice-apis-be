@@ -2,7 +2,6 @@
 using SelfService.Entities.Entities;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Youxel.BaseServices.Models;
 using Youxel.EntityFramework;
 
 namespace SelfService.Domain.Abstraction
@@ -10,6 +9,6 @@ namespace SelfService.Domain.Abstraction
     public interface IEmployeeExemptionRepository : IRepository<EmployeeExemption>
     {
         Task<List<EmployeeExemption>> GetEmployeeExemptions();
-        Task<(int, List<EmployeeExemption>)> GetEmployeeExemptionsPaged(BaseParam<EmployeeExemptionFilter> filter);
+        Task<(int, List<EmployeeExemption>)> GetEmployeeExemptionsPaged(EmployeeExemptionFilter filter);
     }
 }

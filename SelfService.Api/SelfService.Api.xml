@@ -525,7 +525,7 @@
             <param name="file"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.EmployeeExemptionController.GetAll(Youxel.BaseServices.Models.BaseParam{SelfService.Domain.DTO.EmployeeExemption.EmployeeExemptionFilter})">
+        <member name="M:SelfService.Api.Controllers.EmployeeExemptionController.GetAll(SelfService.Domain.DTO.EmployeeExemption.EmployeeExemptionFilter)">
             <summary>
             Get All Employee Exemptions That End Date Not Expired
             </summary>

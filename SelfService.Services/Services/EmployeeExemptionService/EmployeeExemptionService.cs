@@ -156,14 +156,14 @@ namespace SelfService.Services.Services.EmployeeExemptionService
             return GetResponse(true);
         }
 
-        public async Task<ServiceOutput> GetAllAsync(BaseParam<EmployeeExemptionFilter> filter)
+        public async Task<ServiceOutput> GetAllAsync(EmployeeExemptionFilter filter)
         {
             var (totalCount, employeeExemptions) = await _employeeExemptionRepository.GetEmployeeExemptionsPaged(filter);
             if (!employeeExemptions.Any())
                 return GetResponse(null);
 
             var data = _mapper.Map<List<GetEmployeeExemptionDto>>(employeeExemptions);
-            return GetPaginatedResponse(data, totalCount, totalCount / filter.PageSize);
+            return GetPaginatedResponse(data, totalCount, totalCount / filter.Take);
         }
 
         public async Task<ServiceOutput> GetByIdAsync(Guid id)

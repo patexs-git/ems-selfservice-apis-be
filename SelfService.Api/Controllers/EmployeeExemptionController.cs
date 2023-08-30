@@ -5,7 +5,6 @@ using SelfService.Services.Services.EmployeeExemptionService;
 using System;
 using System.Threading.Tasks;
 using Youxel;
-using Youxel.BaseServices.Models;
 using Youxel.Responses;
 
 namespace SelfService.Api.Controllers
@@ -40,7 +39,7 @@ namespace SelfService.Api.Controllers
         /// <param name="filter"></param>
         /// <returns></returns>
         [HttpPost("get-all")]
-        public async Task<IActionResult> GetAll(BaseParam<EmployeeExemptionFilter> filter)
+        public async Task<IActionResult> GetAll(EmployeeExemptionFilter filter)
         {
             var result = await _employeeExemptionService.GetAllAsync(filter);
             return Ok(new ApiResponse(result));

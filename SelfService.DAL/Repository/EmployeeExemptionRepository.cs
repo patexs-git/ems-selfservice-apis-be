@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Youxel.BaseServices.Models;
 using Youxel.Dtos;
 using Youxel.EntityFramework;
 
@@ -32,54 +31,52 @@ namespace SelfService.DAL.Repository
             return await query.ToListAsync();
         }
 
-        public async Task<(int, List<EmployeeExemption>)> GetEmployeeExemptionsPaged(BaseParam<EmployeeExemptionFilter> filter)
+        public async Task<(int, List<EmployeeExemption>)> GetEmployeeExemptionsPaged(EmployeeExemptionFilter filter)
         {
-            var take = filter.PageSize;
-            var skip = --filter.PageNumber * filter.PageSize;
             var query = _selfServiceDbContext.EmployeeExemptions.AsQueryable().AsNoTracking();
             query = query.Where(e => e.ExemptionEndDate > DateTime.Now && !e.IsDeleted);
             if (filter == null)
-                return (query.Count(), await query.Take(take).Skip(skip).ToListAsync());
+                return (query.Count(), await query.Take(filter.Take).Skip(filter.Skip).ToListAsync());
 
-            if (filter.Filter.EmployeeIds != null && filter.Filter.EmployeeIds.Any())
+            if (filter.EmployeeIds != null && filter.EmployeeIds.Any())
             {
-                query = query.Where(e => filter.Filter.EmployeeIds.Contains(e.EmployeeId));
+                query = query.Where(e => filter.EmployeeIds.Contains(e.EmployeeId));
             }
-            if (filter.Filter.LocationIds != null && filter.Filter.LocationIds.Any())
+            if (filter.LocationIds != null && filter.LocationIds.Any())
             {
-                query = query.Where(e => filter.Filter.LocationIds.Contains(e.LocationId));
+                query = query.Where(e => filter.LocationIds.Contains(e.LocationId));
             }
-            if (filter.Filter.SectorIds != null && filter.Filter.SectorIds.Any())
+            if (filter.SectorIds != null && filter.SectorIds.Any())
             {
-                query = query.Where(e => filter.Filter.SectorIds.Contains(e.SectorId));
+                query = query.Where(e => filter.SectorIds.Contains(e.SectorId));
             }
-            if (filter.Filter.JobCodes != null && filter.Filter.JobCodes.Any())
+            if (filter.JobCodes != null && filter.JobCodes.Any())
             {
-                query = query.Where(e => filter.Filter.JobCodes.Contains(e.JobCode));
+                query = query.Where(e => filter.JobCodes.Contains(e.JobCode));
             }
-            if (!string.IsNullOrWhiteSpace(filter.Filter.SearchKeyword))
+            if (!string.IsNullOrWhiteSpace(filter.SearchKeyword))
             {
                 if (_language == Language.En)
                 {
                     query = query.Where(e =>
-                        e.EmployeeId.Contains(filter.Filter.SearchKeyword) ||
-                        e.ExemptionEndDate.ToString("dd-MM-yyyy").Contains(filter.Filter.SearchKeyword) ||
-                        e.EmployeeNameEn.Contains(filter.Filter.SearchKeyword) ||
-                        e.LocationEn.Contains(filter.Filter.SearchKeyword) ||
-                        e.SectionEn.Contains(filter.Filter.SearchKeyword));
+                        e.EmployeeId.Contains(filter.SearchKeyword) ||
+                        e.ExemptionEndDate.ToString("dd-MM-yyyy").Contains(filter.SearchKeyword) ||
+                        e.EmployeeNameEn.Contains(filter.SearchKeyword) ||
+                        e.LocationEn.Contains(filter.SearchKeyword) ||
+                        e.SectionEn.Contains(filter.SearchKeyword));
                 }
                 else
                 {
                     query = query.Where(e =>
-                        e.EmployeeId.Contains(filter.Filter.SearchKeyword) ||
-                        e.ExemptionEndDate.ToString("dd-MM-yyyy").Contains(filter.Filter.SearchKeyword) ||
-                        e.EmployeeNameAr.Contains(filter.Filter.SearchKeyword) ||
-                        e.LocationAr.Contains(filter.Filter.SearchKeyword) ||
-                        e.SectionAr.Contains(filter.Filter.SearchKeyword));
+                        e.EmployeeId.Contains(filter.SearchKeyword) ||
+                        e.ExemptionEndDate.ToString("dd-MM-yyyy").Contains(filter.SearchKeyword) ||
+                        e.EmployeeNameAr.Contains(filter.SearchKeyword) ||
+                        e.LocationAr.Contains(filter.SearchKeyword) ||
+                        e.SectionAr.Contains(filter.SearchKeyword));
                 }
             }
 
-            return (query.Count(), await query.Take(take).Skip(skip).ToListAsync());
+            return (query.Count(), await query.Take(filter.Take).Skip(filter.Skip).ToListAsync());
         }
     }
 }
