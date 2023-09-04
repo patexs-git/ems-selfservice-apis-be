@@ -498,6 +498,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
                         CandidateStatusCode = CandidateStatusCode, 
                         RequestOrder = fillingVacancyReq.RequestId,
                         RequestId = fillingVacancyReq.Id,
+                        StatusId = fillingVacancyReq.RequestStatusId,
                         VacancyCode = fillingVacancyReq.PositionCode,
                         VacancyGrade = vacancyJobInfo.GradeEn,
                         VacancyJobTitleCode = vacancyJobInfo.JobTitleEn,

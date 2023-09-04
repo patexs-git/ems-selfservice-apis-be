@@ -9,6 +9,8 @@ namespace SelfService.Integration.Repositories.BpmCandidatesFillingVacancy
     {
         [JsonProperty("requestId")]
         public string RequestId { get; set; }
+        [JsonProperty("requestStatusId")]
+        public int? RequestStatusId { get; set; }
         [JsonProperty("Id")]
         public Guid? Id { get; set; }
         [JsonProperty("positionCode")]
