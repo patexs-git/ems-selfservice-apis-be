@@ -16,6 +16,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
     {
         public void MapRequest()
         {
+            CreateMap<RequestPagedQueryList, RequestPagedList>().ReverseMap();
             CreateMap<Request, RequestPagedList>()
                 .ForMember(dest => dest.RequestId, opt => opt.MapFrom(src => src.RequestOrder))
                 .ForMember(dest => dest.DaysRequested,

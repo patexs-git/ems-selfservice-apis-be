@@ -10279,6 +10279,13 @@ namespace SelfService.DAL.Migrations
                             NameAr = "مدير عام",
                             NameEn = "General Manager",
                             PendingOnCode = "IRGeneralManager"
+                        },
+                        new
+                        {
+                            Id = new Guid("8aeccab2-e59b-4eb2-b4b3-6b885a764a0e"),
+                            NameAr = "نائب المحافظ لتقنية المعلومات والرقمنة",
+                            NameEn = "IT & Digitlizing Vice Governor",
+                            PendingOnCode = "IRITVG"
                         });
                 });
 
