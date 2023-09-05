@@ -79,26 +79,5 @@ namespace SelfService.DAL.Repository
             var requests = Query().Select(x => x.CreatedDate.Year).Distinct().ToList();
             return requests;
         }
-
-        public async Task<IEnumerable<Request>> GetStatusOfRequestsForLog(EMSReportRotationRequest dto)
-        {
-            var reqeusts = await FindAllAsync(x =>
-                x.ServiceId.Equals(ServicesTypes.RotationProcess)
-                && (dto.DateFrom == null || (dto.DateFrom.HasValue && x.CreatedDate.Date >= dto.DateFrom.Value.Date))
-                && (dto.DateTo == null || (dto.DateTo.HasValue && x.CreatedDate.Date <= dto.DateTo.Value.Date))
-                && (String.IsNullOrEmpty(dto.RequestId) || x.RequestOrder.Equals(dto.RequestId))
-                && (String.IsNullOrEmpty(dto.EmployeeEmail) || x.CreatedByEmail.Contains(dto.EmployeeEmail))
-                && (dto.Status == null || (dto.Status != null && dto.Status.Contains(x.StatusId))),
-
-                include: src => src
-                .Include(x => x.Tasks)
-                                   .ThenInclude(x => x.TakenAction)
-                           .Include(x => x.Tasks)
-                                   .ThenInclude(x => x.RequestPendingOn)
-                           .Include(x => x.RequestPendingOn)
-                           .Include(x => x.Status));
-
-            return reqeusts;
-        }
     }
 }

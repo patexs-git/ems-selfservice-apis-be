@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Dapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using OfficeOpenXml.FormulaParsing.Excel.Functions.Database;
 using SelfService.Domain.Abstraction;
@@ -26,6 +27,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         private readonly IEmsRotationCandidateOriginalRepository _emsRotationCandidateOriginalRepository;
         private readonly IEmsRotationCandidateRepository _emsRotationCandidateRepository;
         private readonly IIRequestRepository _RequestRepository;
+        private readonly IEMSRotationFlowRepository _emsRotationFlowRepository;
         public EMSFlowsDashboardService(
            IEMSTransferProcessDashboardRepositoy emsTransferProcessDashboardRepositoy,
            IEMSTempAssignmentRequestsDashboardsRepository emsTempAssignRepository,
@@ -34,7 +36,8 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
            IEMSMobilityFillVacancyRepository emsMobilityFillVacancyRepository,
            IEmsRotationCandidateOriginalRepository emsRotationCandidateOriginalRepository,
            IIRequestRepository RequestRepository,
-           IEmsRotationCandidateRepository emsRotationCandidateRepository)
+           IEmsRotationCandidateRepository emsRotationCandidateRepository,
+           IEMSRotationFlowRepository emsRotationFlowRepository)
         {
             _emsTransferProcessDashboardRepositoy = emsTransferProcessDashboardRepositoy;
             _emsTempAssignRepository = emsTempAssignRepository;
@@ -44,6 +47,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
             _emsRotationCandidateOriginalRepository = emsRotationCandidateOriginalRepository;
             _RequestRepository = RequestRepository;
             _emsRotationCandidateRepository = emsRotationCandidateRepository;
+            _emsRotationFlowRepository = emsRotationFlowRepository;
         }
 
         #region Main Method
@@ -145,6 +149,14 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 case var processId when (processId == ServicesTypes.FillingVacancy):
 
                     result = await GetGradeResponseFillingVacancy(request.FromDate, request.ToDate);
+                    if (result.Count() == 0)
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+                    return GetResponse(result);
+
+                case var processId when (processId == ServicesTypes.RotationProcess):
+
+                    result = await GetGradeResponseRotationProcess(request.FromDate, request.ToDate);
                     if (result.Count() == 0)
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
 
@@ -355,6 +367,14 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 case var processId when (processId == ServicesTypes.FillingVacancy):
 
                     result = await GetFinancialImpactResponseFillingVacancy(request.FromDate, request.ToDate);
+                    if (result?.Count() == 0)
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+                    return GetResponse(result);
+                
+                case var processId when (processId == ServicesTypes.RotationProcess):
+
+                    result = await GetFinancialImpactResponseRotationProcess(request.FromDate, request.ToDate);
                     if (result?.Count() == 0)
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
 
@@ -609,6 +629,20 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                     CountOfReuqests = g.Count(),
                     GradeAR = g.FirstOrDefault().VacancyGrade,
                     GradeEN = g.FirstOrDefault().VacancyGrade,
+                });
+
+            return result.ToList();
+        }
+        private async Task<List<FlowsBasedGradeResponse>> GetGradeResponseRotationProcess(DateTime? FromDate, DateTime? ToDate)
+        {
+            var requests = await _emsRotationCandidateOriginalRepository.GetRequestsOfFRotationProcessForGrade(FromDate, ToDate);
+            
+            var result = requests.GroupBy(x => x.EMSRotationFlow.Grade)
+                .Select(g => new FlowsBasedGradeResponse
+                {
+                    CountOfReuqests = g.Count(),
+                    GradeAR = g.FirstOrDefault().EMSRotationFlow.Grade,
+                    GradeEN = g.FirstOrDefault().EMSRotationFlow.Grade,
                 });
 
             return result.ToList();
@@ -926,6 +960,20 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                     FurturePortAr = g.FirstOrDefault().LocationAR,
                     CountOfReuqestsWithFinanicalImapct = g.Where(x => x.HasFinancialImpact == true).Count(),
                     CountOfReuqestsWithoutFinanicalImapct = g.Where(x => x.HasFinancialImpact != true).Count()
+                });
+            return result.ToList();
+        }
+        private async Task<List<FlowsBasedFinanicalImapctResponse>> GetFinancialImpactResponseRotationProcess(DateTime? FromDate, DateTime? ToDate)
+        {
+            var requests = await _emsRotationCandidateOriginalRepository.GetRequestsOfRotationProcessByFinanicalImpact(FromDate, ToDate);
+
+            var result = requests.GroupBy(x => x.FuturePortNameEn)
+                .Select(g => new FlowsBasedFinanicalImapctResponse
+                {
+                    FurturePortEn = g.FirstOrDefault().FuturePortNameEn,
+                    FurturePortAr = g.FirstOrDefault().FuturePortNameEn,
+                    CountOfReuqestsWithFinanicalImapct = g.Where(x => x.EMSRotationFlow.HasFinanicalImpact == true).Count(),
+                    CountOfReuqestsWithoutFinanicalImapct = g.Where(x => x.EMSRotationFlow.HasFinanicalImpact != true).Count()
                 });
             return result.ToList();
         }
