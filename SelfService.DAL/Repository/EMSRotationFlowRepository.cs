@@ -33,18 +33,5 @@ namespace SelfService.DAL.Repository
 
             return reqeusts;
         }
-        public async Task<IEnumerable<EMSRotationFlow>> GetRequestsOfFRotationProcessForGrade(DateTime? FromDate, DateTime? ToDate)
-        {
-            var requests = await FindAllAsync(x =>
-                x.Request.ServiceId.Equals(ServicesTypes.RotationProcess)
-                && (FromDate == null || (FromDate.HasValue && x.Request.CreatedDate.Date >= FromDate.Value.Date))
-                && (ToDate == null || (ToDate.HasValue && x.Request.CreatedDate.Date <= ToDate.Value.Date))
-                && ServicesTypes.FilteringStatus.Contains(x.Request.Status.StatusCode),
-             
-                include: src => src.Include(x => x.Request).ThenInclude(x => x.Status)
-                                   .Include(x=>x.EmsRotationCandidateOriginals));
-
-            return requests;
-        }
     }
 }

@@ -940,7 +940,6 @@ namespace SelfService.Services.Services.EMSReport
         
         public async Task<ServiceOutput> GetRequestsForLogReportRotation(EMSReportRotationRequest dto)
         {
-            //var Requests = await _requestRepository.GetStatusOfRequestsForLog(dto);
             var Requests = await _emsRotationFlowRepository.GetRequestsOfFRotationProcessForLog(dto);
            
             if (Requests.Count() == 0)

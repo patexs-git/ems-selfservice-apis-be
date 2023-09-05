@@ -635,7 +635,6 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         }
         private async Task<List<FlowsBasedGradeResponse>> GetGradeResponseRotationProcess(DateTime? FromDate, DateTime? ToDate)
         {
-            //var sdf = await _emsRotationFlowRepository.GetRequestsOfFRotationProcessForGrade(FromDate, ToDate);
             var requests = await _emsRotationCandidateOriginalRepository.GetRequestsOfFRotationProcessForGrade(FromDate, ToDate);
             
             var result = requests.GroupBy(x => x.EMSRotationFlow.GradeEn)
