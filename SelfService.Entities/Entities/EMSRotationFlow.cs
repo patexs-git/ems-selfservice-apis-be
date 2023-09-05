@@ -14,7 +14,7 @@ namespace SelfService.Entities.Entities
         public Request Request { get; set; }
         public virtual ICollection<EmsRotationCandidateDestination> EmsRotationCandidateDestinations { get; set; }
         public virtual ICollection<EmsRotationCandidateOriginal> EmsRotationCandidateOriginals { get; set; }
-        public string GradeEn { get; set; }
+        public string Grade { get; set; }
         public bool? HasFinanicalImpact { get; set; }
     }
 }

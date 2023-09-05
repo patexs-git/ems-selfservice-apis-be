@@ -3381,6 +3381,12 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime>("EffectiveDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Grade")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("HasFinanicalImpact")
+                        .HasColumnType("bit");
+
                     b.Property<Guid>("RequestId")
                         .HasColumnType("uniqueidentifier");
 

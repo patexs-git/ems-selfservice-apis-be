@@ -637,12 +637,12 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         {
             var requests = await _emsRotationCandidateOriginalRepository.GetRequestsOfFRotationProcessForGrade(FromDate, ToDate);
             
-            var result = requests.GroupBy(x => x.EMSRotationFlow.GradeEn)
+            var result = requests.GroupBy(x => x.EMSRotationFlow.Grade)
                 .Select(g => new FlowsBasedGradeResponse
                 {
                     CountOfReuqests = g.Count(),
-                    GradeAR = g.FirstOrDefault().EMSRotationFlow.GradeEn,
-                    GradeEN = g.FirstOrDefault().EMSRotationFlow.GradeEn,
+                    GradeAR = g.FirstOrDefault().EMSRotationFlow.Grade,
+                    GradeEN = g.FirstOrDefault().EMSRotationFlow.Grade,
                 });
 
             return result.ToList();
