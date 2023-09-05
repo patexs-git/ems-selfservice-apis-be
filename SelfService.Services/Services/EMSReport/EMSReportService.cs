@@ -405,7 +405,7 @@ namespace SelfService.Services.Services.EMSReport
                     MovingFromDate = R.MovingFromDate,
                     MovingToDate = R.MovingToDate,
                     Justification = R.Justification,
-                    ReqLastUpdateDate = R.RequesterLastUpdateDate,
+                    ReqLastUpdateDate = R.Requests.Tasks.OrderByDescending(x => x.CreatedDate).FirstOrDefault()?.CreatedDate ?? null,
 
                     RequesterManagerActionAr = R.Requests.Tasks
                         .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.LineManager && t.IsCompleted)
