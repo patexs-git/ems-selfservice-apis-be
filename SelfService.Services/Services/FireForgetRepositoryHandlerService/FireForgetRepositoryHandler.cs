@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using SelfService.Domain.Abstraction;
 using SelfService.Integration.Repositories.EMSRepository;
 using System;
@@ -37,7 +36,7 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
             });
         }
 
-        public void ExecuteEmployeeExemption(Func<IEmployeeExemptionRepository, IEMSRepository, IUnitOfWork, ILogger, Task> databaseWork)
+        public void ExecuteEmployeeExemption(Func<IEmployeeExemptionRepository, IEMSRepository, IUnitOfWork, Task> databaseWork)
         {
             Task.Run(async () =>
             {
@@ -47,8 +46,7 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
                     var employeeExemptionRepository = scope.ServiceProvider.GetRequiredService<IEmployeeExemptionRepository>();
                     var emsRepository = scope.ServiceProvider.GetRequiredService<IEMSRepository>();
                     var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-                    var logger = scope.ServiceProvider.GetRequiredService<ILogger>();
-                    await databaseWork(employeeExemptionRepository, emsRepository, unitOfWork, logger);
+                    await databaseWork(employeeExemptionRepository, emsRepository, unitOfWork);
                 }
                 catch (Exception e)
                 {

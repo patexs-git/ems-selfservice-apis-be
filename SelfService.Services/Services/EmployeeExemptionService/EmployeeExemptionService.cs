@@ -1,13 +1,11 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 using OfficeOpenXml;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.EmployeeExemption;
 using SelfService.Entities.Entities;
 using SelfService.Services.Services.EmployeeExemptionService.Dto;
 using SelfService.Services.Services.FireForgetRepositoryHandlerService;
-using ServiceStack;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -60,7 +58,7 @@ namespace SelfService.Services.Services.EmployeeExemptionService
             if (!employeeIds.Any())
                 return GetResponse(false);
 
-            _fireForgetRepositoryHandler.ExecuteEmployeeExemption(async (employeeExemptionRepository, emsRepositiry, unitOfWork, logger) =>
+            _fireForgetRepositoryHandler.ExecuteEmployeeExemption(async (employeeExemptionRepository, emsRepositiry, unitOfWork) =>
             {
                 var employeeExemptions = await employeeExemptionRepository.GetAllAsync(e => employeeIds.Contains(e.EmployeeId));
                 var newEmployeeExemptions = new List<EmployeeExemption>();
@@ -145,12 +143,10 @@ namespace SelfService.Services.Services.EmployeeExemptionService
                             CreatedById = _userName,
                         });
                     }
-                    employeeExemptionRepository.UpdateRange(employeeExemptions);
-                    await employeeExemptionRepository.AddRangeAsync(newEmployeeExemptions);
-                    await unitOfWork.CommitAsync();
                 }
-                if (invalidEmployeeIds.Any())
-                    logger.LogError("Invalid Employee Exemption Ids : " + invalidEmployeeIds.ToJson());
+                employeeExemptionRepository.UpdateRange(employeeExemptions);
+                await employeeExemptionRepository.AddRangeAsync(newEmployeeExemptions);
+                await unitOfWork.CommitAsync();
             });
 
             return GetResponse(true);
