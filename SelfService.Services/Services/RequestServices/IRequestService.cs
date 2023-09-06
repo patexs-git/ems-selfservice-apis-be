@@ -354,7 +354,7 @@ namespace SelfService.Services.Services.RequestServices
         Task<ServiceOutput> InitiateConsultationRequest(Guid serviceId, string userEmail,
             InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
 
-        Task<ActionResult<ServiceOutput>> UpdateRequestAction(BpmUpdateRequestActionDto dto);
+        Task<ServiceOutput> UpdateRequestAction(BpmUpdateRequestActionDto dto);
 
     }
 }

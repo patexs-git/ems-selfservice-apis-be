@@ -35,6 +35,7 @@ using SelfService.Services.Services.DelegationsService;
 using SelfService.Services.Services.EMS.DomainEvents.SapUpdatedInSpecialTransferRequest;
 using SelfService.Services.Services.EMS.Enum;
 using SelfService.Services.Services.JobInternal.DTO;
+using SelfService.Services.Services.GSTCService;
 using SelfService.Services.Services.RequestServices.Dto;
 using SelfService.Services.Services.ScoringEngineConfig;
 using SelfService.Services.Services.TasksService.Dto;
@@ -93,7 +94,9 @@ namespace SelfService.Services.Services.TasksService
             IScoringEngineConfigService iScoringEngineConfigService, IJobVacancyRepository jobVacancyRepository,
             ITieBreakCriteriaConfigService iTieBreakCriteriaConfigService, IOracleRepository oracleRepository, IEmployeeProfileRepository employeeProfileRepository,
             IEMSRepository emsRepository,
-            IEMSTransferProcessDashboardRepositoy eMSTransferProcessDashboardRepositoy)
+            IEMSTransferProcessDashboardRepositoy eMSTransferProcessDashboardRepositoy,
+            IGSTCService gstcService,
+            IEMSExceptionalTransferRequestsDashboardsRepository emsExceptionalTransferRequestsDashboardsRepository)
         {
             _uow = uow;
             _domainEventManager = domainEventManager;
@@ -137,7 +140,8 @@ namespace SelfService.Services.Services.TasksService
             _employeeProfileRepository = employeeProfileRepository;
             _emsRepository = emsRepository;
             _eMSTransferProcessDashboardRepositoy = eMSTransferProcessDashboardRepositoy;
-
+            _gstcService = gstcService;
+            _emsExceptionalTransferRequestsDashboardsRepository = emsExceptionalTransferRequestsDashboardsRepository;
         }
 
         #region Private Fields
@@ -183,7 +187,8 @@ namespace SelfService.Services.Services.TasksService
         private readonly IEMSRepository _emsRepository;
         private readonly IEMSTransferProcessDashboardRepositoy _eMSTransferProcessDashboardRepositoy;
 
-
+        private readonly IGSTCService _gstcService;
+        private readonly IEMSExceptionalTransferRequestsDashboardsRepository _emsExceptionalTransferRequestsDashboardsRepository;
         #endregion
 
         #region Public Methods
@@ -627,7 +632,7 @@ namespace SelfService.Services.Services.TasksService
                     ActionType = "Complete",
                     UserAction = action.ActionCode,
                     AssignTo = "",
-                    CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
+                    CompletedBy = String.IsNullOrEmpty(employeeData.CreatedByEmail)?"": Regex.GetUserId(employeeData.CreatedByEmail),
                     NextApproval = dto.NextApproval,
                     UserComment = dto.Payload?.Comment
                 };
@@ -753,7 +758,7 @@ namespace SelfService.Services.Services.TasksService
                 task.IsCompleted = true;
                 task.CompletionDate = DateTime.UtcNow;
                 await _taskRepository.UpdateAsync(task);
-                var TaskOnUserId_For_Report = Regex.GetUserId(employeeData.CreatedByEmail);
+                //var TaskOnUserId_For_Report = Regex.GetUserId(employeeData.CreatedByEmail);
                 await _uow.CommitAsync();
                 //requested by tamer
                 if (action.IsCommentRequired.HasValue && action.IsCommentRequired.Value)
@@ -1078,7 +1083,7 @@ namespace SelfService.Services.Services.TasksService
 
                 var LastApprover = "";
 
-                var requestEntity = await _requestRepository.GetAsync(request => request.RequestOrder == dto.RequestId);
+                var requestEntity = await _requestRepository.GetAsync(request => request.RequestOrder == dto.RequestId, includes: src => src.Service);
                 if (requestEntity == null)
                     throw new Exception("Request Id Not Exist In Database");
                 //IF NOT HOUSING TASK AND DEVICE
@@ -1203,7 +1208,8 @@ namespace SelfService.Services.Services.TasksService
                     || requestEntity.FormCode == "TransferRequestHRForm" || requestEntity.FormCode == "ContinueEducationForm"
                     || requestEntity.FormCode == "ResignationForm" || requestEntity.FormCode == "WithdrawalFromCompetencyProgramForm"
                     || requestEntity.FormCode == "NonRenewalOfAContractForm" || requestEntity.FormCode == "DependentsForm" || requestEntity.FormCode == "DrugTestingForm"
-                    || requestEntity.FormCode == "AccessManagementForm" || requestEntity.FormCode == "CybersecurityIncidentForm")
+                    || requestEntity.FormCode == "AccessManagementForm" || requestEntity.FormCode == "CybersecurityIncidentForm"
+                    || _gstcService.IsBusinessServiceHasGSTC(requestEntity.Service.BusinessServiceName))
                 {
 
 
@@ -1262,6 +1268,12 @@ namespace SelfService.Services.Services.TasksService
                             if (result.Result.Data.GivenName != null)
                                 root.NextApprover = result.Result.Data.GivenName;
                         }
+                    }
+
+                    if (_gstcService.IsBusinessServiceHasGSTC(requestEntity.Service.BusinessServiceName))
+                    {
+                        var gstcUrl = _microServicesUrls.UpdateRequest + "?reportType=GSTCSupportReport";
+                        _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(gstcUrl, Method.PUT, root).Result;
                     }
 
                     string url = string.Empty;
@@ -1402,7 +1414,8 @@ namespace SelfService.Services.Services.TasksService
                 _logger.LogInformation($"-----Bpm Add System Task Request Body -------- : {JsonConvert.SerializeObject(dto)}");
 
                 var requestEntity =
-                    await _requestRepository.GetAsync(request => request.RequestOrder == dto.RequestId);
+                    await _requestRepository.GetAsync(request => request.RequestOrder == dto.RequestId,
+                     includes: src => src.Service);
                 if (requestEntity == null)
                     throw new EntityNotFoundException(dto.RequestId);
                 var action =
@@ -1474,7 +1487,7 @@ namespace SelfService.Services.Services.TasksService
                     || requestEntity.FormCode == "RequestForApprovalToPostponeCustomDuties" || requestEntity.FormCode == "EmployeeAppreciationRequest"
                     || requestEntity.FormCode == "PenaltyExemptionRequest" || requestEntity.FormCode == "MoveEmployeesForm"
                     || requestEntity.FormCode == "FacilityMaintenanceRequestForm" || requestEntity.FormCode == "OfficersAndInformantsRewardsForm" || requestEntity.FormCode == "TravelRequestForm"
-                    || requestEntity.FormCode == "ClearanceRequestForm" || requestEntity.FormCode == "TrainingRequestForm")
+                    || requestEntity.FormCode == "ClearanceRequestForm" || requestEntity.FormCode == "TrainingRequestForm" || _gstcService.IsBusinessServiceHasGSTC(requestEntity.Service.BusinessServiceName))
                 {
 
                     var root = new UpdateRequestStatusDto
@@ -1488,6 +1501,11 @@ namespace SelfService.Services.Services.TasksService
                         RequesterRoleAr = requestEntity.CreatedByJobTitleAr,
                     };
 
+                    if (_gstcService.IsBusinessServiceHasGSTC(requestEntity.Service.BusinessServiceName))
+                    {
+                        var gstcUrl = _microServicesUrls.UpdateRequest + "?reportType=GSTCSupportReport";
+                        _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(gstcUrl, Method.PUT, root).Result;
+                    }
 
                     string url = string.Empty;
                     if (requestEntity.FormCode == "RFPInitiationForm")
@@ -2295,7 +2313,7 @@ namespace SelfService.Services.Services.TasksService
                     fullProfile?.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.department?.name,
                 CreatedByDepartmentNameEn =
                     fullProfile?.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.department?.name,
-                CreatedByEmail = fullProfile?.Mail,
+                CreatedByEmail =String.IsNullOrEmpty(fullProfile?.Mail)?userEmail:fullProfile.Mail,
                 CreatedByEmpId = fullProfile?.UserProfileInfoAd?.MailNickname,
                 CreatedByEmployeeNumber = fullProfile?.EmployeeId,
                 CreatedByJobTitleAr =
@@ -3786,10 +3804,145 @@ namespace SelfService.Services.Services.TasksService
             }
         }
 
+
+        private async Task<List<InitiateRequestDto>> AddAdditionalDataToPayloadInExceptionalTransfer(ExecuteActionDto dto, List<InitiateRequestDto> temp, int additionalDataEditableLevel
+            , Guid requestId, EMSExceptionTransferRequestsDashboard exceptionalTransferRequest)
+        {
+            try
+            {
+                var newSalaryCompensationList = await GetPayrollAddtionalFormDataFromTask(new GetAddtionalFormDataFromTaskDto
+                {
+                    AdditionalDataEditableLevel = "5",
+                    AddtionalFormCode = "ExceptionalTransferCompensationAdditionalForm",
+                    RequestId = requestId
+                });
+
+                var newSalaryCompensation = newSalaryCompensationList?.FirstOrDefault();
+                if (newSalaryCompensation != null)
+                {
+                    var salaryCompensation = JsonConvert.DeserializeObject<AddtionalFormDataFromTaskDto>(newSalaryCompensation.ToString());
+                    var salaryCompensationPayload = salaryCompensation.Payload;
+
+
+                    if (additionalDataEditableLevel >= 9)
+                    {
+
+                        string oldBasicSalary = salaryCompensationPayload.FirstOrDefault(c => c.name == "oldBasicSalary")?.value?.Count > 0 ?
+                                    salaryCompensationPayload.FirstOrDefault(c => c.name == "oldBasicSalary")?.value[0] : "0";
+
+                        string futureBasicSalary = salaryCompensationPayload.FirstOrDefault(c => c.name == "futureBasicSalary")?.value?.Count > 0 ?
+                                    salaryCompensationPayload.FirstOrDefault(c => c.name == "futureBasicSalary")?.value[0] : oldBasicSalary;
+
+
+
+                        bool hasFinancialImpact = salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value?.Count > 0 ?
+                                       Boolean.Parse(salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value[0]) :
+                                       (Convert.ToInt64(oldBasicSalary?.Trim()) != Convert.ToInt64(futureBasicSalary?.Trim()));
+
+
+                        exceptionalTransferRequest.FinanicalImpact = hasFinancialImpact;
+                        await _emsExceptionalTransferRequestsDashboardsRepository.UpdateAsync(exceptionalTransferRequest);
+                        await _uow.CommitAsync();
+
+                        if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
+                        {
+                            temp.Add(new InitiateRequestDto
+                            {
+                                id = "hasFinancialImpact",
+                                name = "hasFinancialImpact",
+                                value = new List<dynamic>() { hasFinancialImpact }
+                            });
+                        }
+
+                        temp.Add(new InitiateRequestDto
+                        {
+                            id = "basicSalary",
+                            name = "basicSalary",
+                            value = new List<dynamic>() { futureBasicSalary }
+                        });
+                        temp.Add(new InitiateRequestDto
+                        {
+                            id = "transportationAllowance",
+                            name = "transportationAllowance",
+                            value = new List<dynamic>() {
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTransportationAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTransportationAllowance")?.value[0]:
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldTransportationAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldTransportationAllowance")?.value[0]:0
+                            }
+                        });
+                        temp.Add(new InitiateRequestDto
+                        {
+                            id = "domesticAllowance",
+                            name = "domesticAllowance",
+                            value = new List<dynamic>() {
+                               salaryCompensationPayload.FirstOrDefault(c => c.name == "futureHousingAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureHousingAllowance")?.value[0]:
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldHousingAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldHousingAllowance")?.value[0]:0
+                            }
+                        });
+                        temp.Add(new InitiateRequestDto
+                        {
+                            id = "housingAllowance",
+                            name = "housingAllowance",
+                            value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "futureHousingAllowance")?.value[0] }
+                        });
+                        temp.Add(new InitiateRequestDto
+                        {
+                            id = "k-9",
+                            name = "k-9",
+                            value = new List<dynamic>() {
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureK9")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureK9")?.value[0]:
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldK9")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldK9")?.value[0]:0
+                            }
+                        });
+                        temp.Add(new InitiateRequestDto
+                        {
+                            id = "fieldPortAllowance",
+                            name = "fieldPortAllowance",
+                            value = new List<dynamic>() {
+                               salaryCompensationPayload.FirstOrDefault(c => c.name == "futureFieldPortAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureFieldPortAllowance")?.value[0]:
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldFieldPortAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldFieldPortAllowance")?.value[0]:0
+                            }
+                        });
+                        temp.Add(new InitiateRequestDto
+                        {
+                            id = "distantLocationAllowance",
+                            name = "distantLocationAllowance",
+                            value = new List<dynamic>() {
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureDistantLocationAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "futureDistantLocationAllowance")?.value[0]:
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldDistantLocationAllowance")?.value?.Count>0?
+                                salaryCompensationPayload.FirstOrDefault(c => c.name == "oldDistantLocationAllowance")?.value[0]:0
+                            }
+                        });
+                        temp.Add(new InitiateRequestDto
+                        {
+                            id = "totalSalary",
+                            name = "totalSalary",
+                            value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTotalSalary")?.value[0] }
+                        });
+
+                        
+                    }
+                }
+                return temp;
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+        }
+
         public async Task<ServiceOutput> ExecuteActionExceptionalTransfer(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
             var employeeData = await GetEmployeeData(userEmail, languageCode);
-
 
             employeeData.IsOwner = dto.IsOwner;
             var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
@@ -3804,9 +3957,25 @@ namespace SelfService.Services.Services.TasksService
             additionalItem.value = new List<dynamic>();
             additionalItem.value.Add(task.AdditionalDataEditableLevel);
 
+            var transferProcessRequest = await _emsExceptionalTransferRequestsDashboardsRepository.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
+
             var temp = dto.Payload.Payload.ToList();
             temp.Add(additionalItem);
+            int additionalDataEditableLevel;
+            if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel))
+            {
+                if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= 9)
+                {
+                    try
+                    {
+                        temp = await AddAdditionalDataToPayloadInExceptionalTransfer(dto, temp, additionalDataEditableLevel, task.RequestId, transferProcessRequest);
+                    }
+                    catch (Exception ex)
+                    {
 
+                    }
+                }
+            }
             dto.Payload.Payload = temp.ToArray();
 
             var prepareForm = PrepareForm(dto.Payload);

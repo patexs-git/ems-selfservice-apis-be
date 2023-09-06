@@ -9,5 +9,6 @@ namespace SelfService.Services.Services.IRService
    public interface IIRRequestService
     {
         Task<ServiceOutput> GetByIdAsync(Guid id);
+        Task<ServiceOutput> GetBusinessOwners();
     }
 }

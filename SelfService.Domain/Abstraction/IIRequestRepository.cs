@@ -13,5 +13,6 @@ namespace SelfService.Domain.Abstraction
         IIncludableQueryable<Request, RequestStatus> GetRequestsForInternalJobPosting(InternalJobPostingDto dto);
         Task<IEnumerable<Request>> GetStatusOfRequests(Guid ProcessId, DateTime? FromDate, DateTime? ToDate);
         List<int> GetYears();
+        Task<IEnumerable<Request>> GetStatusOfRequestsForLog(EMSReportRotationRequest dto);
     }
 }

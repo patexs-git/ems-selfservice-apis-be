@@ -7,7 +7,7 @@ namespace SelfService.Domain.DTO.MobilityCandidatesFillingVacancyDto
 {
     public class GetCandidateDetialsRespons
     {
-        [JsonIgnore]
+        [JsonProperty("employeeId")]
         public string EmployeeId { get; set; }
         [JsonIgnore]
         public string EmployeeNameAr { get; set; }
@@ -91,5 +91,9 @@ namespace SelfService.Domain.DTO.MobilityCandidatesFillingVacancyDto
         public string FutureLocationAR { get; set; }
         [JsonProperty("futureLocationEn")]
         public string FutureLocationEN { get; set; }
+        [JsonProperty("birthDate")]
+        public string BirthDate { get; set; }
+        [JsonProperty("hireDate")]
+        public DateTime HiringDate { get; set; }
     }
 }

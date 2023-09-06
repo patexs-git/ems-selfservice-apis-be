@@ -74,6 +74,8 @@ namespace SelfService.Domain.IntegrationUrls
                                         _configuration["MicroServicesEndPoints:UserManager:GetUserProfileDetails"];
         public string GetHolidays => _userManagerBaseUrl +
                                       _configuration["MicroServicesEndPoints:UserManager:GetHolidays"];
+        public string IsUserInRole => _userManagerBaseUrl +
+                                              _configuration["MicroServicesEndPoints:UserManager:IsUserInRole"];
         public string GetEmployeesByLevel => _configuration["GAZTMiddlewareServicesUrls:GetEmployeesByLevel"];
 
         public string GetSurveyById => _selfServiceBaseUrl +

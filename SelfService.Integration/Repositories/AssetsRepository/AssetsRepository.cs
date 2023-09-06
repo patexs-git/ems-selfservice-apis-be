@@ -31,7 +31,7 @@ namespace SelfService.Integration.Repositories.AssetsRepository
         public async Task<ServiceOutput> GetAssets(string userName)
         {
             var url = URL + userName;
-            var result = await _restSharpContainer.SendBasicRequest<dynamic>(url, Method.GET,null, GetZatcaHeaders());
+            var result = await _restSharpContainer.SendBasicRequest<dynamic>(url, Method.GET,null, GetTempZatcaHeaders());
             return GetResponse(result);
         }
 
@@ -42,6 +42,16 @@ namespace SelfService.Integration.Repositories.AssetsRepository
             {
                 {_configuration["GAZTERPHeaders:X-ZATCA-Client-Id-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Id"]},
                 {_configuration["GAZTERPHeaders:X-ZATCA-Client-Secret-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Secret"]},
+                { "Request-ID", Guid.NewGuid().ToString()}
+            };
+
+        }
+        private Dictionary<string, string> GetTempZatcaHeaders()
+        {
+            return new Dictionary<string, string>()
+            {
+                {_configuration["GAZTERPHeaders:X-Leaves-Client-Id-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Id"]},
+                {_configuration["GAZTERPHeaders:X-Leaves-Client-Secret-Header"], _configuration["GAZTERPHeaders:X-ZATCA-Client-Secret"]},
                 { "Request-ID", Guid.NewGuid().ToString()}
             };
 

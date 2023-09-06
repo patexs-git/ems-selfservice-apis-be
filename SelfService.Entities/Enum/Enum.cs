@@ -84,4 +84,9 @@
         female = 0,
         male = 1
     }
+    public enum OnBehalfType
+    {
+        IT = 1,
+        GSTC
+    }
 }

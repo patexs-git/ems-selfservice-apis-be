@@ -355,6 +355,21 @@
     "Message_ID": "ERR_INT_60",
     "Message_Description_EN": "Candidates is not found At BPM",
     "Message_Description_AR": "لا يوجد مرشحين بنظام ال BPM"
+  },
+  {
+    "Message_ID": "ERR_INV_INT_01",
+    "Message_Description_EN": "The feature of submitting on behalf of GSTC users is not allowed for this service",
+    "Message_Description_AR": "ميزة تقديم نيابة عن مستخدمين GSTC غير مسموحة لهذه الخدمة"
+  },
+  {
+    "Message_ID": "ERR_INV_INT_02",
+    "Message_Description_EN": "The user does not have the authority to submit an application on behalf of GSTC users",
+    "Message_Description_AR": "المستخدم ليس لديه صلاحية لتقديم طلب بالنيابة عن مستخدمي GSTC"
+  },
+  {
+    "Message_ID": "ERR_INV_INT_03",
+    "Message_Description_EN": "It is not allowed to submit an application to this user",
+    "Message_Description_AR": "غير مسموح بتقديم طلب لهذا المستخدم"
   }
 
 ]

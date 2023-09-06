@@ -64,7 +64,6 @@ using SelfService.Services.Helpers.JsonHelper;
 using SelfService.Services.Helpers.Mq.Publishers;
 using SelfService.Services.InternalServices.SpecialCircuTransferRequestInternalServices;
 using SelfService.Services.InternalServices.TasksInternalService;
-using SelfService.Services.Profiler.MappingProfiles;
 using SelfService.Services.Services.Base;
 using SelfService.Services.Services.CategoryService;
 using SelfService.Services.Services.EmployeeEvaluationService;
@@ -78,35 +77,13 @@ using SelfService.Services.Services.LeaveRequestService;
 using SelfService.Services.Services.PrintServicesService.ServiceFactory;
 using SelfService.Services.Services.PrintServicesService.ServiceFactory.ServiceImplementation;
 using SelfService.Services.Services.Report;
-using SelfService.Services.Services.RequestServices;
-using SelfService.Services.Services.SelfServicesService;
-using SelfService.Services.Services.SurveysService;
-using SelfService.Services.Services.TasksService;
-using SelfService.Services.Services.UserServices;
-using SelfService.Services.Services.VisibilityManagement;
-using SelfService.Services.Validation.SelfService;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System;
-using System.IO;
-using System.Net.Http;
-using System.Reflection;
 using Youxel.BaseServices;
 using Youxel.DependencyInjection;
-using Youxel.EntityFramework;
-using Youxel.Helpers;
 using Youxel.Helpers.ClaimHelper;
-using Youxel.Helpers.HttpClientHelper.ExternalHelper;
-using Youxel.Helpers.HttpClientHelper.InternalHelper;
-using Youxel.Repositories;
-using Youxel.ServiceCatalog;
 using IPublisher = SelfService.Services.Helpers.Mq.Publishers.IPublisher;
 using ServiceFactory = SelfService.Services.Services.PrintServicesService.ServiceFactory.ServiceFactory;
-using SelfService.Integration.Repositories.TemplateRepository;
-using SelfService.Services.Services.PrintServicesService;
-using System;
-using SelfService.Services.Services.PrintServicesService.ServiceFactory;
-using SelfService.Services.Services.PrintServicesService.ServiceFactory.ServiceImplementation;
-using SelfService.Services.Services.Report;
 using SelfService.Services.Services.IRService;
 using SelfService.Services.Services.SystemConfigurationsService;
 using SelfService.Services.Services.TrainingBudgetService;
@@ -128,6 +105,7 @@ using SelfService.Services.Services.FireForgetRepositoryHandlerService;
 using SelfService.Services.Services.EMSRotationPlanPreparation;
 using SelfService.Services.Services.EMSRotationPlanPreparationService;
 using SelfService.Services.Services.EmployeeExemptionService;
+using SelfService.Services.Services.GSTCService;
 
 namespace SelfService.Api.Extensions
 {
@@ -379,6 +357,7 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IEMSRepository, EMSRepository>();
             services.AddScoped<IOracleRepository, OracleRepository>();
             services.AddScoped<IJobInternalRepository, JobInternalRepository>();
+            services.AddScoped<IBusinessOwnersBasedOnImpactedApps, BusinessOwnersBasedOnImpactedAppsRepository>();
         }
         /// <summary>
         /// Register Business Validators
@@ -437,6 +416,7 @@ namespace SelfService.Api.Extensions
 
 
 
+            services.AddTransient<IGSTCService, GSTCService>();
             // services.AddTransient<IHangFireService, HangFireService > ();
 
             services.AddScoped<NewEmployeeDirect>();

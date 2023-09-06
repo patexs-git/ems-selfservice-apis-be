@@ -1,4 +1,5 @@
 ﻿using SelfService.Domain.DTO;
+using SelfService.Entities.Enum;
 using SelfService.Integration.Repositories.UserRepository.Dtos;
 using System;
 
@@ -30,6 +31,7 @@ namespace SelfService.Services.Services.RequestServices.Dto
             };
         }
         public bool? OnBehalf { get; set; }
+        public OnBehalfType? OnBehalfType { get; set; }
         public Guid Id { get; set; } = Guid.NewGuid();
         public Guid ServiceId { get; set; }
         public string SubmittedRowDataJson { get; set; }

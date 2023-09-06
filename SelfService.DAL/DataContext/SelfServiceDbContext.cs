@@ -131,6 +131,8 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<EmployeeExemption> EmployeeExemptions { get; set; }
 
 
+        public virtual DbSet<BusinessOwnersBasedOnImpactedApps> BusinessOwnersBasedOnImpactedApps { get; set; }
+
         //#region Internal Job live dashboard
         //public virtual DbSet<OpenedVacanciesList> OpenedVacancies { get; set; }
         //public virtual DbSet<VacanciesRequestedForHiringList> VacanciesRequestedForHiring { get; set; }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SelfService.Entities.Enum;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Youxel.Entities;
@@ -86,5 +87,6 @@ namespace SelfService.Entities.Entities
 
         public virtual ICollection<Consultation> Consultations { get; set; }
 
+        public OnBehalfType? OnBehalfType { get; set; }
     }
 }

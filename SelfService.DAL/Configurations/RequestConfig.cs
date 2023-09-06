@@ -11,7 +11,7 @@ namespace SelfService.DAL.Configurations
         public void Configure(EntityTypeBuilder<Request> builder)
         {
             builder.HasKey(e => e.Id);
-            builder.Property(e => e.Id).HasDefaultValueSql("NEWID()"); 
+            builder.Property(e => e.Id).HasDefaultValueSql("NEWID()");
 
             builder.HasIndex(e => e.ServiceId);
 
@@ -32,6 +32,8 @@ namespace SelfService.DAL.Configurations
                 .HasForeignKey(d => d.RequestPendingOnId)
                 .HasConstraintName("FK_Request_Request");
 
+            builder.Property(c => c.OnBehalfType)
+                       .HasConversion<int>();
         }
     }
 

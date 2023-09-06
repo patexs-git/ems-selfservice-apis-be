@@ -3998,18 +3998,6 @@ namespace SelfService.DAL.DataInitializer
               PendingOnCode = "EMSCompensationTeamManager"
             }, new RequestPendingOn
             {
-              Id=new Guid("882ea42e-1881-4b1d-b191-94124088eb11"),
-              NameAr = "المدير العام للمواهب والأداء",
-              NameEn = "GM of Talent & Performance",
-              PendingOnCode = "EMSGMTalentManagementAndPerformance"
-            }, new RequestPendingOn
-            {
-              Id=new Guid("cea4d476-1b17-4f47-b088-94f4ae71b3c9"),
-              NameAr = "نائب المحافظ",
-              NameEn = "Deputy Governor HR",
-              PendingOnCode = "EMSDeputyGovernorHR"
-            }, new RequestPendingOn
-            {
               Id=new Guid("5d2f1da1-3d6f-48f7-97f9-857bab155226"),
               NameAr = "الاكاديمية",
               NameEn = "Academy",
@@ -4560,7 +4548,7 @@ namespace SelfService.DAL.DataInitializer
             {
             Id = new Guid("44c46ad7-3279-4e2f-8199-d14ffd9c0439"),
            NameAr = " المدير المباشر المستقبلي",
-            NameEn = "Future Line Manager", 
+            NameEn = "Future Line Manager",
             PendingOnCode = "EMSFutureManagerGMBU"
             },
             new RequestPendingOn
@@ -4797,7 +4785,7 @@ namespace SelfService.DAL.DataInitializer
             NameAr = "مدير عام فريق البنية التحتية",
             NameEn = "Infrastructure Team GM",
             PendingOnCode = "InfrastructureTeamGM"
-            }, 
+            },
             new RequestPendingOn
             {
             Id = new Guid("fa165cb2-cbd8-4864-984f-e90888209687"),
@@ -4850,8 +4838,8 @@ namespace SelfService.DAL.DataInitializer
             new RequestPendingOn
             {
             Id = new Guid("a8d7cea4-ad53-41c5-9173-9d24d2da31b9"),
-            NameAr = "تسليم أصول تكنولوجيا المعلومات",
-            NameEn = "IT Asset Delivery",
+            NameAr = "عمليات التقنية – تسليم الأصول",
+            NameEn = "IT Operation – Asset Delivery",
             PendingOnCode = "ITAssetDelivery"
             },
             new RequestPendingOn
@@ -4888,6 +4876,26 @@ namespace SelfService.DAL.DataInitializer
             NameAr = "نائب المحافظ لتقنية المعلومات والرقمنة",
             NameEn = "IT & Digitlizing Vice Governor",
             PendingOnCode = "IRITVG"
+            },
+            new RequestPendingOn
+            {
+            Id = new Guid("40281bdc-4ff4-4335-969a-80386ee471f2"),
+            NameAr = "مدير أنشطة الاتصالات الداخلية",
+            NameEn = "Internal Communications Activities Director",
+            PendingOnCode = "CCDirector"
+            }
+            , new RequestPendingOn
+            {
+              Id=new Guid("D1FB0C7E-E7D7-4E1E-885C-171149B1B1DC"),
+              NameAr = "المدير العام للمواهب والأداء",
+              NameEn = "GM of Talent & Performance",
+              PendingOnCode = "EMSGMTalentManagementAndPerformance"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("6153118E-33F3-456A-8BDD-210D506C754D"),
+              NameAr = "نائب المحافظ",
+              NameEn = "Deputy Governor HR",
+              PendingOnCode = "EMSDeputyGovernorHR"
             }
             };
 
@@ -5508,7 +5516,7 @@ namespace SelfService.DAL.DataInitializer
                     Code = "GOVERNOR"
                 },
 
-            };           
+            };
         }
         public List<EMSServiceGroup> SeedEMSServiceGroups()
         {
