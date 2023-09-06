@@ -72,13 +72,13 @@ namespace SelfService.Integration.Repositories.BpmRepository
         /// <param name="isResubmit"></param>
         /// <returns></returns>
         public async Task<bool> InitiateBpmRequest(Service service, UserProfileDto userDetails, Language lang,
-            InitiateRequestPayload payload, string requestOrder, bool isResubmit, string requestedBy)
+            InitiateRequestPayload payload, string requestOrder, bool isResubmit, string requestedBy, OnBehalf onGstcBehalf = null)
         {
             if (userDetails == null)
                 throw new YouxelException("User Details is Null from cache and user manager service");
 
 
-            var dto = PrepareInitiateBpmRequestDto(payload, service, userDetails, lang, requestOrder, isResubmit, requestedBy);
+            var dto = PrepareInitiateBpmRequestDto(payload, service, userDetails, lang, requestOrder, isResubmit, requestedBy, onGstcBehalf);
             LogWriter1.LogWrite(JsonConvert.SerializeObject( dto), "InitiateBpmRequest", "requestOrder: "+ requestOrder);
             var root = new InitiateRequestRootRequest
             {
@@ -561,7 +561,7 @@ namespace SelfService.Integration.Repositories.BpmRepository
 
 
         public ProvisionServiceRq PrepareInitiateBpmRequestDto(InitiateRequestPayload payload, Service service,
-            UserProfileDto userDetails, Language lang, string requestOrder, bool isResubmit, string requestedBy)
+            UserProfileDto userDetails, Language lang, string requestOrder, bool isResubmit, string requestedBy, OnBehalf onGstcBehalf = null)
         {
             var additionalObjects = new List<AdditionalInfo>();
             var additionalInfo = new AdditionalInfo
@@ -609,7 +609,7 @@ namespace SelfService.Integration.Repositories.BpmRepository
 
             request.Body.User = userDetails.UserERP;
             request.Body.UserAd = userDetails.UserAD;
-            request.Body.OnBehalf = new OnBehalf { RequestBy = requestedBy };
+            request.Body.OnBehalf = onGstcBehalf ?? new OnBehalf { RequestBy = requestedBy };
             //Console.Clear();
             //Console.WriteLine(JsonConvert.SerializeObject(request));
 

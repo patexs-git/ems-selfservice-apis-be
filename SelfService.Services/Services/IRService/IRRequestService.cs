@@ -1,4 +1,6 @@
-﻿using SelfService.Domain.Abstraction;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using SelfService.Domain.Abstraction;
+using SelfService.Entities.Entities;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -13,11 +15,13 @@ namespace SelfService.Services.Services.IRService
     {
         private readonly IUnitOfWork _uow;
         private readonly IIRRepository _repository;
+        private readonly IBusinessOwnersBasedOnImpactedApps _businessOwnersBasedOnImpactedApps;
 
-        public IRRequestService(IUnitOfWork uow, IIRRepository repository)
+        public IRRequestService(IUnitOfWork uow, IIRRepository repository, IBusinessOwnersBasedOnImpactedApps businessOwnersBasedOnImpactedApps)
         {
             _uow = uow;
             _repository = repository;
+            _businessOwnersBasedOnImpactedApps = businessOwnersBasedOnImpactedApps;
         }
 
         public async Task<ServiceOutput> GetByIdAsync(Guid id)
@@ -25,5 +29,12 @@ namespace SelfService.Services.Services.IRService
             var irRequest = await _repository.FirstOrDefaultAsync(x => x.Id == id);
             return GetResponse(irRequest);
         }
+
+        public async Task<ServiceOutput> GetBusinessOwners()
+        {
+            var BOs = await _businessOwnersBasedOnImpactedApps.GetAllAsync();
+            return GetResponse(BOs);
+        }
+
     }
 }

@@ -84,6 +84,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
             MapEMSRotationExtensionReportsProfile();
             MapEmployeesJobTitle();
             MaptEmployeeByFilter();
+            MapEmployeeExemptionProfile();
         }
     }
 }

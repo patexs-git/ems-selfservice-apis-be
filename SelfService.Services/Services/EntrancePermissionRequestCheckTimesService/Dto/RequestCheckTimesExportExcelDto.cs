@@ -18,7 +18,7 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
         public string Location { get; set; }
         public DateTime? CheckInTime { get; set; }
         public DateTime? CheckOutTime { get; set; }
-        public string? ModifiedByName { get; set; }
-        public string? CreatedByName { get; set; }
+        public string ModifiedByName { get; set; }
+        public string CreatedByName { get; set; }
     }
 }

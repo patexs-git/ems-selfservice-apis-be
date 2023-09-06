@@ -125,8 +125,10 @@ namespace SelfService.Services.Services.DelegationsService
             var delegation = Mapper.Map<AddDelegationDto, Delegations>(delegationDto);
             await Repository.UpdateAsync(delegation);
             var affectedRows = await UnitOfWork.CommitAsync();
-            if (delegationDto.IsActive != true) return GetResponse(affectedRows > 0);
-            SendNotificationMq(delegationDto, "DELEGATE_REMOVED");
+            if (delegationDto.IsActive != true)
+            {
+                SendNotificationMq(delegationDto, "DELEGATE_REMOVED");
+            }
            
             return GetResponse(affectedRows > 0);
         }

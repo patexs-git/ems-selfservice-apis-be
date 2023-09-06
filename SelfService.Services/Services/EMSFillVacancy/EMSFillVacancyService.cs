@@ -69,7 +69,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
             var MyJobdata = new List<FillVacancyListDto>();
             //var x = filter.VacancyList.Contains("Fill1234");
             var MyJob = await _jobVacancyRepository.FindPagedAsync(x =>
-             (x.ToBeRecruited.Value && x.JobStatusId == 1  //&& x.Code == "Fill1234"
+             (x.ToBeRecruited.Value && x.RequestStatusId == 1  //&& x.Code == "Fill1234"
              
              && (
              ((filter.From == null && filter.To == null) || (filter.From <= x.CreatedDate && filter.To >= x.CreatedDate)) &&
@@ -80,7 +80,10 @@ namespace SelfService.Services.Services.EMSFillVacancy
 
                 ),
             skip: (int)filter.Skip, 
-            take: (int)filter.Take == 0 ? 10 : (int)filter.Take);
+            take: (int)filter.Take == 0 ? 10 : (int)filter.Take,
+            orderBy: c=>c.OrderByDescending(a=>a.CreatedDate)
+            );
+
             MyJobdata = _mapper.Map<List<JobVacancy>, List<FillVacancyListDto>>(MyJob.Item2.ToList());
 
             foreach (var job in MyJobdata)
@@ -459,7 +462,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
                 };
                 cadidateSubmitList.Add(cadidateSubmit);
             }
-            cadidateSortedList = cadidateSubmitList.OrderBy(x=>x.TotaleScore).ToList();
+            cadidateSortedList = cadidateSubmitList.OrderByDescending(x=>x.TotaleScore).ToList();
             for(int i = 0; i < cadidateSortedList.Count; i++)
             {
                 cadidateSortedList[i].Rank = i + 1;

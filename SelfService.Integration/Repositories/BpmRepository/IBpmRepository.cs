@@ -23,7 +23,7 @@ namespace SelfService.Integration.Repositories.BpmRepository
     public interface IBpmRepository
     {
         Task<bool> InitiateBpmRequest(Entities.Entities.Service service,
-            UserProfileDto userDetails, Language lang, InitiateRequestPayload payload , string requestOrder,bool isResubmit,string requestedBy);
+            UserProfileDto userDetails, Language lang, InitiateRequestPayload payload , string requestOrder,bool isResubmit,string requestedBy, OnBehalf onGstcBehalf = null);
 
         Task<bool> InitiateEmsBpmRequest(Entities.Entities.Service service,
             UserProfileDto userDetails, Language lang, InitiateRequestPayload payload, string requestOrder, bool isResubmit, string requestedBy);
@@ -42,7 +42,7 @@ namespace SelfService.Integration.Repositories.BpmRepository
         Task<bool> AddCommentToRemdySystem(AddBpmRequestCommentBody dto , string requestId);
 
         ProvisionServiceRq PrepareInitiateBpmRequestDto(InitiateRequestPayload payload, Entities.Entities.Service service,
-            UserProfileDto userDetails, Language lang, string requestOrder, bool isResubmit, string requestedBy);
+            UserProfileDto userDetails, Language lang, string requestOrder, bool isResubmit, string requestedBy, OnBehalf onGstcBehalf = null);
 
         Task<(BpmTasks, int)> GetBpmTasks(List<string> userEmails);
         Task<GetRoleMembersResponse> GetRoleMembers(string roleName);

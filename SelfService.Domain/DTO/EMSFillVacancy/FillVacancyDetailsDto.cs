@@ -18,7 +18,7 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
         public string jobfamily { get; set; }
         public int Yearsofexperience { get; set; }
         public int EducationLevelId { get; set; }
-        public string education { get; set; }
+        public string Educations { get; set; }
         public string Incumbent { get; set; }
         public int? JobTitleId { get; set; }
         public string JobTitle { get; set; }

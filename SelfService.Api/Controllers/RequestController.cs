@@ -328,7 +328,15 @@ namespace SelfService.Api.Controllers
 
         public async Task<IActionResult> UpdateRequest([FromBody] BpmUpdateRequestDto dto)
         {
-            return Success(await _requestService.UpdateRequest(dto, Language));
+            var result = await _requestService.UpdateRequest(dto, Language);
+            if (result == true)
+            {
+                return Success(result);
+            }
+            else
+            {
+                return Error("Not Updated",500);
+            }
         }
 
 
@@ -357,7 +365,7 @@ namespace SelfService.Api.Controllers
 
         public async Task<IActionResult> UpdateRequestAction([FromBody] BpmUpdateRequestActionDto dto)
         {
-            return Success(await _requestService.UpdateRequestAction(dto));
+            return Ok(new ApiResponse(await _requestService.UpdateRequestAction(dto)));
         }
 
         /// <summary>

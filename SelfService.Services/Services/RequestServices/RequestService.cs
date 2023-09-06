@@ -25,6 +25,7 @@ using SelfService.Integration.Helpers.RestSharp;
 using SelfService.Integration.Repositories.BpmRepository;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.Dashboard;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.GetMyTasks;
+using SelfService.Integration.Repositories.BpmRepository.Dtos.InitiateRequest;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.ReopenRequest;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.TerminateProcess;
 using SelfService.Integration.Repositories.EMSRepository;
@@ -44,6 +45,7 @@ using SelfService.Services.Helpers.InputValidators;
 using SelfService.Services.Profiler.MappingProfiles;
 using SelfService.Services.Services.EMS.Enum;
 using SelfService.Services.Services.JobApplication.DomainEvents.JobApplicationCreated;
+using SelfService.Services.Services.GSTCService;
 using SelfService.Services.Services.RequestCommentsService.Dto;
 using SelfService.Services.Services.RequestServices.Dto;
 using SelfService.Services.Services.RequestServices.Dto.Bpm;
@@ -101,6 +103,7 @@ using Microsoft.AspNetCore.Mvc;
 using Dapper;
 using Microsoft.Data.SqlClient;
 using System.Data;
+using DocumentFormat.OpenXml.EMMA;
 
 namespace SelfService.Services.Services.RequestServices
 {
@@ -120,7 +123,7 @@ namespace SelfService.Services.Services.RequestServices
             IEMSFillVacancyService fillVacancyService,
             IEMSTransferProcessDashboardRepositoy eMSTransferProcessDashboardRepositoy,
             IEMSExceptionalTransferRequestsDashboardsRepository eMSExceptionalTransferRequestsDashboardsRepository,
-            IEmsRotationCandidateService emsRotationCandidateService)
+            IEmsRotationCandidateService emsRotationCandidateService, IGSTCService gstcService)
             
         {
             _uow = unitOfWork;
@@ -165,6 +168,7 @@ namespace SelfService.Services.Services.RequestServices
             _eMSTransferProcessDashboardRepositoy = eMSTransferProcessDashboardRepositoy;
             _eMSExceptionalTransferRequestsDashboardsRepository = eMSExceptionalTransferRequestsDashboardsRepository;
             _emsRotationCandidateService = emsRotationCandidateService;
+            _gstcService = gstcService;
         }
 
         #region private fields
@@ -209,7 +213,7 @@ namespace SelfService.Services.Services.RequestServices
         private readonly IEMSTransferProcessDashboardRepositoy _eMSTransferProcessDashboardRepositoy;
         private readonly IEMSExceptionalTransferRequestsDashboardsRepository _eMSExceptionalTransferRequestsDashboardsRepository;
         private readonly IEmsRotationCandidateService _emsRotationCandidateService;
-
+        private readonly IGSTCService _gstcService;
         #endregion
 
 
@@ -301,6 +305,7 @@ namespace SelfService.Services.Services.RequestServices
 
         //    return GetPaginatedResponse(query.Item2, query.Item1, Convert.ToInt32(Math.Ceiling((double)query.Item1 / limit)));
         //}
+
         public async Task<ServiceOutput> GetAllPagedAsync(BaseParam<RequestFilter> filter, string userEmail)
         {
             var limit = filter.PageSize;
@@ -355,7 +360,6 @@ namespace SelfService.Services.Services.RequestServices
                        sqlQueryCount, parameters,
                        commandType: CommandType.Text);
                     await connection.CloseAsync();
-                    //var totalCount = await connection.ExecuteScalarAsync<int>("YourTotalCountSqlQueryHere", predicate);
                     var totalCount = countQuery.Count();
                     var query2 = new List<RequestPagedList>();
 
@@ -407,6 +411,7 @@ namespace SelfService.Services.Services.RequestServices
         {
 
             var sqlQuery = $@"
+                        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                         SELECT [t].[Id] ,[t].[ItRequestId], 
                         [t].[LeaveRequestId], 
                         [t].[IsCompleted], 
@@ -417,13 +422,18 @@ namespace SelfService.Services.Services.RequestServices
                         [t].[CreatedDate], 
                         [t].[ModifiedDate],DATEDIFF(DAY, [t].[CreatedDate], GETDATE()) AS DaysRequested,
                         CASE
-                            WHEN [s0].[Id] IS NULL THEN [s].[NameEn]
-                            ELSE [s0].[NameEn]
-                        END as ServiceName
-                        , CASE
-                            WHEN [s0].[Id] IS NULL THEN [s].[DisplayNameEn]
-                            ELSE [s0].[DisplayNameEn]
-                        END as DisplayServiceName, 
+							WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[NameEn]
+							WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[NameAr]
+							WHEN @lang='en' THEN [s0].[NameEn]
+							ELSE [s0].[NameAr]
+						END as ServiceName
+                        ,
+						CASE
+							WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[DisplayNameEn]
+							WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[DisplayNameAr]
+							WHEN @lang='en' THEN [s0].[DisplayNameEn]
+							ELSE [s0].[DisplayNameAr]
+						END as DisplayServiceName,
                         [r0].[Id] as PendingOnId, 
                         CASE 
 	                        WHEN @lang='en' THEN [r0].[NameEn]
@@ -456,8 +466,7 @@ namespace SelfService.Services.Services.RequestServices
                         [r1].[StatusCode], 
                         [r1].[StatusColor],
                         [t].[RequestPendingOnId], [t].[RequestedBy], [t].[ServiceId], 
-                        [t].[StatusId],
-                        [t].[UserId], 
+                        [t].[StatusId],[t].[UserId], 
                          (
                             SELECT TOP(1) [t0].[BpmTaskId]
                             FROM [Tasks] AS [t0]
@@ -507,13 +516,15 @@ namespace SelfService.Services.Services.RequestServices
 						AND ((@isServiceParent=CAST(0 AS bit) OR @serviceId IS NULL) OR [s].[ParentId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
                         LEFT JOIN [Services] AS [s0] ON [s].[ParentId] = [s0].[Id]
                         LEFT JOIN [RequestPendingOns] AS [r0] ON [t].[RequestPendingOnId] = [r0].[Id]
-                        LEFT JOIN [RequestStatuses] AS [r1] ON [t].[StatusId] = [r1].[Id]";
+                        LEFT JOIN [RequestStatuses] AS [r1] ON [t].[StatusId] = [r1].[Id] " +
+                        "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
             return sqlQuery;
         }
 
         private string generateSqlQuery(BaseParam<RequestFilter> filter)
         {
             var sqlQuery = $@"
+                        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                         SELECT [t].[Id] ,[t].[ItRequestId], 
                         [t].[LeaveRequestId], 
                         [t].[IsCompleted], 
@@ -524,13 +535,18 @@ namespace SelfService.Services.Services.RequestServices
                         [t].[CreatedDate], 
                         [t].[ModifiedDate],DATEDIFF(DAY, [t].[CreatedDate], GETDATE()) AS DaysRequested,
                         CASE
-                            WHEN [s0].[Id] IS NULL THEN [s].[NameEn]
-                            ELSE [s0].[NameEn]
-                        END as ServiceName
-                        , CASE
-                            WHEN [s0].[Id] IS NULL THEN [s].[DisplayNameEn]
-                            ELSE [s0].[DisplayNameEn]
-                        END as DisplayServiceName, 
+							WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[NameEn]
+							WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[NameAr]
+							WHEN @lang='en' THEN [s0].[NameEn]
+							ELSE [s0].[NameAr]
+						END as ServiceName
+                        ,
+						CASE
+							WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[DisplayNameEn]
+							WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[DisplayNameAr]
+							WHEN @lang='en' THEN [s0].[DisplayNameEn]
+							ELSE [s0].[DisplayNameAr]
+						END as DisplayServiceName,
                         [r0].[Id] as PendingOnId, 
                         CASE 
 	                        WHEN @lang='en' THEN [r0].[NameEn]
@@ -615,7 +631,8 @@ namespace SelfService.Services.Services.RequestServices
                         LEFT JOIN [RequestPendingOns] AS [r0] ON [t].[RequestPendingOnId] = [r0].[Id]
                         LEFT JOIN [RequestStatuses] AS [r1] ON [t].[StatusId] = [r1].[Id]
                         ORDER BY " + filter.OrderByValue.FirstOrDefault().ColId + " " + filter.OrderByValue.FirstOrDefault().Sort +
-                        " OFFSET @page ROWS FETCH NEXT @limit ROWS ONLY";
+                        " OFFSET @page ROWS FETCH NEXT @limit ROWS ONLY " +
+                        "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
             return sqlQuery;
         }
 
@@ -1064,14 +1081,35 @@ namespace SelfService.Services.Services.RequestServices
                 }
 
                 var createdForUserDetails =
-                    payload.OnBehalf != null && payload.OnBehalf == true && payload.CreatedForUsername != null
+                    ((payload.OnBehalf != null && payload.OnBehalf == true) || payload.OnBehalfType != null) && payload.CreatedForUsername != null
                         ? await _userCacheService.RestoreUserFromCache(payload.CreatedForUsername, languageCode)
                         : null;
                 //Sent request on behalf with selected user details as a creator
-                if ((payload.OnBehalfReplace != null && payload.OnBehalfReplace == true) && (payload.OnBehalf != null && payload.OnBehalf == true))
+                if ((payload.OnBehalfReplace != null && payload.OnBehalfReplace == true) && ((payload.OnBehalf != null && payload.OnBehalf == true) || payload.OnBehalfType != null))
                 {
                     createdUserDetails = createdForUserDetails;
                     requestedBy = userEmail;
+
+                    if(payload.OnBehalfType == OnBehalfType.GSTC){
+                        if (!_gstcService.IsBusinessServiceHasGSTC(service.BusinessServiceName))
+                            throw new BusinessException("ERR_INV_INT_01");
+                        var gstcSupervisorRoot = new
+                        {
+                            UserEmail = userEmail,
+                            RoleId = _configuration["GstcSuperVisorsRoleId"]
+                        };
+                        var IsUserInSupervisorRole = await _restSharpContainer.SendRequest<bool>(_microServicesUrls.IsUserInRole, Method.POST, gstcSupervisorRoot);
+                        if (!IsUserInSupervisorRole)
+                            throw new BusinessException("ERR_INV_INT_02");
+                        var gstcRoot = new
+                        {
+                            UserEmail = createdUserDetails.Mail,
+                            RoleId = _configuration["GstcUsersRoleId"]
+                        };
+                        var IsUserInGSTCRole = await _restSharpContainer.SendRequest<bool>(_microServicesUrls.IsUserInRole, Method.POST, gstcRoot);
+                        if (!IsUserInGSTCRole)
+                            throw new BusinessException("ERR_INV_INT_03");
+                    }
                 }
                 var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
 
@@ -1091,7 +1129,8 @@ namespace SelfService.Services.Services.RequestServices
                     Employee = createdUserDetails,
                     CreatedByEmployee = createdForUserDetails,
                     SubmittedRowDataJson = JsonConvert.SerializeObject(payload.Payload),
-                    ServiceId = serviceId
+                    ServiceId = serviceId,
+                    OnBehalfType = payload.OnBehalfType
                 };
                 var request = _mapper.Map<Request>(requestDto);
                 request.FormCode = payload.FormCode;
@@ -1100,8 +1139,24 @@ namespace SelfService.Services.Services.RequestServices
                 request.FormVersion = payload.FormVersion;
                 request.LeaveRequestId = leaveRequestId;
                 request.ServiceVersionNumber = service.VersionNumber;
-                var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, service, userProfileDetails, languageCode, request.RequestOrder, false, requestedBy);
-
+                OnBehalf onGstcBehalf = null;
+                if (request.OnBehalfType != null && request.OnBehalfType == Entities.Enum.OnBehalfType.GSTC)
+                {
+                    onGstcBehalf = new OnBehalf
+                    {
+                        RequestBy = requestedBy,
+                        OnBehalfType = request.OnBehalfType.Value,
+                        PendingOn = null,
+                        RequestDate = request.CreatedDate,
+                        RequesterName = createdForUserDetails.NameEn,
+                        RequestId = request.RequestOrder,
+                        RequestStatusAr = null,
+                        RequestStatusEn = null,
+                        ServiceName = service.NameEn,
+                        SupportRepesentative = requestedBy
+                    };
+                }
+                var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, service, userProfileDetails, languageCode, request.RequestOrder, false, requestedBy, onGstcBehalf);
                 request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
                 request.Platform = platform;
                 request.RequestedBy = requestedBy;
@@ -1198,7 +1253,7 @@ namespace SelfService.Services.Services.RequestServices
                     }
 
                 var bpmResult = await _bpmRepository.InitiateBpmRequest(service, userProfileDetails, languageCode, p,
-                    entity.RequestOrder, false, requestedBy);
+                    entity.RequestOrder, false, requestedBy, onGstcBehalf);
 
                 if (!bpmResult)
                 {
@@ -2161,49 +2216,57 @@ namespace SelfService.Services.Services.RequestServices
         public async Task<bool> UpdateRequest(BpmUpdateRequestDto dto, Language languageCode)
         {
             //_logger.LogInformation($"-----Bpm Update Request Body -------- : {JsonConvert.SerializeObject(dto)}");
-            var statusEntity = await _statusRepository.GetAsync(status => status.StatusCode == dto.StatusCode);
-            if (statusEntity == null) throw new YouxelException("Status Not Found In Db");
-            var pendingOnEntity =
-                await _pendingOnRepository.GetAsync(pending => pending.PendingOnCode == dto.PendingOn);
-            if (pendingOnEntity == null) throw new YouxelException("Pending On Not Found In Db");
-            var requestEntity = await _requestRepository.GetAsync(request => request.RequestOrder == dto.RequestId, includes: c => c.Service);
-            if (requestEntity == null) throw new YouxelException("Request Not Found In Db");
-            requestEntity.IsReceived = true;
-            requestEntity.BpmProcessId = dto.BpmProcessId;
-            requestEntity.ApproverLevelName = dto.ApproverLevelName;
-            requestEntity.StatusId = statusEntity.Id;
-            requestEntity.RequestPendingOnId = pendingOnEntity.Id;
-            requestEntity.IsCompleted = dto.IsRequestCompleted == "TRUE";
-            requestEntity.IsEditable = dto.IsEditable == "TRUE";
-            if (!string.IsNullOrEmpty(dto.IsMobileEditable))
-                requestEntity.IsMobileEditable = dto.IsMobileEditable != "FALSE";
-            requestEntity.IsAssignUser = dto.IsAssignUser == null || dto.IsAssignUser == "TRUE";
-            requestEntity.IsWithdrawal = dto.IsWithdrawal == "TRUE";
-            requestEntity.IsAdditionalDataEditable =
-                dto.IsAdditionalDataEditable == null || dto.IsAdditionalDataEditable == "TRUE";
-            requestEntity.IsAdditionalDataView = dto.IsAdditionalDataView == null || dto.IsAdditionalDataView == "TRUE";
-            requestEntity.IsReopenAllowed = dto.IsReopenAllowed == "TRUE";
-            requestEntity.ModifiedDate = DateTime.UtcNow;
-            requestEntity.ItRequestId =
-                string.IsNullOrEmpty(dto.ItRequestId) ? requestEntity.ItRequestId : dto.ItRequestId;
-            requestEntity.IsPrintable = dto.IsPrintable;
-            requestEntity.AdditionalDataEditableLevel = dto.AdditionalDataEditableLevel;
-            if (dto.IsRequestCompleted == "TRUE") requestEntity.RequestCompletedDate = DateTime.UtcNow;
-            await _requestRepository.UpdateAsync(requestEntity);
-            var affectedRows = await _uow.CommitAsync();
-            // Update Request Status in Report Micro-Service
+            try
+            {
+                var statusEntity = await _statusRepository.GetAsync(status => status.StatusCode == dto.StatusCode);
+                if (statusEntity == null) throw new YouxelException("Status Not Found In Db");
+                var pendingOnEntity =
+                    await _pendingOnRepository.GetAsync(pending => pending.PendingOnCode == dto.PendingOn);
+                if (pendingOnEntity == null) throw new YouxelException("Pending On Not Found In Db");
+                var requestEntity = await _requestRepository.GetAsync(request => request.RequestOrder == dto.RequestId, includes: c => c.Service);
+                if (requestEntity == null) throw new YouxelException("Request Not Found In Db");
+                requestEntity.IsReceived = true;
+                requestEntity.BpmProcessId = dto.BpmProcessId;
+                requestEntity.ApproverLevelName = dto.ApproverLevelName;
+                requestEntity.StatusId = statusEntity.Id;
+                requestEntity.RequestPendingOnId = pendingOnEntity.Id;
+                requestEntity.IsCompleted = dto.IsRequestCompleted == "TRUE";
+                requestEntity.IsEditable = dto.IsEditable == "TRUE";
+                if (!string.IsNullOrEmpty(dto.IsMobileEditable))
+                    requestEntity.IsMobileEditable = dto.IsMobileEditable != "FALSE";
+                requestEntity.IsAssignUser = dto.IsAssignUser == null || dto.IsAssignUser == "TRUE";
+                requestEntity.IsWithdrawal = dto.IsWithdrawal == "TRUE";
+                requestEntity.IsAdditionalDataEditable =
+                    dto.IsAdditionalDataEditable == null || dto.IsAdditionalDataEditable == "TRUE";
+                requestEntity.IsAdditionalDataView = dto.IsAdditionalDataView == null || dto.IsAdditionalDataView == "TRUE";
+                requestEntity.IsReopenAllowed = dto.IsReopenAllowed == "TRUE";
+                requestEntity.ModifiedDate = DateTime.UtcNow;
+                requestEntity.ItRequestId =
+                    string.IsNullOrEmpty(dto.ItRequestId) ? requestEntity.ItRequestId : dto.ItRequestId;
+                requestEntity.IsPrintable = dto.IsPrintable;
+                requestEntity.AdditionalDataEditableLevel = dto.AdditionalDataEditableLevel;
+                if (dto.IsRequestCompleted == "TRUE") requestEntity.RequestCompletedDate = DateTime.UtcNow;
+                await _requestRepository.UpdateAsync(requestEntity);
+                var affectedRows = await _uow.CommitAsync();
+                // Update Request Status in Report Micro-Service
 
-            UpdateRequestInReport(requestEntity, statusEntity, dto.PendingOn);
+                if (affectedRows > 0)
+                    UpdateRequestInReport(requestEntity, statusEntity, dto.PendingOn);
 
-            // UpdateRelatedRequestStatus
-            if (affectedRows > 0)
-                await UpdateRelatedRequestStatus(requestEntity?.Service, requestEntity);
+                // UpdateRelatedRequestStatus
+                if (affectedRows > 0)
+                    await UpdateRelatedRequestStatus(requestEntity?.Service, requestEntity);
 
-            ////////////////////////
-            return affectedRows > 0;
+                ////////////////////////
+                return affectedRows > 0;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
         }
 
-        public async Task<ActionResult<ServiceOutput>> UpdateRequestAction(BpmUpdateRequestActionDto dto)
+        public async Task<ServiceOutput> UpdateRequestAction(BpmUpdateRequestActionDto dto)
         {
             try
             {
@@ -2235,7 +2298,8 @@ namespace SelfService.Services.Services.RequestServices
                 };
 
                 var serviceUrl = _microServicesUrls.UpdateRequestAction + "?reportType=" + dto.ServiceName;
-                return await _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(serviceUrl, Method.PUT, payload);
+                var result = await _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(serviceUrl, Method.PUT, payload);
+                return GetResponse( result?.Result?.Data, success: result?.Success ?? false);
             }
             catch (Exception e)
             {
@@ -2352,6 +2416,13 @@ namespace SelfService.Services.Services.RequestServices
             if (requestEntity.Service.BusinessServiceName == "DependentsServices")
             {
                 var initiateNewProjectURL = _microServicesUrls.UpdateRequest + "?reportType=Dependents";
+
+                _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(initiateNewProjectURL, Method.PUT, root).Result;
+            }
+
+            if (_gstcService.IsBusinessServiceHasGSTC(requestEntity.Service.BusinessServiceName))
+            {
+                var initiateNewProjectURL = _microServicesUrls.UpdateRequest + "?reportType=GSTCSupportReport";
 
                 _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(initiateNewProjectURL, Method.PUT, root).Result;
             }
@@ -2824,6 +2895,12 @@ namespace SelfService.Services.Services.RequestServices
             var url = _microServicesUrls.UpdateRequest + "?reportType=" + entity.Service.BusinessServiceName;
 
             var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+
+            if (_gstcService.IsBusinessServiceHasGSTC(entity.Service.BusinessServiceName))
+            {
+                var initiateNewProjectURL = _microServicesUrls.UpdateRequest + "?reportType=GSTCSupportReport";
+                _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(initiateNewProjectURL, Method.PUT, root).Result;
+            }
 
             await AddSystemTask(entity, employee, dto.Comment, Action.Withdraw);
 
@@ -5761,6 +5838,9 @@ namespace SelfService.Services.Services.RequestServices
 
                 var employeeData = GetEmployeeData(createdUserDetails);
 
+                string code = payload.Payload[1].value[0]["jobCode"];
+                var vacancyJobInfo = await _jobVaccancyRepository.GetAsync(x => x.Code == code);
+                userProfileDetails.UserAD.LineMangerEmail = vacancyJobInfo.HiringMangerEmail;
 
                 var requestDto = new AddRequestDto
                 {
@@ -5850,26 +5930,26 @@ namespace SelfService.Services.Services.RequestServices
         {
             string code = payload.value[0]["jobCode"];
             //var JobVac = await _jobVaccancyRepository.FirstOrDefaultAsync(x => x.Code == code);
-            var vacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(code);
+            var vacancyJobInfo = await _jobVaccancyRepository.GetAsync(x=>x.Code == code);
             var fillVacancyReqeust = new FillVacancyRequestDto
             {
                 RequestOrder = request.RequestOrder,
                 RequestId =request.Id,
                 StatusId = request.StatusId,
                 VacancyCode = code,
-                VacancyGrade = vacancyJobInfo.GradeEn,
-                VacancyJobTitleCode = vacancyJobInfo.JobTitleEn,
-                VacancyJobTitleEN = vacancyJobInfo.JobTitleEn,
-                VacancyJobTitleAR = vacancyJobInfo.JobTitleEn,
+                VacancyGrade = vacancyJobInfo.PayGradCode,
+                VacancyJobTitleCode = vacancyJobInfo.Code,
+                VacancyJobTitleEN = vacancyJobInfo.JobTitleEN,
+                VacancyJobTitleAR = vacancyJobInfo.JobTitleAR,
                 RequestPendingOnId = request.RequestPendingOnId,
                 RequestDate = request.CreatedDate,
                 RequesterName = request.RequestedBy,
-                SectorCode = vacancyJobInfo.SectorId,
-                SectorEN = vacancyJobInfo.SectorEn,
-                SectorAR = vacancyJobInfo.SectorEn,
-                LocationCode = vacancyJobInfo.LocationId,
-                LocationAR = vacancyJobInfo.LocationEn,
-                LocationEN = vacancyJobInfo.LocationEn,
+                SectorCode = vacancyJobInfo.SectorCode,
+                SectorEN = vacancyJobInfo.SectorEN,
+                SectorAR = vacancyJobInfo.SectorAR,
+                LocationCode = vacancyJobInfo.LocationCode,
+                LocationAR = vacancyJobInfo.LocationEN,
+                LocationEN = vacancyJobInfo.LocationAR,
             };
             return await _fillVacancyService.CreateFillVacancyRequest(fillVacancyReqeust);
         }

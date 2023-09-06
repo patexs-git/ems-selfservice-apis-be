@@ -153,7 +153,7 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
-         /// <summary>
+        /// <summary>
         /// Get User Common Services (Portal JWT)
         /// </summary>
         /// <returns></returns>
@@ -165,7 +165,7 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
-                
+
         /// <summary>
         /// Get All Services (Portal JWT)
         /// </summary>
