@@ -3404,50 +3404,50 @@ namespace SelfService.DAL.Migrations
             });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationPlanPreparation", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uniqueidentifier")
-                    .HasDefaultValueSql("NEWID()");
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
 
-                b.Property<string>("CreatedById")
-                    .HasColumnType("nvarchar(255)")
-                    .HasMaxLength(255);
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
 
-                b.Property<DateTime?>("CreatedDate")
-                    .HasColumnType("datetime2");
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
 
-                b.Property<Guid?>("EMSGeneralConfigurationId")
-                    .HasColumnType("uniqueidentifier");
+                    b.Property<Guid?>("EMSGeneralConfigurationId")
+                        .HasColumnType("uniqueidentifier");
 
-                b.Property<Guid?>("EMSMobilityEngineConfigurationId")
-                    .HasColumnType("uniqueidentifier");
+                    b.Property<Guid?>("EMSMobilityEngineConfigurationId")
+                        .HasColumnType("uniqueidentifier");
 
-                b.Property<Guid?>("EMSMobilityIndexConfigurationId")
-                    .HasColumnType("uniqueidentifier");
+                    b.Property<Guid?>("EMSMobilityIndexConfigurationId")
+                        .HasColumnType("uniqueidentifier");
 
-                b.Property<string>("EMSRotationPlanPreparationDetails")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("EMSRotationPlanPreparationDetails")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("EmployeeExemptionIds")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("EmployeeExemptionIds")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("RotationType")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(255)")
-                    .HasMaxLength(255);
+                    b.Property<string>("RotationType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
 
-                b.HasKey("Id");
+                    b.HasKey("Id");
 
-                b.HasIndex("EMSGeneralConfigurationId");
+                    b.HasIndex("EMSGeneralConfigurationId");
 
-                b.HasIndex("EMSMobilityEngineConfigurationId");
+                    b.HasIndex("EMSMobilityEngineConfigurationId");
 
-                b.HasIndex("EMSMobilityIndexConfigurationId");
+                    b.HasIndex("EMSMobilityIndexConfigurationId");
 
-                b.ToTable("EMSRotationPlanPreparations");
-            });
+                    b.ToTable("EMSRotationPlanPreparations");
+                });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSService", b =>
             {

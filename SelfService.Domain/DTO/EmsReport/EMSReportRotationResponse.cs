@@ -16,15 +16,15 @@ namespace SelfService.Domain.DTO.EmsReport
         [JsonProperty("pendingOnRoleAr")]
         public string PendingOnRoleAr { get; set; }
         [JsonProperty("requestStatusEn")]
-        public string statusEn { get; set; }
+        public string StatusEn { get; set; }
         [JsonProperty("requestStatusAr")]
-        public string statusAr { get; set; }
+        public string StatusAr { get; set; }
         [JsonProperty("sectorEn")]
         public string SectorEn { get; set; }
         [JsonProperty("sectorAr")]
         public string SectorAr { get; set; }
         [JsonProperty("effectiveDate")]
-        public string EffectiveDate { get; set; }
+        public DateTime EffectiveDate { get; set; }
         [JsonProperty("MobilityDirectorActionEn")]
         public String MobilityDirectorActionEn { get; set; }
         [JsonProperty("MobilityDirectorActionAr")]

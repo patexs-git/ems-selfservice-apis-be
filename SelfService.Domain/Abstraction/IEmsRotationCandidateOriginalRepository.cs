@@ -11,5 +11,9 @@ namespace SelfService.Domain.Abstraction
     public interface IEmsRotationCandidateOriginalRepository: IRepository<EmsRotationCandidateOriginal>
     {
         Task<IEnumerable<EmsRotationCandidateOriginal>> GetEmployeesOfFRotationProcess(DateTime? FromDate, DateTime? ToDate);
+
+        Task<IEnumerable<EmsRotationCandidateOriginal>> GetRequestsOfFRotationProcessForGrade(DateTime? FromDate, DateTime? ToDate);
+        Task<IEnumerable<EmsRotationCandidateOriginal>> GetRequestsOfRotationProcessByFinanicalImpact(DateTime? FromDate, DateTime? ToDate);
+
     }
 }
