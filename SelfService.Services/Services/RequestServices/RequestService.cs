@@ -3914,9 +3914,9 @@ namespace SelfService.Services.Services.RequestServices
                 var hrbp = await _specialCircuTransferRequestInternalServices.GetByCriteria(new MachMapReqDto()
                 {
                     DepartmentId = departmentId,
-                    DivisionId = sectorId,
+                    DivisionId = divisionId,
                     GeneralDepId = generalDepartmentId,
-                    SectorId = divisionId,
+                    SectorId = sectorId,
                     JobTitelId = PendingOn.EMSHRBusinessPartner
                 });
                 payload.Payload[1].value[0]["HRBusinessPartnerUser"] = null;
