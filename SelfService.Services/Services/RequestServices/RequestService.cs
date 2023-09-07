@@ -6281,12 +6281,20 @@ namespace SelfService.Services.Services.RequestServices
             string enddate = list[0]["toDate"];
             string enrolldate = list[0]["enrollDate"];
 
+            DateTime outEnrolldate = DateTime.Now;
+            DateTime outStartdate = DateTime.Now;
+            DateTime outEnddate = DateTime.Now;
+
+            var d1 = DateTime.TryParse(enrolldate, out outEnrolldate);
+            var d2 = DateTime.TryParse(startdate, out outStartdate);
+            var d3 = DateTime.TryParse(enddate, out outEnddate);
+
             SelfService.Domain.DTO.EmsReport.EMSTempAssignReportDto dto = new SelfService.Domain.DTO.EmsReport.EMSTempAssignReportDto
             {
                 RequestId = requestId,
                 EmployeeId = list[0]["emplyeeId"],
                 EmployeeName = list[0]["emplyeeName"],
-                EnrollDate = DateTime.ParseExact(enrolldate, "dd-MM-yyyy", CultureInfo.InvariantCulture),
+                EnrollDate = outEnrolldate,//DateTime.ParseExact(enrolldate, "dd-MM-yyyy", CultureInfo.InvariantCulture),
                 CurrentDepartmentAr = list[0]["cDepartment"],
                 CurrentDepartmentEn = list[0]["cDepartment"],
                 CurrentJobCode = list[0]["cjobCode"],
@@ -6300,13 +6308,13 @@ namespace SelfService.Services.Services.RequestServices
                 UpComingSectionAr = list[0]["fSection"],
                 UpComingSectionEn = list[0]["fSection"],
                 Justification = list[0]["justification"],
-                MovingFromDate = DateTime.ParseExact(startdate, "dd/MM/yyyy", CultureInfo.InvariantCulture),
-                MovingToDate = DateTime.ParseExact(enddate, "dd/MM/yyyy", CultureInfo.InvariantCulture),
+                MovingFromDate = outStartdate,//DateTime.ParseExact(startdate, "dd/MM/yyyy", CultureInfo.InvariantCulture),
+                MovingToDate = outEnddate,//DateTime.ParseExact(enddate, "dd/MM/yyyy", CultureInfo.InvariantCulture),
                 RequestOrder = requestOrder,
-                statusId=statusId.Value,
-                GradeAr= list[0]["grade"],
-                GradeEn=list[0]["grade"],
-                JobTitle= list[0]["jobTitle"],
+                statusId = statusId.Value,
+                GradeAr = list[0]["grade"],
+                GradeEn = list[0]["grade"],
+                JobTitle = list[0]["jobTitle"],
                 SectorId = list[0]["cSector/Deputyship"],
                 SectorAr = list[0]["cSector/Deputyship"],
                 SectorEn = list[0]["cSector/Deputyship"]
