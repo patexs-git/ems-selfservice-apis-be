@@ -16,6 +16,8 @@ namespace SelfService.Domain.DTO.MobilityCandidatesFillingVacancyDto
         public string LocationCode { get; set; }
         [JsonProperty("sectoreCode")]
         public string SectoreCode { get; set; }
+        [JsonProperty("isSelected")]
+        public bool? isSelected { get; set; }
         public int Skip { get; set; }
         public int Take { get; set; }
     }

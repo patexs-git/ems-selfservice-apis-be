@@ -15,6 +15,8 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
         public string LocationCode { get; set; }
         public string LocationAR { get; set; }
         public string LocationEN { get; set; }
-        // need to review data should be exported and add json prop
+        public string RequestOrder { get; set; }
+        public DateTime? RequestDate { get; set; }
+
     }
 }

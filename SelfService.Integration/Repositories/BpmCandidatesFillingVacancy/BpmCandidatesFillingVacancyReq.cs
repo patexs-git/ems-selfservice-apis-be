@@ -15,5 +15,7 @@ namespace SelfService.Integration.Repositories.BpmCandidatesFillingVacancy
         public Guid? Id { get; set; }
         [JsonProperty("positionCode")]
         public string PositionCode { get; set; }
+        [JsonProperty("requestDate")]
+        public DateTime RequestDate { get; set; }
     }
 }

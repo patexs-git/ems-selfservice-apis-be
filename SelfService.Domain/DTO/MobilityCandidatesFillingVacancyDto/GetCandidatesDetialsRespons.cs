@@ -29,7 +29,7 @@ namespace SelfService.Domain.DTO.MobilityCandidatesFillingVacancyDto
                 return EmployeeId + " - " + EmployeeNameEn;
             }
         }
-        [JsonIgnore]
+        [JsonProperty("jobCode")]
         public string JobCode { get; set; }
         [JsonIgnore]
         public string JobTitleEN { get; set; }
