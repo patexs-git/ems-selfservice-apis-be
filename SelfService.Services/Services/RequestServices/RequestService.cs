@@ -5900,6 +5900,7 @@ namespace SelfService.Services.Services.RequestServices
                     RequestId = entity.RequestOrder,
                     Id=entity.Id,
                     RequestStatusId=entity.StatusId,
+                    RequestDate=entity.CreatedDate,
                     PositionCode = payload.Payload[1].value[0]["jobCode"] //"Code19875"
                 };
                 if (fetchCandidate == true)

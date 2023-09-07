@@ -495,7 +495,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
                 var mobVacncyFilling = await _fillVacancyRepo.GetAsync(x => x.RequestOrder == fillingVacancyReq.RequestId);
                 if (mobVacncyFilling == null)
                 {
-                    var vacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(fillingVacancyReq.PositionCode);
+                    var vacancyJobInfo = await _jobVacancyRepository.GetAsync(x => x.Code == fillingVacancyReq.PositionCode);
                     var addMobVacncyFilling = new EMSMobilityFillVacancy 
                     { 
                         CandidateStatusCode = CandidateStatusCode, 
@@ -503,17 +503,17 @@ namespace SelfService.Services.Services.EMSFillVacancy
                         RequestId = fillingVacancyReq.Id,
                         StatusId = fillingVacancyReq.RequestStatusId,
                         VacancyCode = fillingVacancyReq.PositionCode,
-                        VacancyGrade = vacancyJobInfo.GradeEn,
-                        VacancyJobTitleCode = vacancyJobInfo.JobTitleEn,
-                        VacancyJobTitleEN = vacancyJobInfo.JobTitleEn,
-                        VacancyJobTitleAR = vacancyJobInfo.JobTitleEn,
-                        SectorCode = vacancyJobInfo.SectorId,
-                        SectorEN = vacancyJobInfo.SectorEn,
-                        SectorAR = vacancyJobInfo.SectorEn,
-                        LocationCode = vacancyJobInfo.LocationId,
-                        LocationAR = vacancyJobInfo.LocationEn,
-                        LocationEN = vacancyJobInfo.LocationEn,
-
+                        VacancyGrade = vacancyJobInfo.PayGradCode,
+                        VacancyJobTitleCode = vacancyJobInfo.Code,
+                        VacancyJobTitleEN = vacancyJobInfo.JobTitleEN,
+                        VacancyJobTitleAR = vacancyJobInfo.JobTitleAR,
+                        RequestDate = fillingVacancyReq.RequestDate,
+                        SectorCode = vacancyJobInfo.SectorCode,
+                        SectorEN = vacancyJobInfo.SectorEN,
+                        SectorAR = vacancyJobInfo.SectorAR,
+                        LocationCode = vacancyJobInfo.LocationCode,
+                        LocationAR = vacancyJobInfo.LocationEN,
+                        LocationEN = vacancyJobInfo.LocationAR,
                     };
                     
                     _fillVacancyRepo.Add(addMobVacncyFilling);
@@ -564,6 +564,9 @@ namespace SelfService.Services.Services.EMSFillVacancy
 
             if (!String.IsNullOrEmpty(filter.SectoreCode))
                 predicate = predicate.And(item => item.SectorCode==filter.SectoreCode);
+            
+            if (filter.isSelected != null && filter.isSelected==false)
+                predicate = predicate.And(item => item.IsSelected!=true);
             return predicate;
         }
        
@@ -761,8 +764,22 @@ namespace SelfService.Services.Services.EMSFillVacancy
                     return GetResponse(null);
 
                 var data = _mapper.Map<List<JobVacancy>, List<FillVacancyExportDto>>(vac.ToList());
-                //need to join request data if these needed
-
+                
+                foreach (var job in data)
+                {
+                    var existEntity = await _fillVacancyRepo.FirstOrDefaultAsync(x => (x.VacancyCode == job.Code),
+                        include: src => src.Include(ta => ta.Status));
+                    if (existEntity != null)
+                    {
+                        job.RequestOrder = existEntity.RequestOrder;
+                        job.RequestDate = existEntity.RequestDate;
+                    }
+                    else
+                    {
+                        job.RequestOrder = null;
+                        job.RequestDate = null;
+                    }
+                };
                 return GetResponse(data);
             }
             catch (Exception)
@@ -788,5 +805,21 @@ namespace SelfService.Services.Services.EMSFillVacancy
             }
         }
 
+        public async Task<ServiceOutput> UpdateEMSFillVacancyStatus(int StatusId, string requestOrder)
+        {
+            try
+            {
+                var mobVacncyFilling = await _fillVacancyRepo.GetAsync(x => x.RequestOrder == requestOrder);
+                mobVacncyFilling.StatusId = StatusId;
+                _fillVacancyRepo.Update(mobVacncyFilling);
+
+                _uow.Commit();
+                return null;
+            }
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_Internal_23", false);
+            }
+        }
     }
 }

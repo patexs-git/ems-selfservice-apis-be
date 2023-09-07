@@ -6,16 +6,12 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
 {
     public class FillVacancyCandidateExportDto
     {
-        public string RequestOrder { get; set; }
         public string EmployeeId { get; set; }
         public string EmployeeNameAr { get; set; }
         public string EmployeeNameEn { get; set; }
         public string JobCode { get; set; }
         public string JobTitleEN { get; set; }
         public string JobTitleAR { get; set; }
-        public string LocationCode { get; set; }
-        public string LocationAR { get; set; }
-        public string LocationEN { get; set; }
         public string SectorCode { get; set; }
         public string SectorEN { get; set; }
         public string SectorAR { get; set; }
@@ -34,15 +30,14 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
         public string UnitCode { get; set; }
         public string UnitEN { get; set; }
         public string UnitAR { get; set; }
+        public string LocationCode { get; set; }
+        public string LocationAR { get; set; }
+        public string LocationEN { get; set; }
         public string Qualification { get; set; }
-        public string BirthDate { get; set; }
-        public DateTime HiringDate { get; set; }
-        public bool? TopRanked { get; set; }
-        public bool? IsSelected { get; set; }
-        public string UnSelectReason { get; set; }
-        public decimal Score { get; set; }
         public decimal MobilityIndex { get; set; }
         public decimal SpecialCaseScore { get; set; }
         public decimal TotaleScore { get; set; }
+        public string BirthDate { get; set; }
+        public DateTime HiringDate { get; set; }
     }
 }

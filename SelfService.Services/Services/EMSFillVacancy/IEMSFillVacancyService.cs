@@ -34,6 +34,6 @@ namespace SelfService.Services.Services.EMSFillVacancyService
         Task<ServiceOutput> SaveVacancyCandidatesSelectionReasons(SaveCandidatesSelectionReasons candidatesList);
         Task<ServiceOutput> ExportJobVacancies();
         Task<ServiceOutput> ExportJobVacancyCandidates(string requestOrder);
-
+        Task<ServiceOutput> UpdateEMSFillVacancyStatus(int StatusId, string requestOrder);
     }
 }
