@@ -41,13 +41,13 @@ namespace SelfService.Services.Services.EMSFillVacancy
             IBpmRepository bpmRepository, IEMSRepository emsRepository, IEMSMobilityFillVacancyCandidateRepository fillVacancyCandidateRepo,
             IFireForgetRepositoryHandler fireForgetRepositoryHandler,
             IRequestStatusRepository requestStatusRepository
-            //,IEMSMobilityFillVacancyRepository fillVacancyRepo
+            ,IEMSMobilityFillVacancyRepository fillVacancyRepo
             )
         {
             _uow = uow;
             _jobVacancyRepository = jobVacancyRepository;
-            _fillVacancyRepo = _uow.GetRepository<IEMSMobilityFillVacancyRepository>();
-            //_fillVacancyRepo = fillVacancyRepo;
+            //_fillVacancyRepo = _uow.GetRepository<IEMSMobilityFillVacancyRepository>();
+            _fillVacancyRepo = fillVacancyRepo;
             _fillVacancyCandidateRepo = fillVacancyCandidateRepo;
             _mapper = mapper;
             _bpmRepository = bpmRepository;
@@ -64,27 +64,26 @@ namespace SelfService.Services.Services.EMSFillVacancy
             return GetResponse(MyJobdata);
         }
 
-        public async Task<ServiceOutput> GetVacancyList(FillVacancyListFilterDto filter)
+        public async Task<ServiceOutput> GetVacancyList(FillVacancyListFilterDto filter) 
         {
+            
             var MyJobdata = new List<FillVacancyListDto>();
             //var x = filter.VacancyList.Contains("Fill1234");
-            var MyJob = await _jobVacancyRepository.FindPagedAsync(x =>
+            var MyJob = await _jobVacancyRepository.FindAllAsync(x =>
              (x.ToBeRecruited.Value && x.RequestStatusId == 1  //&& x.Code == "Fill1234"
              
              && (
-             ((filter.From == null && filter.To == null) || (filter.From <= x.CreatedDate && filter.To >= x.CreatedDate)) &&
+             //((filter.From == null && filter.To == null) || (filter.From <= x.CreatedDate && filter.To >= x.CreatedDate)) &&
              ( filter.Location == null || (filter.Location.Count() > 0 &&filter.Location == x.LocationCode)) &&
              (filter.Sector == null || (filter.Sector.Count() > 0 &&  filter.Sector == x.SectorCode)) &&
              (filter.VacancyList == null || (filter.VacancyList.Count() > 0 && filter.VacancyList.Contains(x.Code)))
              )
-
-                ),
-            skip: (int)filter.Skip, 
-            take: (int)filter.Take == 0 ? 10 : (int)filter.Take,
-            orderBy: c=>c.OrderByDescending(a=>a.CreatedDate)
+             && (filter.SearchTxt==null || x.JobTitleEN.Contains(filter.SearchTxt) || x.JobTitleEN.Contains(filter.SearchTxt))
+                )
+             
             );
 
-            MyJobdata = _mapper.Map<List<JobVacancy>, List<FillVacancyListDto>>(MyJob.Item2.ToList());
+            MyJobdata = _mapper.Map<List<JobVacancy>, List<FillVacancyListDto>>(MyJob.OrderByDescending(x=>x.CreatedDate).ToList());
 
             foreach (var job in MyJobdata)
             {
@@ -107,15 +106,19 @@ namespace SelfService.Services.Services.EMSFillVacancy
                     job.StatusEn = null;
                 }
             };
+            
             if(filter.Status!=null && filter.Status.Count() > 0)
             {
                 MyJobdata = MyJobdata.FindAll(x => filter.Status.Contains(x.StatusId.ToString()));
             }
+            if(filter.From != null && filter.To != null)
+            {
+                MyJobdata = MyJobdata.FindAll(x=>filter.From <= x.RequestDate && filter.To >= x.RequestDate);
+            }
             if (MyJobdata == null)
                 return GetResponse(null, null, false);
 
-
-            return GetResponse(new { count = MyJob.Item1, jobData = MyJobdata });
+            return GetResponse(new { count = MyJobdata.Count, jobData = MyJobdata.Skip((int)filter.Skip).Take((int)filter.Take) });
 
         }
 
@@ -158,12 +161,11 @@ namespace SelfService.Services.Services.EMSFillVacancy
                     return GetResponse(null, "ERR_EMS_53", false);
                 }
                 var existEntity = await _fillVacancyRepo.FirstOrDefaultAsync(x => x.RequestOrder == fillVacancyRequestDto.RequestOrder);
-                var entity = _mapper.Map<EMSMobilityFillVacancy>(fillVacancyRequestDto);
 
                 if (existEntity != null)
                 {
-                    entity.Id = existEntity.Id;
-                    await _fillVacancyRepo.UpdateAsync(entity);
+                    existEntity.StatusId = fillVacancyRequestDto.StatusId;
+                    await _fillVacancyRepo.UpdateAsync(existEntity);
                 }
 
                 var affectedRows = await _uow.CommitAsync();
@@ -810,11 +812,14 @@ namespace SelfService.Services.Services.EMSFillVacancy
             try
             {
                 var mobVacncyFilling = await _fillVacancyRepo.GetAsync(x => x.RequestOrder == requestOrder);
-                mobVacncyFilling.StatusId = StatusId;
-                _fillVacancyRepo.Update(mobVacncyFilling);
-
+                if(mobVacncyFilling != null)
+                {
+                    mobVacncyFilling.StatusId = StatusId;
+                    _fillVacancyRepo.Update(mobVacncyFilling);
+                }
                 _uow.Commit();
                 return null;
+
             }
             catch (Exception)
             {

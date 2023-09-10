@@ -107,5 +107,18 @@ namespace SelfService.Api.Controllers
             var Response = await _eMSReportService.GetRequestsForLogReportRotation(dto);
             return Ok(new ApiResponse(Response));
         }
+
+        /// <summary>
+        /// Get Requests For Grid Rotation Process
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost("get-requests-grid-for-rotation")]
+        public async Task<IActionResult> GetRequestsGridForRotation(EMSReportGridRotationRequest dto)
+        {
+            var Response = await _eMSReportService.GetRequestsForGridLogReportRotation(dto);
+            return Ok(new ApiResponse(Response));
+        }
     }
 }

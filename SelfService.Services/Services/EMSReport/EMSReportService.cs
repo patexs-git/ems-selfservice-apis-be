@@ -1064,5 +1064,30 @@ namespace SelfService.Services.Services.EMSReport
 
             return GetResponse(Result);
         }
+        
+        public async Task<ServiceOutput> GetRequestsForGridLogReportRotation(EMSReportGridRotationRequest dto)
+        {
+            var Requests = await _emsRotationFlowRepository.GetRequestsOfFGridRotationProcessForLog(dto);
+
+            if (Requests.Count() == 0)
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+            var result = Requests.Select(x => new EMSReporGridtRotationResponse
+            {
+                RequestNo = x.RequestOrder,
+                EmployeeCode = x.EmsRotationCandidateOriginals.FirstOrDefault().EmployeeId,
+                RotationPeriod = x.RotationPeriodType,
+                SectorAr = x.EmsRotationCandidateOriginals.FirstOrDefault().SectorNameAr,
+                SectorEn = x.EmsRotationCandidateOriginals.FirstOrDefault().SectorNameEn,
+                CurrentPort = x.EmsRotationCandidateOriginals.FirstOrDefault().FuturePortNameEn,
+                NewPort = x.EmsRotationCandidateDestinations.FirstOrDefault().FuturePortNameEn,
+                EffectiveDate = x.EffectiveDate,
+                RequestDate  =x.Request.CreatedDate,
+                StatusEn = x.Request.Status.NameEn,
+                StatusAr = x.Request.Status.NameAr
+            });
+            
+            return GetResponse(result);
+        }
     }
 }

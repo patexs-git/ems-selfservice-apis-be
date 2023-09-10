@@ -15,5 +15,6 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
         public string[] VacancyList { get; set; }
         public DateTime? From { get; set; }
         public DateTime? To { get; set; }
+        public string SearchTxt { get; set; }
     }
 }

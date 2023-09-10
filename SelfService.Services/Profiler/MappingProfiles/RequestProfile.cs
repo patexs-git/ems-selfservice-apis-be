@@ -8,6 +8,7 @@ using SelfService.Entities.Entities;
 using SelfService.Integration.Repositories.OracleRepository.Dtos.SpecialCircumstancesTransferRequest;
 using SelfService.Services.Common.Dtos;
 using SelfService.Services.Services.RequestServices.Dto;
+using SelfService.Services.Services.TasksService.Dto;
 using Youxel.Dtos;
 
 namespace SelfService.Services.Profiler.MappingProfiles
@@ -404,6 +405,9 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<Request, UpdateSpecialCircumstancesTransferRequestDto>()
                    .ForMember(dest => dest.RequstOrder, opt => opt.MapFrom(src => src.RequestOrder))
                    .ReverseMap();
+            CreateMap<TaskPagedQueryList, RequestPagedList>()
+                  .ForMember(dest => dest.ActiveBpmTaskId, opt => opt.MapFrom(src => src.Id)).ReverseMap();
+
         }
 
         private string _GetEffecvieDate(SavingDeduction savingDeduction, SavingDeductionAction savingDeductionAction)

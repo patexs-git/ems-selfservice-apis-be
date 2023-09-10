@@ -6,14 +6,14 @@ namespace SelfService.Services.Services.EMSFillVacancy.Enum
 {
     public enum FillVacancyRoleLevelEnum
     {
-        MobilityTeam =0,
-        MobilityDirector = 1,
-        HRBusinessPartner =2,
-        CompensationTeam = 3,
-        CompensationDirector = 4,
-        GMTalentPerformance =5,
-        DeputyGovernor = 6,
-        DeputyGovernorHC = 7,
-        Governor = 8
+        MobilityTeam = 2,
+        MobilityDirector = 3,
+        HRBusinessPartner = 4,
+        CompensationTeam = 5,
+        CompensationDirector = 6,
+        GMTalentPerformance = 7,
+        DeputyGovernor = 8,
+        DeputyGovernorHC = 9,
+        Governor = 10
     }
 }
