@@ -80,6 +80,11 @@ using ActionEnum = SelfService.Domain.Enum.Action;
 using SelfService.Services.Services.EMSFillVacancy.Enum;
 using SelfService.Services.Services.TasksService.Dto.EMSTasks;
 using SelfService.Services.Services.EMS.DomainEvents.SAPUpdateExceptionalTransfer;
+using SelfService.Services.Services.EMSFillVacancyService;
+using SelfService.Domain.DTO.EMSFillVacancy;
+using Dapper;
+using Microsoft.Data.SqlClient;
+using System.Data;
 
 namespace SelfService.Services.Services.TasksService
 {
@@ -96,7 +101,8 @@ namespace SelfService.Services.Services.TasksService
             IEMSRepository emsRepository,
             IEMSTransferProcessDashboardRepositoy eMSTransferProcessDashboardRepositoy,
             IGSTCService gstcService,
-            IEMSExceptionalTransferRequestsDashboardsRepository emsExceptionalTransferRequestsDashboardsRepository)
+            IEMSExceptionalTransferRequestsDashboardsRepository emsExceptionalTransferRequestsDashboardsRepository,
+            IEMSMobilityFillVacancyRepository fillVacancyRepo)
         {
             _uow = uow;
             _domainEventManager = domainEventManager;
@@ -142,6 +148,7 @@ namespace SelfService.Services.Services.TasksService
             _eMSTransferProcessDashboardRepositoy = eMSTransferProcessDashboardRepositoy;
             _gstcService = gstcService;
             _emsExceptionalTransferRequestsDashboardsRepository = emsExceptionalTransferRequestsDashboardsRepository;
+            _fillVacancyRepo = fillVacancyRepo;
         }
 
         #region Private Fields
@@ -189,6 +196,7 @@ namespace SelfService.Services.Services.TasksService
 
         private readonly IGSTCService _gstcService;
         private readonly IEMSExceptionalTransferRequestsDashboardsRepository _emsExceptionalTransferRequestsDashboardsRepository;
+        private readonly IEMSMobilityFillVacancyRepository _fillVacancyRepo;
         #endregion
 
         #region Public Methods
@@ -213,7 +221,7 @@ namespace SelfService.Services.Services.TasksService
             //delegation
             var delegationsUsers = await _delegationsService.GetUsersDelegateUSerAsync(userEmail);
             if (delegationsUsers != null && delegationsUsers.Any())
-            {
+            {                
                 foreach (var user in delegationsUsers)
                 {
                     var delegationTasks = await _bpmRepository.GetDelegatedTasks(user);
@@ -239,36 +247,367 @@ namespace SelfService.Services.Services.TasksService
                     isServiceParent = true;
                 }
             }
-
-
-            var predicate = PredicateBuilderFunction(filter.Filter, tasksIds, isServiceParent);
-
-            var query = await _taskRepository.FindPagedAsync(predicate, offset,
-                limit, filter.OrderByValue,
-                src =>
-                    src.Include(t => t.TakenAction)
-                    .Include(s => s.Request)
-                    .ThenInclude(r => r.Status)
-                        .Include(r => r.Request)
-                        .Include(p => p.Request).ThenInclude(r => r.RequestPendingOn)
-                        .Include(sr => sr.Request).ThenInclude(r => r.Service).ThenInclude(ps => ps.ParentService));
-
-            var data = _mapper.Map<IEnumerable<Task>, IEnumerable<TaskPagedList>>(query.Item2);
-
-            foreach (var task in data)
+            try
             {
-                task.ServiceName = task.Request?.ServiceDto?.ParentService == null ? task.Request?.ServiceDto?.Name : task.Request?.ServiceDto?.ParentName;
+                var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
+                using (var connection = new SqlConnection(connectionString))
+                {
+                    var lang = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName.ToLower();
+                    var userId = Regex.GetUserId(userEmail).ToLower();
+                    var parameters = new DynamicParameters();
+                    string statusIdsCsv = string.Join(",", filter.Filter.StatusIds);
+                    var dataTable = new DataTable();
+                    dataTable.Columns.Add("ID", typeof(string));
+                    foreach (var id in tasksIds)
+                    {
+                        dataTable.Rows.Add(id);
+                    }
 
-                task.Employee.Photo = _microServicesUrls.GetUserImageByMail + "/?userMail=" +
-                                      (task.Employee.Email ?? task.Employee.Name);
-                task.IsOwner = tasks.Where(r => r.TaskId == task.Id).Select(r => r.IsOwner).FirstOrDefault() == "true";
-                if (task.BusinessServiceName == "ReportingViolation")
-                    task.Employee.Name = null;
-                if (delegationtasksIds.Where(x => x.Equals(task.Id)).FirstNonDefault() != null)
-                    task.ActionCode = "DELEGATION";
+                    parameters.Add("@statusIds", statusIdsCsv);
+                    parameters.Add("@tasksIds", dataTable.AsTableValuedParameter("dbo.TasksListIdType"));
+                    parameters.Add("@statusId", filter.Filter.StatusId);
+                    parameters.Add("@page", offset);
+                    parameters.Add("@limit", limit);
+                    parameters.Add("@username", userId);
+                    parameters.Add("@email", userEmail);
+                    parameters.Add("@lang", lang);
+                    parameters.Add("@serviceId", filter.Filter.ServiceId);
+                    parameters.Add("@employeeName", filter.Filter.EmployeeName);
+                    parameters.Add("@requestId", filter.Filter.RequestId);
+                    parameters.Add("@fromDate", filter.Filter.From);
+                    parameters.Add("@toDate", filter.Filter.To.HasValue ? filter.Filter.To.Value.ToShortDateString() + " 23:59:59" : null);
+                    parameters.Add("@TIN", filter.Filter.TIN);
+                    parameters.Add("@taxpayer", filter.Filter.Taxpayer);
+                    parameters.Add("@taxRegNumber", filter.Filter.TaxRegNumber);
+                    parameters.Add("@isServiceParent", isServiceParent);
+
+                    var sqlQuery = generateSqlQuery(filter);
+                    var sqlQueryCount = generateSqlCountQuery();
+
+                    await connection.OpenAsync();
+                    var query1 = await connection.QueryAsync<TaskPagedQueryList>(
+                        sqlQuery, parameters,
+                        commandType: CommandType.Text);
+
+                    var countQuery = await connection.QueryAsync<TaskPagedQueryList>(
+                       sqlQueryCount, parameters,
+                       commandType: CommandType.Text);
+                    await connection.CloseAsync();
+
+                    var totalCount = countQuery.Count();
+
+                    var query2 = new List<TaskPagedList>();
+
+                    foreach (var task in query1)
+                    {
+                        var query4 = _mapper.Map<TaskPagedList>(task);
+
+                        var query3 = _mapper.Map<RequestPagedList>(task);
+                        query4.Employee = new Employee
+                        {
+                            Department = task.EmpDepartment,
+                            Domain = task.EmpDomain,
+                            Email = task.EmpEmail,
+                            Id = task.EmpId,
+                            Name = task.EmpName,
+                            PersonId = task.EmpPersonId,
+                            Position = task.EmpPosition,
+                            Photo = _microServicesUrls.GetUserImageByMail + "/?userMail=" +
+                                                 (task.EmpEmail ?? task.EmpName) + "&domain=" +
+                                                 task.EmpDomain
+                        };
+
+                        query3.Status = new StatusDto
+                        {
+                            Id = task.StatusId,
+                            NameAr = task.StatusNameAr,
+                            NameEn = task.StatusNameEn,
+                            StatusCode = task.StatusCode,
+                            StatusColor = task.StatusColor,
+                            Name = task.StatusName
+                        };
+                        query3.RequestPendingOn = new PendingOnDto
+                        {
+                            Id = task.PendingOnId,
+                            Name = task.PendingOnName,
+                            PendingOnCode = task.PendingOnCode
+                        };
+                        query3.ServiceImage = _microServicesUrls.GetAttachmentById + "/" + task.ServiceImage;
+                        query4.Request = query3;
+                        query2.Add(query4);
+                    }
+                    return GetPaginatedResponse(query2.ToList(), totalCount, Convert.ToInt32(Math.Ceiling((double)totalCount / limit)));
+                }
             }
-            return GetPaginatedResponse(data, query.Item1, Convert.ToInt32(Math.Ceiling((double)query.Item1 / limit)));
+            catch (Exception ex)
+            {
+                // Handle the exception
+                throw ex;
+            }
+
         }
+        private string generateSqlQuery(BaseParam<TaskFilter> filter)
+        {
+            var sqlQuery = $@"
+                        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                        
+                        
+                        
+                        SELECT [ts].[BpmTaskId] as Id,
+                        [t].[ItRequestId], 
+                        [t].[LeaveRequestId], 
+                        [ts].[IsCompleted], 
+                        [s].[IsRequestAgain], 
+                        [t].[RequestOrder] as RequestId, 
+                        [s].[PageCode], 
+                        [t].[Platform], 
+                        [t].[CreatedDate], 
+                        [t].[ModifiedDate],DATEDIFF(DAY, [t].[CreatedDate], GETDATE()) AS DaysRequested,
+                        [t].[CreatedByEmpId] as EmpId, 
+                        [t].[CreatedByPersonId] as EmpPersonId,
+                        [t].[RequestPendingOnId],
+                        [t].[RequestedBy], 
+                        [t].[ServiceId], 
+                        [t].[StatusId],
+                        [t].[UserId],
+                        [s].[ImageUrl] as ServiceImage,
+                        CASE 
+	                        WHEN @lang='en' THEN [t].[CreatedByNameEn]
+	                        ELSE [t].[CreatedByNameAr]
+                        END as EmpName,
+                        [t].[CreatedByEmail] as EmpEmail, 
+                        CASE 
+	                        WHEN @lang='en' THEN [t].[CreatedByDepartmentNameEn]
+	                        ELSE [t].[CreatedByDepartmentNameAr]
+                        END as EmpDepartment,
+                        CASE 
+	                        WHEN @lang='en' THEN  [t].[CreatedForJobTitleEn]
+	                        ELSE [t].[CreatedForJobTitleAr]
+                        END as EmpPosition,
+                        [t].[CreatedByEmpDomain] as EmpDomain,
+
+                        CASE
+							WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[NameEn]
+							WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[NameAr]
+							WHEN @lang='en' THEN [s0].[NameEn]
+							ELSE [s0].[NameAr]
+						END as ServiceName
+                        ,
+						CASE
+							WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[DisplayNameEn]
+							WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[DisplayNameAr]
+							WHEN @lang='en' THEN [s0].[DisplayNameEn]
+							ELSE [s0].[DisplayNameAr]
+						END as DisplayServiceName,
+
+                        [r0].[Id] as PendingOnId, 
+                        CASE 
+	                        WHEN @lang='en' THEN [r0].[NameEn]
+	                        ELSE [r0].[NameAr]
+                        END as PendingOnName,
+                        [r0].[PendingOnCode], 
+                       
+                        [r1].[Id] as StatusId, 
+                        [r1].[NameEn] as StatusNameEn, 
+                        [r1].[NameAr] as StatusNameAr, 
+                        CASE 
+	                        WHEN @lang='en' THEN  [r1].[NameEn]
+	                        ELSE [r1].[NameAr]
+                            END as StatusName,
+                        [r1].[StatusCode], 
+                        [r1].[StatusColor]
+                        
+                        
+                       FROM Tasks AS [ts]                            
+	                          INNER JOIN @tasksIds tmp ON [ts].[BpmTaskId] = tmp.ID 
+                                    AND ( [ts].[IsCompleted] = CAST(0 AS bit)
+                                        AND [ts].[IsHidden] = CAST(0 AS bit))
+
+						INNER JOIN
+                          (
+                            SELECT [r].[Id], 
+	                        [r].[ServiceId], 
+	                        [r].[RequestOrder], 
+	                        [r].[Platform], 
+	                        [r].[ModifiedDate], 
+	                        [r].[LeaveRequestId],
+	                        [r].[ItRequestId],
+	                        [r].[RequestPendingOnId], 
+	                        [r].[StatusId], 
+	                        [r].[CreatedDate], 
+	                        [r].[CreatedByEmpId], 
+	                        [r].[CreatedByPersonId], 
+	                        [r].[CreatedByNameEn],
+	                        [r].[CreatedByNameAr],
+	                        [r].[CreatedByEmail],
+	                        [r].[CreatedByDepartmentNameEn],
+	                        [r].[CreatedByDepartmentNameAr],
+	                        [r].[CreatedForJobTitleEn],
+	                        [r].[CreatedForJobTitleAr],
+	                        [r].[CreatedByEmpDomain],
+	                        [r].[RequestedBy],
+	                        [r].[UserId]
+                            FROM [Requests] AS [r]
+                            WHERE
+                                ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
+	                            AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
+	                            AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
+	                            AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
+	                            AND ((@statusId IS NULL OR @statusId ='') OR (LOWER([r].[StatusId]) =@statusId) )
+                                AND (
+                                    (@statusIds IS NULL OR @statusIds='')
+                                    OR [r].[StatusId] IN (SELECT value FROM STRING_SPLIT(@statusIds, ','))
+	                            )
+                                AND (
+                                    (@TIN IS NULL OR @TIN='' OR [r].[ServiceId] != '1a8c63d1-7dcf-4ab1-b08e-2dc1f9778dac')
+                                    OR (SELECT JSON_VALUE(dbo.Requests.SubmittedRowDataJson, '$[1].value[0].TIN') FROM dbo.Requests where Id = [r].Id ) = @TIN
+	                            )
+                                AND (
+                                    (@taxpayer IS NULL OR @taxpayer='' OR [r].[ServiceId] != '1a8c63d1-7dcf-4ab1-b08e-2dc1f9778dac')
+                                    OR (SELECT JSON_VALUE(dbo.Requests.SubmittedRowDataJson, '$[1].value[0].taxpayer') FROM dbo.Requests where Id = [r].Id ) = @taxpayer
+	                            ) 
+                                AND (
+                                    (@taxRegNumber IS NULL OR @taxRegNumber='' OR [r].[ServiceId] != '1a8c63d1-7dcf-4ab1-b08e-2dc1f9778dac')
+                                    OR (SELECT JSON_VALUE(dbo.Requests.SubmittedRowDataJson, '$[1].value[0].taxRegNumber') FROM dbo.Requests where Id = [r].Id ) = @taxRegNumber
+	                            )
+	                            AND ((@fromDate IS NULL OR @fromDate ='') OR ([r].[CreatedDate] >= @fromDate))
+	                            AND ((@toDate IS NULL OR @toDate ='') OR ([r].[CreatedDate] <= @toDate))
+                         ) 
+                        AS [t] ON [t].Id = [ts].RequestId                            
+                        INNER JOIN [Services] AS [s] ON [t].[ServiceId] = [s].[Id]
+						AND ((@isServiceParent=CAST(0 AS bit) OR @serviceId IS NULL) OR [s].[ParentId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
+                        LEFT JOIN [Services] AS [s0] ON [s].[ParentId] = [s0].[Id]
+                        LEFT JOIN [RequestPendingOns] AS [r0] ON [t].[RequestPendingOnId] = [r0].[Id]
+                        LEFT JOIN [RequestStatuses] AS [r1] ON [t].[StatusId] = [r1].[Id] 
+                        ORDER BY " + filter.OrderByValue.FirstOrDefault().ColId + " " + filter.OrderByValue.FirstOrDefault().Sort +
+                        " OFFSET @page ROWS FETCH NEXT @limit ROWS ONLY " +
+                        "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+            return sqlQuery;
+        }
+
+        private string generateSqlCountQuery()
+        {
+            var sqlQuery = $@"
+                       
+                        
+                        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                        
+                        SELECT [ts].[BpmTaskId] as Id
+                        
+                        
+                       FROM Tasks AS [ts]                            
+	                          INNER JOIN @tasksIds tmp ON [ts].[BpmTaskId] = tmp.ID 
+                                    AND ( [ts].[IsCompleted] = CAST(0 AS bit)
+                                        AND [ts].[IsHidden] = CAST(0 AS bit))
+
+						INNER JOIN
+                          (
+                            SELECT [r].[Id], 
+							[r].[ServiceId]
+                            FROM [Requests] AS [r]
+                            WHERE
+                                ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
+	                            AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
+	                            AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
+	                            AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
+	                            AND ((@statusId IS NULL OR @statusId ='') OR (LOWER([r].[StatusId]) =@statusId) )
+                                AND (
+                                    (@statusIds IS NULL OR @statusIds='')
+                                    OR [r].[StatusId] IN (SELECT value FROM STRING_SPLIT(@statusIds, ','))
+	                            )
+                                AND (
+                                    (@TIN IS NULL OR @TIN='' OR [r].[ServiceId] != '1a8c63d1-7dcf-4ab1-b08e-2dc1f9778dac')
+                                    OR (SELECT JSON_VALUE(dbo.Requests.SubmittedRowDataJson, '$[1].value[0].TIN') FROM dbo.Requests where Id = [r].Id ) = @TIN
+	                            )
+                                AND (
+                                    (@taxpayer IS NULL OR @taxpayer='' OR [r].[ServiceId] != '1a8c63d1-7dcf-4ab1-b08e-2dc1f9778dac')
+                                    OR (SELECT JSON_VALUE(dbo.Requests.SubmittedRowDataJson, '$[1].value[0].taxpayer') FROM dbo.Requests where Id = [r].Id ) = @taxpayer
+	                            ) 
+                                AND (
+                                    (@taxRegNumber IS NULL OR @taxRegNumber='' OR [r].[ServiceId] != '1a8c63d1-7dcf-4ab1-b08e-2dc1f9778dac')
+                                    OR (SELECT JSON_VALUE(dbo.Requests.SubmittedRowDataJson, '$[1].value[0].taxRegNumber') FROM dbo.Requests where Id = [r].Id ) = @taxRegNumber
+	                            )
+	                            AND ((@fromDate IS NULL OR @fromDate ='') OR ([r].[CreatedDate] >= @fromDate))
+	                            AND ((@toDate IS NULL OR @toDate ='') OR ([r].[CreatedDate] <= @toDate))
+                         ) 
+                        AS [t] ON [t].Id = [ts].RequestId                            
+                        INNER JOIN [Services] AS [s] ON [t].[ServiceId] = [s].[Id]
+						AND ((@isServiceParent=CAST(0 AS bit) OR @serviceId IS NULL) OR [s].[ParentId] = CAST(@serviceId AS UNIQUEIDENTIFIER)) " +
+                        "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+
+            return sqlQuery;
+        }
+
+        //public async Task<ServiceOutput> GetAllPagedAsync(BaseParam<TaskFilter> filter, string userEmail)
+        //{
+        //    var tasks = new List<TaskListRs>();
+        //    int? startIndex = (filter.PageNumber - 1) * filter.PageSize;
+
+        //    int? endIndex = (filter.PageNumber - 1) * filter.PageSize + filter.PageSize;
+        //    var users = new List<string> { userEmail };
+        //    var bpmResponse = await _bpmRepository.GetBpmTasks(users, Language.En, startIndex, endIndex);
+        //    if (bpmResponse.Item1?.Tasks != null) tasks.AddRange(bpmResponse.Item1.Tasks);
+
+        //    List<string> delegationtasksIds = new List<string>();
+        //    //delegation
+        //    var delegationsUsers = await _delegationsService.GetUsersDelegateUSerAsync(userEmail);
+        //    if (delegationsUsers != null && delegationsUsers.Any())
+        //    {
+        //        foreach (var user in delegationsUsers)
+        //        {
+        //            var delegationTasks = await _bpmRepository.GetDelegatedTasks(user);
+        //            if (delegationTasks != null)
+        //            {
+        //                delegationtasksIds.AddRange(delegationTasks.TasksList.Select(a => a.TaskId).ToList());
+        //                tasks.AddRange(delegationTasks.TasksList);
+        //            }
+        //        }
+        //    }
+        //    var tasksIds = tasks.Select(a => a.TaskId);
+
+        //    var limit = filter.PageSize;
+
+        //    var offset = --filter.PageNumber * filter.PageSize;
+
+        //    var isServiceParent = false;
+        //    if (filter?.Filter?.ServiceId != Guid.Empty && filter?.Filter?.ServiceId != null)
+        //    {
+        //        var serviceObj = await _serviceRepository.FindAsync(filter.Filter.ServiceId);
+        //        if (serviceObj != null && serviceObj.HasSubService)
+        //        {
+        //            isServiceParent = true;
+        //        }
+        //    }
+
+
+        //    var predicate = PredicateBuilderFunction(filter.Filter, tasksIds, isServiceParent);
+
+        //    var query = await _taskRepository.FindPagedAsync(predicate, offset,
+        //        limit, filter.OrderByValue,
+        //        src =>
+        //            src.Include(t => t.TakenAction)
+        //            .Include(s => s.Request)
+        //            .ThenInclude(r => r.Status)
+        //                .Include(r => r.Request)
+        //                .Include(p => p.Request).ThenInclude(r => r.RequestPendingOn)
+        //                .Include(sr => sr.Request).ThenInclude(r => r.Service).ThenInclude(ps => ps.ParentService));
+
+        //    var data = _mapper.Map<IEnumerable<Task>, IEnumerable<TaskPagedList>>(query.Item2);
+
+        //    foreach (var task in data)
+        //    {
+        //        task.ServiceName = task.Request?.ServiceDto?.ParentService == null ? task.Request?.ServiceDto?.Name : task.Request?.ServiceDto?.ParentName;
+
+        //        task.Employee.Photo = _microServicesUrls.GetUserImageByMail + "/?userMail=" +
+        //                              (task.Employee.Email ?? task.Employee.Name);
+        //        task.IsOwner = tasks.Where(r => r.TaskId == task.Id).Select(r => r.IsOwner).FirstOrDefault() == "true";
+        //        if (task.BusinessServiceName == "ReportingViolation")
+        //            task.Employee.Name = null;
+        //        if (delegationtasksIds.Where(x => x.Equals(task.Id)).FirstNonDefault() != null)
+        //            task.ActionCode = "DELEGATION";
+        //    }
+        //    return GetPaginatedResponse(data, query.Item1, Convert.ToInt32(Math.Ceiling((double)query.Item1 / limit)));
+        //}
 
         /// <summary>
         ///     Get Tasks Of Employees In The Same Group Selected Related To Service Type
@@ -4117,12 +4456,47 @@ namespace SelfService.Services.Services.TasksService
                 await _taskRepository.UpdateAsync(task);
 
                 await _uow.CommitAsync();
+                await UpdateFillVacancyStatus(task.Request.RequestOrder, action.ActionCode.Trim(), additionalDataEditableLevel);
                 return GetResponse(true);
             }
 
             return GetResponse(false);
         }
+        private async Task<bool> UpdateFillVacancyStatus(String ReqOrder, string Action,int Level)
+        {
+            int StatusId=0;
+            if (Action == ActionEnum.Reject)
+            {
+                StatusId=(int)FillVacancyStatusEnum.Rejected;
+            }
+            else if (Action == ActionEnum.Withdraw)
+            {
+                StatusId=(int)FillVacancyStatusEnum.Closed;
+            }
+            else if (Action == ActionEnum.Approve && Level == (int)FillVacancyRoleLevelEnum.MobilityTeam)
+            {
+                StatusId=(int)FillVacancyStatusEnum.UnderReview;
+            }
+            else if (Action == ActionEnum.Approve && Level == (int)FillVacancyRoleLevelEnum.Governor)
+            {
+                StatusId=(int)FillVacancyStatusEnum.Completed;
+            }
+            else if (Action == ActionEnum.Approve && Level == (int)FillVacancyRoleLevelEnum.MobilityDirector )
+            {
+                StatusId=(int)FillVacancyStatusEnum.InProgress ;
+            }
+            
+            var existEntity = await _fillVacancyRepo.FirstOrDefaultAsync(x => x.RequestOrder == ReqOrder);
 
+            if (existEntity != null)
+            {
+                existEntity.StatusId = StatusId;
+                await _fillVacancyRepo.UpdateAsync(existEntity);
+            }
+
+            var affectedRows = await _uow.CommitAsync();
+            return true;
+        }
         private async Task<List<InitiateRequestDto>> AddAdditionalDataToPayloadInRotationExtentionProcess(ExecuteActionDto dto, List<InitiateRequestDto> temp, int additionalDataEditableLevel, Guid requestId)
         {
             var newSalaryCompensationList = await GetPayrollAddtionalFormDataFromTask(new GetAddtionalFormDataFromTaskDto

@@ -3375,7 +3375,7 @@ namespace SelfService.DAL.DataInitializer
             new RequestPendingOn
             {
               Id=new Guid("a837042f-aaf1-457e-8643-e92edf41783b"),
-              NameAr = "تحديد المصادر وتقييم المدير",
+              NameAr = "مدير إدارة الإستقطاب و التقييم",
               NameEn = "Sourcing And Assessing Director",
               PendingOnCode = "SourcingAndAssessingDirector"
             },
@@ -4342,7 +4342,7 @@ namespace SelfService.DAL.DataInitializer
             new RequestPendingOn
             {
             Id = new Guid("b8371447-6b5b-4ca5-bc0c-e793dffe4697"),
-            NameAr = "مدير التوظيف والإعداد",
+            NameAr = "مدير إدارة التوظيف و التأهيل",
             NameEn = "Hiring And Onboarding Director",
             PendingOnCode = "HiringAndOnboardingDirector"
             },

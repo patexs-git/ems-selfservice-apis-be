@@ -15,8 +15,7 @@ namespace SelfService.DAL.Repository
 {
     public class EMSMobilityFillVacancyRepository : Repository<EMSMobilityFillVacancy>, IEMSMobilityFillVacancyRepository
     {
-        private DbContext _context;
-        private SelfServiceDbContext _selfServiceDbContext;
+        private  readonly DbContext _context;
         public EMSMobilityFillVacancyRepository(DbContext context) : base(context)
         {
             _context = context;

@@ -26,6 +26,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForMember(dest => dest.Actions, opt => opt.MapFrom(src => new List<Guid>().Select(x => Guid.Empty)))
 
                 .ReverseMap();
+            CreateMap<TaskPagedQueryList, TaskPagedList>().ReverseMap();
 
             CreateMap<TaskDto, Task>()
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => Guid.NewGuid()))

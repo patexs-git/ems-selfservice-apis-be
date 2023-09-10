@@ -67,9 +67,12 @@ namespace SelfService.DAL.Repository
         public async Task<IEnumerable<Request>> GetStatusOfRequests(Guid ProcessId, DateTime? FromDate, DateTime? ToDate)
         {
             var Requests = await FindAllAsync(x =>
-            (FromDate == null || (FromDate.HasValue && x.CreatedDate.Date >= FromDate.Value.Date))
-              && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Date <= ToDate.Value.Date))
-             && ServicesTypes.FilteringStatus.Contains(x.Status.StatusCode));
+             x.ServiceId.Equals(ServicesTypes.RotationProcess)
+             && (FromDate == null || (FromDate.HasValue && x.CreatedDate.Date >= FromDate.Value.Date))
+             && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Date <= ToDate.Value.Date))
+             && ServicesTypes.FilteringStatus.Contains(x.Status.StatusCode),
+
+            include: src => src.Include(x => x.Status));
 
             return Requests;
         }

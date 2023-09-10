@@ -35,6 +35,6 @@ namespace SelfService.Integration.Repositories.EMSRepository
         Task<EmployeeSecondLatestRatingResponse> GetSecondLatestRating(string employeeId);
         Task<EmployeesJobTitleResponse> GetEmployeesJobTitles();
         Task<GetEmployeesByFilteResponse> GetEmployeesByFilter(EmployeeFilter filter);
-
+        Task<RotationSpecialDashboardResponse> GetRotationSpecialDashboard();
     }
 }

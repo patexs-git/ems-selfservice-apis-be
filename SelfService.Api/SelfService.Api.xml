@@ -759,6 +759,13 @@
             <param name="id"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EmsReportController.GetRequestsGridForRotation(SelfService.Domain.DTO.EmsReport.EMSReportGridRotationRequest)">
+            <summary>
+            Get Requests For Grid Rotation Process
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.EMSRotationPlanPreparationController.Add(SelfService.Services.Services.EMSRotationPlanPreparationService.Dto.AddRotationPlanPreparationDto)">
             <summary>
             Add new Rotation Plan Preparation Configuration

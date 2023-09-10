@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SelfService.Services.Services.EMSFlowsDashboardService;
 using SelfService.Services.Services.EMSFlowsDashboardService.DTO;
+using SelfService.Services.Services.EMSRotationSpecialDashboard;
 using System;
 using System.Net;
 using System.Threading.Tasks;
@@ -15,10 +16,12 @@ namespace SelfService.Api.Controllers
     public class EMSRotationFlowsDashboardController : ControllerBase
     {
         private readonly IEMSFlowsDashboardService _eMSFlowsDashboardService;
-        public EMSRotationFlowsDashboardController(IEMSFlowsDashboardService eMSFlowsDashboardService)
+        private readonly IEMSRotationSpecialDashboardService _emsRotationSpecialDashboardService;
+        public EMSRotationFlowsDashboardController(IEMSFlowsDashboardService eMSFlowsDashboardService, IEMSRotationSpecialDashboardService emsRotationSpecialDashboardService)
         {
             _eMSFlowsDashboardService = eMSFlowsDashboardService;
-        }
+            _emsRotationSpecialDashboardService = emsRotationSpecialDashboardService;
+    }
 
         [AllowAnonymous]
         [HttpPost("requests-based-status")]
@@ -99,6 +102,46 @@ namespace SelfService.Api.Controllers
             var result = await _eMSFlowsDashboardService.GetDropDownYears(processType);
             return Ok(new ApiResponse(result));
         }
+
+        [AllowAnonymous]
+        [HttpGet("get-no-employees")]
+        public async Task<IActionResult> GetNoEmployees()
+        {
+            var result = await _emsRotationSpecialDashboardService.GetEMSRotationSpecialNoEmployeesDashboard();
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpGet("satisfaction-and-not-satisfaction-score")]
+        public async Task<IActionResult> SatisfactionAndNotSatisfactionScore()
+        {
+            var result = await _emsRotationSpecialDashboardService.GetEMSRotationSpecialTotalsatisfactionScoreDashboard();
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpGet("satisfaction-and-not-satisfaction-score-per-port")]
+        public async Task<IActionResult> SatisfactionAndNotSatisfactionScorePerPort()
+        {
+            var result = await _emsRotationSpecialDashboardService.GetEMSRotationSpecialSatisfactionScorePerPortDashboard();
+            return Ok(new ApiResponse(result));
+        }
+        
+        [AllowAnonymous]
+        [HttpGet("top-5-port-perference")]
+        public async Task<IActionResult> Top5PortPerence()
+        {
+            var result = await _emsRotationSpecialDashboardService.GetEMSRotationSpecialTop5PortPreferenceDashboard();
+            return Ok(new ApiResponse(result));
+        }
+        [AllowAnonymous]
+        [HttpGet("employee-distribution")]
+        public async Task<IActionResult> EmployeeDistribution()
+        {
+            var result = await _emsRotationSpecialDashboardService.GetEMSRotationSpecialEmployeeDistributionDashboard();
+            return Ok(new ApiResponse(result));
+        }
+
 
         #region old Transfer
         //[AllowAnonymous]

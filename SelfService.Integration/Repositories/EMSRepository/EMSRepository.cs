@@ -350,7 +350,12 @@ namespace SelfService.Integration.Repositories.EMSRepository
         }
         #endregion
 
-
-
+        public async Task<RotationSpecialDashboardResponse> GetRotationSpecialDashboard()
+        {
+            var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSResponse<RotationSpecialDashboardResponse>>(_externalServicesUrls.EMSRotationDashboardSwaggerUrl, Method.GET, "Administrator", "manage");
+            if (!IsValidResponse(result))
+                return null;
+            return result.Response;
+        }
     }
 }

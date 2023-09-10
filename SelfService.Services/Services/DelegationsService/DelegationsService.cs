@@ -181,7 +181,7 @@ namespace SelfService.Services.Services.DelegationsService
         public async Task<List<GetDelegatedTasksBody>> GetUsersDelegateUSerAsync(string userMail)
         {
             var users = (await Repository.GetAllAsync(r =>
-                    r.DelegateToUserName == Regex.GetUserId(userMail) && r.EndDate >= DateTime.Now.Date &&
+                    r.DelegateToUserName == Regex.GetUserId(userMail) && r.StartDate <= DateTime.Now.Date && r.EndDate >= DateTime.Now.Date &&
                     r.IsActive == true))
                 .Select(r => new GetDelegatedTasksBody
                 { UserName = r.DelegateFrom, StartDate = r.StartDate, EndDate = r.EndDate}).ToList();

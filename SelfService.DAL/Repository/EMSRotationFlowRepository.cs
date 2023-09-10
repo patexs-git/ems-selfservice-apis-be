@@ -33,5 +33,22 @@ namespace SelfService.DAL.Repository
 
             return reqeusts;
         }
+
+        public async Task<IEnumerable<EMSRotationFlow>> GetRequestsOfFGridRotationProcessForLog(EMSReportGridRotationRequest dto)
+        {
+
+            var reqeusts = await FindAllAsync(x =>
+                x.Request.ServiceId.Equals(ServicesTypes.RotationProcess)
+                && (dto.DateFrom == null || (dto.DateFrom.HasValue && x.Request.CreatedDate.Date >= dto.DateFrom.Value.Date))
+                && (dto.DateTo == null || (dto.DateTo.HasValue && x.Request.CreatedDate.Date <= dto.DateTo.Value.Date))
+                && (dto.Status == null || (dto.Status != null && dto.Status.Contains(x.Request.StatusId))),
+
+                include: src => src
+                    .Include(x => x.Request).ThenInclude(x => x.Status)
+                    .Include(x=>x.EmsRotationCandidateOriginals)
+                    .Include(x=>x.EmsRotationCandidateDestinations));
+            
+            return reqeusts;
+        }
     }
 }
