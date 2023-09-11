@@ -2,13 +2,15 @@
 using SelfService.DAL.DataContext;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.EmsReport;
+using SelfService.Domain.Enum;
+using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
-using SelfService.Services.Helpers.EMS.EMSReport;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Transactions;
 using Youxel.EntityFramework;
 
 namespace SelfService.DAL.Repository
@@ -66,20 +68,15 @@ namespace SelfService.DAL.Repository
             && (String.IsNullOrEmpty(dto.EmployeeEmail) || x.Requests.CreatedByEmail.Contains(dto.EmployeeEmail))
             && (dto.Status == null || (dto.Status != null && dto.Status.Contains(x.Requests.StatusId)))
             && x.RequestId != null,
-            //&& x.Requests.Tasks.All(x => x.IsCompleted != false),
             include: src => src
-
                            .Include(x => x.Requests)
                                .ThenInclude(x => x.Tasks)
                                    .ThenInclude(x => x.TakenAction)
-
                            .Include(x => x.Requests)
                                .ThenInclude(x => x.Tasks)
                                    .ThenInclude(x => x.RequestPendingOn)
-
                            .Include(x => x.Requests)
                                .ThenInclude(x => x.RequestPendingOn)
-
                            .Include(x => x.Requests)
                                .ThenInclude(x => x.Status));
 
