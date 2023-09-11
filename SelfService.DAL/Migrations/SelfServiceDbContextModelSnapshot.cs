@@ -7243,8 +7243,8 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("eec9237e-9d2d-426c-85ee-7263454e18d5"),
-                            NameAr = "مدير عام الأكاديمية",
-                            NameEn = "Academy General Manager",
+                            NameAr = "رئيس التدريب",
+                            NameEn = "LMS Section Head",
                             PendingOnCode = "lms_section_head"
                         },
                         new
