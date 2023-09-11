@@ -4896,6 +4896,12 @@ namespace SelfService.DAL.DataInitializer
               NameAr = "نائب المحافظ",
               NameEn = "Deputy Governor HR",
               PendingOnCode = "EMSDeputyGovernorHR"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("ff8546b0-f11a-4977-ab6f-cc77762fc09f"),
+              NameAr = "أخصائي دعم التدريب",
+              NameEn = "Training Support Specialist",
+              PendingOnCode = "TrainingSupport"
             }
             };
 
