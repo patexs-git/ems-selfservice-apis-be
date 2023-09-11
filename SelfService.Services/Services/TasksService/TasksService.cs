@@ -4501,8 +4501,8 @@ namespace SelfService.Services.Services.TasksService
         {
             var newSalaryCompensationList = await GetPayrollAddtionalFormDataFromTask(new GetAddtionalFormDataFromTaskDto
             {
-                AdditionalDataEditableLevel = "6",
-                AddtionalFormCode = "EMSRotationCompensationDataAdditionalForm",
+                AdditionalDataEditableLevel = ((int)RotationExtentionRoleLevelEnum.CompensationTeam).ToString(),
+                AddtionalFormCode = "EMSRotationExtensionCompensationDataAdditionalForm",
                 RequestId = requestId
             });
 
@@ -4602,7 +4602,7 @@ namespace SelfService.Services.Services.TasksService
                     /////
                     var hrUpdatedDataList = await GetPayrollAddtionalFormDataFromTask(new GetAddtionalFormDataFromTaskDto
                     {
-                        AdditionalDataEditableLevel = "4",
+                        AdditionalDataEditableLevel = ((int)RotationExtentionRoleLevelEnum.HRBusinessPartner).ToString(),
                         AddtionalFormCode = "EMSMovingEmployeeAdditionalForm1",
                         RequestId = requestId
                     });
@@ -4669,8 +4669,9 @@ namespace SelfService.Services.Services.TasksService
                             value = new List<dynamic>() { newJobInfo.GradeEn }
                         });
 
-
                     }
+
+                    _logger.LogInformation($"Rotation Extension Payload {JsonConvert.SerializeObject(temp)}");
                 }
             }
             return temp;
@@ -4714,7 +4715,7 @@ namespace SelfService.Services.Services.TasksService
                 //        });
                 //    //dto.NextApproval = data?.FocalPoint?.Id;
                 //}
-                if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= (int)RotationExtentionRoleLevelEnum.CompensationTeam)
+                if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= (int)RotationExtentionRoleLevelEnum.Deputy_GovernorHC)
                 {
                     temp = await AddAdditionalDataToPayloadInRotationExtentionProcess(dto, temp, additionalDataEditableLevel, task.RequestId);
                 }
