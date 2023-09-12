@@ -21,9 +21,9 @@ using Youxel.Dtos.UserManager;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore.Query;
 using SelfService.Domain.DTO.EmsReport;
-using SelfService.Services.Helpers.EMS.EMSReport;
 using Microsoft.AspNetCore.Mvc;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
+using SelfService.Domain.Helpers;
 
 namespace SelfService.DAL.Repository
 {

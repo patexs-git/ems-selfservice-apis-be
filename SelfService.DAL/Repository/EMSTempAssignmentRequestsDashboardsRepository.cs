@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.EmsReport;
+using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
-using SelfService.Services.Helpers.EMS.EMSReport;
 using System;
 using System.Collections.Generic;
 using System.Linq;
