@@ -29,5 +29,7 @@ namespace SelfService.Domain.DTO.EmsReport
         public string SectorAr { get; set; }
         [JsonProperty("effectiveDate")]
         public DateTime EffectiveDate { get; set; }
+        [JsonProperty("coStatus")]
+        public string StatusCode { get; set; }
     }
 }

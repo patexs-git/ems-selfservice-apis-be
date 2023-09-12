@@ -3020,6 +3020,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("EmployeeNameEn")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("EmsMobilityFillVacancyId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("GeneralDepartmentAR")
                         .HasColumnType("nvarchar(max)");
 
@@ -3105,6 +3108,8 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("EmsMobilityFillVacancyId");
 
                     b.ToTable("EMSMobilityFillVacancyCandidates");
                 });
@@ -12492,6 +12497,13 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.RequestStatus", "Status")
                         .WithMany()
                         .HasForeignKey("StatusId");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSMobilityFillVacancyCandidate", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.EMSMobilityFillVacancy", "EMSMobilityFillVacancies")
+                        .WithMany()
+                        .HasForeignKey("EmsMobilityFillVacancyId");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationExtensionRequestsDashboard", b =>

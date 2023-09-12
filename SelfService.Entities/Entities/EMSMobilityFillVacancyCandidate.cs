@@ -45,5 +45,7 @@ namespace SelfService.Entities.Entities
         public decimal MobilityIndex { get; set; }
         public decimal SpecialCaseScore { get; set; }
         public decimal TotaleScore { get; set; }
+        public Guid? EmsMobilityFillVacancyId { get; set; }    
+        public virtual EMSMobilityFillVacancy EMSMobilityFillVacancies { get; set; }
     }
 }
