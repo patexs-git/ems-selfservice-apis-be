@@ -5372,16 +5372,20 @@ namespace SelfService.DAL.DataInitializer
                     PositionTitle= false,
                     MobilityIndex= true,
                     Grade= true,
-                    LimitNoOfEmployeesPerDepartment= true,
+                    //LimitNoOfEmployeesPerDepartment= true,
                     Department= false,
-                    DummyDemographics= true,
+                    //DummyDemographics= true,
                     EmployeeCurrentPort= false,
                     PreviousEmpViolationAtDestinationPort= false,
                     EmpPreferredPort= true,
-                    PortCPriority= true,
+                    //PortCPriority= true,
                     EmpExemptedFromRotation= false,
                     LimitOnNoOfSwapsPerEmp= true,
                     MaxNoOfSwapsPerEmp= 3,
+                    ExemptionPeriod=12,
+                    MaxPerDept=10,
+                    MinGrade="33"
+                    
                 }
             };
         }

@@ -12,6 +12,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
         {
             CreateMap<EMSMobilityEngineConfiguration, MobilityEngineConfigResponse>().ReverseMap();
             CreateMap<EMSMobilityEngineConfiguration, MobilityEngineConfigRequest>().ReverseMap();
+            CreateMap<EMSMobilityEngineViolations, MobilityEngineConfigViolationsDto>().ReverseMap();
         }
     }
 }

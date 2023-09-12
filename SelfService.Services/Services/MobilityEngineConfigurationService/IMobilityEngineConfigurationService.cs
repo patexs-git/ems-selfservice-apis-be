@@ -1,4 +1,5 @@
-﻿using SelfService.Entities.Entities;
+﻿using Microsoft.AspNetCore.Http;
+using SelfService.Entities.Entities;
 using SelfService.Services.Services.MobilityEngineConfigurationService.DTO;
 using System;
 using System.Collections.Generic;
@@ -13,5 +14,7 @@ namespace SelfService.Services.Services.MobilityEngineConfigurationService
     {
         Task<ServiceOutput> SaveConfigrations(MobilityEngineConfigRequest model);
         Task<ServiceOutput> GetConfigrations();
+        Task<ServiceOutput> SaveMobilityEngineConfigurationSheet(IFormFile File);
+        Task<ServiceOutput> GetMobilityEngineViolations();
     }
 }
