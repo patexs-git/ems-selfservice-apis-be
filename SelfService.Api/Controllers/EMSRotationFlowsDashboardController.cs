@@ -142,6 +142,21 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
+        [AllowAnonymous]
+        [HttpGet("employee-rotated-exempted")]
+        public async Task<IActionResult> EmployeeRotatedExempted()
+        {
+            var result = await _emsRotationSpecialDashboardService.GetEMSRotationSpecialEmployeesRotatedExemptedDashboard();
+            return Ok(new ApiResponse(result));
+        }
+
+        [AllowAnonymous]
+        [HttpGet("employee-demand-supply")]
+        public async Task<IActionResult> EmployeeDemandSupply()
+        {
+            var result = await _emsRotationSpecialDashboardService.GetEMSRotationSpecialDemandAndSupplyDashboard();
+            return Ok(new ApiResponse(result));
+        }
 
         #region old Transfer
         //[AllowAnonymous]

@@ -12,10 +12,12 @@ namespace SelfService.Domain.DTO.EmsReport
         [JsonProperty("dateTo")]
         public DateTime? DateTo { get; set; }
         [JsonProperty("rotationPeriod")]
-        public int RotaionPeriod { get; set; }
+        public string RotaionPeriod { get; set; }
         [JsonProperty("sector")]
-        public string Sector { get; set; }
+        public List<string> Sectors { get; set; }
         [JsonProperty("status")]
         public List<int?> Status { get; set; }
+        public int Take { get; set; }
+        public int Skip { get; set; }
     }
 }
