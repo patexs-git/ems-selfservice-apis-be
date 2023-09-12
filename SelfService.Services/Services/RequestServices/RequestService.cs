@@ -4431,7 +4431,7 @@ namespace SelfService.Services.Services.RequestServices
                                 JsonConvert.SerializeObject(bpmAttachments));
                     }
 
-                var bpmResult = await _bpmRepository.InitiateBpmRequest(service, userProfileDetails, languageCode, p,
+                var bpmResult = await _bpmRepository.InitiateEmsBpmRequest(service, userProfileDetails, languageCode, p,
                     entity.RequestOrder, false, requestedBy);
 
                 if (!bpmResult)
@@ -5985,7 +5985,7 @@ namespace SelfService.Services.Services.RequestServices
                                 JsonConvert.SerializeObject(bpmAttachments));
                     }
 
-                var bpmResult = await _bpmRepository.InitiateBpmRequest(service, userProfileDetails, languageCode, p,
+                var bpmResult = await _bpmRepository.InitiateEmsBpmRequest(service, userProfileDetails, languageCode, p,
                     entity.RequestOrder, false, requestedBy);
 
                 if (!bpmResult)
@@ -6131,7 +6131,7 @@ namespace SelfService.Services.Services.RequestServices
                 var fileIds = await AddRequestSubmittedAttachment(entity.Id, payload, employeeData);
 
 
-                var bpmResult = await _bpmRepository.InitiateBpmRequest(service, userProfileDetails, languageCode, p,
+                var bpmResult = await _bpmRepository.InitiateEmsBpmRequest(service, userProfileDetails, languageCode, p,
                     entity.RequestOrder, false, requestedBy);
 
                 if (!bpmResult)

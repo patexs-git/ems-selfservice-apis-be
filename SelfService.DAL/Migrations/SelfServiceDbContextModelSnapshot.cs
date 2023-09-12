@@ -2788,6 +2788,9 @@ namespace SelfService.DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int?>("AllowedDiffInGrade")
+                        .HasColumnType("int");
+
                     b.Property<string>("CreatedById")
                         .HasColumnType("nvarchar(max)");
 
@@ -2797,10 +2800,10 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<bool>("Department")
-                        .HasColumnType("bit");
+                    b.Property<int?>("DaysBeforeRotationEnd")
+                        .HasColumnType("int");
 
-                    b.Property<bool>("DummyDemographics")
+                    b.Property<bool>("Department")
                         .HasColumnType("bit");
 
                     b.Property<string>("EMSMobEngineConfigDetail")
@@ -2815,13 +2818,13 @@ namespace SelfService.DAL.Migrations
                     b.Property<bool>("EmployeeCurrentPort")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("ExemptionPeriod")
+                        .HasColumnType("int");
+
                     b.Property<bool>("Grade")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("LimitNoOfEmployeesPerDepartment")
                         .HasColumnType("bit");
 
                     b.Property<bool>("LimitOnNoOfSwapsPerEmp")
@@ -2829,6 +2832,12 @@ namespace SelfService.DAL.Migrations
 
                     b.Property<int>("MaxNoOfSwapsPerEmp")
                         .HasColumnType("int");
+
+                    b.Property<int?>("MaxPerDept")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MinGrade")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("MobilityIndex")
                         .HasColumnType("bit");
@@ -2842,14 +2851,20 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<bool>("PortCPriority")
-                        .HasColumnType("bit");
-
                     b.Property<bool>("PositionTitle")
                         .HasColumnType("bit");
 
                     b.Property<bool>("PreviousEmpViolationAtDestinationPort")
                         .HasColumnType("bit");
+
+                    b.Property<Guid?>("SheetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SheetName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SheetUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -2860,20 +2875,40 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("6b66d5ea-6ca7-4375-8828-d944579df410"),
                             Department = false,
-                            DummyDemographics = true,
                             EmpExemptedFromRotation = false,
                             EmpPreferredPort = true,
                             EmployeeCurrentPort = false,
+                            ExemptionPeriod = 12,
                             Grade = true,
                             IsDeleted = false,
-                            LimitNoOfEmployeesPerDepartment = true,
                             LimitOnNoOfSwapsPerEmp = true,
                             MaxNoOfSwapsPerEmp = 3,
+                            MaxPerDept = 10,
+                            MinGrade = "33",
                             MobilityIndex = true,
-                            PortCPriority = true,
                             PositionTitle = false,
                             PreviousEmpViolationAtDestinationPort = false
                         });
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSMobilityEngineViolations", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EmployeeCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Port")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ViolationDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EMSMobilityEngineViolations");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSMobilityFillVacancy", b =>
@@ -7243,8 +7278,8 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("eec9237e-9d2d-426c-85ee-7263454e18d5"),
-                            NameAr = "مدير عام الأكاديمية",
-                            NameEn = "Academy General Manager",
+                            NameAr = "رئيس التدريب",
+                            NameEn = "LMS Section Head",
                             PendingOnCode = "lms_section_head"
                         },
                         new

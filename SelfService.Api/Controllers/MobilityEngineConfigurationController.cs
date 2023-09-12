@@ -35,5 +35,21 @@ namespace SelfService.Api.Controllers
             var result = await mobilityEngineConfigurationService.SaveConfigrations(model);
             return Ok(new ApiResponse(result));
         }
+        
+        [AllowAnonymous]
+        [HttpPost("save-mobility-engine-configuration-sheet")]
+        public async Task<IActionResult> SaveMobilityEngineConfigurationSheet([FromForm]IFormFile File)
+        {
+            var result = await mobilityEngineConfigurationService.SaveMobilityEngineConfigurationSheet(File);
+            return Ok(new ApiResponse(result));
+        }
+        
+        [AllowAnonymous]
+        [HttpGet("get-mobility-engine-Violations")]
+        public async Task<IActionResult> GetMobilityEngineViolations()
+        {
+            var result = await mobilityEngineConfigurationService.GetMobilityEngineViolations();
+            return Ok(new ApiResponse(result));
+        }
     }
 }
