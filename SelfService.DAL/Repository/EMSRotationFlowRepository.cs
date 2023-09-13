@@ -27,6 +27,7 @@ namespace SelfService.DAL.Repository
                 && (dto.Status == null || (dto.Status != null && dto.Status.Contains(x.Request.StatusId))),
 
                 include: src => src
+                .Include(x => x.Request).ThenInclude(x => x.RequestPendingOn)
                 .Include(x => x.Request).ThenInclude(x=>x.Tasks).ThenInclude(x => x.TakenAction)
                 .Include(x => x.Request).ThenInclude(x => x.Tasks).ThenInclude(x => x.RequestPendingOn)
                 .Include(x => x.Request).ThenInclude(x => x.Status));
