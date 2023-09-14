@@ -133,6 +133,8 @@ namespace SelfService.DAL.DataContext
 
 
         public virtual DbSet<BusinessOwnersBasedOnImpactedApps> BusinessOwnersBasedOnImpactedApps { get; set; }
+        public virtual DbSet<EMSScoreCriteriaConfiguration> EMSScoreCriteriaConfigurations { get; set; }
+        public virtual DbSet<EMSScoreCriteriaEmployeeConfiguration> EMSScoreCriteriaEmployeeConfigurations { get; set; }
 
         //#region Internal Job live dashboard
         //public virtual DbSet<OpenedVacanciesList> OpenedVacancies { get; set; }

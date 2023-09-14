@@ -46,13 +46,13 @@ namespace SelfService.Api
         {
             services.RegisterServices(Configuration);
             //HangFire Job
-            //services.AddHangfireServer();
-            //services.AddHangfire(configuration =>configuration.UseSqlServerStorage(Configuration.GetConnectionString("SelfServiceDatabase")));
-            //JobStorage.Current = new SqlServerStorage(Configuration.GetConnectionString("SelfServiceDatabase"));
+            services.AddHangfireServer();
+            services.AddHangfire(configuration => configuration.UseSqlServerStorage(Configuration.GetConnectionString("SelfServiceDatabase")));
+            JobStorage.Current = new SqlServerStorage(Configuration.GetConnectionString("SelfServiceDatabase"));
             //  Hangfire.GlobalConfiguration.Configuration.UseSqlServerStorage("appsettings");
             //new HangFireService(Configuration).AddOrUpdateJobVacancies();
-            //  new HangFireService(Configuration).JobStart();
-            //new HangFireService(Configuration).ExecuteActionJobVacancies();
+            new HangFireService(Configuration).JobStart();
+            new HangFireService(Configuration).ExecuteActionJobVacancies();
 
 
 
@@ -77,26 +77,26 @@ namespace SelfService.Api
             app.UseCurrentCulture();
             app.ConfigureCustomExceptionMiddleware();
             app.UseMiddleware<SerilogRequestLogger>();
-            app.Configure(env, Configuration, fileRepository, bpmRepository, logger,provider);
+            app.Configure(env, Configuration, fileRepository, bpmRepository, logger, provider);
 
 
 
             // Change `Back to site` link URL
-            //var DashBoardUrl = Configuration.GetSection("HangFire:DashBoardUrl").Value;
-            //var options = new DashboardOptions { AppPath = DashBoardUrl };
+            var DashBoardUrl = Configuration.GetSection("HangFire:DashBoardUrl").Value;
+            var options = new DashboardOptions { AppPath = DashBoardUrl };
             // var options = new DashboardOptions { AppPath = "https://localhost:5001" };
-           // var options2 = new DashboardOptions { AppPath = "http://20.216.10.20:1020" };
+            // var options2 = new DashboardOptions { AppPath = "http://20.216.10.20:1020" };
             // Map Dashboard to the `http://<your-app>/hangfire` URL.
-           // app.UseHangfireDashboard("/hangfire", options);
+            // app.UseHangfireDashboard("/hangfire", options);
             // app.UseHangfireDashboard("/hangfire", options2);
 
-            //app.UseHangfireDashboard(options: new DashboardOptions
-            //{
-            //    Authorization = new[] { new HangfireDashboardAuthorizationFilter() }
-            //});
-            app.UseEndpoints(endpoints => { 
+            app.UseHangfireDashboard(options: new DashboardOptions
+            {
+                Authorization = new[] { new HangfireDashboardAuthorizationFilter() }
+            });
+            app.UseEndpoints(endpoints => {
                 endpoints.MapControllers();
-                //endpoints.MapHangfireDashboard();
+                endpoints.MapHangfireDashboard();
             });
 
         }

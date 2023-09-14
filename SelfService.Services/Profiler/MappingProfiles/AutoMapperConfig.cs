@@ -85,6 +85,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
             MapEmployeesJobTitle();
             MaptEmployeeByFilter();
             MapEmployeeExemptionProfile();
+            MapEMSScoreCriteriaConfigurationProfile();
         }
     }
 }

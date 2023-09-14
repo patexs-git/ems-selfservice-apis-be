@@ -3506,6 +3506,75 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("EMSRotationPlanPreparations");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSScoreCriteriaConfiguration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EMSScoreCriteriaConfigDetail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedById")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Score")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("SheetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SheetName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SheetUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EMSScoreCriteriaConfigurations");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSScoreCriteriaEmployeeConfiguration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EMSScoreCriteriaConfigurationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EmployeeCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ValidDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EMSScoreCriteriaConfigurationId");
+
+                    b.ToTable("EMSScoreCriteriaEmployeeConfigurations");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EMSService", b =>
                 {
                     b.Property<Guid>("Id")
@@ -12570,6 +12639,13 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.EMSMobilityIndexConfiguration", "EMSMobilityIndexConfiguration")
                         .WithMany()
                         .HasForeignKey("EMSMobilityIndexConfigurationId");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSScoreCriteriaEmployeeConfiguration", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.EMSScoreCriteriaConfiguration", "EMSScoreCriteriaConfiguration")
+                        .WithMany()
+                        .HasForeignKey("EMSScoreCriteriaConfigurationId");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSServiceGroup", b =>

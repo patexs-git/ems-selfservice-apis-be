@@ -340,6 +340,9 @@ namespace SelfService.Api.Extensions
             services.AddTransient<IEMSRotationPlanPreparationRepository, EMSRotationPlanPreparationRepository>();
             services.AddTransient<IEmployeeExemptionRepository, EmployeeExemptionRepository>();
             services.AddTransient<IEMSRotationFlowRepository, EMSRotationFlowRepository>();
+            services.AddScoped<IEMSScoreCriteriaConfigurationRepository, EMSScoreCriteriaConfigurationRepository>();
+            services.AddScoped<IEMSScoreCriteriaEmployeeConfigurationRepository, EMSScoreCriteriaEmployeeConfigurationRepository>();
+
         }
 
         /// <summary>
