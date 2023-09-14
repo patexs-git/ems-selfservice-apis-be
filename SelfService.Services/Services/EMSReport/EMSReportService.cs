@@ -1039,29 +1039,29 @@ namespace SelfService.Services.Services.EMSReport
 
                 HrbpActionAr = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
                 HrbpActionEn = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelEn,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
                 HrbpActionNote = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
-                    .FirstOrDefault().Comment,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment ?? null,
                 HrbpActionDate = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
-                    .FirstOrDefault().CreatedDate,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate ?? null,
 
                 CompensationTeamActionAr = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
                 CompensationTeamActionEn = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelEn,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
                 CompensationTeamActionNote = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation && t.IsCompleted)
-                    .FirstOrDefault().Comment,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment ?? null,
                 CompensationTeamActionDate = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation && t.IsCompleted)
-                    .FirstOrDefault().CreatedDate,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate ?? null,
 
                 CompensationDirectorActionAr = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationDirector && t.IsCompleted)
@@ -1071,23 +1071,23 @@ namespace SelfService.Services.Services.EMSReport
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
                 CompensationDirectorActionDate = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationDirector && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate ?? null,
                 CompensationDirectorActionNote = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensationDirector && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment ?? null,
 
                 GMOfTalentPerformanceActionActionAr = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGMTalentManagementAndPerformance && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelAr,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
                 GMOfTalentPerformanceActionActionEn = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGMTalentManagementAndPerformance && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().TakenAction.LabelEn,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
                 GMOfTalentPerformanceActionActionNote = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGMTalentManagementAndPerformance && t.IsCompleted)
-                    .FirstOrDefault().Comment,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment ?? null,
                 GMOfTalentPerformanceActionActionDate = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGMTalentManagementAndPerformance && t.IsCompleted)
-                    .FirstOrDefault().CreatedDate,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate ?? null,
 
                 GMOfBUActionAr = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyViceGovernorBusiness && t.IsCompleted)
@@ -1097,10 +1097,10 @@ namespace SelfService.Services.Services.EMSReport
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
                 GMOfBUActionDate = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyViceGovernorBusiness && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate ?? null,
                 GMOfBUActionNote = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyViceGovernorBusiness && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment ?? null,
 
                 DeputyGovernorOfHCActionAr = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOnVacancyLiveDashboard.EMSDeputyGovernorHR && t.IsCompleted)
@@ -1110,10 +1110,10 @@ namespace SelfService.Services.Services.EMSReport
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
                 DeputyGovernorOfHCActionDate = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOnVacancyLiveDashboard.EMSDeputyGovernorHR && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate ?? null,
                 DeputyGovernorOfHCActionNote = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOnVacancyLiveDashboard.EMSDeputyGovernorHR && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment ?? null,
 
                 GovernorActionAr = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGoverner && t.IsCompleted)
@@ -1123,10 +1123,10 @@ namespace SelfService.Services.Services.EMSReport
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
                 GovernorActionDate = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGoverner && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate ?? null,
                 GovernorActionNote = R.Request.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGoverner && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment ?? null,
             });
 
             return GetResponse(Result);
