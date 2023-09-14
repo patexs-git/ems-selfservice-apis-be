@@ -3670,7 +3670,15 @@ namespace SelfService.Services.Services.TasksService
                     : _configuration["SystemTaskMakoumData:TaskOnUserDepartmentNameAr"];
         }
 
-
+        private async Task<(bool, string)> FireDomainEventsForExceptionalTransfer(Action action, Task task)
+        {
+            _domainEventManager.AddDomainEvent(new SapUpdatedExceptionalTransferRequestDomainEvent
+            {
+                Action = action,
+                Task = task,
+            });
+            return await _domainEventManager.DispatchDomainEvents();
+        }
         private async Task<(bool, string)> FireDomainEventsForExecuteAction(Action action, Task task)
         {
             _domainEventManager.AddDomainEvent(new AdminDashboardUpdatedDomainEvent
@@ -3679,11 +3687,6 @@ namespace SelfService.Services.Services.TasksService
                 Task = task,
             });
             _domainEventManager.AddDomainEvent(new SapUpdatedInSpecialTransferRequestDomainEvent
-            {
-                Action = action,
-                Task = task,
-            });
-            _domainEventManager.AddDomainEvent(new SapUpdatedExceptionalTransferRequestDomainEvent
             {
                 Action = action,
                 Task = task,
@@ -4324,7 +4327,7 @@ namespace SelfService.Services.Services.TasksService
             {
                 if (task.AdditionalDataEditableLevel == "10")
                 {
-                    var (res, messageCode) = await FireDomainEventsForExecuteAction(action, task);
+                    var (res, messageCode) = await FireDomainEventsForExceptionalTransfer(action, task);
                     if (!res)
                         return GetResponse(null, messageCode, false);
                 }
