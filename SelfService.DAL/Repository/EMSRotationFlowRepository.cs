@@ -5,6 +5,7 @@ using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Youxel.EntityFramework;
@@ -34,9 +35,8 @@ namespace SelfService.DAL.Repository
             return reqeusts;
         }
 
-        public async Task<IEnumerable<EMSRotationFlow>> GetRequestsOfFGridRotationProcessForLog(EMSReportGridRotationRequest dto)
+        public async Task<(int, List<EMSRotationFlow>)> GetRequestsOfFGridRotationProcessForLog(EMSReportGridRotationRequest dto)
         {
-
             var reqeusts = await FindAllAsync(x =>
                 x.Request.ServiceId.Equals(ServicesTypes.RotationProcess)
                 && (dto.DateFrom == null || (dto.DateFrom.HasValue && x.Request.CreatedDate.Date >= dto.DateFrom.Value.Date))
@@ -48,7 +48,7 @@ namespace SelfService.DAL.Repository
                     .Include(x=>x.EmsRotationCandidateOriginals)
                     .Include(x=>x.EmsRotationCandidateDestinations));
             
-            return reqeusts;
+            return (reqeusts.Count(), reqeusts.Take(dto.Take).Skip(dto.Skip).ToList());
         }
     }
 }

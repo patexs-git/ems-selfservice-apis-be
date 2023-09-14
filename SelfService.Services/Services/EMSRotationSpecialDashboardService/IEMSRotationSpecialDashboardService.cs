@@ -1,4 +1,5 @@
 ﻿using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
+using SelfService.Services.Services.EMSRotationSpecialDashboardService.DTO;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -15,6 +16,8 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboard
         Task<ServiceOutput> GetEMSRotationSpecialSatisfactionScorePerPortDashboard();
         Task<ServiceOutput> GetEMSRotationSpecialTop5PortPreferenceDashboard();
         Task<ServiceOutput> GetEMSRotationSpecialEmployeeDistributionDashboard();
-        //Task<ServiceOutput> GetEMSRotationSpecialDemandAndSupplyDashboard();
+        Task<ServiceOutput> GetEMSRotationSpecialDemandAndSupplyDashboard();
+        Task<ServiceOutput> GetEMSRotationSpecialEmployeesRotatedExemptedDashboard();
+
     }
 }

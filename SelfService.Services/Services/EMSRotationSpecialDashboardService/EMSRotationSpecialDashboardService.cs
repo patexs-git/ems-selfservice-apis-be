@@ -1,4 +1,6 @@
-﻿using SelfService.Integration.Repositories.EMSRepository;
+﻿using SelfService.Domain.Abstraction;
+using SelfService.Entities.Entities;
+using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Services.Services.EMSRotationSpecialDashboard;
 using SelfService.Services.Services.EMSRotationSpecialDashboardService.DTO;
 using System;
@@ -14,9 +16,11 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService
     public class EMSRotationSpecialDashboardService : ServiceResponse, IEMSRotationSpecialDashboardService
     {
         private readonly IEMSRepository _emsRepository;
-        public EMSRotationSpecialDashboardService(IEMSRepository emsRepository)
+        private readonly IEmsRotationCandidateRepository _emsRotationCandidateRepository;
+        public EMSRotationSpecialDashboardService(IEMSRepository emsRepository, IEmsRotationCandidateRepository emsRotationCandidateRepository)
         {
             _emsRepository = emsRepository;
+            _emsRotationCandidateRepository = emsRotationCandidateRepository;
         }
 
         public async Task<ServiceOutput> GetEMSRotationSpecialNoEmployeesDashboard()
@@ -39,7 +43,8 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService
             var result = new SatisfactionScoreResponse()
             {
                 NoSatisfactionEmployee = Convert.ToDecimal(response.TotalSatisfactionScore),
-                NoNotSatisfactionEmployee =  (decimal)100 - Convert.ToDecimal(response.TotalSatisfactionScore)
+                NoNotSatisfactionEmployee =  (decimal)100 - Convert.ToDecimal(response.TotalSatisfactionScore),
+                TotalNoOfEmployees = Convert.ToDecimal(response.TotalNumberOfEmpolyees)
             };
 
             return GetResponse(result);
@@ -109,14 +114,38 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService
             return GetResponse(result); 
         }
 
-        //public async Task<ServiceOutput> GetEMSRotationSpecialDemandAndSupplyDashboard()
-        //{
-        //    var response = await _emsRepository.GetRotationSpecialDashboard();
+        public async Task<ServiceOutput> GetEMSRotationSpecialDemandAndSupplyDashboard()
+        {
+            var response = await _emsRepository.GetRotationSpecialDashboard();
 
-        //    if (response == null && response.DemandandSupplyVariation == null)
-        //        return GetResponse(null, null, false);
+            if (response == null && response.DemandandSupplyVariation == null)
+                return GetResponse(null, null, false);
 
-        //    var result = response.DemandandSupplyVariation
-        //}
+            var result = response.DemandandSupplyVariation
+                .Select(x => new EmployeesDemandSupplyResponse
+                {
+                    PortId = x.PortId,
+                    PortVariation = x.PortVariation
+                });
+            
+            return GetResponse(result);
+        }
+
+        public async Task<ServiceOutput> GetEMSRotationSpecialEmployeesRotatedExemptedDashboard()
+        {
+            var Employees = await _emsRotationCandidateRepository.GetEmployeesRotatedExempted();
+           
+            if (!Employees.Any())
+                return GetResponse(null);
+
+            var response = new EmployeesRotatedExemptedResponse
+            {
+                TotalNoOfEmployees = Employees.Count(),
+                NoOfRotationEmployees = Employees.Where(x => x.IsExempt == true).Count(),
+                NoOfExemptedEmployees = Employees.Where(x => x.IsExempt == false).Count()
+            };
+
+            return GetResponse(response);
+        }
     }
 }

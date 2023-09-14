@@ -7,6 +7,7 @@ using SelfService.Integration.Repositories.EMSRepository;
 using ServiceStack;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Transactions;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using IUnitOfWork = Youxel.EntityFramework.IUnitOfWork;
@@ -1132,7 +1133,7 @@ namespace SelfService.Services.Services.EMSReport
         }
         public async Task<ServiceOutput> GetRequestsForGridLogReportRotation(EMSReportGridRotationRequest dto)
         {
-            var Requests = await _emsRotationFlowRepository.GetRequestsOfFGridRotationProcessForLog(dto);
+            var (totalCount, Requests) = await _emsRotationFlowRepository.GetRequestsOfFGridRotationProcessForLog(dto);
 
             if (Requests.Count() == 0)
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
@@ -1153,7 +1154,7 @@ namespace SelfService.Services.Services.EMSReport
                 StatusCode = x.Request.Status.StatusCode
             });
 
-            return GetResponse(result);
+            return GetPaginatedResponse(result, totalCount, totalCount/ dto.Take);
         }
     }
 }
