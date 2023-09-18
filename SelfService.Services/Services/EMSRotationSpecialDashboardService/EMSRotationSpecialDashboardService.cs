@@ -17,10 +17,12 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService
     {
         private readonly IEMSRepository _emsRepository;
         private readonly IEmsRotationCandidateRepository _emsRotationCandidateRepository;
-        public EMSRotationSpecialDashboardService(IEMSRepository emsRepository, IEmsRotationCandidateRepository emsRotationCandidateRepository)
+        private readonly IEmployeeExemptionRepository _employeeExemptionRepository;
+        public EMSRotationSpecialDashboardService(IEMSRepository emsRepository, IEmsRotationCandidateRepository emsRotationCandidateRepository, IEmployeeExemptionRepository employeeExemptionRepository)
         {
             _emsRepository = emsRepository;
             _emsRotationCandidateRepository = emsRotationCandidateRepository;
+            _employeeExemptionRepository = employeeExemptionRepository;
         }
 
         public async Task<ServiceOutput> GetEMSRotationSpecialNoEmployeesDashboard()
@@ -134,15 +136,17 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService
         public async Task<ServiceOutput> GetEMSRotationSpecialEmployeesRotatedExemptedDashboard()
         {
             var Employees = await _emsRotationCandidateRepository.GetEmployeesRotatedExempted();
-           
+
+            var EmployeesExempted = await _employeeExemptionRepository.GetEmployeeExemptions();
+
             if (!Employees.Any())
                 return GetResponse(null);
 
             var response = new EmployeesRotatedExemptedResponse
             {
-                TotalNoOfEmployees = Employees.Count(),
+                TotalNoOfEmployees = EmployeesExempted.Count(),
                 NoOfRotationEmployees = Employees.Where(x => x.IsExempt == true).Count(),
-                NoOfExemptedEmployees = Employees.Where(x => x.IsExempt == false).Count()
+                NoOfExemptedEmployees = EmployeesExempted.Count()
             };
 
             return GetResponse(response);
