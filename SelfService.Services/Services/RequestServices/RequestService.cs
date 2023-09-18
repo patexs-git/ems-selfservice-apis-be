@@ -6395,6 +6395,8 @@ namespace SelfService.Services.Services.RequestServices
                             FutureJobTitleEn = payload[1].value[0]["jobTitle"] != null ? payload[1].value[0]["jobTitle"]: employeeInfo.JobTitleEn,
                             FutureJobTitleAr = payload[1].value[0]["jobTitle"] != null ? payload[1].value[0]["jobTitle"]: employeeInfo.JobTitleEn,
                             FutureJobCode = payload[1].value[0]["jobCode"] != null ? payload[1].value[0]["jobCode"] : payload[1].value[0]["cjobCode"],
+                            Justification = payload[1].value[0]["justification"],
+                            MovingDate = payload[1].value[0]["expectedMovingDate"]
                         };
                         await _eMSExceptionalTransferRequestsDashboardsRepository.AddAsync(entity);
                     }
