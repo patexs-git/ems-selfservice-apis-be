@@ -1,0 +1,38 @@
+﻿using Microsoft.EntityFrameworkCore;
+using SelfService.Domain.Abstraction;
+using SelfService.Domain.Helpers;
+using SelfService.Entities.Entities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
+using Youxel.EntityFramework;
+
+namespace SelfService.DAL.Repository
+{
+    public class EMSRotationCandidateDestinationRepository : Repository<EMSRotationCandidateDestination>, IEMSRotationCandidateDestinationRepository
+    {
+        public EMSRotationCandidateDestinationRepository(DbContext dbContext) : base(dbContext)
+        {
+        }
+
+        public async Task<IEnumerable<EMSRotationCandidateDestination>> GetEmployeesOfFRotationProcess(DateTime? FromDate, DateTime? ToDate)
+        {
+            var records = await FindAllAsync(x =>
+             (FromDate == null || (FromDate.HasValue && x.EMSRotationCandidate.EMSRotationRequest.Request.CreatedDate.Date >= FromDate.Value.Date))
+             && (ToDate == null || (ToDate.HasValue && x.EMSRotationCandidate.EMSRotationRequest.Request.CreatedDate.Date <= ToDate.Value.Date))
+             && ServicesTypes.FilteringStatus.Contains(x.EMSRotationCandidate.EMSRotationRequest.Request.Status.StatusCode),
+             include: src => src.Include(x => x.EMSRotationCandidate).ThenInclude(x => x.EMSRotationRequest).ThenInclude(x => x.Request).ThenInclude(x => x.Status));
+
+            return records;
+        }
+
+        public async Task<List<EMSRotationCandidateDestination>> GetEmployeesRotatedExempted()
+        {
+            //var query = Query().AsQueryable().Where(x => x.IsExempt != null).ToList();
+            var query = Query().AsQueryable().ToList();
+            return query;
+        }
+    }
+}

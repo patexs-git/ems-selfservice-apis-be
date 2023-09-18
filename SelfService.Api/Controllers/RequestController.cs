@@ -786,18 +786,19 @@ namespace SelfService.Api.Controllers
         //    return Success(result);
         //}
         /// <summary>
-        /// Initiate Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+        /// Initiate Rotation Request (Portal JWT) (Calling BPM)
         /// </summary>
         /// <param name="serviceId"></param>
         /// <param name="payload"></param>
         /// <returns></returns>
-        [HttpPost("initiate-rotation-proccess-request/{serviceId}")]
-        public async Task<IActionResult> RotationProccess(Guid serviceId, [FromBody] InitiateRequestDtoRoot payload)
+        [HttpPost("initiate-rotation-request/{serviceId}")]
+        public async Task<IActionResult> InitiateRotationRequest(Guid serviceId, [FromBody] InitiateRequestDtoRoot payload)
         {
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"];
-            payload.CreatedForUsername = string.IsNullOrEmpty(payload.CreatedForUsername) ? null : payload.CreatedForUsername + _configuration["MailDomainName"]; ;
-            var result = await _requestService.InitiateRotationProccessRequest(serviceId, userEmail, payload, Language);
+            payload.CreatedForUsername = string.IsNullOrEmpty(payload.CreatedForUsername) ? null : payload.CreatedForUsername + _configuration["MailDomainName"];
+            var platform = Request.Headers["Platform"].ToString();
+            var result = await _requestService.InitiateRotationRequest(serviceId, userEmail, payload, Language, platform);
             return Ok(new ApiResponse(result));
         }
     }

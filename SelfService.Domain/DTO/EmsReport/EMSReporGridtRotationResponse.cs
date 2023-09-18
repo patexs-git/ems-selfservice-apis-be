@@ -14,7 +14,7 @@ namespace SelfService.Domain.DTO.EmsReport
         [JsonProperty("employeeCode")]
         public string EmployeeCode { get; set; }
         [JsonProperty("rotationPeriod")]
-        public int RotationPeriod { get; set; }
+        public string RotationPeriod { get; set; }
         [JsonProperty("currentPort")]
         public string CurrentPort { get; set; }
         [JsonProperty("newPort")]

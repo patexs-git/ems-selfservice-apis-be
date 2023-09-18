@@ -24,7 +24,7 @@ namespace SelfService.Services.Services.EMSReport
         private readonly IEMSRotationExtensionRequestsDashboardRepository _rotationExtensionRequestsDashboardRepository;
         private readonly IUnitOfWork _uow;
         private readonly IEMSMobilityFillVacancyRepository _emsMobilityFillVacancyRepository;
-        private readonly IEMSRotationFlowRepository _emsRotationFlowRepository;
+        private readonly IEMSRotationRequestRepository _emsRotationFlowRepository;
         private readonly IEMSMobilityFillVacancyCandidateRepository _emsMobilityFillVacancyCandidateRepository;
 
         public EMSReportService(IEMSRepository emsRepository,
@@ -39,7 +39,7 @@ namespace SelfService.Services.Services.EMSReport
             IEMSRotationExtensionRequestsDashboardRepository rotationExtensionRequestsDashboardRepository,
             IEMSMobilityFillVacancyRepository emsMobilityFillVacancyRepository,
             IUnitOfWork uow,
-            IEMSRotationFlowRepository emsRotationFlowRepository,
+            IEMSRotationRequestRepository emsRotationFlowRepository,
             IEMSMobilityFillVacancyCandidateRepository emsMobilityFillVacancyCandidateRepository)
         {
             _mapper = mapper;
@@ -1141,12 +1141,12 @@ namespace SelfService.Services.Services.EMSReport
             var result = Requests.Select(x => new EMSReporGridtRotationResponse
             {
                 RequestNo = x.RequestOrder,
-                EmployeeCode = x.EmsRotationCandidateOriginals.FirstOrDefault().EmployeeId,
+                EmployeeCode = x.EMSRotationCandidates.FirstOrDefault().EmployeeId,
                 RotationPeriod = x.RotationPeriodType,
-                SectorAr = x.EmsRotationCandidateOriginals.FirstOrDefault().SectorNameAr,
-                SectorEn = x.EmsRotationCandidateOriginals.FirstOrDefault().SectorNameEn,
-                CurrentPort = x.EmsRotationCandidateOriginals.FirstOrDefault().FuturePortNameEn,
-                NewPort = x.EmsRotationCandidateDestinations.FirstOrDefault().FuturePortNameEn,
+                SectorAr = x.EMSRotationCandidates.FirstOrDefault().SectorAr,
+                SectorEn = x.EMSRotationCandidates.FirstOrDefault().SectorEn,
+                CurrentPort = x.EMSRotationCandidates.FirstOrDefault().LocationEn,
+                NewPort = x.EMSRotationCandidates.FirstOrDefault().EMSRotationCandidateDestination.LocationEn,
                 EffectiveDate = x.EffectiveDate,
                 RequestDate = x.Request.CreatedDate,
                 StatusEn = x.Request.Status.NameEn,

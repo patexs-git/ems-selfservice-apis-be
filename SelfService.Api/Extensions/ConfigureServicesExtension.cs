@@ -106,6 +106,7 @@ using SelfService.Services.Services.EMSRotationPlanPreparation;
 using SelfService.Services.Services.EMSRotationPlanPreparationService;
 using SelfService.Services.Services.EmployeeExemptionService;
 using SelfService.Services.Services.GSTCService;
+using SelfService.Services.InternalServices.EMSRotationRequestInternalService;
 
 namespace SelfService.Api.Extensions
 {
@@ -335,11 +336,11 @@ namespace SelfService.Api.Extensions
             services.AddTransient<ICompensationConfigurationsRepository, CompensationConfigurationsRepository>();
             services.AddScoped<IEMSMobilityFillVacancyRepository, EMSMobilityFillVacancyRepository>();
             services.AddScoped<IEMSMobilityFillVacancyCandidateRepository, EMSMobilityFillVacancyCandidateRepository>();
-            services.AddScoped<IEmsRotationCandidateRepository,EmsRotationCandidateRepository>();
-            services.AddScoped<IEmsRotationCandidateOriginalRepository, EmsRotationCandidateOriginalRepository>();
             services.AddTransient<IEMSRotationPlanPreparationRepository, EMSRotationPlanPreparationRepository>();
             services.AddTransient<IEmployeeExemptionRepository, EmployeeExemptionRepository>();
-            services.AddTransient<IEMSRotationFlowRepository, EMSRotationFlowRepository>();
+            services.AddTransient<IEMSRotationRequestRepository, EMSRotationRequestRepository>();
+            services.AddScoped<IEMSRotationCandidateRepository, EMSRotationCandidateRepository>();
+            services.AddScoped<IEMSRotationCandidateDestinationRepository,EMSRotationCandidateDestinationRepository>();
             services.AddScoped<IEMSScoreCriteriaConfigurationRepository, EMSScoreCriteriaConfigurationRepository>();
             services.AddScoped<IEMSScoreCriteriaEmployeeConfigurationRepository, EMSScoreCriteriaEmployeeConfigurationRepository>();
 
@@ -449,6 +450,7 @@ namespace SelfService.Api.Extensions
             internalServices.AddScoped<ISpecialCircuTransferRequestInternalServices, SpecialCircuTransferRequestInternalServices>();
             internalServices.AddScoped<ITasksInternalService, TasksInternalService>();
             internalServices.AddScoped<ITemporaryAssignmentInternalService, TemporaryAssignmentInternalService>();
+            internalServices.AddScoped<IEMSRotationRequestInternalService, EMSRotationRequestInternalService>();
         }
 
         /// <summary>
