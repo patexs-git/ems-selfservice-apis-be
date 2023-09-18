@@ -357,5 +357,14 @@ namespace SelfService.Integration.Repositories.EMSRepository
                 return null;
             return result.Response;
         }
+        
+        public async Task<UpdateScoreResponse> UpdateScoreEngine(UpdateScoreBody body)
+        {
+            var result = await _restSharpContainer.SendBasicRequestWithCredentials<UpdateScoreResponse>
+                (_externalServicesUrls.UpdateSocreUrl, Method.POST, _configuration["Esb:EmployeeServices:UserName"], _configuration["Esb:EmployeeServices:Password"], body);
+            if (result == null)
+                return null;
+            return result;
+        }
     }
 }

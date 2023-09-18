@@ -11,6 +11,7 @@ namespace SelfService.Domain.IntegrationUrls
         private readonly string _emsSpecialCase;
         private readonly string _emsVacancy;
         private readonly string _emsRotationDashboardSwagger;
+        private readonly string _updateScoreConfiguration;
 
 
         public ExternalServicesUrls(IConfiguration configuration)
@@ -21,6 +22,7 @@ namespace SelfService.Domain.IntegrationUrls
             _emsSpecialCase = _configuration["ExternalServicesBaseUrls:EMSSpecialCase"];
             _emsVacancy = _configuration["ExternalServicesBaseUrls:EMSVacancy"];
             _emsRotationDashboardSwagger = _configuration["ExternalServicesBaseUrls:RotationDashboardSwagger"];
+            _updateScoreConfiguration = _configuration["ExternalServicesBaseUrls:UpdateScore"];
         }
         public string BpmInitiateRequestUrl =>
             _bpmBaseUrl + _configuration["ExternalServicesEndPoints:Bpm:InitiateRequest"];
@@ -92,5 +94,6 @@ namespace SelfService.Domain.IntegrationUrls
         public string EmsGetEmployeesByFilter => _emsBpmBaseUrl + _configuration["ExternalServicesEndPoints:EMS:GetEmployeesByFilter"];
 
         public string EMSRotationDashboardSwaggerUrl => _emsRotationDashboardSwagger + _configuration["ExternalServicesEndPoints:EMS:rotationDashboardServices"];
+        public string UpdateSocreUrl => _updateScoreConfiguration + _configuration["ExternalServicesEndPoints:EMS:UpdateScore"];
     }
 }

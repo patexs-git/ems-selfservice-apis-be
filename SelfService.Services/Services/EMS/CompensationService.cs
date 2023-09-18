@@ -74,6 +74,33 @@ namespace SelfService.Services.Services.EMS
 
         }
 
+        public async Task<ServiceOutput> GetFillVacancySalaryCompensation(string employeeId, string jobCode)
+        {
+            try
+            {
+                var compensationInfo = await _emsRepository.GetCompensationInfoByEmployeeId(employeeId);
+                var compensationInfoData = _mapper.Map<CompensationInfo, GetCompensationInfoDto>(compensationInfo);
+
+                //var vacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(jobCode);
+                var vacancyJobInfo = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.Code == jobCode);
+                if (vacancyJobInfo == null)
+                    return GetResponse(null, null, false);
+
+                //var jobdata = _mapper.Map<JobVacancy, GetVacancyJobInfoDto>(vacancyJobInfo);
+
+
+                CompensationJobDto compansationData = CalculteCompansation(compensationInfoData,
+                    vacancyJobInfo.PayGradCode, vacancyJobInfo.LocationCode, jobCode.ToString());
+                compansationData.IsTotalSaleryChange = (compansationData.OldTotalSalary != compansationData.AutoTotalSalary);
+                return GetResponse(compansationData);
+            }
+            catch (Exception ex)
+            {
+                return GetResponse(null, "ERR_INT_01", false);
+            }
+
+        }
+
 
 
         #region private Mehod

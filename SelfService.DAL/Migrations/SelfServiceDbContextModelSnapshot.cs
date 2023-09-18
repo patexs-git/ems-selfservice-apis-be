@@ -3067,8 +3067,8 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("GeneralDepartmentEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("HiringDate")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("HiringDate")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool?>("IsSelected")
                         .HasColumnType("bit");

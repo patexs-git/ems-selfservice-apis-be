@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
@@ -354,6 +355,15 @@ namespace SelfService.Api.Controllers
 
         [HttpGet("get-numerical-grades")]
         public async Task<IActionResult> GetNumericalGrades() => Ok(new ApiResponse(await _emsService.GetNumericalGrades()));
+        
+        
 
+        [AllowAnonymous]
+        [HttpPost("update-score-configuration")]
+        public async Task<IActionResult> UpdateScoreConfiguration(UpdateScoreBody body)
+        {
+            var Response = await _emsService.UpdateScoreConfiguration(body);
+            return Ok(new ApiResponse(Response));
+        }
     }
 }

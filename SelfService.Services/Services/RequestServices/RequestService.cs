@@ -104,6 +104,7 @@ using Dapper;
 using Microsoft.Data.SqlClient;
 using System.Data;
 using DocumentFormat.OpenXml.EMMA;
+using SelfService.Services.Services.EMSFillVacancy.Enum;
 
 namespace SelfService.Services.Services.RequestServices
 {
@@ -6149,7 +6150,7 @@ namespace SelfService.Services.Services.RequestServices
                     throw new YouxelException(message);
                 }
 
-                //await AddFillVacancyRequest(p.Payload[1], entity);
+                await AddFillVacancyRequest(p.Payload[1], entity);
                 var fetchDto = new BpmCandidatesFillingVacancyReq
                 {
                     RequestId = entity.RequestOrder,
@@ -6161,10 +6162,10 @@ namespace SelfService.Services.Services.RequestServices
                 if (fetchCandidate == true)
                 {
                     await _fillVacancyService.BpmFetchVacancyCandidates(fetchDto);
-                    _fillVacancyService.UpdateCadidateVacancy(entity.RequestOrder);
+                    //_fillVacancyService.UpdateCadidateVacancy(entity.RequestOrder);
 
                 }
-                else await AddFillVacancyRequest(p.Payload[1], entity);
+                //else await AddFillVacancyRequest(p.Payload[1], entity);
                 return GetResponse(new
                 {
                     id = request.Id,
@@ -6635,7 +6636,10 @@ namespace SelfService.Services.Services.RequestServices
             // var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
 
             await AddSystemTask(entity, employee, dto.Comment, Action.Withdraw);
-
+            if(entity.ServiceId == Guid.Parse("76ef4a3f-6b67-4575-be39-a36bf3e1f3e2"))
+            {
+                await _fillVacancyService.UpdateEMSFillVacancyStatus((int)FillVacancyStatusEnum.Closed, entity.RequestOrder);
+            }
             return GetResponse(true, "SUCCESS_05");
         }
 

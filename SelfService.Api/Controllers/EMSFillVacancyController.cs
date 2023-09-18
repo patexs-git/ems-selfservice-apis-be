@@ -4,6 +4,7 @@ using SelfService.DAL.Migrations;
 using SelfService.Domain.DTO.EMSFillVacancy;
 using SelfService.Domain.DTO.MobilityCandidatesFillingVacancyDto;
 using SelfService.Integration.Repositories.BpmCandidatesFillingVacancy;
+using SelfService.Services.Services.EMS;
 using SelfService.Services.Services.EMSFillVacancyService;
 using SelfService.Services.Services.FireForgetRepositoryHandlerService;
 using System.Threading;
@@ -19,13 +20,15 @@ namespace SelfService.Api.Controllers
         private readonly IEMSFillVacancyService _fillVacancyService;
         private readonly IFireForgetRepositoryHandler _fireForgetRepositoryHandler;
 
+        private readonly ICompensationService _compensationService;
         /// <summary>
         /// Constructor
         /// </summary>
-        public EMSFillVacancyController(IEMSFillVacancyService fillVacancyService, IFireForgetRepositoryHandler fireForgetRepositoryHandler)
+        public EMSFillVacancyController(IEMSFillVacancyService fillVacancyService, IFireForgetRepositoryHandler fireForgetRepositoryHandler, ICompensationService compensationService)
         {
             _fillVacancyService = fillVacancyService;
             _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
+            _compensationService = compensationService;
         }
         [HttpGet("get-vacancy-details/{jobcode}")]
         public async Task<ActionResult> GetVacancyDetails(string jobCode)
@@ -149,6 +152,11 @@ namespace SelfService.Api.Controllers
             return Ok(result);
         }
 
-        
+        [HttpGet("get-fillVacancy-compensation/{employeeId}/{jobCode}")]
+        public async Task<ActionResult> GetFillVacancySalaryCompensation(string employeeId, string jobCode)
+        {
+            var result = await _compensationService.GetFillVacancySalaryCompensation(employeeId, jobCode);
+            return Ok(result);
+        }
     }
 }
