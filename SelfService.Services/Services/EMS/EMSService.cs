@@ -7,7 +7,6 @@ using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
 using SelfService.Services.Services.EMS.Dto;
-using SelfService.Services.Services.EMSRotation;
 using System;
 using System.Collections.Generic;
 using System.Linq;

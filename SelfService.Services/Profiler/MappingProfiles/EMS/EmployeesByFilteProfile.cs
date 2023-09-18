@@ -1,5 +1,5 @@
 ﻿using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
-using SelfService.Services.Services.EMSRotation;
+using SelfService.Services.Services.EMS.Dto;
 using System;
 using System.Collections.Generic;
 using System.Text;

@@ -20,5 +20,7 @@ namespace SelfService.Entities.Entities
 
         public Guid? EMSGeneralConfigurationId { get; set; }
         public virtual EMSGeneralConfiguration EMSGeneralConfiguration { get; set; }
+
+        public virtual EMSRotationRequest EMSRotationRequest { get; set; }
     }
 }

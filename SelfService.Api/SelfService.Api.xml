@@ -774,42 +774,42 @@
             <param name="dto"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.RotationCandidateList(SelfService.Services.Services.EmsRotationCandidateService.Dto.RotationCandidateListFilter)">
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.RotationCandidateList(SelfService.Services.Services.EMSRotationRequestService.Dto.RotationCandidateListFilter)">
             <summary>
             get all rotaion candidate list with pagination and filter
             </summary>
             <param name="filter"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.RotationCandidateListFilterData(System.String)">
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.RotationCandidateListFilterData(System.String)">
             <summary>
             
             </summary>
             <param name="requestOrder"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.SaveFutureData(SelfService.Services.Services.EmsRotationCandidateService.Dto.FutureDataDto)">
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.SaveFutureData(SelfService.Services.Services.EMSRotationRequestService.Dto.FutureDataDto)">
             <summary>
             
             </summary>
             <param name="model"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.SaveCompensationData(SelfService.Services.Services.EmsRotationCandidateService.Dto.CompensationDataDto)">
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.SaveCompensationData(SelfService.Services.Services.EMSRotationRequestService.Dto.CompensationDataDto)">
             <summary>
             
             </summary>
             <param name="model"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.ExemptionCandidates(System.Collections.Generic.List{System.String})">
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.ExemptionCandidates(System.Collections.Generic.List{System.String})">
             <summary>
             
             </summary>
             <param name="model"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationPreccessController.SendBackCandidate(System.Collections.Generic.List{SelfService.Services.Services.EmsRotationCandidateService.Dto.CompensationSendBackModel})">
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.SendBackCandidate(System.Collections.Generic.List{SelfService.Services.Services.EMSRotationRequestService.Dto.CompensationSendBackModel})">
             <summary>
             
             </summary>
@@ -1488,9 +1488,9 @@
             <param name="payload"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.RequestController.RotationProccess(System.Guid,SelfService.Domain.DTO.InitiateRequestDtoRoot)">
+        <member name="M:SelfService.Api.Controllers.RequestController.InitiateRotationRequest(System.Guid,SelfService.Domain.DTO.InitiateRequestDtoRoot)">
             <summary>
-            Initiate Transfer Special Circumstances Request (Portal JWT) (Calling BPM)
+            Initiate Rotation Request (Portal JWT) (Calling BPM)
             </summary>
             <param name="serviceId"></param>
             <param name="payload"></param>
