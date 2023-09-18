@@ -16,8 +16,8 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService
     public class EMSRotationSpecialDashboardService : ServiceResponse, IEMSRotationSpecialDashboardService
     {
         private readonly IEMSRepository _emsRepository;
-        private readonly IEmsRotationCandidateRepository _emsRotationCandidateRepository;
-        public EMSRotationSpecialDashboardService(IEMSRepository emsRepository, IEmsRotationCandidateRepository emsRotationCandidateRepository)
+        private readonly IEMSRotationCandidateDestinationRepository _emsRotationCandidateRepository;
+        public EMSRotationSpecialDashboardService(IEMSRepository emsRepository, IEMSRotationCandidateDestinationRepository emsRotationCandidateRepository)
         {
             _emsRepository = emsRepository;
             _emsRotationCandidateRepository = emsRotationCandidateRepository;
@@ -141,8 +141,8 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService
             var response = new EmployeesRotatedExemptedResponse
             {
                 TotalNoOfEmployees = Employees.Count(),
-                NoOfRotationEmployees = Employees.Where(x => x.IsExempt == true).Count(),
-                NoOfExemptedEmployees = Employees.Where(x => x.IsExempt == false).Count()
+                //NoOfRotationEmployees = Employees.Where(x => x.IsExempt == true).Count(),
+                //NoOfExemptedEmployees = Employees.Where(x => x.IsExempt == false).Count()
             };
 
             return GetResponse(response);

@@ -3192,6 +3192,373 @@ namespace SelfService.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationCandidate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CategoryAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("CategoryEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("CompensationFocalPoint")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DepartmentAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DepartmentEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DepartmentId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DevisionAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DevisionEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DevisionId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<Guid?>("EMSRotationCandidateDestinationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EMSRotationRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("EmployeeNameAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("EmployeeNameEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("Experience")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GeneralDepartmentAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("GeneralDepartmentEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("GeneralDepartmentId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("Grade")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("HRBPFocalPoint")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<bool>("IsPreferredLocation")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JobCode")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("JobTitleAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("JobTitleEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("LocationAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("LocationEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("LocationId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("ManagerId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("ManagerNameAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("ManagerNameEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("Mobile")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<float?>("MobilityScore")
+                        .HasColumnType("real");
+
+                    b.Property<string>("PositionCode")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("PositionTitleAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("PositionTitleEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectionAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectionEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectionId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectorAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectorEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectorId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<float?>("SeizureScore")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("SpecialCaseScore")
+                        .HasColumnType("real");
+
+                    b.Property<string>("UnitAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("UnitEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("UnitId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EMSRotationCandidateDestinationId");
+
+                    b.HasIndex("EMSRotationRequestId");
+
+                    b.ToTable("EMSRotationCandidates");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationCandidateDestination", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CompensationDirectorSendBackComment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DepartmentAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DepartmentEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DepartmentId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DevisionAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DevisionEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("DevisionId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<bool?>("DidCompensationDirectorSendBack")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("EmployeeNameAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("EmployeeNameEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("GeneralDepartmentAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("GeneralDepartmentEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("GeneralDepartmentId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("Grade")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("HRBPData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("HasFinancialImpact")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JobCode")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("JobTitleAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("JobTitleEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("LastCompensationData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("LocationEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("LocationId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("ManagerId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("ManagerNameAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("ManagerNameEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("OldCompensationData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PositionCode")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("PositionTitleAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("PositionTitleEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectionAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectionEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectionId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectorAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectorEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectorId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("UnitAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("UnitEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("UnitId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EMSRotationCandidateDestinations");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationExtensionRequestsDashboard", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3430,36 +3797,6 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("EMSRotationExtensionRequestsDashboards");
                 });
 
-            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationFlow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("EffectiveDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Grade")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool?>("HasFinanicalImpact")
-                        .HasColumnType("bit");
-
-                    b.Property<Guid>("RequestId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("RequestOrder")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("RotationPeriodType")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RequestId");
-
-                    b.ToTable("EMSRotationFlows");
-                });
-
             modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationPlanPreparation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3504,6 +3841,86 @@ namespace SelfService.DAL.Migrations
                     b.HasIndex("EMSMobilityIndexConfigurationId");
 
                     b.ToTable("EMSRotationPlanPreparations");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedByEmpEmail")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("CreatedByEmpId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("EMSRotationPlanPreparationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("EffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("IsGovernorApprove")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("NumberOfEmployees")
+                        .HasColumnType("decimal(20,0)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<Guid?>("RequestPendingOnId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("RequestStatusId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RequestType")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("RotationPeriodType")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectorAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectorEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("SectorId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EMSRotationPlanPreparationId")
+                        .IsUnique()
+                        .HasFilter("[EMSRotationPlanPreparationId] IS NOT NULL");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("RequestPendingOnId");
+
+                    b.HasIndex("RequestStatusId");
+
+                    b.ToTable("EMSRotationRequests");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSScoreCriteriaConfiguration", b =>
@@ -4532,247 +4949,6 @@ namespace SelfService.DAL.Migrations
                     b.HasIndex("JobVacancyId");
 
                     b.ToTable("EmployeesJobVacancies");
-                });
-
-            modelBuilder.Entity("SelfService.Entities.Entities.EmsRotationCandidateDestination", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CompensationData")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CompensationSendBackComment")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CompensationUser")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DepartmentId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DepartmentNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DepartmentNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DevisionId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DevisionNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DevisionNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("EMSRotationFlowId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime?>("EffectiveDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("EmployeeId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("EmployeeName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FutureManagerId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FutureManagerNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FutureManagerNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FuturePortId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FuturePortNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FuturePortNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("GeneralDepartmentId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("GeneralDepartmentNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("GeneralDepartmentNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("HRBPUser")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("HRData")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool?>("IsAdded")
-                        .HasColumnType("bit");
-
-                    b.Property<bool?>("IsExempt")
-                        .HasColumnType("bit");
-
-                    b.Property<bool?>("IsRemoved")
-                        .HasColumnType("bit");
-
-                    b.Property<bool?>("IsSendBack")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("JobId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("JobNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("JobNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("PreferedPort")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ReasonOfUpdate")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("RequestOrder")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SectorId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SectorNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SectorNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UnitId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UnitNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UnitNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EMSRotationFlowId");
-
-                    b.ToTable("EmsRotationCandidatesDestintaion");
-                });
-
-            modelBuilder.Entity("SelfService.Entities.Entities.EmsRotationCandidateOriginal", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CompensationUser")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DepartmentId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DepartmentNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DepartmentNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DevisionId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DevisionNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DevisionNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("EMSRotationFlowId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("EmployeeId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("EmployeeName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FutureManagerId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FutureManagerNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FutureManagerNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FuturePortId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FuturePortNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FuturePortNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("GeneralDepartmentId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("GeneralDepartmentNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("GeneralDepartmentNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("HRBPUser")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("JobId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("JobNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("JobNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("PreferedPort")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ReasonOfUpdate")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("RequestOrder")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SectorId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SectorNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SectorNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UnitId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UnitNameAr")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UnitNameEn")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EMSRotationFlowId");
-
-                    b.ToTable("EmsRotationCandidatesOriginal");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EntrancePermissionRequestCheckTimes", b =>
@@ -12610,20 +12786,33 @@ namespace SelfService.DAL.Migrations
                         .HasForeignKey("EmsMobilityFillVacancyId");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationCandidate", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.EMSRotationCandidateDestination", "EMSRotationCandidateDestination")
+                        .WithMany()
+                        .HasForeignKey("EMSRotationCandidateDestinationId");
+
+                    b.HasOne("SelfService.Entities.Entities.EMSRotationRequest", "EMSRotationRequest")
+                        .WithMany("EMSRotationCandidates")
+                        .HasForeignKey("EMSRotationRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationCandidateDestination", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.EMSRotationCandidate", "EMSRotationCandidate")
+                        .WithOne()
+                        .HasForeignKey("SelfService.Entities.Entities.EMSRotationCandidateDestination", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationExtensionRequestsDashboard", b =>
                 {
                     b.HasOne("SelfService.Entities.Entities.Request", "Requests")
                         .WithMany()
                         .HasForeignKey("RequestId");
-                });
-
-            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationFlow", b =>
-                {
-                    b.HasOne("SelfService.Entities.Entities.Request", "Request")
-                        .WithMany()
-                        .HasForeignKey("RequestId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationPlanPreparation", b =>
@@ -12639,6 +12828,27 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.EMSMobilityIndexConfiguration", "EMSMobilityIndexConfiguration")
                         .WithMany()
                         .HasForeignKey("EMSMobilityIndexConfigurationId");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationRequest", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.EMSRotationPlanPreparation", "EMSRotationPlanPreparation")
+                        .WithOne("EMSRotationRequest")
+                        .HasForeignKey("SelfService.Entities.Entities.EMSRotationRequest", "EMSRotationPlanPreparationId");
+
+                    b.HasOne("SelfService.Entities.Entities.Request", "Request")
+                        .WithOne("EMSRotationRequest")
+                        .HasForeignKey("SelfService.Entities.Entities.EMSRotationRequest", "RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SelfService.Entities.Entities.RequestPendingOn", "RequestPendingOn")
+                        .WithMany()
+                        .HasForeignKey("RequestPendingOnId");
+
+                    b.HasOne("SelfService.Entities.Entities.RequestStatus", "RequestStatus")
+                        .WithMany()
+                        .HasForeignKey("RequestStatusId");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSScoreCriteriaEmployeeConfiguration", b =>
@@ -12700,24 +12910,6 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.JobVacancy", "JobVacancy")
                         .WithMany("EmployeesJobVacancies")
                         .HasForeignKey("JobVacancyId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("SelfService.Entities.Entities.EmsRotationCandidateDestination", b =>
-                {
-                    b.HasOne("SelfService.Entities.Entities.EMSRotationFlow", "EMSRotationFlow")
-                        .WithMany("EmsRotationCandidateDestinations")
-                        .HasForeignKey("EMSRotationFlowId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("SelfService.Entities.Entities.EmsRotationCandidateOriginal", b =>
-                {
-                    b.HasOne("SelfService.Entities.Entities.EMSRotationFlow", "EMSRotationFlow")
-                        .WithMany("EmsRotationCandidateOriginals")
-                        .HasForeignKey("EMSRotationFlowId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

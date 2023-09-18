@@ -5,34 +5,53 @@ using SelfService.Entities.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Dynamic.Core;
 using System.Text;
 using System.Threading.Tasks;
 using Youxel.EntityFramework;
 
 namespace SelfService.DAL.Repository
 {
-    public class EmsRotationCandidateRepository : Repository<EmsRotationCandidateDestination>, IEmsRotationCandidateRepository
+    public class EMSRotationCandidateRepository : Repository<EMSRotationCandidate>, IEMSRotationCandidateRepository
     {
-        public EmsRotationCandidateRepository(DbContext dbContext) : base(dbContext)
+        public EMSRotationCandidateRepository(DbContext dbContext) : base(dbContext)
         {
         }
-
-        public async Task<IEnumerable<EmsRotationCandidateDestination>> GetEmployeesOfFRotationProcess(DateTime? FromDate, DateTime? ToDate)
+        public async Task<IEnumerable<EMSRotationCandidate>> GetEmployeesOfFRotationProcess(DateTime? FromDate, DateTime? ToDate)
         {
             var records = await FindAllAsync(x =>
-             (FromDate == null || (FromDate.HasValue && x.EMSRotationFlow.Request.CreatedDate.Date >= FromDate.Value.Date))
-             && (ToDate == null || (ToDate.HasValue && x.EMSRotationFlow.Request.CreatedDate.Date <= ToDate.Value.Date))
-             && ServicesTypes.FilteringStatus.Contains(x.EMSRotationFlow.Request.Status.StatusCode),
-             include: src => src.Include(x => x.EMSRotationFlow).ThenInclude(x => x.Request).ThenInclude(x => x.Status));
+             (FromDate == null || (FromDate.HasValue && x.EMSRotationRequest.Request.CreatedDate.Date >= FromDate.Value.Date))
+             && (ToDate == null || (ToDate.HasValue && x.EMSRotationRequest.Request.CreatedDate.Date <= ToDate.Value.Date))
+             && ServicesTypes.FilteringStatus.Contains(x.EMSRotationRequest.Request.Status.StatusCode),
+             include: src => src.Include(x => x.EMSRotationRequest).ThenInclude(x => x.Request).ThenInclude(x=>x.Status));
 
             return records;
         }
-        
-        public async Task<List<EmsRotationCandidateDestination>> GetEmployeesRotatedExempted()
+
+        public async Task<IEnumerable<EMSRotationCandidate>> GetRequestsOfFRotationProcessForGrade(DateTime? FromDate, DateTime? ToDate)
         {
-            var query = Query().AsQueryable().Where(x => x.IsExempt != null).ToList();
-            return query;
+            var requests = await FindAllAsync(x =>
+                x.EMSRotationRequest.Request.ServiceId.Equals(ServicesTypes.RotationProcess)
+                && (FromDate == null || (FromDate.HasValue && x.EMSRotationRequest.Request.CreatedDate.Date >= FromDate.Value.Date))
+                && (ToDate == null || (ToDate.HasValue && x.EMSRotationRequest.Request.CreatedDate.Date <= ToDate.Value.Date))
+                && ServicesTypes.FilteringStatus.Contains(x.EMSRotationRequest.Request.Status.StatusCode),
+
+                include: src => src.Include(x => x.EMSRotationRequest).ThenInclude(x=>x.Request).ThenInclude(x => x.Status));
+                                  
+            return requests;
+        }
+
+        public async Task<IEnumerable<EMSRotationCandidate>> GetRequestsOfRotationProcessByFinanicalImpact(DateTime? FromDate, DateTime? ToDate)
+        {
+            var requests = await FindAllAsync(x =>
+               x.EMSRotationRequest.Request.ServiceId.Equals(ServicesTypes.RotationProcess)
+               && (FromDate == null || (FromDate.HasValue && x.EMSRotationRequest.Request.CreatedDate.Date >= FromDate.Value.Date))
+               && (ToDate == null || (ToDate.HasValue && x.EMSRotationRequest.Request.CreatedDate.Date <= ToDate.Value.Date))
+               //&& x.EMSRotationRequest.HasFinanicalImpact != null
+               && ServicesTypes.FilteringStatus.Contains(x.EMSRotationRequest.Request.Status.StatusCode),
+
+               include: src => src.Include(x => x.EMSRotationRequest).ThenInclude(x => x.Request).ThenInclude(x => x.Status));
+
+            return requests;
         }
     }
 }

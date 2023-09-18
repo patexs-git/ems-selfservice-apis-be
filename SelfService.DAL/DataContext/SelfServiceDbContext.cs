@@ -125,9 +125,9 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<EMSService> EMSServices { get; set; }
         public virtual DbSet<EMSGroup> EMSGroups { get; set; }
         public virtual DbSet<EMSServiceGroup> EMSServiceGroups { get; set; }
-        public virtual DbSet<EmsRotationCandidateDestination> EmsRotationCandidatesDestintaion { get; set; }
-        public virtual DbSet<EmsRotationCandidateOriginal> EmsRotationCandidatesOriginal { get; set; }
-        public virtual DbSet<EMSRotationFlow> EMSRotationFlows { get; set; }
+        public virtual DbSet<EMSRotationRequest> EMSRotationRequests { get; set; }
+        public virtual DbSet<EMSRotationCandidate> EMSRotationCandidates { get; set; }
+        public virtual DbSet<EMSRotationCandidateDestination> EMSRotationCandidateDestinations { get; set; }
         public virtual DbSet<EMSRotationPlanPreparation> EMSRotationPlanPreparations { get; set; }
         public virtual DbSet<EmployeeExemption> EmployeeExemptions { get; set; }
 
@@ -223,8 +223,9 @@ namespace SelfService.DAL.DataContext
             modelBuilder.ApplyConfiguration(new EMSRotationPlanPreparationConfig());
             modelBuilder.ApplyConfiguration(new EmployeeExemptionConfig());
 
-            modelBuilder.ApplyConfiguration(new EmsRotationCandidateConfig());
-            modelBuilder.ApplyConfiguration(new EMSRotationFlowConfig());
+            modelBuilder.ApplyConfiguration(new EMSRotationRequestConfig());
+            modelBuilder.ApplyConfiguration(new EMSRotationCandidateConfig());
+            modelBuilder.ApplyConfiguration(new EMSRotationCandidateDestinationConfig());
 
 
             modelBuilder.Entity<Request>()

@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using SelfService.Domain.Abstraction;
+using SelfService.Integration.Repositories.BpmRepository;
 using SelfService.Integration.Repositories.EMSRepository;
+using SelfService.Services.InternalServices.EMSRotationRequestInternalService;
 using System;
 using System.Threading.Tasks;
 using Youxel.EntityFramework;
@@ -53,6 +55,27 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
                     Console.WriteLine(e);
                 }
             });
+        }
+
+        public void ExecuteAddingRotationRequest(Func<IEMSRotationRequestInternalService, IBpmRepository, IRequestRepository, IUnitOfWork, Task> databaseWork)
+        {
+            Task.Run(async () =>
+            {
+                try
+                {
+                    using var scope = _serviceScopeFactory.CreateScope();
+                    var emsRotationRequestInternalService = scope.ServiceProvider.GetRequiredService<IEMSRotationRequestInternalService>();
+                    var bpmRepository = scope.ServiceProvider.GetRequiredService<IBpmRepository>();
+                    var requestRepository = scope.ServiceProvider.GetRequiredService<IRequestRepository>();
+                    var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+                    await databaseWork(emsRotationRequestInternalService, bpmRepository, requestRepository, unitOfWork);
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine(e);
+                }
+            });
+
         }
     }
 }

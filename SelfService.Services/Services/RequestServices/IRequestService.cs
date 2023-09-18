@@ -339,17 +339,9 @@ namespace SelfService.Services.Services.RequestServices
         Task<ServiceOutput> ResubmitFillVacancyRequest(string userEmail, InitiateRequestDtoRoot payload, Request entity = null);
 
         Task<ServiceOutput> RotationWithdrawRequest(WithdrawRequestDto dto, string email);
-        /// <summary>
-        ///   Initiate Transfer Special Circumstances Request(bpm request id)
-        /// </summary>
-        /// <param name="serviceId"></param>
-        /// <param name="userEmail"></param>
-        /// <param name="payload"></param>
-        /// <param name="languageCode"></param>
-        /// <param name="leaveRequestId"></param>
-        /// <returns></returns>
-        Task<ServiceOutput> InitiateRotationProccessRequest(Guid serviceId, string userEmail,
-           InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
+
+        Task<ServiceOutput> InitiateRotationRequest(Guid serviceId, string userEmail,
+            InitiateRequestDtoRoot payload, Language languageCode, string platform, string leaveRequestId = null);
 
         Task<ServiceOutput> InitiateConsultationRequest(Guid serviceId, string userEmail,
             InitiateRequestDtoRoot payload, Language languageCode, string leaveRequestId = null);
