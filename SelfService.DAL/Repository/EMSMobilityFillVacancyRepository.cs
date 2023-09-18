@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using DocumentFormat.OpenXml.InkML;
+using Microsoft.EntityFrameworkCore;
 using SelfService.DAL.DataContext;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.EmsReport;
@@ -11,6 +12,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Transactions;
+using Youxel.Entities;
 using Youxel.EntityFramework;
 
 namespace SelfService.DAL.Repository
@@ -81,6 +83,11 @@ namespace SelfService.DAL.Repository
                                .ThenInclude(x => x.Status));
 
             return requests;
+        }
+
+        public void DeattacheEntity(EMSMobilityFillVacancy enti)
+        {
+            _context.Entry(enti).State = EntityState.Detached;
         }
     }
 }

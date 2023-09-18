@@ -45,6 +45,6 @@ namespace SelfService.Services.Services.EMS
         Task<ServiceOutput> GetNumericalGrades();
         Task<ServiceOutput> GetEmployeesJobTitles();
         Task<ServiceOutput> GetEmployeesByFilter(EmployeeFilter filter);
-
+        Task<ServiceOutput> UpdateScoreConfiguration(UpdateScoreBody body);
     }
 }

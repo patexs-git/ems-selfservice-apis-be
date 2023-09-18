@@ -23,7 +23,8 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
         public int? JobTitleId { get; set; }
         public string JobTitle { get; set; }
         public string Employeeclass { get; set; }
-        public int Grade { get; set; }
+        [JsonProperty("grade")]
+        public int PayGradCode { get; set; }
         public int FTE { get; set; }
         public bool ToBeRecruited { get; set; }
         public string SectorCode { get; set; }

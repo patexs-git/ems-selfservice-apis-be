@@ -8,11 +8,11 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
     {
         public string Code { get; set; }
         public string Title { get; set; }
-        public string SectorCode { get; set; }
+        //public string SectorCode { get; set; }
         public string SectorEN { get; set; }
         public string SectorAR { get; set; }
-        public string SectorType { get; set; }
-        public string LocationCode { get; set; }
+        //public string SectorType { get; set; }
+        //public string LocationCode { get; set; }
         public string LocationAR { get; set; }
         public string LocationEN { get; set; }
         public string RequestOrder { get; set; }

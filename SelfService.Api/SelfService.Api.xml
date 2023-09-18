@@ -709,7 +709,7 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.EMSFillVacancyController.#ctor(SelfService.Services.Services.EMSFillVacancyService.IEMSFillVacancyService,SelfService.Services.Services.FireForgetRepositoryHandlerService.IFireForgetRepositoryHandler)">
+        <member name="M:SelfService.Api.Controllers.EMSFillVacancyController.#ctor(SelfService.Services.Services.EMSFillVacancyService.IEMSFillVacancyService,SelfService.Services.Services.FireForgetRepositoryHandlerService.IFireForgetRepositoryHandler,SelfService.Services.Services.EMS.ICompensationService)">
             <summary>
             Constructor
             </summary>

@@ -11,8 +11,12 @@ using SelfService.Entities.Entities;
 using SelfService.Integration.Repositories.BpmCandidatesFillingVacancy;
 using SelfService.Integration.Repositories.BpmRepository;
 using SelfService.Integration.Repositories.EMSRepository;
+using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
+using SelfService.Services.Services.EMS.Dto;
+using SelfService.Services.Services.EMSFillVacancy.Enum;
 using SelfService.Services.Services.EMSFillVacancyService;
 using SelfService.Services.Services.FireForgetRepositoryHandlerService;
+using SelfService.Services.Services.InternalJobLiveDashboardService.VacanciesRequestedForHiringService.Dto;
 using ServiceStack;
 using System;
 using System.Collections.Generic;
@@ -21,6 +25,7 @@ using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
+using Youxel.Entities;
 using Youxel.EntityFramework;
 
 namespace SelfService.Services.Services.EMSFillVacancy
@@ -87,9 +92,12 @@ namespace SelfService.Services.Services.EMSFillVacancy
 
             foreach (var job in MyJobdata)
             {
-                var existEntity = await _fillVacancyRepo.FirstOrDefaultAsync(x => (x.VacancyCode == job.Code), 
-                    include: src => src.Include(ta => ta.Status));
-                if( existEntity != null)
+                var existEntityList = await _fillVacancyRepo.FindAllAsync(x => 
+                (x.VacancyCode == job.Code && x.StatusId != (int)FillVacancyStatusEnum.Rejected), 
+                    include: src => src.Include(ta => ta.Status),
+                    orderBy: x=> x.OrderByDescending(a=>a.RequestDate));
+                var existEntity = existEntityList.FirstOrDefault();
+                if ( existEntity != null)
                 {
                     job.RequestOrder = existEntity.RequestOrder;
                     job.RequestDate = existEntity.RequestDate;
@@ -131,15 +139,17 @@ namespace SelfService.Services.Services.EMSFillVacancy
                     return GetResponse(null, "ERR_EMS_53", false);
                 }
                 var existEntity = await _fillVacancyRepo.FirstOrDefaultAsync(x => x.RequestOrder == fillVacancyRequestDto.RequestOrder);
-
+                           
+                EMSMobilityFillVacancy entity = null;
                 if (existEntity == null)
                 {
-                    var entity = _mapper.Map<EMSMobilityFillVacancy>(fillVacancyRequestDto);
+                    entity = _mapper.Map<EMSMobilityFillVacancy>(fillVacancyRequestDto);
                     await _fillVacancyRepo.AddAsync(entity);
                 }
                 
 
                 var affectedRows = await _uow.CommitAsync();
+                _fillVacancyRepo.DeattacheEntity(entity);
                 if (affectedRows <= 0)
                 {
                     return GetResponse(null, "ERR_Internal_23", false);
@@ -310,6 +320,8 @@ namespace SelfService.Services.Services.EMSFillVacancy
                     ExcelWorksheet worksheetEmpIds = package.Workbook.Worksheets["EmpIds"];
                     int colCountEmpIds = worksheetEmpIds.Dimension.End.Column;
                     int rowCountEmpIds = worksheetEmpIds.Dimension.End.Row;     //get row count
+                    if (rowCountEmpIds < 2)
+                        return GetResponse(null, "ERR_Internal_23", false);
                     for (int row = 2; row <= rowCountEmpIds; row++)
                     {
                         BpmEmpIdsForCandidate empObj = new BpmEmpIdsForCandidate();
@@ -429,7 +441,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
                         candidat.MobilityIndex = candidat.MobilityIndex;
                         candidat.SpecialCaseScore = candidat.SpecialCaseScore;
                         candidat.TotaleScore = candidat.TotaleScore;
-
+                        candidat.HiringDate = employeeInfo.HiringDate;
                         // cadidateSubmitList.Add(cadidateSubmit);
                     }
                     repository.UpdateListItmes(candidatesList);
@@ -446,9 +458,12 @@ namespace SelfService.Services.Services.EMSFillVacancy
         #region 
         private async Task<bool> SubmiteCadidateVacancy(List<BpmCandidatesForFillingVacancy> candidatesList, string requestOrder)
         {
-            if(candidatesList.Any()) DeleteVacancyCandidates(requestOrder);
+            if (candidatesList.Any()) DeleteVacancyCandidates(requestOrder);
             List<EMSMobilityFillVacancyCandidate> cadidateSortedList = new List<EMSMobilityFillVacancyCandidate>();
             List<EMSMobilityFillVacancyCandidate> cadidateSubmitList = new List<EMSMobilityFillVacancyCandidate>();
+
+            var mobilityFillVacancy = _fillVacancyRepo.GetAll(x => x.RequestOrder == requestOrder).FirstOrDefault();
+
             decimal specialCaseScore, mobilityIndex;
             foreach (var candidat in candidatesList)
             {
@@ -456,31 +471,35 @@ namespace SelfService.Services.Services.EMSFillVacancy
                 mobilityIndex = candidat.MobilityIndex == null ? 0 : decimal.Parse(candidat.MobilityIndex);
                 EMSMobilityFillVacancyCandidate cadidateSubmit = new EMSMobilityFillVacancyCandidate
                 {
-                    EmployeeId=candidat.EmployeeId,
+                    EmployeeId = candidat.EmployeeId,
                     RequestOrder = requestOrder,
                     MobilityIndex = mobilityIndex,
                     SpecialCaseScore = specialCaseScore,
-                    TotaleScore = specialCaseScore+mobilityIndex
+                    TotaleScore = specialCaseScore + mobilityIndex,
+                    EmsMobilityFillVacancyId = mobilityFillVacancy.Id
                 };
                 cadidateSubmitList.Add(cadidateSubmit);
             }
-            cadidateSortedList = cadidateSubmitList.OrderByDescending(x=>x.TotaleScore).ToList();
-            for(int i = 0; i < cadidateSortedList.Count; i++)
+            cadidateSortedList = cadidateSubmitList.OrderByDescending(x => x.TotaleScore).ToList();
+            for (int i = 0; i < cadidateSortedList.Count; i++)
             {
                 cadidateSortedList[i].Rank = i + 1;
             }
             await _fillVacancyCandidateRepo.AddRangeAsync(cadidateSortedList);
-            
+
             var affectedRows = await _uow.CommitAsync();
+
+
 
             if (affectedRows <= 0)
             {
                 return false;
             }
 
+
+
             return true;
         }
-
         private async Task<bool> DeleteVacancyCandidates( string requestOrder)
         {
             List<EMSMobilityFillVacancyCandidate> cadidateList = new List<EMSMobilityFillVacancyCandidate>();
@@ -494,6 +513,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
         {
             try
             {
+
                 var mobVacncyFilling = await _fillVacancyRepo.GetAsync(x => x.RequestOrder == fillingVacancyReq.RequestId);
                 if (mobVacncyFilling == null)
                 {
@@ -603,7 +623,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
         {
             try
             {
-                var vac = await _fillVacancyRepo.GetAllAsync(x=>x.LocationCode!=null);
+                var vac = await _jobVacancyRepository.GetAllAsync(x=>x.LocationCode!=null);
                 if (!vac.Any())
                     return GetResponse(null);
 
@@ -626,7 +646,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
         {
             try
             {
-                var vac = await _fillVacancyRepo.GetAllAsync(x=>x.SectorCode!=null);
+                var vac = await _jobVacancyRepository.GetAllAsync(x=>x.SectorCode!=null);
                 if (!vac.Any())
                     return GetResponse(null);
 
@@ -826,5 +846,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
                 return GetResponse(null, "ERR_Internal_23", false);
             }
         }
+
+        
     }
 }

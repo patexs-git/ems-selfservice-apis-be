@@ -531,9 +531,14 @@ namespace SelfService.Services.Services.EMS
             return GetResponse(data);
         }
 
-
-
-
-
+        public async Task<ServiceOutput> UpdateScoreConfiguration(UpdateScoreBody body)
+        {
+            var response = await _emsRepository.UpdateScoreEngine(body);
+            
+            if (response == null)
+                return GetResponse(null, "ERR_EMS_51", false);
+            
+            return GetResponse(response);
+        }
     }
 }
