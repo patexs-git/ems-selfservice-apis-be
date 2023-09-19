@@ -19,13 +19,13 @@ namespace SelfService.Api.Controllers
         }
 
         /// <summary>
-        /// Add new Rotation Plan Preparation Configuration
-        /// Update The Last Configuration Was Added (Set Flag IsDeleted True)
+        /// Add New Plan Preparation
+        /// Then Call Engine To Generate Plan
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        [HttpPost("add")]
-        public async Task<IActionResult> Add([FromBody] AddRotationPlanPreparationDto dto)
+        [HttpPost("add-plan-preparation")]
+        public async Task<IActionResult> Add([FromBody] AddPlanPreparationDto dto)
         {
             //var userName = GetUserClaimByValue("user");
             var result = await _emsRotationPlanPreparationervice.AddAsync(dto);

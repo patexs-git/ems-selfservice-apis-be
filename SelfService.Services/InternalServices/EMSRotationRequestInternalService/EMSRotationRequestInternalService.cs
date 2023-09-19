@@ -3,9 +3,12 @@ using Newtonsoft.Json;
 using OfficeOpenXml;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO;
+using SelfService.Domain.DTO.RotationPlanPreparation;
 using SelfService.Domain.Enum;
+using SelfService.Domain.Enum.EMS;
 using SelfService.Entities.Entities;
 using SelfService.Integration.Repositories.EMSRepository;
+using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
 using SelfService.Integration.Repositories.FileRepository;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
 using SelfService.Services.InternalServices.SpecialCircuTransferRequestInternalServices;
@@ -58,6 +61,48 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                     throw new YouxelException("Request Not Found!");
                 var payload = JsonConvert.DeserializeObject<InitiateRequestDto[]>(request.SubmittedRowDataJson);
                 var newPayload = payload.FirstOrDefault(p => p.name.ToLower().StartsWith("new"));
+
+                var fileId = newPayload.value[0]["attachments"].value[0]["fileId"];
+                var fileNameWithExtension = newPayload.value[0]["attachments"].value[0]["fileName"];
+                var file = await _fileRepository.GetBase64ByFileId(fileId);
+                string data = file.data;
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                ExcelPackage package = ConvertBase64ToExcelPackage(data);
+                var rotationPlanCandidateOriginals = ConvertExcelToRotationPlanCandidates(package, "original");
+                var rotationPlanCandidateDestinations = ConvertExcelToRotationPlanCandidates(package, "destination");
+
+                // workaround to relate rotation request with plan preparation
+                Guid? fileName = fileNameWithExtension.Substring(0, fileNameWithExtension.LastIndexOf("."));
+                var planPreparation = new EMSRotationPlanPreparation();
+                var rotationPlanPreparation = new RotationPlanPreparationDto();
+                var swappingPlanPreparation = new SwappingPlanPreparationDto();
+                if (fileName != null)
+                {
+                    planPreparation = await _emsRotationPlanPreparationRepository.FindAsync(fileName);
+                    if (planPreparation != null && Enum.TryParse<PlanType>(planPreparation.RotationType, true, out PlanType planType))
+                    {
+                        switch (planType)
+                        {
+                            case PlanType.Rotation:
+                                rotationPlanPreparation = JsonConvert.DeserializeObject<RotationPlanPreparationDto>(planPreparation.EMSRotationPlanPreparationDetails);
+                                break;
+
+                            case PlanType.Swapping:
+                                swappingPlanPreparation = JsonConvert.DeserializeObject<SwappingPlanPreparationDto>(planPreparation.EMSRotationPlanPreparationDetails);
+                                break;
+
+                            default:
+                                break;
+                        }
+                    }
+                }
+
+                var employeeSelectedInSwapping = new EmployeeInfo();
+                if (rotationPlanPreparation.Sector?.Id == null)
+                {
+                    employeeSelectedInSwapping = await _emsRepository.GetEmployeeInfoById(swappingPlanPreparation.EmployeeId);
+                }
+
                 var rotationRequest = new EMSRotationRequest
                 {
                     Id = Guid.NewGuid(),
@@ -67,16 +112,15 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                     CreatedByEmpEmail = request.CreatedByEmail,
                     EffectiveDate = newPayload.value[0]["effectiveDate"],
                     Description = newPayload.value[0]["description"],
+                    EMSRotationPlanPreparationId = planPreparation.Id,
+                    RequestType = planPreparation.RotationType,
+                    NumberOfEmployees = (ulong)rotationPlanPreparation.NumOfEmployees,
+                    RotationPeriodType = swappingPlanPreparation != null ? rotationPlanPreparation.RotationPeriod.ToString() : null,
+                    SectorId = rotationPlanPreparation.Sector?.Id ?? swappingPlanPreparation.Sector?.Id ?? employeeSelectedInSwapping?.SectorId,
+                    SectorEn = rotationPlanPreparation.Sector?.NameEn ?? swappingPlanPreparation.Sector?.NameEn ?? employeeSelectedInSwapping?.SectorEn,
+                    SectorAr = rotationPlanPreparation.Sector?.NameAr ?? swappingPlanPreparation.Sector?.NameAr ?? employeeSelectedInSwapping?.SectorAr,
                     EMSRotationCandidates = new List<EMSRotationCandidate>(),
                 };
-
-                var fileId = newPayload.value[0]["attachments"].value[0]["fileId"];
-                var file = await _fileRepository.GetBase64ByFileId(fileId);
-                string data = file.data;
-                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
-                ExcelPackage package = ConvertBase64ToExcelPackage(data);
-                var rotationPlanCandidateOriginals = ConvertExcelToRotationPlanCandidates(package, "original");
-                var rotationPlanCandidateDestinations = ConvertExcelToRotationPlanCandidates(package, "destination");
 
                 foreach (var candidate in rotationPlanCandidateOriginals)
                 {
@@ -126,7 +170,7 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                         LocationId = jobDestinationData.LocationId,
                         LocationAr = jobDestinationData.LocationAr,
                         LocationEn = jobDestinationData.LocationEn,
-                        FutureManagerId = jobDestinationData.ManagerId,
+                        FutureManagerId = jobDestinationData.ManagerId
                     };
 
                     rotationRequest.EMSRotationCandidates.Add(new EMSRotationCandidate
@@ -213,7 +257,6 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                             HRBPData = hrData.ToJson(),
                         },
                     });
-
                 }
 
                 await _emsRotationRequestRepository.AddAsync(rotationRequest);
