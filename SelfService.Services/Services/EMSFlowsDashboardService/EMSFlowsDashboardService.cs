@@ -24,8 +24,8 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         private readonly IEMSExceptionalTransferRequestsDashboardsRepository _emsExceptionalTransferRequestsDashboardsRepository;
         private readonly IEMSRotationExtensionRequestsDashboardRepository _emsRotationExtensionRequestsDashboardRepository;
         private readonly IEMSMobilityFillVacancyRepository _emsMobilityFillVacancyRepository;
-        private readonly IEMSRotationCandidateRepository _emsRotationCandidateOriginalRepository;
-        private readonly IEMSRotationCandidateDestinationRepository _emsRotationCandidateRepository;
+        private readonly IEMSRotationCandidateRepository _emsRotationCandidateRepository;
+        private readonly IEMSRotationCandidateDestinationRepository _emsRotationCandidateDestinationRepository;
         private readonly IIRequestRepository _RequestRepository;
         private readonly IEMSRotationRequestRepository _emsRotationFlowRepository;
         public EMSFlowsDashboardService(
@@ -34,9 +34,9 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
            IEMSExceptionalTransferRequestsDashboardsRepository emsExceptionalTransferRequestsDashboardsRepository,
            IEMSRotationExtensionRequestsDashboardRepository emsRotationExtensionRequestsDashboardRepository,
            IEMSMobilityFillVacancyRepository emsMobilityFillVacancyRepository,
-           IEMSRotationCandidateRepository emsRotationCandidateOriginalRepository,
+           IEMSRotationCandidateRepository emsRotationCandidateRepository,
            IIRequestRepository RequestRepository,
-           IEMSRotationCandidateDestinationRepository emsRotationCandidateRepository,
+           IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository,
            IEMSRotationRequestRepository emsRotationFlowRepository)
         {
             _emsTransferProcessDashboardRepositoy = emsTransferProcessDashboardRepositoy;
@@ -44,9 +44,9 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
             _emsExceptionalTransferRequestsDashboardsRepository = emsExceptionalTransferRequestsDashboardsRepository;
             _emsRotationExtensionRequestsDashboardRepository = emsRotationExtensionRequestsDashboardRepository;
             _emsMobilityFillVacancyRepository = emsMobilityFillVacancyRepository;
-            _emsRotationCandidateOriginalRepository = emsRotationCandidateOriginalRepository;
-            _RequestRepository = RequestRepository;
             _emsRotationCandidateRepository = emsRotationCandidateRepository;
+            _RequestRepository = RequestRepository;
+            _emsRotationCandidateDestinationRepository = emsRotationCandidateDestinationRepository;
             _emsRotationFlowRepository = emsRotationFlowRepository;
         }
 
@@ -313,6 +313,14 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 case var processId when (processId == ServicesTypes.FillingVacancy):
 
                     result = await GetYearResponseFillingVacancy(request.FromYear, request.ToYear);
+                    if (result.Count() == 0)
+                        return GetResponse(null, "ERR_EMS_Internal_47", false);
+
+                    return GetResponse(result);
+               
+                case var processId when (processId == ServicesTypes.RotationProcess):
+
+                    result = await GetYearResponseRotationProcess(request.FromYear, request.ToYear);
                     if (result.Count() == 0)
                         return GetResponse(null, "ERR_EMS_Internal_47", false);
 
@@ -635,7 +643,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         }
         private async Task<List<FlowsBasedGradeResponse>> GetGradeResponseRotationProcess(DateTime? FromDate, DateTime? ToDate)
         {
-            var requests = await _emsRotationCandidateOriginalRepository.GetRequestsOfFRotationProcessForGrade(FromDate, ToDate);
+            var requests = await _emsRotationCandidateRepository.GetRequestsOfFRotationProcessForGrade(FromDate, ToDate);
             
             var result = requests.GroupBy(x => x.Grade)
                 .Select(g => new FlowsBasedGradeResponse
@@ -722,7 +730,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         }
         private async Task<List<FlowsBasedJobTitleResponse>> GetJobTitleResponseRotationProcess(DateTime? FromDate, DateTime? ToDate)
         {
-            var records = await _emsRotationCandidateOriginalRepository.GetEmployeesOfFRotationProcess(FromDate, ToDate);
+            var records = await _emsRotationCandidateRepository.GetEmployeesOfFRotationProcess(FromDate, ToDate);
 
             var result = records.GroupBy(x => x.JobCode)
                 .Select(g => new FlowsBasedJobTitleResponse
@@ -809,7 +817,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         }
         private async Task<List<FlowsBasedSectorResponse>> GetSectorResponseRotationProcess(DateTime? FromDate, DateTime? ToDate)
         {
-            var records = await _emsRotationCandidateOriginalRepository.GetEmployeesOfFRotationProcess(FromDate, ToDate);
+            var records = await _emsRotationCandidateRepository.GetEmployeesOfFRotationProcess(FromDate, ToDate);
 
             var result = records.GroupBy(x => x.SectorId)
                .Select(g => new FlowsBasedSectorResponse
@@ -881,6 +889,19 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
             var requests = await _emsMobilityFillVacancyRepository.GetRequestsOfFillVacancyByYear(FromDate, ToDate);
 
             var result = requests.GroupBy(x => x.Value.Year)
+                .Select(g => new FlowsBasedYearResponse
+                {
+                    Year = g.Key,
+                    CountOfRqs = g.Count()
+                });
+
+            return result.ToList();
+        }
+        private async Task<List<FlowsBasedYearResponse>>  GetYearResponseRotationProcess(int FromDate, int ToDate)
+        {
+            var requests = await _emsRotationCandidateRepository.GetRequestsOfRotationProcessByYear(FromDate, ToDate);
+
+            var result = requests.GroupBy(x => x.Year)
                 .Select(g => new FlowsBasedYearResponse
                 {
                     Year = g.Key,
@@ -965,15 +986,15 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         }
         private async Task<List<FlowsBasedFinanicalImapctResponse>> GetFinancialImpactResponseRotationProcess(DateTime? FromDate, DateTime? ToDate)
         {
-            var requests = await _emsRotationCandidateOriginalRepository.GetRequestsOfRotationProcessByFinanicalImpact(FromDate, ToDate);
+            var requests = await _emsRotationCandidateDestinationRepository.GetEmployeesOfFRotationProcessFinanicalImpact(FromDate, ToDate);
 
             var result = requests.GroupBy(x => x.LocationId)
                 .Select(g => new FlowsBasedFinanicalImapctResponse
                 {
                     FurturePortEn = g.FirstOrDefault().LocationEn,
                     FurturePortAr = g.FirstOrDefault().LocationAr,
-                    //CountOfReuqestsWithFinanicalImapct = g.Where(x => x.EMSRotationRequest.HasFinanicalImpact == true).Count(),
-                    //CountOfReuqestsWithoutFinanicalImapct = g.Where(x => x.EMSRotationRequest.HasFinanicalImpact != true).Count()
+                    CountOfReuqestsWithFinanicalImapct = g.Where(x => x.HasFinancialImpact == true).Count(),
+                    CountOfReuqestsWithoutFinanicalImapct = g.Where(x => x.HasFinancialImpact != true).Count()
                 });
             return result.ToList();
         }
@@ -1090,7 +1111,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         }   
         private async Task<List<FlowsBasedSourceDestinationResponse>> GetSourceDestResponseRotationProcess(DateTime? startDate, DateTime? endDate)
         {
-            var recordsOfOriginal = await _emsRotationCandidateOriginalRepository.GetEmployeesOfFRotationProcess(startDate, endDate);
+            var recordsOfOriginal = await _emsRotationCandidateRepository.GetEmployeesOfFRotationProcess(startDate, endDate);
             
             var sourcePortEmployees = recordsOfOriginal.GroupBy(x => x.LocationId)
               .Select(g => new FlowsBasedSourceDestinationResponse
@@ -1101,8 +1122,8 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                   CountOfSrc = g.Count()
               });
 
-            var recordsOfDestination = await _emsRotationCandidateRepository.GetEmployeesOfFRotationProcess(startDate, endDate);
-            
+            var recordsOfDestination = await _emsRotationCandidateDestinationRepository.GetEmployeesOfFRotationProcess(startDate, endDate);
+
             var DestinationPortEmployees = recordsOfDestination.GroupBy(x => x.LocationId)
              .Select(g => new FlowsBasedSourceDestinationResponse
              {

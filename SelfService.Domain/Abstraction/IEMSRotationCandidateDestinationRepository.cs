@@ -10,5 +10,6 @@ namespace SelfService.Domain.Abstraction
     {
         Task<IEnumerable<EMSRotationCandidateDestination>> GetEmployeesOfFRotationProcess(DateTime? FromDate, DateTime? ToDate);
         Task<List<EMSRotationCandidateDestination>> GetEmployeesRotatedExempted();
+        Task<IEnumerable<EMSRotationCandidateDestination>> GetEmployeesOfFRotationProcessFinanicalImpact(DateTime? FromDate, DateTime? ToDate);
     }
 }

@@ -259,6 +259,14 @@ namespace SelfService.Services.Services.EMSFillVacancy
                     await _fillVacancyCandidateRepo.UpdateAsync(Entity);
                 }
 
+                var FillVacancyEntity = await _fillVacancyRepo.FirstOrDefaultAsync(x => x.RequestOrder == req.RequestId);
+
+                FillVacancyEntity.EmployeeLocationCode = Entity.LocationCode;
+                FillVacancyEntity.EmployeeLocationEN = Entity.LocationEN;
+                FillVacancyEntity.EmployeeLocationAR = Entity.LocationAR;
+
+                await _fillVacancyRepo.UpdateAsync(FillVacancyEntity);
+
                 var affectedRows = await _uow.CommitAsync();
                 if (affectedRows <= 0)
                 {
