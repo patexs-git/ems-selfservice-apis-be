@@ -766,54 +766,12 @@
             <param name="id"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationPlanPreparationController.Add(SelfService.Services.Services.EMSRotationPlanPreparationService.Dto.AddRotationPlanPreparationDto)">
+        <member name="M:SelfService.Api.Controllers.EMSRotationPlanPreparationController.Add(SelfService.Services.Services.EMSRotationPlanPreparationService.Dto.AddPlanPreparationDto)">
             <summary>
-            Add new Rotation Plan Preparation Configuration
-            Update The Last Configuration Was Added (Set Flag IsDeleted True)
+            Add New Plan Preparation
+            Then Call Engine To Generate Plan
             </summary>
             <param name="dto"></param>
-            <returns></returns>
-        </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.RotationCandidateList(SelfService.Services.Services.EMSRotationRequestService.Dto.RotationCandidateListFilter)">
-            <summary>
-            get all rotaion candidate list with pagination and filter
-            </summary>
-            <param name="filter"></param>
-            <returns></returns>
-        </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.RotationCandidateListFilterData(System.String)">
-            <summary>
-            
-            </summary>
-            <param name="requestOrder"></param>
-            <returns></returns>
-        </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.SaveFutureData(SelfService.Services.Services.EMSRotationRequestService.Dto.FutureDataDto)">
-            <summary>
-            
-            </summary>
-            <param name="model"></param>
-            <returns></returns>
-        </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.SaveCompensationData(SelfService.Services.Services.EMSRotationRequestService.Dto.CompensationDataDto)">
-            <summary>
-            
-            </summary>
-            <param name="model"></param>
-            <returns></returns>
-        </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.ExemptionCandidates(System.Collections.Generic.List{System.String})">
-            <summary>
-            
-            </summary>
-            <param name="model"></param>
-            <returns></returns>
-        </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.SendBackCandidate(System.Collections.Generic.List{SelfService.Services.Services.EMSRotationRequestService.Dto.CompensationSendBackModel})">
-            <summary>
-            
-            </summary>
-            <param name="model"></param>
             <returns></returns>
         </member>
         <member name="M:SelfService.Api.Controllers.GeneralSettingsConfigController.#ctor(SelfService.Services.Services.GeneralSettingsConfigService.IGeneralSettingsConfigService)">

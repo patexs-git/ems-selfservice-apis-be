@@ -38,14 +38,14 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
             _userName = _httpContextAccessor.HttpContext.User.FindFirstValue("user");
         }
 
-        public async Task<ServiceOutput> AddAsync(AddRotationPlanPreparationDto dto)
+        public async Task<ServiceOutput> AddAsync(AddPlanPreparationDto dto)
         {
             var employeeExemptionIds = (await _employeeExemptionRepository.GetEmployeeExemptions())?.Select(e => e.EmployeeId);
 
             var newPlan = new Entities.Entities.EMSRotationPlanPreparation
             {
-                RotationType = dto.RotationType.ToString(),
-                EMSRotationPlanPreparationDetails = dto.RotationPlanPreparationDetails,
+                RotationType = dto.PlanType.ToString(),
+                EMSRotationPlanPreparationDetails = dto.PlanPreparationDetails,
                 EmployeeExemptionIds = JsonConvert.SerializeObject(employeeExemptionIds),
                 EMSMobilityEngineConfigurationId = (await _emsMobilityEngineConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,
                 EMSMobilityIndexConfigurationId = (await _emsMobilityIndexConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,
@@ -53,13 +53,13 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
                 CreatedById = _userName
             };
 
-            await _emsRotationPlanPreparationRepository.AddAsync(newPlan);
+            var planPreparation = await _emsRotationPlanPreparationRepository.AddAsync(newPlan);
 
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)
                 throw new Exception("Error Adding Rotation Plan Preparation");
 
-            return GetResponse(true);
+            return GetResponse(planPreparation.Id);
         }
     }
 }
