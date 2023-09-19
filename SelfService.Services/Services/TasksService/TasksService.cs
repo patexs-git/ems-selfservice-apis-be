@@ -102,7 +102,8 @@ namespace SelfService.Services.Services.TasksService
             IEMSTransferProcessDashboardRepositoy eMSTransferProcessDashboardRepositoy,
             IGSTCService gstcService,
             IEMSExceptionalTransferRequestsDashboardsRepository emsExceptionalTransferRequestsDashboardsRepository,
-            IEMSMobilityFillVacancyRepository fillVacancyRepo)
+            IEMSMobilityFillVacancyRepository fillVacancyRepo,
+            IEMSFillVacancyService fillVacancyService)
         {
             _uow = uow;
             _domainEventManager = domainEventManager;
@@ -149,6 +150,7 @@ namespace SelfService.Services.Services.TasksService
             _gstcService = gstcService;
             _emsExceptionalTransferRequestsDashboardsRepository = emsExceptionalTransferRequestsDashboardsRepository;
             _fillVacancyRepo = fillVacancyRepo;
+            _fillVacancyService = fillVacancyService;
         }
 
         #region Private Fields
@@ -197,6 +199,7 @@ namespace SelfService.Services.Services.TasksService
         private readonly IGSTCService _gstcService;
         private readonly IEMSExceptionalTransferRequestsDashboardsRepository _emsExceptionalTransferRequestsDashboardsRepository;
         private readonly IEMSMobilityFillVacancyRepository _fillVacancyRepo;
+        private readonly IEMSFillVacancyService _fillVacancyService;
         #endregion
 
         #region Public Methods
@@ -4488,16 +4491,16 @@ namespace SelfService.Services.Services.TasksService
             {
                 StatusId=(int)FillVacancyStatusEnum.InProgress ;
             }
-            
-            var existEntity = await _fillVacancyRepo.FirstOrDefaultAsync(x => x.RequestOrder == ReqOrder);
+            await _fillVacancyService.UpdateEMSFillVacancyStatus(StatusId, ReqOrder);
+            //var existEntity = await _fillVacancyRepo.FirstOrDefaultAsync(x => x.RequestOrder == ReqOrder);
 
-            if (existEntity != null)
-            {
-                existEntity.StatusId = StatusId;
-                await _fillVacancyRepo.UpdateAsync(existEntity);
-            }
+            //if (existEntity != null)
+            //{
+            //    existEntity.StatusId = StatusId;
+            //    await _fillVacancyRepo.UpdateAsync(existEntity);
+            //}
 
-            var affectedRows = await _uow.CommitAsync();
+            //var affectedRows = await _uow.CommitAsync();
             return true;
         }
         private async Task<List<InitiateRequestDto>> AddAdditionalDataToPayloadInRotationExtentionProcess(ExecuteActionDto dto, List<InitiateRequestDto> temp, int additionalDataEditableLevel, Guid requestId)
