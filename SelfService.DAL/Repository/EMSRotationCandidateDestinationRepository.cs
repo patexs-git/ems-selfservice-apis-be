@@ -20,10 +20,10 @@ namespace SelfService.DAL.Repository
         public async Task<IEnumerable<EMSRotationCandidateDestination>> GetEmployeesOfFRotationProcess(DateTime? FromDate, DateTime? ToDate)
         {
             var records = await FindAllAsync(x =>
-             (FromDate == null || (FromDate.HasValue && x.EMSRotationCandidate.EMSRotationRequest.Request.CreatedDate.Date >= FromDate.Value.Date))
-             && (ToDate == null || (ToDate.HasValue && x.EMSRotationCandidate.EMSRotationRequest.Request.CreatedDate.Date <= ToDate.Value.Date))
-             && ServicesTypes.FilteringStatus.Contains(x.EMSRotationCandidate.EMSRotationRequest.Request.Status.StatusCode),
-             include: src => src.Include(x => x.EMSRotationCandidate).ThenInclude(x => x.EMSRotationRequest).ThenInclude(x => x.Request).ThenInclude(x => x.Status));
+             (FromDate == null || (FromDate.HasValue && x.EMSRotationCandidate.EMSRotationRequest.CreatedDate.Date >= FromDate.Value.Date))
+             && (ToDate == null || (ToDate.HasValue && x.EMSRotationCandidate.EMSRotationRequest.CreatedDate.Date <= ToDate.Value.Date))
+             && ServicesTypes.FilteringStatus.Contains(x.EMSRotationCandidate.EMSRotationRequest.RequestStatus.StatusCode),
+             include: src => src.Include(x => x.EMSRotationCandidate).ThenInclude(x => x.EMSRotationRequest).ThenInclude(x => x.RequestStatus));
 
             return records;
         }
@@ -33,6 +33,19 @@ namespace SelfService.DAL.Repository
             //var query = Query().AsQueryable().Where(x => x.IsExempt != null).ToList();
             var query = Query().AsQueryable().ToList();
             return query;
+        }
+
+        public async Task<IEnumerable<EMSRotationCandidateDestination>> GetEmployeesOfFRotationProcessFinanicalImpact(DateTime? FromDate, DateTime? ToDate)
+        {
+            var requests = await FindAllAsync(x =>
+              (FromDate == null || (FromDate.HasValue && x.EMSRotationCandidate.EMSRotationRequest.CreatedDate.Date >= FromDate.Value.Date))
+              && (ToDate == null || (ToDate.HasValue && x.EMSRotationCandidate.EMSRotationRequest.CreatedDate.Date <= ToDate.Value.Date))
+              && x.HasFinancialImpact != null
+              && ServicesTypes.FilteringStatus.Contains(x.EMSRotationCandidate.EMSRotationRequest.RequestStatus.StatusCode),
+
+              include: src => src.Include(x => x.EMSRotationCandidate).ThenInclude(x => x.EMSRotationRequest).ThenInclude(x => x.RequestStatus));
+
+            return requests;
         }
     }
 }
