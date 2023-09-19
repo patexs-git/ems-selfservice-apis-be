@@ -4814,7 +4814,7 @@ namespace SelfService.Services.Services.RequestServices
 
                 _fireForgetRepositoryHandler.ExecuteAddingRotationRequest(async (emsRotationRequestInternalService, bpmRepository, requestRepository, unitOfWork) =>
                 {
-                    var result = await emsRotationRequestInternalService.AddRotationRequest(entity.Id);
+                    var result = await emsRotationRequestInternalService.AddRotationRequest(entity);
                     if (!result)
                         return;
 

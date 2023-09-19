@@ -32,13 +32,12 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
         private readonly IEMSRotationCandidateRepository _emsRotationCandidateRepository;
         private readonly IEMSRotationCandidateDestinationRepository _emsRotationCandidateDestinationRepository;
         private readonly IEMSRepository _emsRepository;
-        private readonly IRequestRepository _requestRepository;
         private readonly ISpecialCircuTransferRequestInternalServices _specialCircuTransferRequestInternalServices;
         private readonly IUnitOfWork _unitOfWork;
 
         public EMSRotationRequestInternalService(IFileRepository fileRepository, IEMSRotationPlanPreparationRepository emsRotationPlanPreparationRepository,
             IEMSRotationRequestRepository emsRotationRequestRepository, IEMSRotationCandidateRepository emsRotationCandidateRepository,
-            IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository, IEMSRepository emsRepository, IRequestRepository requestRepository,
+            IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository, IEMSRepository emsRepository,
             ISpecialCircuTransferRequestInternalServices specialCircuTransferRequestInternalServices, IUnitOfWork unitOfWork)
         {
             _fileRepository = fileRepository;
@@ -47,18 +46,14 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
             _emsRotationCandidateRepository = emsRotationCandidateRepository;
             _emsRotationCandidateDestinationRepository = emsRotationCandidateDestinationRepository;
             _emsRepository = emsRepository;
-            _requestRepository = requestRepository;
             _specialCircuTransferRequestInternalServices = specialCircuTransferRequestInternalServices;
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<bool> AddRotationRequest(Guid requestId)
+        public async Task<bool> AddRotationRequest(Request request)
         {
             try
             {
-                var request = await _requestRepository.FindAsync(requestId);
-                if (request == null)
-                    throw new YouxelException("Request Not Found!");
                 var payload = JsonConvert.DeserializeObject<InitiateRequestDto[]>(request.SubmittedRowDataJson);
                 var newPayload = payload.FirstOrDefault(p => p.name.ToLower().StartsWith("new"));
 
@@ -106,7 +101,7 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                 var rotationRequest = new EMSRotationRequest
                 {
                     Id = Guid.NewGuid(),
-                    RequestId = requestId,
+                    RequestId = request.Id,
                     RequestOrder = request.RequestOrder,
                     CreatedByEmpId = request.CreatedByEmpId,
                     CreatedByEmpEmail = request.CreatedByEmail,
