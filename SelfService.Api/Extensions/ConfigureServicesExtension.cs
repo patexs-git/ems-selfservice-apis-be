@@ -107,6 +107,10 @@ using SelfService.Services.Services.EMSRotationPlanPreparationService;
 using SelfService.Services.Services.EmployeeExemptionService;
 using SelfService.Services.Services.GSTCService;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService;
+using SelfService.Services.Services.EMSFlowsDashboardService;
+using SelfService.Services.Services.EMSReport;
+using SelfService.Services.Services.EMSRotationSpecialDashboard;
+using SelfService.Services.Services.EMSRotationSpecialDashboardService;
 
 namespace SelfService.Api.Extensions
 {
@@ -418,7 +422,9 @@ namespace SelfService.Api.Extensions
             services.AddTransient<IFireForgetRepositoryHandler, FireForgetRepositoryHandler>();
             services.AddTransient<IEMSRotationPlanPreparationService, EMSRotationPlanPreparationService>();
             services.AddTransient<IEmployeeExemptionService, EmployeeExemptionService>();
-
+            services.AddTransient<IEMSReportService, EMSReportService>();
+            services.AddTransient<IEMSFlowsDashboardService, EMSFlowsDashboardService>();
+            services.AddTransient<IEMSRotationSpecialDashboardService, EMSRotationSpecialDashboardService>();
 
 
             services.AddTransient<IGSTCService, GSTCService>();
