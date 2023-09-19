@@ -840,7 +840,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
             try
             {
                 var mobVacncyFilling = await _fillVacancyRepo.GetAsync(x => x.RequestOrder == requestOrder);
-                if(mobVacncyFilling != null)
+                if(mobVacncyFilling != null && mobVacncyFilling.StatusId != StatusId && StatusId!=0)
                 {
                     mobVacncyFilling.StatusId = StatusId;
                     _fillVacancyRepo.Update(mobVacncyFilling);

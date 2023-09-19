@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text;
 using Youxel.Entities;
 
@@ -42,5 +43,6 @@ namespace SelfService.Entities.Entities
         public string EmployeeSectorEN { get; set; }
         public Guid? RequestId { get; set; }
         public virtual Request Requests { get; set; }
+        public virtual ICollection<EMSMobilityFillVacancyCandidate> EMSMobilityFillVacancyCandidates { get; set; } = new Collection<EMSMobilityFillVacancyCandidate>();
     }
 }

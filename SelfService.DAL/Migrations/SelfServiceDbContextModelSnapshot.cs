@@ -12782,7 +12782,7 @@ namespace SelfService.DAL.Migrations
             modelBuilder.Entity("SelfService.Entities.Entities.EMSMobilityFillVacancyCandidate", b =>
                 {
                     b.HasOne("SelfService.Entities.Entities.EMSMobilityFillVacancy", "EMSMobilityFillVacancies")
-                        .WithMany()
+                        .WithMany("EMSMobilityFillVacancyCandidates")
                         .HasForeignKey("EmsMobilityFillVacancyId");
                 });
 

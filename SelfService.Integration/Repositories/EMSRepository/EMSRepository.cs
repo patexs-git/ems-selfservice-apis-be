@@ -361,7 +361,7 @@ namespace SelfService.Integration.Repositories.EMSRepository
         public async Task<UpdateScoreResponse> UpdateScoreEngine(UpdateScoreBody body)
         {
             var result = await _restSharpContainer.SendBasicRequestWithCredentials<UpdateScoreResponse>
-                (_externalServicesUrls.UpdateSocreUrl, Method.POST, _configuration["Esb:EmployeeServices:UserName"], _configuration["Esb:EmployeeServices:Password"], body);
+                (_externalServicesUrls.UpdateSocreUrl, Method.POST, _userName, _password, body);
             if (result == null)
                 return null;
             return result;

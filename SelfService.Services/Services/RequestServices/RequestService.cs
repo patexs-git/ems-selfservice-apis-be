@@ -6304,7 +6304,7 @@ namespace SelfService.Services.Services.RequestServices
                 if (fetchCandidate == true)
                 {
                     await _fillVacancyService.BpmFetchVacancyCandidates(fetchDto);
-                    //_fillVacancyService.UpdateCadidateVacancy(entity.RequestOrder);
+                    _fillVacancyService.UpdateCadidateVacancy(entity.RequestOrder);
 
                 }
                 //else await AddFillVacancyRequest(p.Payload[1], entity);
