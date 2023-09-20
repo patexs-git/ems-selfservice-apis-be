@@ -524,5 +524,19 @@ namespace SelfService.Api.Controllers
             var taskList = await _tasksService.GetAllEMSTasksAsync(model, userEmail);
             return Ok(new ApiResponse(taskList));
         }
+
+        /// <summary>
+        /// Execute Action on Rotation Opened Task like (Approve , Reject ,,etc)  (Portal JWT)
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost("execute-action-rotation")]
+        public async Task<IActionResult> ExecuteActionOnRotation([FromBody] ExecuteActionDto dto)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            var ex = await _tasksService.ExecuteActionOnRotation(dto, userEmail, Language);
+            return Ok(new ApiResponse(ex));
+        }
     }
 }

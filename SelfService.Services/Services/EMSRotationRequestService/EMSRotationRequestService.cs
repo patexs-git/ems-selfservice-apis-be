@@ -1,11 +1,17 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.RotationRequest;
+using SelfService.Domain.IntegrationUrls;
 using SelfService.Integration.Repositories.EMSRepository;
+using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
 using SelfService.Services.Services.EMSRotationRequestService.Dto;
-using SelfService.Services.Services.InternalJobLiveDashboardService.JobAppsService.Dto;
-using SelfService.Services.Services.JobApplication.Dto;
+using ServiceStack;
 using System;
-using System.Collections.Generic;
+using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
@@ -22,9 +28,12 @@ namespace SelfService.Services.Services.EMSRotationRequestService
         private readonly IEMSRotationCandidateDestinationRepository _emsRotationCandidateDestinationRepository;
         private readonly IEMSRepository _emsRepository;
         private readonly IMapper _mapper;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly MicroServicesUrls _microServicesUrls;
+        private readonly string _userId;
 
         public EMSRotationRequestService(IUnitOfWork unitOfWork, IEMSRotationRequestRepository emsRotationRequestRepository, IEMSRotationCandidateRepository emsRotationCandidateRepository, IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository,
-            IEMSRepository emsRepository, IMapper mapper)
+            IEMSRepository emsRepository, IMapper mapper, IHttpContextAccessor httpContextAccessor, MicroServicesUrls microServicesUrls)
         {
             _unitOfWork = unitOfWork;
             _emsRotationRequestRepository = emsRotationRequestRepository;
@@ -32,17 +41,71 @@ namespace SelfService.Services.Services.EMSRotationRequestService
             _emsRotationCandidateDestinationRepository = emsRotationCandidateDestinationRepository;
             _emsRepository = emsRepository;
             _mapper = mapper;
+            _httpContextAccessor = httpContextAccessor;
+            _microServicesUrls = microServicesUrls;
+            _userId = _httpContextAccessor.HttpContext.User.FindFirstValue("user");
         }
 
         public async Task<ServiceOutput> GetRotationRequestDetails(Guid requestId)
         {
             var rotationRequest = await _emsRotationRequestRepository.FirstOrDefaultAsync(x => x.RequestId == requestId);
-            if(rotationRequest == null)
+            if (rotationRequest == null)
                 throw new YouxelException("Rotation Request Not Found!");
 
             var data = _mapper.Map<GetRotationRequestDetailsDto>(rotationRequest);
             return GetResponse(data);
         }
 
+        public async Task<ServiceOutput> GetAllRotationRequestCandidates(RotationCandidateFilterDto filter)
+        {
+            var rotationCandidates = await _emsRotationCandidateRepository.GetAllRotationRequestCandidates(filter, _userId);
+            if (!rotationCandidates.ToList().Any() || rotationCandidates == null)
+                return GetResponse(null);
+
+            var data = _mapper.Map<GetRotationRequestCandidateDto>(rotationCandidates);
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetHRFutureInfo(Guid rotationCandidateId)
+        {
+            var rotationCandidate = await _emsRotationCandidateRepository.FirstOrDefaultAsync(c => c.Id == rotationCandidateId,
+                include: src => src.Include(c => c.EMSRotationCandidateDestination));
+            if (rotationCandidate == null)
+                throw new YouxelException("Rotation Candidate Not Found!");
+
+            var data = _mapper.Map<GetHRFutureInfoDto>(rotationCandidate);
+            data.Image = _microServicesUrls.GetUserImageByMail + "/?userMail=" + rotationCandidate.Email;
+
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> EditHRFutureInfo(EditHRFutureInfoDto dto)
+        {
+            var rotationCandidate = await _emsRotationCandidateDestinationRepository.GetAsync(c => c.EMSRotationCandidateId == dto.Id);
+            if (rotationCandidate == null)
+                throw new YouxelException("Rotation Candidate Not Found!");
+
+            var managerInfo = await _emsRepository.GetEmployeeInfoById(dto.FutureManagerId);
+            var hrbpData = new HRFutureInfoDto
+            {
+                EmployeeId = rotationCandidate.EmployeeId,
+                FutureManagerId = dto.FutureManagerId,
+                FutureManagerAr = managerInfo.NameAr,
+                FutureManagerEn = managerInfo.NameEn,
+                LocationId = dto.LocationId,
+                LocationAr = dto.LocationAr,
+                LocationEn = dto.LocationEn,
+                EffectiveDate = dto.EffectiveDate,
+                ReasonOfChange = dto.ReasonOfChange,
+            };
+
+            rotationCandidate.HRBPData = hrbpData.ToJson();
+            await _emsRotationCandidateDestinationRepository.UpdateAsync(rotationCandidate);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                throw new YouxelException("Error Updating HRBP Future Info");
+
+            return GetResponse(true);
+        }
     }
 }

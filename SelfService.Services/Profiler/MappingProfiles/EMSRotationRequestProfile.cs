@@ -1,6 +1,9 @@
 ﻿using SelfService.Domain.Enum.EMS;
+using SelfService.Domain.Lookup.EMS;
 using SelfService.Entities.Entities;
+using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
 using SelfService.Services.Services.EMSRotationRequestService.Dto;
+using ServiceStack;
 using System;
 
 namespace SelfService.Services.Profiler.MappingProfiles
@@ -18,6 +21,36 @@ namespace SelfService.Services.Profiler.MappingProfiles
                  RotationPeriodType.Short.ToString() : RotationPeriodType.Long.ToString()))
                 .ForMember(dest => dest.RequestTypeAr, opt => opt.MapFrom(src => Enum.Parse<RotationPeriodType>(src.RotationPeriodType) == RotationPeriodType.Short ?
                  "قصيرة" : "طويلة"))
+                .ReverseMap();
+
+            CreateMap<EMSRotationCandidate, GetRotationRequestCandidateDto>()
+                .ForMember(dest => dest.CurrentPositionCode, opt => opt.MapFrom(src => src.PositionCode))
+                .ForMember(dest => dest.CurrentPositionTitleAr, opt => opt.MapFrom(src => src.PositionTitleAr))
+                .ForMember(dest => dest.CurrentPositionTitleEn, opt => opt.MapFrom(src => src.PositionTitleEn))
+                .ForMember(dest => dest.FuturePositionCode, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.PositionCode))
+                .ForMember(dest => dest.FuturePositionTitleAr, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.PositionTitleAr))
+                .ForMember(dest => dest.FuturePositionTitleEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.PositionTitleEn))
+                .ForMember(dest => dest.CurrentLocationId, opt => opt.MapFrom(src => src.LocationId))
+                .ForMember(dest => dest.CurrentLocationAr, opt => opt.MapFrom(src => src.LocationAr))
+                .ForMember(dest => dest.CurrentLocationEn, opt => opt.MapFrom(src => src.LocationEn))
+                .ForMember(dest => dest.FutureLocationId, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LocationId))
+                .ForMember(dest => dest.FutureLocationAr, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LocationAr))
+                .ForMember(dest => dest.FutureLocationEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LocationEn))
+                .ForMember(dest => dest.EffectiveDayAr, opt => opt.MapFrom(src => WeekDay.GetByDayOfWeek(src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().EffectiveDate.DayOfWeek).NameAr))
+                .ForMember(dest => dest.EffectiveDayEn, opt => opt.MapFrom(src => WeekDay.GetByDayOfWeek(src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().EffectiveDate.DayOfWeek).NameEn))
+                .ForMember(dest => dest.EffectiveDate, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().EffectiveDate))
+                .ForMember(dest => dest.FutureManagerId, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId))
+                .ForMember(dest => dest.FutureManagerNameAr, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerAr))
+                .ForMember(dest => dest.FutureManagerNameEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn))
+                .ReverseMap();
+
+            CreateMap<EMSRotationCandidate, GetHRFutureInfoDto>()
+                .ForMember(dest => dest.EffectiveDate, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().EffectiveDate))
+                .ForMember(dest => dest.LocationId, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().EffectiveDate))
+                .ForMember(dest => dest.LocationAr, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().LocationId))
+                .ForMember(dest => dest.LocationEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().LocationEn))
+                .ForMember(dest => dest.FutureManagerId, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId))
+                .ForMember(dest => dest.ReasonOfChange, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().ReasonOfChange))
                 .ReverseMap();
 
         }

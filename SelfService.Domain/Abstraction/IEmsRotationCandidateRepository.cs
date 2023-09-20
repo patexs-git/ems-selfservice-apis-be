@@ -1,4 +1,5 @@
-﻿using SelfService.Entities.Entities;
+﻿using SelfService.Domain.DTO.RotationRequest;
+using SelfService.Entities.Entities;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -12,5 +13,6 @@ namespace SelfService.Domain.Abstraction
         Task<IEnumerable<EMSRotationCandidate>> GetRequestsOfFRotationProcessForGrade(DateTime? FromDate, DateTime? ToDate);
         Task<IEnumerable<EMSRotationCandidate>> GetRequestsOfRotationProcessByFinanicalImpact(DateTime? FromDate, DateTime? ToDate);
         Task<List<DateTime>> GetRequestsOfRotationProcessByYear(int FromDate, int ToDate);
+        Task<IEnumerable<EMSRotationCandidate>> GetAllRotationRequestCandidates(RotationCandidateFilterDto filter, string userId);
     }
 }

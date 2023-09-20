@@ -48,6 +48,7 @@ namespace SelfService.Entities.Entities
         public bool? DidCompensationDirectorSendBack { get; set; }
         public string CompensationDirectorSendBackComment { get; set; }
 
+        public Guid EMSRotationCandidateId { get; set; }
         public virtual EMSRotationCandidate EMSRotationCandidate { get; set; }
     }
 }

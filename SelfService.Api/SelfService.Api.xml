@@ -546,6 +546,13 @@
             <param name="id"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EmployeeExemptionController.AddEmployeeExemptions(System.Collections.Generic.List{System.String})">
+            <summary>
+            Add Employee Exemptions
+            </summary>
+            <param name="employeeIds"></param>
+            <returns></returns>
+        </member>
         <member name="T:SelfService.Api.Controllers.EMSController">
             <summary>
             EMS Controller
@@ -770,6 +777,34 @@
             <summary>
             Add New Plan Preparation
             Then Call Engine To Generate Plan
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.GetRotationRequestDetails(System.Guid)">
+            <summary>
+            Get Rotation REquest Details
+            </summary>
+            <param name="requestId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.GetAllRotationRequestCandidates(SelfService.Domain.DTO.RotationRequest.RotationCandidateFilterDto)">
+            <summary>
+            Get All Rotation Request Candidates
+            </summary>
+            <param name="filter"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.GetHRFutureInfo(System.Guid)">
+            <summary>
+            Get Rotation Candidate HR Future Info 
+            </summary>
+            <param name="rotationCandidateId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.EditHRFutureInfo(SelfService.Services.Services.EMSRotationRequestService.Dto.EditHRFutureInfoDto)">
+            <summary>
+            Edit Rotation Candidate HR Future Info 
             </summary>
             <param name="dto"></param>
             <returns></returns>
@@ -1972,6 +2007,13 @@
             Calling BPM to Get Users Tasks For EMS Services (Portal JWT)
             </summary>
             <param name="model"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.ExecuteActionOnRotation(SelfService.Services.Services.TasksService.Dto.ExecuteActionDto)">
+            <summary>
+            Execute Action on Rotation Opened Task like (Approve , Reject ,,etc)  (Portal JWT)
+            </summary>
+            <param name="dto"></param>
             <returns></returns>
         </member>
         <member name="M:SelfService.Api.Controllers.TieBreakCriteriaConfigController.#ctor(SelfService.Services.Services.TieBreakCriteriaConfig.ITieBreakCriteriaConfigService)">

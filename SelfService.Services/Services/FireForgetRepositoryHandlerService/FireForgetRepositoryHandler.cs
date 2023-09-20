@@ -38,7 +38,7 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
             });
         }
 
-        public void ExecuteEmployeeExemption(Func<IEmployeeExemptionRepository, IEMSRepository, IUnitOfWork, Task> databaseWork)
+        public void ExecuteAddingEmployeeExemptions(Func<IEmployeeExemptionRepository, IEMSRepository, IUnitOfWork, Task> databaseWork)
         {
             Task.Run(async () =>
             {

@@ -1,4 +1,6 @@
-﻿using System;
+﻿using SelfService.Domain.DTO.RotationRequest;
+using SelfService.Services.Services.EMSRotationRequestService.Dto;
+using System;
 using System.Threading.Tasks;
 using Youxel.BaseServices.Models;
 
@@ -7,6 +9,8 @@ namespace SelfService.Services.Services.EMSRotationRequestService
     public interface IEMSRotationRequestService
     {
         Task<ServiceOutput> GetRotationRequestDetails(Guid requestId);
-
+        Task<ServiceOutput> GetAllRotationRequestCandidates(RotationCandidateFilterDto filter);
+        Task<ServiceOutput> GetHRFutureInfo(Guid rotationCandidateId);
+        Task<ServiceOutput> EditHRFutureInfo(EditHRFutureInfoDto dto);
     }
 }
