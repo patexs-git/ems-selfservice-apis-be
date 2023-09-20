@@ -530,6 +530,7 @@ namespace SelfService.Api.Controllers
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
+        [HttpPost("execute-action-rotation")]
         public async Task<IActionResult> ExecuteActionOnRotation([FromBody] ExecuteActionDto dto)
         {
             var userEmail = GetUserClaimByValue("user");

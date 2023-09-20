@@ -42,7 +42,7 @@ namespace SelfService.Api.Controllers
         /// </summary>
         /// <param name="filter"></param>
         /// <returns></returns>
-        [HttpPost("get-all-rotation-request-Candidates")]
+        [HttpPost("get-all-rotation-request-candidates")]
         public async Task<IActionResult> GetAllRotationRequestCandidates([FromBody] RotationCandidateFilterDto filter)
         {
             var result = await _emsRotationRequestService.GetAllRotationRequestCandidates(filter);
