@@ -3233,9 +3233,6 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("nvarchar(255)")
                         .HasMaxLength(255);
 
-                    b.Property<Guid?>("EMSRotationCandidateDestinationId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<Guid>("EMSRotationRequestId")
                         .HasColumnType("uniqueidentifier");
 
@@ -3384,8 +3381,6 @@ namespace SelfService.DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EMSRotationCandidateDestinationId");
-
                     b.HasIndex("EMSRotationRequestId");
 
                     b.ToTable("EMSRotationCandidates");
@@ -3425,6 +3420,9 @@ namespace SelfService.DAL.Migrations
 
                     b.Property<bool?>("DidCompensationDirectorSendBack")
                         .HasColumnType("bit");
+
+                    b.Property<Guid>("EMSRotationCandidateId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("EmployeeId")
                         .HasColumnType("nvarchar(255)")
@@ -3555,6 +3553,9 @@ namespace SelfService.DAL.Migrations
                         .HasMaxLength(255);
 
                     b.HasKey("Id");
+
+                    b.HasIndex("EMSRotationCandidateId")
+                        .IsUnique();
 
                     b.ToTable("EMSRotationCandidateDestinations");
                 });
@@ -12788,10 +12789,6 @@ namespace SelfService.DAL.Migrations
 
             modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationCandidate", b =>
                 {
-                    b.HasOne("SelfService.Entities.Entities.EMSRotationCandidateDestination", "EMSRotationCandidateDestination")
-                        .WithMany()
-                        .HasForeignKey("EMSRotationCandidateDestinationId");
-
                     b.HasOne("SelfService.Entities.Entities.EMSRotationRequest", "EMSRotationRequest")
                         .WithMany("EMSRotationCandidates")
                         .HasForeignKey("EMSRotationRequestId")
@@ -12802,8 +12799,8 @@ namespace SelfService.DAL.Migrations
             modelBuilder.Entity("SelfService.Entities.Entities.EMSRotationCandidateDestination", b =>
                 {
                     b.HasOne("SelfService.Entities.Entities.EMSRotationCandidate", "EMSRotationCandidate")
-                        .WithOne()
-                        .HasForeignKey("SelfService.Entities.Entities.EMSRotationCandidateDestination", "Id")
+                        .WithOne("EMSRotationCandidateDestination")
+                        .HasForeignKey("SelfService.Entities.Entities.EMSRotationCandidateDestination", "EMSRotationCandidateId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

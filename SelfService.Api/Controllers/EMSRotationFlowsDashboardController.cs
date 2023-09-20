@@ -126,7 +126,7 @@ namespace SelfService.Api.Controllers
             var result = await _emsRotationSpecialDashboardService.GetEMSRotationSpecialSatisfactionScorePerPortDashboard();
             return Ok(new ApiResponse(result));
         }
-        
+
         [AllowAnonymous]
         [HttpGet("top-5-port-perference")]
         public async Task<IActionResult> Top5PortPerence()
@@ -142,13 +142,13 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         }
 
-        [AllowAnonymous]
-        [HttpGet("employee-rotated-exempted")]
-        public async Task<IActionResult> EmployeeRotatedExempted()
-        {
-            var result = await _emsRotationSpecialDashboardService.GetEMSRotationSpecialEmployeesRotatedExemptedDashboard();
-            return Ok(new ApiResponse(result));
-        }
+        //[AllowAnonymous]
+        //[HttpGet("employee-rotated-exempted")]
+        //public async Task<IActionResult> EmployeeRotatedExempted()
+        //{
+        //    var result = await _emsRotationSpecialDashboardService.GetEMSRotationSpecialEmployeesRotatedExemptedDashboard();
+        //    return Ok(new ApiResponse(result));
+        //}
 
         [AllowAnonymous]
         [HttpGet("employee-demand-supply")]

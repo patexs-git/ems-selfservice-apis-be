@@ -17,7 +17,7 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboard
         Task<ServiceOutput> GetEMSRotationSpecialTop5PortPreferenceDashboard();
         Task<ServiceOutput> GetEMSRotationSpecialEmployeeDistributionDashboard();
         Task<ServiceOutput> GetEMSRotationSpecialDemandAndSupplyDashboard();
-        Task<ServiceOutput> GetEMSRotationSpecialEmployeesRotatedExemptedDashboard();
+        //Task<ServiceOutput> GetEMSRotationSpecialEmployeesRotatedExemptedDashboard();
 
     }
 }

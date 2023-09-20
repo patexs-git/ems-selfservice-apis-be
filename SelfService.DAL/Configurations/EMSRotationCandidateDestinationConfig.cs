@@ -8,6 +8,12 @@ namespace SelfService.DAL.Configurations
     {
         public void Configure(EntityTypeBuilder<EMSRotationCandidateDestination> builder)
         {
+            builder.Property(e => e.Id).ValueGeneratedNever();
+            builder.HasOne(e => e.EMSRotationCandidate)
+                   .WithOne(e => e.EMSRotationCandidateDestination)
+                   .HasForeignKey<EMSRotationCandidateDestination>(e => e.EMSRotationCandidateId)
+                   .IsRequired();
+
             builder.Property(e => e.RequestOrder).HasMaxLength(255);
             builder.Property(e => e.EmployeeId).HasMaxLength(255);
             builder.Property(e => e.EmployeeNameEn).HasMaxLength(255);

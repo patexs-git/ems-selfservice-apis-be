@@ -1,8 +1,12 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.IntegrationUrls;
+using SelfService.Integration.Helpers.RestSharp;
 using SelfService.Integration.Repositories.BpmRepository;
 using SelfService.Integration.Repositories.EMSRepository;
+using SelfService.Integration.Repositories.FileRepository;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService;
+using SelfService.Services.InternalServices.SpecialCircuTransferRequestInternalServices;
 using System;
 using System.Threading.Tasks;
 using Youxel.EntityFramework;
@@ -57,7 +61,9 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
             });
         }
 
-        public void ExecuteAddingRotationRequest(Func<IEMSRotationRequestInternalService, IBpmRepository, IRequestRepository, IUnitOfWork, Task> databaseWork)
+        public void ExecuteAddingRotationRequest(Func<IEMSRotationRequestInternalService, IRestSharpContainer, MicroServicesUrls, IBpmRepository, IUnitOfWork, IFileRepository,
+            IEMSRotationPlanPreparationRepository, IEMSRotationRequestRepository, IEMSRotationCandidateRepository, IEMSRotationCandidateDestinationRepository,
+            ISpecialCircuTransferRequestInternalServices, Task> databaseWork)
         {
             Task.Run(async () =>
             {
@@ -65,10 +71,20 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
                 {
                     using var scope = _serviceScopeFactory.CreateScope();
                     var emsRotationRequestInternalService = scope.ServiceProvider.GetRequiredService<IEMSRotationRequestInternalService>();
+                    //var requestRepository = scope.ServiceProvider.GetRequiredService<IRequestRepository>();
+                    var restSharpContainer = scope.ServiceProvider.GetRequiredService<IRestSharpContainer>();
+                    var microServicesUrls = scope.ServiceProvider.GetRequiredService<MicroServicesUrls>();
                     var bpmRepository = scope.ServiceProvider.GetRequiredService<IBpmRepository>();
-                    var requestRepository = scope.ServiceProvider.GetRequiredService<IRequestRepository>();
                     var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-                    await databaseWork(emsRotationRequestInternalService, bpmRepository, requestRepository, unitOfWork);
+                    var fileRepository = scope.ServiceProvider.GetRequiredService<IFileRepository>();
+                    var emsRotationPlanPreparationRepository = scope.ServiceProvider.GetRequiredService<IEMSRotationPlanPreparationRepository>();
+                    var emsRotationRequestRepository = scope.ServiceProvider.GetRequiredService<IEMSRotationRequestRepository>();
+                    var emsRotationCandidateRepository = scope.ServiceProvider.GetRequiredService<IEMSRotationCandidateRepository>();
+                    var emsRotationCandidateDestinationRepository = scope.ServiceProvider.GetRequiredService<IEMSRotationCandidateDestinationRepository>();
+                    var specialCircuTransferRequestInternalServices = scope.ServiceProvider.GetRequiredService<ISpecialCircuTransferRequestInternalServices>();
+
+                    await databaseWork(emsRotationRequestInternalService, restSharpContainer, microServicesUrls, bpmRepository, unitOfWork, fileRepository, emsRotationPlanPreparationRepository,
+                        emsRotationRequestRepository, emsRotationCandidateRepository, emsRotationCandidateDestinationRepository, specialCircuTransferRequestInternalServices);
                 }
                 catch (Exception e)
                 {

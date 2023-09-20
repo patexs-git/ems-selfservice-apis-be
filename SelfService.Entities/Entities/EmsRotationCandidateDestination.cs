@@ -5,6 +5,7 @@ namespace SelfService.Entities.Entities
 {
     public class EMSRotationCandidateDestination : Entity
     {
+        // Id ==> same value as the foreign key EMSRotationCandidateId
         public string RequestOrder { get; set; }
         public string EmployeeId { get; set; }
         public string EmployeeNameEn { get; set; }
@@ -48,6 +49,7 @@ namespace SelfService.Entities.Entities
         public bool? DidCompensationDirectorSendBack { get; set; }
         public string CompensationDirectorSendBackComment { get; set; }
 
+        public Guid EMSRotationCandidateId { get; set; }
         public virtual EMSRotationCandidate EMSRotationCandidate { get; set; }
     }
 }

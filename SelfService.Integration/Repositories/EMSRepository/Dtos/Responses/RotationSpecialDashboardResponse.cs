@@ -7,50 +7,71 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
 {
     public class RotationSpecialDashboardResponse
     {
-        [JsonProperty("TotalSatisfactionScore")]
-        public string TotalSatisfactionScore { get; set; }
-        [JsonProperty("TotalSatisfactionScorePerPort")]
-        public List<TotalSatisfactionScorePerPort> TotalSatisfactionScorePerPort { get; set; }
-        [JsonProperty("TotalNumberOfEmpolyees")]
-        public string TotalNumberOfEmpolyees { get; set; }
-        [JsonProperty("TotalNumberOfEmployeesPerPort")]
-        public List<TotalNumberOfEmployeesPerPort> TotalNumberOfEmployeesPerPort { get; set; }
-        [JsonProperty("TopPreferredPorts")]
-        public List<TopPreferredPorts> TopPreferredPorts { get; set; }
-        [JsonProperty("DemandandSupplyVariation")]
-        public List<DemandandSupplyVariation> DemandandSupplyVariation { get; set; }
+        [JsonProperty("numberofEmployees")]
+        public numberofEmployees numberofEmployees { get; set; }
+        [JsonProperty("satisficationScore")]
+        public satisficationScore satisficationScore { get; set; }
+        [JsonProperty("satisficationScorePerPort")]
+        public List<satisficationScorePerPort> satisficationScorePerPorts { get; set; }
+        [JsonProperty("demandAndSupply")]
+        public List<demandAndSupply> demandAndSupply { get; set; }
+        [JsonProperty("topPreferredPorts")]
+        public List<topPreferredPorts> topPreferredPorts { get; set; }
     }
-
-    public class TotalSatisfactionScorePerPort
+    public class numberofEmployees
+    {
+        [JsonProperty("noOfEmployees")]
+        public string noOfEmployees { get; set; }
+    }
+    public class satisficationScore
+    {
+        [JsonProperty("satisfied")]
+        public string satisfied { get; set; }
+        [JsonProperty("notSatisied")]
+        public string notSatisied { get; set; }
+    }
+    public class satisficationScorePerPort
     {
         [JsonProperty("portId")]
-        public string PortId { get; set; }
-        [JsonProperty("portScore")]
-        public string PortScore { get; set; }
+        public string portId { get; set; }
+        [JsonProperty("portNameAr")]
+        public string portNameAr { get; set; }
+        [JsonProperty("portNameEn")]
+        public string portNameEn { get; set; }
+        [JsonProperty("noOfEmployees")]
+        public string noOfEmployees { get; set; }
+        [JsonProperty("satisfied")]
+        public string satisfied { get; set; }
+        [JsonProperty("notSatisfied")]
+        public string notSatisfied { get; set; }
     }
-
-    public class TotalNumberOfEmployeesPerPort
+    public class demandAndSupply
     {
         [JsonProperty("portId")]
-        public string PortId { get; set; }
-        [JsonProperty("portTotalNumOfEmployees")]
-        public string PortTotalNumOfEmployees { get; set; }
+        public string portId { get; set; }
+        [JsonProperty("portNameAr")]
+        public string portNameAr { get; set; }
+        [JsonProperty("portNameEn")]
+        public string portNameEn { get; set; }
+        [JsonProperty("demand")]
+        public string demand { get; set; }
+        [JsonProperty("supply")]
+        public string supply { get; set; }
     }
-
-    public class TopPreferredPorts
+    public class topPreferredPorts
     {
         [JsonProperty("portId")]
-        public string PortId { get; set; }
-        [JsonProperty("portTotalNumOfEmployees")]
-        public string PortTotalNumOfEmployees { get; set; }
-    }
-
-    public class DemandandSupplyVariation
-    {
-        [JsonProperty("portId")]
-        public string PortId { get; set; }
-        [JsonProperty("portVariation")]
-        public string PortVariation { get; set; }
+        public string portId { get; set; }
+        [JsonProperty("portNameAr")]
+        public string portNameAr { get; set; }
+        [JsonProperty("portNameEn")]
+        public string portNameEn { get; set; }
+        [JsonProperty("noOfEmployees")]
+        public string noOfEmployees { get; set; }
+        [JsonProperty("satisfied")]
+        public string satisfied { get; set; }
+        [JsonProperty("notSatisfied")]
+        public string notSatisfied { get; set; }
     }
 
 }

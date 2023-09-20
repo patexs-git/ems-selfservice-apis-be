@@ -31,54 +31,41 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService
             if (response == null)
                 GetResponse(null, "ERR_EMS_Internal_47", false);
 
-            var result = response.TotalNumberOfEmpolyees;
+            var result = response.numberofEmployees;
             return GetResponse(result);
         }
         public async Task<ServiceOutput> GetEMSRotationSpecialTotalsatisfactionScoreDashboard()
         {
             var response = await _emsRepository.GetRotationSpecialDashboard();
 
-            if (response == null && response.TotalSatisfactionScore == null)
+            if (response == null && response.satisficationScore == null)
                 return GetResponse(null, null, false);
 
             var result = new SatisfactionScoreResponse()
             {
-                NoSatisfactionEmployee = Convert.ToDecimal(response.TotalSatisfactionScore),
-                NoNotSatisfactionEmployee =  (decimal)100 - Convert.ToDecimal(response.TotalSatisfactionScore),
-                TotalNoOfEmployees = Convert.ToDecimal(response.TotalNumberOfEmpolyees)
+                NoSatisfactionEmployee = Decimal.Parse(response.satisficationScore.satisfied),
+                NoNotSatisfactionEmployee = Decimal.Parse(response.satisficationScore.notSatisied),
+                TotalNoOfEmployees = Decimal.Parse(response.numberofEmployees.noOfEmployees)
             };
-
             return GetResponse(result);
         }
         public async Task<ServiceOutput> GetEMSRotationSpecialSatisfactionScorePerPortDashboard()
         {
             var response = await _emsRepository.GetRotationSpecialDashboard();
 
-            if (response == null && response.TotalSatisfactionScorePerPort == null && response.TotalNumberOfEmployeesPerPort == null)
-                return GetResponse(null, null, false);
-
-            var TotalSatisfactionScorePerPort = response.TotalSatisfactionScorePerPort.GroupBy(x => x.PortId)
+            if (response == null && response.satisficationScorePerPorts == null)
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
+           
+            var result = response.satisficationScorePerPorts
                 .Select(x => new NotSatisfactionScorePerPortResponse()
                 {
-                    PortId = x.FirstOrDefault().PortId,
-                    NoNotSatisfactionScore = x.FirstOrDefault().PortScore,
+                    PortId = x.portId,
+                    portNameAr = x.portNameAr,
+                    portNameEn = x.portNameEn,  
+                    NoSatisfactionScore = x.satisfied,
+                    NoNotSatisfactionScore = x.notSatisfied,
+                    TotalNoOfEmployeePerPort = x.noOfEmployees,
                 });
-
-            var TotalNumberOfEmployeePerPort = response.TotalNumberOfEmployeesPerPort.GroupBy(x => x.PortId)
-                .Select(x => new NotSatisfactionScorePerPortResponse()
-                {
-                    PortId = x.FirstOrDefault().PortId,
-                    TotalNoOfEmployeePerPort = x.FirstOrDefault().PortTotalNumOfEmployees,
-                });
-
-            var result = TotalSatisfactionScorePerPort.Concat(TotalNumberOfEmployeePerPort).GroupBy(x => x.PortId)
-                .Select(x => new NotSatisfactionScorePerPortResponse()
-            {
-                PortId = x.Key,
-                NoNotSatisfactionScore = x.FirstOrDefault(x => x.NoNotSatisfactionScore != null)?.NoNotSatisfactionScore,
-                TotalNoOfEmployeePerPort = x.FirstOrDefault(x => x.TotalNoOfEmployeePerPort != null)?.TotalNoOfEmployeePerPort,
-                NoSatisfactionScore = Convert.ToInt16(x.FirstOrDefault(x => x.TotalNoOfEmployeePerPort != null)?.TotalNoOfEmployeePerPort) - Convert.ToInt16(x.FirstOrDefault(x => x.NoNotSatisfactionScore != null)?.NoNotSatisfactionScore)
-            });
 
             return GetResponse(result);
         }
@@ -86,14 +73,18 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService
         {
             var response = await _emsRepository.GetRotationSpecialDashboard();
 
-            if (response == null && response.TopPreferredPorts == null)
-                return GetResponse(null, null, false);
+            if (response == null && response.topPreferredPorts == null)
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
 
-            var result = response.TopPreferredPorts
+            var result = response.topPreferredPorts
                 .Select(x => new Top5PortPerferenceResponse
                 {
-                    PortId = x.PortId,
-                    PortTotalNumOfEmployees = x.PortTotalNumOfEmployees
+                    PortId = x.portId,
+                    PortNameAr = x.portNameAr,
+                    PortNameEn = x.portNameEn,
+                    PortTotalNumOfEmployees = x.noOfEmployees,
+                    NotSatisfied = x.notSatisfied,
+                    Satisfied = x.notSatisfied,
                 });
 
             return GetResponse(result);
@@ -102,53 +93,58 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService
         {
             var response = await _emsRepository.GetRotationSpecialDashboard();
 
-            if (response == null && response.TotalNumberOfEmployeesPerPort == null)
-                return GetResponse(null, null, false);
+            if (response == null && response.satisficationScorePerPorts == null)
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
 
-            var result = response.TotalNumberOfEmployeesPerPort
+            var result = response.satisficationScorePerPorts
                 .Select(x => new EmployeeDistributionResponse
                 {
-                    PortId = x.PortId,
-                    NoOfEmployees = x.PortTotalNumOfEmployees
+                    PortId = x.portId,
+                    portNameAr = x.portNameAr,
+                    portNameEn = x.portNameEn,
+                    NoOfEmployees = x.noOfEmployees
                 });
 
-            return GetResponse(result); 
+            return GetResponse(result);
         }
 
         public async Task<ServiceOutput> GetEMSRotationSpecialDemandAndSupplyDashboard()
         {
             var response = await _emsRepository.GetRotationSpecialDashboard();
 
-            if (response == null && response.DemandandSupplyVariation == null)
-                return GetResponse(null, null, false);
+            if (response == null && response.demandAndSupply == null)
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
 
-            var result = response.DemandandSupplyVariation
+            var result = response.demandAndSupply
                 .Select(x => new EmployeesDemandSupplyResponse
                 {
-                    PortId = x.PortId,
-                    PortVariation = x.PortVariation
+                    PortId = x.portId,
+                    portNameEn = x.portNameEn,
+                    portNameAr = x.portNameAr,
+                    demand = x.demand,
+                    supply = x.supply
                 });
-            
+
             return GetResponse(result);
         }
 
-        public async Task<ServiceOutput> GetEMSRotationSpecialEmployeesRotatedExemptedDashboard()
-        {
-            //var Employees = await _emsRotationCandidateRepository.GetEmployeesRotatedExempted();
+        //    public async Task<ServiceOutput> GetEMSRotationSpecialEmployeesRotatedExemptedDashboard()
+        //    {
+        //        //var Employees = await _emsRotationCandidateRepository.GetEmployeesRotatedExempted();
 
-            var EmployeesExempted = await _employeeExemptionRepository.GetEmployeeExemptions();
+        //        var EmployeesExempted = await _employeeExemptionRepository.GetEmployeeExemptions();
 
-            //if (!Employees.Any())
-            //    return GetResponse(null);
+        //        //if (!Employees.Any())
+        //        //    return GetResponse(null);
 
-            var response = new EmployeesRotatedExemptedResponse
-            {
-                TotalNoOfEmployees = EmployeesExempted.Count(),
-                //NoOfRotationEmployees = Employees.Where(x => x.IsExempt == true).Count(),
-                NoOfExemptedEmployees = EmployeesExempted.Count()
-            };
+        //        var response = new EmployeesRotatedExemptedResponse
+        //        {
+        //            TotalNoOfEmployees = EmployeesExempted.Count(),
+        //            //NoOfRotationEmployees = Employees.Where(x => x.IsExempt == true).Count(),
+        //            NoOfExemptedEmployees = EmployeesExempted.Count()
+        //        };
 
-            return GetResponse(response);
-        }
+        //        return GetResponse(response);
+        //    }
     }
 }

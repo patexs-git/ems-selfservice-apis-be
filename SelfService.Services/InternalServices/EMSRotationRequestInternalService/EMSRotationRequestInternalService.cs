@@ -32,13 +32,12 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
         private readonly IEMSRotationCandidateRepository _emsRotationCandidateRepository;
         private readonly IEMSRotationCandidateDestinationRepository _emsRotationCandidateDestinationRepository;
         private readonly IEMSRepository _emsRepository;
-        private readonly IRequestRepository _requestRepository;
         private readonly ISpecialCircuTransferRequestInternalServices _specialCircuTransferRequestInternalServices;
         private readonly IUnitOfWork _unitOfWork;
 
         public EMSRotationRequestInternalService(IFileRepository fileRepository, IEMSRotationPlanPreparationRepository emsRotationPlanPreparationRepository,
             IEMSRotationRequestRepository emsRotationRequestRepository, IEMSRotationCandidateRepository emsRotationCandidateRepository,
-            IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository, IEMSRepository emsRepository, IRequestRepository requestRepository,
+            IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository, IEMSRepository emsRepository,
             ISpecialCircuTransferRequestInternalServices specialCircuTransferRequestInternalServices, IUnitOfWork unitOfWork)
         {
             _fileRepository = fileRepository;
@@ -47,32 +46,29 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
             _emsRotationCandidateRepository = emsRotationCandidateRepository;
             _emsRotationCandidateDestinationRepository = emsRotationCandidateDestinationRepository;
             _emsRepository = emsRepository;
-            _requestRepository = requestRepository;
             _specialCircuTransferRequestInternalServices = specialCircuTransferRequestInternalServices;
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<bool> AddRotationRequest(Guid requestId)
+        public async Task<bool> AddRotationRequest(Request request)
         {
             try
             {
-                var request = await _requestRepository.FindAsync(requestId);
                 if (request == null)
                     throw new YouxelException("Request Not Found!");
                 var payload = JsonConvert.DeserializeObject<InitiateRequestDto[]>(request.SubmittedRowDataJson);
                 var newPayload = payload.FirstOrDefault(p => p.name.ToLower().StartsWith("new"));
 
-                var fileId = newPayload.value[0]["attachments"].value[0]["fileId"];
-                var fileNameWithExtension = newPayload.value[0]["attachments"].value[0]["fileName"];
+                Guid fileId = newPayload.value[0]["attachments"].value[0]["fileId"];
+                string fileNameWithExtension = newPayload.value[0]["attachments"].value[0]["fileName"];
                 var file = await _fileRepository.GetBase64ByFileId(fileId);
                 string data = file.data;
                 ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
                 ExcelPackage package = ConvertBase64ToExcelPackage(data);
-                var rotationPlanCandidateOriginals = ConvertExcelToRotationPlanCandidates(package, "original");
-                var rotationPlanCandidateDestinations = ConvertExcelToRotationPlanCandidates(package, "destination");
+                var (rotationPlanCandidateOriginals, rotationPlanCandidateDestinations) = ConvertExcelToRotationPlanCandidates(package);
 
                 // workaround to relate rotation request with plan preparation
-                Guid? fileName = fileNameWithExtension.Substring(0, fileNameWithExtension.LastIndexOf("."));
+                Guid? fileName = new Guid(fileNameWithExtension.Substring(0, fileNameWithExtension.LastIndexOf(".")));
                 var planPreparation = new EMSRotationPlanPreparation();
                 var rotationPlanPreparation = new RotationPlanPreparationDto();
                 var swappingPlanPreparation = new SwappingPlanPreparationDto();
@@ -103,15 +99,18 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                     employeeSelectedInSwapping = await _emsRepository.GetEmployeeInfoById(swappingPlanPreparation.EmployeeId);
                 }
 
+                string effectiveDateStr = newPayload.value[0]["effectiveDate"];
+                string description = newPayload.value[0]["description"];
+
                 var rotationRequest = new EMSRotationRequest
                 {
                     Id = Guid.NewGuid(),
-                    RequestId = requestId,
+                    RequestId = request.Id,
                     RequestOrder = request.RequestOrder,
                     CreatedByEmpId = request.CreatedByEmpId,
                     CreatedByEmpEmail = request.CreatedByEmail,
-                    EffectiveDate = newPayload.value[0]["effectiveDate"],
-                    Description = newPayload.value[0]["description"],
+                    EffectiveDate = DateTime.ParseExact(effectiveDateStr, "dd/MM/yyyy", null),
+                    Description = description,
                     EMSRotationPlanPreparationId = planPreparation.Id,
                     RequestType = planPreparation.RotationType,
                     NumberOfEmployees = (ulong)rotationPlanPreparation.NumOfEmployees,
@@ -219,6 +218,7 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                         EMSRotationCandidateDestination = new EMSRotationCandidateDestination
                         {
                             Id = rotationCandidateId,
+                            EMSRotationCandidateId = rotationCandidateId,
                             RequestOrder = request.RequestOrder,
                             EmployeeId = candidateDestination.EmployeeId,
                             EmployeeNameAr = employeeOriginalData.NameAr,
@@ -302,29 +302,45 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
             }
         }
 
-        private List<GetRotationPlanCandidateDto> ConvertExcelToRotationPlanCandidates(ExcelPackage packagefile, string workSheetName)
+        private (List<GetRotationPlanCandidateDto>, List<GetRotationPlanCandidateDto>) ConvertExcelToRotationPlanCandidates(ExcelPackage packagefile)
         {
-            var rotationPlanCandidates = new List<GetRotationPlanCandidateDto>();
+            var rotationPlanCandidateOriginals = new List<GetRotationPlanCandidateDto>();
+            var rotationPlanCandidateDestinations = new List<GetRotationPlanCandidateDto>();
 
             using (var package = packagefile)
             {
-                var worksheet = package.Workbook.Worksheets[workSheetName]; // Assuming the data is in the first worksheet
+                var originalWorksheet = package.Workbook.Worksheets["original"]; // Assuming the data is in the first worksheet
 
-                int rowCount = worksheet.Dimension.Rows;
+                int originalRowCount = originalWorksheet.Dimension.Rows;
 
                 // Loop through each row in the worksheet
-                for (int row = 2; row <= rowCount; row++) // Assuming the first row is the header
+                for (int row = 2; row <= originalRowCount; row++) // Assuming the first row is the header
                 {
-                    rotationPlanCandidates.Add(new GetRotationPlanCandidateDto
+                    rotationPlanCandidateOriginals.Add(new GetRotationPlanCandidateDto
                     {
                         // Assuming the data is in columns A, B, and C
-                        EmployeeId = worksheet.Cells[row, 1].Value?.ToString(),
-                        PositionCode = worksheet.Cells[row, 2].Value?.ToString()
+                        EmployeeId = originalWorksheet.Cells[row, 1].Value?.ToString(),
+                        PositionCode = originalWorksheet.Cells[row, 2].Value?.ToString()
+                    });
+                }
+
+                var destinationWorksheet = package.Workbook.Worksheets["destination"]; // Assuming the data is in the first worksheet
+
+                int destinationRowCount = destinationWorksheet.Dimension.Rows;
+
+                // Loop through each row in the worksheet
+                for (int row = 2; row <= destinationRowCount; row++) // Assuming the first row is the header
+                {
+                    rotationPlanCandidateDestinations.Add(new GetRotationPlanCandidateDto
+                    {
+                        // Assuming the data is in columns A, B, and C
+                        EmployeeId = destinationWorksheet.Cells[row, 1].Value?.ToString(),
+                        PositionCode = destinationWorksheet.Cells[row, 2].Value?.ToString()
                     });
                 }
             }
 
-            return rotationPlanCandidates;
+            return (rotationPlanCandidateOriginals, rotationPlanCandidateDestinations);
         }
 
         #endregion

@@ -1,4 +1,5 @@
-﻿using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
+﻿using SelfService.Entities.Entities;
+using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
 using System;
 using System.Threading.Tasks;
 
@@ -6,7 +7,7 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
 {
     public interface IEMSRotationRequestInternalService
     {
-        Task<bool> AddRotationRequest(Guid requestId);
+        Task<bool> AddRotationRequest(Request request);
         Task<GetRotationRequestFocalPointsDto> GetRotationRequestFocalPoints(string requestOrder);
     }
 }
