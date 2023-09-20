@@ -43,6 +43,7 @@ namespace SelfService.Services.Services.TasksService
         Task<ServiceOutput> ExecuteActionRotationExtentionProcess(ExecuteActionDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> ExecuteActionFillVacancy(ExecuteActionDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> GetAllEMSTasksAsync(BaseParam<EmployeeEMSTasksFilter> filter, string userEmail);
+        Task<ServiceOutput> ExecuteActionOnRotation(ExecuteActionDto dto, string userEmail, Language languageCode);
 
     }
 }

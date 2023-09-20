@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SelfService.Domain.DTO.EmployeeExemption;
 using SelfService.Services.Services.EmployeeExemptionService;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Youxel;
 using Youxel.Responses;
@@ -66,6 +67,18 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> DeleteById(Guid id)
         {
             var result = await _employeeExemptionService.DeleteByIdAsync(id);
+            return Ok(new ApiResponse(result));
+        }
+
+        /// <summary>
+        /// Add Employee Exemptions
+        /// </summary>
+        /// <param name="employeeIds"></param>
+        /// <returns></returns>
+        [HttpPost("add-employee-exemptions")]
+        public async Task<IActionResult> AddEmployeeExemptions([FromBody] List<string> employeeIds)
+        {
+            var result = await _employeeExemptionService.AddEmployeeExemptions(employeeIds);
             return Ok(new ApiResponse(result));
         }
     }

@@ -165,7 +165,9 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                         LocationId = jobDestinationData.LocationId,
                         LocationAr = jobDestinationData.LocationAr,
                         LocationEn = jobDestinationData.LocationEn,
-                        FutureManagerId = jobDestinationData.ManagerId
+                        FutureManagerId = jobDestinationData.ManagerId,
+                        FutureManagerAr = jobDestinationData.ManagerNameAr,
+                        FutureManagerEn= jobDestinationData.ManagerNameEn,
                     };
 
                     rotationRequest.EMSRotationCandidates.Add(new EMSRotationCandidate

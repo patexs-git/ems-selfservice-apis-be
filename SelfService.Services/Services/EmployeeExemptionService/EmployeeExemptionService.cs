@@ -58,7 +58,59 @@ namespace SelfService.Services.Services.EmployeeExemptionService
             if (!employeeIds.Any())
                 return GetResponse(false);
 
-            _fireForgetRepositoryHandler.ExecuteEmployeeExemption(async (employeeExemptionRepository, emsRepositiry, unitOfWork) =>
+            AddEmployeeExemptionsHandler(employeeIds);
+
+            return GetResponse(true);
+        }
+
+        public async Task<ServiceOutput> GetAllAsync(EmployeeExemptionFilter filter)
+        {
+            var (totalCount, employeeExemptions) = await _employeeExemptionRepository.GetEmployeeExemptionsPaged(filter);
+            if (!employeeExemptions.Any())
+                return GetResponse(null);
+
+            var data = _mapper.Map<List<GetEmployeeExemptionDto>>(employeeExemptions);
+            return GetPaginatedResponse(data, totalCount, totalCount / filter.Take);
+        }
+
+        public async Task<ServiceOutput> GetByIdAsync(Guid id)
+        {
+            var employeeExemption = await _employeeExemptionRepository.FindAsync(id);
+            if (employeeExemption == null)
+                throw new EntityNotFoundException();
+
+            var data = _mapper.Map<GetEmployeeExemptionDetailsDto>(employeeExemption);
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> DeleteByIdAsync(Guid id)
+        {
+            var employeeExemption = await _employeeExemptionRepository.GetAsync(e => e.Id == id);
+            if (employeeExemption == null)
+                throw new EntityNotFoundException();
+
+            employeeExemption.IsDeleted = true;
+            employeeExemption.ModifiedDate = DateTime.Now;
+            employeeExemption.ModifiedById = _userName;
+            await _employeeExemptionRepository.UpdateAsync(employeeExemption);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                return GetResponse(false);
+
+            return GetResponse(true);
+        }
+
+        public async Task<ServiceOutput> AddEmployeeExemptions(List<string> employeeIds)
+        {
+            AddEmployeeExemptionsHandler(employeeIds);
+
+            return GetResponse(true);
+        }
+
+        #region Helper
+        private void AddEmployeeExemptionsHandler(List<string> employeeIds)
+        {
+            _fireForgetRepositoryHandler.ExecuteAddingEmployeeExemptions(async (employeeExemptionRepository, emsRepositiry, unitOfWork) =>
             {
                 var employeeExemptions = await employeeExemptionRepository.GetAllAsync(e => employeeIds.Contains(e.EmployeeId));
                 var newEmployeeExemptions = new List<EmployeeExemption>();
@@ -149,44 +201,7 @@ namespace SelfService.Services.Services.EmployeeExemptionService
                 await unitOfWork.CommitAsync();
             });
 
-            return GetResponse(true);
         }
-
-        public async Task<ServiceOutput> GetAllAsync(EmployeeExemptionFilter filter)
-        {
-            var (totalCount, employeeExemptions) = await _employeeExemptionRepository.GetEmployeeExemptionsPaged(filter);
-            if (!employeeExemptions.Any())
-                return GetResponse(null);
-
-            var data = _mapper.Map<List<GetEmployeeExemptionDto>>(employeeExemptions);
-            return GetPaginatedResponse(data, totalCount, totalCount / filter.Take);
-        }
-
-        public async Task<ServiceOutput> GetByIdAsync(Guid id)
-        {
-            var employeeExemption = await _employeeExemptionRepository.FindAsync(id);
-            if (employeeExemption == null)
-                throw new EntityNotFoundException();
-
-            var data = _mapper.Map<GetEmployeeExemptionDetailsDto>(employeeExemption);
-            return GetResponse(data);
-        }
-
-        public async Task<ServiceOutput> DeleteByIdAsync(Guid id)
-        {
-            var employeeExemption = await _employeeExemptionRepository.GetAsync(e => e.Id == id);
-            if (employeeExemption == null)
-                throw new EntityNotFoundException();
-
-            employeeExemption.IsDeleted = true;
-            employeeExemption.ModifiedDate = DateTime.Now;
-            employeeExemption.ModifiedById = _userName;
-            await _employeeExemptionRepository.UpdateAsync(employeeExemption);
-            var affectedRows = await _unitOfWork.CommitAsync();
-            if (affectedRows <= 0)
-                return GetResponse(false);
-
-            return GetResponse(true);
-        }
+        #endregion
     }
 }
