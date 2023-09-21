@@ -5,6 +5,7 @@ namespace SelfService.Entities.Entities
 {
     public class EMSRotationCandidateDestination : Entity
     {
+        // Id ==> same value as the foreign key EMSRotationCandidateId
         public string RequestOrder { get; set; }
         public string EmployeeId { get; set; }
         public string EmployeeNameEn { get; set; }

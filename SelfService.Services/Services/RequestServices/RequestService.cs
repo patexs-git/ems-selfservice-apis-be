@@ -4788,9 +4788,9 @@ namespace SelfService.Services.Services.RequestServices
 
                 if (entity == null) throw new Exception("Request Not Added To Database");
 
-                var fileIds = await AddRequestSubmittedAttachment(entity.Id, payload, employeeData);
 
                 #region uncomment this region if IsBpmAttachmentRequired = true & then it must be tested
+                //var fileIds = await AddRequestSubmittedAttachment(entity.Id, payload, employeeData);
                 //if (service.IsBpmAttachmentRequired)
                 //    if (fileIds.Count > 0)
                 //    {
@@ -4812,37 +4812,47 @@ namespace SelfService.Services.Services.RequestServices
                 //    }
                 #endregion
 
-                _fireForgetRepositoryHandler.ExecuteAddingRotationRequest(async (emsRotationRequestInternalService, bpmRepository, requestRepository, unitOfWork) =>
+                _fireForgetRepositoryHandler.ExecuteAddingRotationRequest(async (emsRotationRequestInternalService, restSharpContainer, microServicesUrls, bpmRepository, unitOfWork, fileRepository,
+                    emsRotationPlanPreparationRepository, emsRotationRequestRepository, emsRotationCandidateRepository, emsRotationCandidateDestinationRepository,
+                    specialCircuTransferRequestInternalServices) =>
                 {
-                    var result = await emsRotationRequestInternalService.AddRotationRequest(entity);
-                    if (!result)
-                        return;
-
-                    var rotationRequestFocalPoints = await emsRotationRequestInternalService.GetRotationRequestFocalPoints(entity.RequestOrder);
-                    var newPayload = payload.Payload.FirstOrDefault(p => p.name.ToLower().StartsWith("new"));
-                    newPayload.value[0]["HRBusinessPartnersList"] = rotationRequestFocalPoints.HRBPFocalPoints;
-                    newPayload.value[0]["compensationTeamList"] = rotationRequestFocalPoints.CompensationFocalPoints;
-
-                    var p = new InitiateRequestPayload
+                    try
                     {
-                        Payload = payload.Payload
-                    };
-                    var dto = bpmRepository.PrepareInitiateBpmRequestDto(p, service, userProfileDetails, languageCode, request.RequestOrder, false, requestedBy);
-                    request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
+                        var result = await emsRotationRequestInternalService.AddRotationRequest(entity);
+                        if (!result)
+                            return;
 
-                    await requestRepository.UpdateAsync(request);
-                    var affectedRows = await unitOfWork.CommitAsync();
-                    if (affectedRows <= 0)
-                        throw new YouxelException("Error Updating Request");
+                        var rotationRequestFocalPoints = await emsRotationRequestInternalService.GetRotationRequestFocalPoints(entity.RequestOrder);
+                        var newPayload = payload.Payload.FirstOrDefault(p => p.name.ToLower().StartsWith("new"));
+                        newPayload.value[0]["HRBusinessPartnersList"] =  JArray.FromObject(rotationRequestFocalPoints.HRBPFocalPoints);
+                        newPayload.value[0]["compensationTeamList"] = JArray.FromObject(rotationRequestFocalPoints.CompensationFocalPoints);
 
-                    var bpmResult = await bpmRepository.InitiateEmsBpmRequest(service, userProfileDetails, languageCode, p,
-                        entity.RequestOrder, false, requestedBy);
-                    if (!bpmResult)
+                        var p = new InitiateRequestPayload
+                        {
+                            Payload = payload.Payload
+                        };
+
+                        //var dto = bpmRepository.PrepareInitiateBpmRequestDto(p, service, userProfileDetails, languageCode, request.RequestOrder, false, requestedBy);
+                        //request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
+
+                        //await requestRepository.UpdateAsync(request);
+                        //var affectedRows = await unitOfWork.CommitAsync();
+                        //if (affectedRows <= 0)
+                        //    throw new YouxelException("Error Updating Request");
+
+                        var bpmResult = await bpmRepository.InitiateEmsBpmRequest(service, userProfileDetails, languageCode, p,
+                            entity.RequestOrder, false, requestedBy);
+                        if (!bpmResult)
+                        {
+                            //LogWriter.LogWrite(" initiating Request Response" + JsonConvert.SerializeObject(p), "InitiateRequest uow", "Email:{" + userEmail + "}");
+                            //_logger.LogError(" initiating Request Response" + JsonConvert.SerializeObject(p));
+                            var message = SystemMessages.GetErrorMessage("ERR_INT_06");
+                            throw new YouxelException(message);
+                        }
+                    }
+                    catch(Exception ex)
                     {
-                        //LogWriter.LogWrite(" initiating Request Response" + JsonConvert.SerializeObject(p), "InitiateRequest uow", "Email:{" + userEmail + "}");
-                        //_logger.LogError(" initiating Request Response" + JsonConvert.SerializeObject(p));
-                        var message = SystemMessages.GetErrorMessage("ERR_INT_06");
-                        throw new YouxelException(message);
+                        throw new YouxelException(ex.Message);
                     }
                 });
                 

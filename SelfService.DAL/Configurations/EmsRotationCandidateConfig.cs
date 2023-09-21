@@ -10,11 +10,6 @@ namespace SelfService.DAL.Configurations
         {
             builder.Property(e => e.Id).ValueGeneratedNever();
 
-            builder.HasOne<EMSRotationCandidateDestination>()
-                   .WithOne(e => e.EMSRotationCandidate)
-                   .HasForeignKey<EMSRotationCandidateDestination>(e => e.Id)
-                   .IsRequired();
-
             builder.Property(e => e.RequestOrder).HasMaxLength(255);
             builder.Property(e => e.EmployeeId).HasMaxLength(255);
             builder.Property(e => e.EmployeeNameEn).HasMaxLength(255);

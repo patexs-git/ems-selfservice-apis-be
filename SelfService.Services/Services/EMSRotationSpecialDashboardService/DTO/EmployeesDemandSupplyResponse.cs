@@ -9,7 +9,13 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService.DTO
     {
         [JsonProperty("portId")]
         public string PortId { get; set; }
-        [JsonProperty("portVariation")]
-        public string PortVariation { get; set; }
+        [JsonProperty("portNameAr")]
+        public string portNameAr { get; set; }
+        [JsonProperty("portNameEn")]
+        public string portNameEn { get; set; }
+        [JsonProperty("demand")]
+        public string demand { get; set; }
+        [JsonProperty("supply")]
+        public string supply { get; set; }
     }
 }

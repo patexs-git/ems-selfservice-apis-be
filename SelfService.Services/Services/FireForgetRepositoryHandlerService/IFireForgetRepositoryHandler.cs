@@ -1,7 +1,11 @@
 ﻿using SelfService.Domain.Abstraction;
+using SelfService.Domain.IntegrationUrls;
+using SelfService.Integration.Helpers.RestSharp;
 using SelfService.Integration.Repositories.BpmRepository;
 using SelfService.Integration.Repositories.EMSRepository;
+using SelfService.Integration.Repositories.FileRepository;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService;
+using SelfService.Services.InternalServices.SpecialCircuTransferRequestInternalServices;
 using System;
 using System.Threading.Tasks;
 using Youxel.EntityFramework;
@@ -12,6 +16,8 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
     {
         void Execute(Func<IEMSMobilityFillVacancyCandidateRepository, IEMSRepository, Task> databaseWork);
         void ExecuteAddingEmployeeExemptions(Func<IEmployeeExemptionRepository, IEMSRepository, IUnitOfWork, Task> databaseWork);
-        void ExecuteAddingRotationRequest(Func<IEMSRotationRequestInternalService, IBpmRepository, IRequestRepository, IUnitOfWork, Task> databaseWork);
+        void ExecuteAddingRotationRequest(Func<IEMSRotationRequestInternalService, IRestSharpContainer, MicroServicesUrls, IBpmRepository, IUnitOfWork, IFileRepository,
+                    IEMSRotationPlanPreparationRepository, IEMSRotationRequestRepository, IEMSRotationCandidateRepository,
+                    IEMSRotationCandidateDestinationRepository, ISpecialCircuTransferRequestInternalServices, Task> databaseWork);
     }
 }
