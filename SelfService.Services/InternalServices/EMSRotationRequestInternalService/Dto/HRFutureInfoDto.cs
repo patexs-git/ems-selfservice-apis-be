@@ -10,6 +10,8 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
         public string LocationAr { get; set; }
         public string LocationEn { get; set; }
         public string FutureManagerId { get; set; }
+        public string FutureManagerAr { get; set; }
+        public string FutureManagerEn { get; set; }
         public string ReasonOfChange { get; set; }
     }
 }

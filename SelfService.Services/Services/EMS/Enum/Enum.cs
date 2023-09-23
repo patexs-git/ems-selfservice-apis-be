@@ -5,6 +5,7 @@
         TRFSCS,//TransferRequestForSpecialCircumstancesService
         IVM,//InternalJobVacancyRequest
         JVA,//JobVacancyApplication
+        EMSJR,//RotationRequest
     }
     public static class SpecialTransferRequestRoleLevels
     {

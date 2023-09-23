@@ -1,11 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using SelfService.DAL.DataContext;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.RotationRequest;
+using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Youxel.EntityFramework;
 
@@ -13,8 +15,12 @@ namespace SelfService.DAL.Repository
 {
     public class EMSRotationCandidateRepository : Repository<EMSRotationCandidate>, IEMSRotationCandidateRepository
     {
-        public EMSRotationCandidateRepository(DbContext dbContext) : base(dbContext)
+        private readonly DbContext _dbContext;
+        private SelfServiceDbContext _selfServiceDbContext;
+        public EMSRotationCandidateRepository(DbContext dbContext, SelfServiceDbContext selfServiceDbContext) : base(dbContext)
         {
+            _dbContext = dbContext;
+            _selfServiceDbContext = selfServiceDbContext;
         }
         public async Task<IEnumerable<EMSRotationCandidate>> GetEmployeesOfFRotationProcess(DateTime? FromDate, DateTime? ToDate)
         {
@@ -34,8 +40,8 @@ namespace SelfService.DAL.Repository
                 && (ToDate == null || (ToDate.HasValue && x.EMSRotationRequest.CreatedDate.Date <= ToDate.Value.Date))
                 && ServicesTypes.FilteringStatus.Contains(x.EMSRotationRequest.RequestStatus.StatusCode),
 
-                include: src => src.Include(x => x.EMSRotationRequest).ThenInclude(x=>x.RequestStatus));
-                                  
+                include: src => src.Include(x => x.EMSRotationRequest).ThenInclude(x => x.RequestStatus));
+
             return requests;
         }
 
@@ -61,6 +67,33 @@ namespace SelfService.DAL.Repository
                           .ToListAsync();
 
             return requests;
+        }
+
+        public async Task<IEnumerable<EMSRotationCandidate>> GetAllRotationRequestCandidates(RotationCandidateFilterDto filter, string userId)
+        {
+            var query = _selfServiceDbContext.EMSRotationCandidates.Where(c => c.EMSRotationRequest.RequestId == filter.RequestId).AsQueryable().AsNoTracking();
+            query = query.Include(c => c.EMSRotationRequest).ThenInclude(c => c.RequestPendingOn)
+                .Include(c => c.EMSRotationCandidateDestination);
+
+            if (!string.IsNullOrWhiteSpace(filter.EmployeeId))
+                query = query.Where(c => c.EmployeeId == filter.EmployeeId);
+
+            if (!string.IsNullOrWhiteSpace(filter.CurrentLocationId))
+                query = query.Where(c => c.LocationId == filter.CurrentLocationId);
+
+            if (!string.IsNullOrWhiteSpace(filter.NewLocationId))
+                query = query.Where(c => c.EMSRotationCandidateDestination.LocationId == filter.NewLocationId);
+
+            if (!string.IsNullOrWhiteSpace(filter.JobCode))
+                query = query.Where(c => c.JobCode == filter.JobCode || c.EMSRotationCandidateDestination.JobCode == filter.JobCode);
+
+            if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner))
+                query = query.Where(c => c.HRBPFocalPoint == userId);
+
+            if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation))
+                query = query.Where(c => c.CompensationFocalPoint == userId && c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack != false);
+
+            return await query.Take(filter.Take).Skip(filter.Skip).ToListAsync();
         }
     }
 }

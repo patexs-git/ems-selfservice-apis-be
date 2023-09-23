@@ -189,8 +189,8 @@ namespace SelfService.Services.Validation.SelfService
                     return false;
             }
 
-            /* For Admin Access Request service if user department not IT return false */
-            if (service.Id.ToString().ToLower() == "a737e434-b92a-40a2-a0ea-08c2e2ab8eaa".ToLower())
+            /* For Admin Access Request service and Service Account Access Request if user department not IT return false */
+            if (service.Id.ToString().ToLower() == "a737e434-b92a-40a2-a0ea-08c2e2ab8eaa".ToLower() || service.Id.ToString().ToLower() == "5ea75b12-6c4d-4658-b1ac-2a363efd8786".ToLower())
             {
                 if (_configuration["EnvironmentSS:Environment"] == "NonProduction")
                 {

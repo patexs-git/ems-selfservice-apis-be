@@ -77,6 +77,8 @@ namespace SelfService.Api
             app.UseCurrentCulture();
             app.ConfigureCustomExceptionMiddleware();
             app.UseMiddleware<SerilogRequestLogger>();
+            //Add Encryption to specific apis
+            app.UseMiddleware<EncryptionMiddleware>();
             app.Configure(env, Configuration, fileRepository, bpmRepository, logger, provider);
 
 

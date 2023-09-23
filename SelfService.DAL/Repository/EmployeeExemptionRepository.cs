@@ -60,7 +60,7 @@ namespace SelfService.DAL.Repository
                 {
                     query = query.Where(e =>
                         e.EmployeeId.Contains(filter.SearchKeyword) ||
-                        e.ExemptionEndDate.ToString("dd-MM-yyyy").Contains(filter.SearchKeyword) ||
+                        //e.ExemptionEndDate.ToString("dd-MM-yyyy").Contains(filter.SearchKeyword) ||
                         e.EmployeeNameEn.Contains(filter.SearchKeyword) ||
                         e.LocationEn.Contains(filter.SearchKeyword) ||
                         e.SectionEn.Contains(filter.SearchKeyword));
@@ -69,7 +69,7 @@ namespace SelfService.DAL.Repository
                 {
                     query = query.Where(e =>
                         e.EmployeeId.Contains(filter.SearchKeyword) ||
-                        e.ExemptionEndDate.ToString("dd-MM-yyyy").Contains(filter.SearchKeyword) ||
+                        //e.ExemptionEndDate.ToString("dd-MM-yyyy").Contains(filter.SearchKeyword) ||
                         e.EmployeeNameAr.Contains(filter.SearchKeyword) ||
                         e.LocationAr.Contains(filter.SearchKeyword) ||
                         e.SectionAr.Contains(filter.SearchKeyword));

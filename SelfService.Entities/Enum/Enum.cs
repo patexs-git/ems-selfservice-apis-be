@@ -4,7 +4,8 @@
     public enum System
     {
         Diwan = 1,
-        Makoum = 2
+        Makoum = 2,
+        Bpm = 3
     }
 
     public enum VisibilityManagementEnum
