@@ -370,6 +370,11 @@
     "Message_ID": "ERR_INV_INT_03",
     "Message_Description_EN": "It is not allowed to submit an application to this user",
     "Message_Description_AR": "غير مسموح بتقديم طلب لهذا المستخدم"
+  },
+  {
+    "Message_ID": "EMS_TRANS_PROC_COMP_INV_INT_01",
+    "Message_Description_EN": "old  or new salary has incorrect values",
+    "Message_Description_AR": "قيمة الراتب القديم او الجديد غير صحيحة"
   }
 
 ]

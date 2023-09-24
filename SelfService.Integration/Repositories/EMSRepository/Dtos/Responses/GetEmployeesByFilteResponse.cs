@@ -9,14 +9,32 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
     {
         [JsonProperty("userid")]
         public string UserId { get; set; }
-        [JsonProperty("defaultfullname")]
-        public string Name { get; set; }
+        [JsonProperty("firstname")]
+        public string FirstNameAr { get; set; }
+        [JsonProperty("middlename")]
+        public string MiddleNameAr { get; set; }
+        [JsonProperty("thirdname")]
+        public string ThirdNameAr { get; set; }
+        [JsonProperty("lastname")]
+        public string LastNameAr { get; set; }
+        [JsonProperty("firstnameen")]
+        public string FirstNameEn { get; set; }
+        [JsonProperty("middlenameen")]
+        public string MiddleNameEn { get; set; }
+        [JsonProperty("thirdnameen")]
+        public string ThirdNameEn { get; set; }
+        [JsonProperty("lastnameen")]
+        public string LastNameEn { get; set; }
+        [JsonProperty("email")]
+        public string Email { get; set; }
         [JsonProperty("position")]
-        public string Position { get; set; }
+        public string PositionCode { get; set; }
         [JsonProperty("jobcode")]
         public string JobCode { get; set; }
-        [JsonProperty("positionname")]
-        public string PositionName { get; set; }
+        [JsonProperty("positionname_ar")]
+        public string PositionTitleAr { get; set; }
+        [JsonProperty("positionname_en")]
+        public string PositionTitleEn { get; set; }
         [JsonProperty("paygrade")]
         public string PayGrade { get; set; }
         [JsonProperty("payscalelevel")]
@@ -24,7 +42,7 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
         [JsonProperty("paygradename")]
         public string PayGradeName { get; set; }
         [JsonProperty("location")]
-        public string LocationCode { get; set; }
+        public string LocationId { get; set; }
         [JsonProperty("locationname")]
         public string LocationName { get; set; }
         [JsonProperty("company")]
@@ -32,11 +50,11 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
         [JsonProperty("companyname")]
         public string CompanyName { get; set; }
         [JsonProperty("businessunit")]
-        public string SectorCode { get; set; }
+        public string SectorId { get; set; }
         [JsonProperty("businessunitname")]
         public string SectorName { get; set; }
         [JsonProperty("division")]
-        public string GeneralDepartmentCode { get; set; }
+        public string GeneralDepartmentId { get; set; }
         [JsonProperty("divisionname")]
         public string GeneralDepartmentName { get; set; }
         [JsonProperty("department")]

@@ -1,8 +1,5 @@
 ﻿using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
 using SelfService.Services.Services.EMS.Dto;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace SelfService.Services.Profiler.MappingProfiles
 {
@@ -11,6 +8,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
         public void MaptEmployeeByFilter()
         {
             CreateMap<EmployeeEmployeesByFilte, GetEmployeeByFilterResponseDto>()
+                .ForMember(dest => dest.FullNameAr, opt => opt.MapFrom(src => src.FirstNameAr + " " + src.MiddleNameAr + " " + src.ThirdNameAr + " " + src.LastNameAr))
+                .ForMember(dest => dest.FullNameEn, opt => opt.MapFrom(src => src.FirstNameEn + " " + src.MiddleNameEn + " " + src.ThirdNameEn + " " + src.LastNameEn))
                 .ReverseMap();
 
         }
