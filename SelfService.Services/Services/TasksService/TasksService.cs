@@ -107,7 +107,7 @@ namespace SelfService.Services.Services.TasksService
             IEMSExceptionalTransferRequestsDashboardsRepository emsExceptionalTransferRequestsDashboardsRepository,
             IEMSMobilityFillVacancyRepository fillVacancyRepo,
             IEMSFillVacancyService fillVacancyService, IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository,
-            IEMSRotationRequestRepository emsRotationRequestRepository)
+            IEMSRotationRequestRepository emsRotationRequestRepository, IEMSRotationCandidateRepository emsRotationCandidateRepository)
         {
             _uow = uow;
             _domainEventManager = domainEventManager;
@@ -157,6 +157,7 @@ namespace SelfService.Services.Services.TasksService
             _fillVacancyService = fillVacancyService;
             _emsRotationCandidateDestinationRepository = emsRotationCandidateDestinationRepository;
             _emsRotationRequestRepository = emsRotationRequestRepository;
+            _emsRotationCandidateRepository = emsRotationCandidateRepository;
         }
 
         #region Private Fields
@@ -208,6 +209,7 @@ namespace SelfService.Services.Services.TasksService
         private readonly IEMSFillVacancyService _fillVacancyService;
         private readonly IEMSRotationCandidateDestinationRepository _emsRotationCandidateDestinationRepository;
         private readonly IEMSRotationRequestRepository _emsRotationRequestRepository;
+        private readonly IEMSRotationCandidateRepository _emsRotationCandidateRepository;
         #endregion
 
         #region Public Methods
@@ -2312,7 +2314,23 @@ namespace SelfService.Services.Services.TasksService
 
             var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
 
-            await AddTaskAttachment(dto.Attachments, task.Id);
+            //validations
+            if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensationDirector)
+            {
+                var hadRotationCandidateSendBack = await _emsRotationCandidateDestinationRepository.Any(c => c.RequestOrder == task.Request.RequestOrder && c.DidCompensationDirectorSendBack == true);
+                if(action.ActionCode == Domain.Enum.Action.Approve && hadRotationCandidateSendBack)
+                {
+                    throw new Exception(languageCode == Language.En
+                           ? "can't execute action because one or more candidates have been selected to send back"
+                           : "لا يمكن تنفيذ هذا الاجراء لأنه تم تحديد واحد أو أكثر من المرشحين لإعادته");
+                }
+                else if (action.ActionCode == Domain.Enum.Action.SendBack && !hadRotationCandidateSendBack)
+                {
+                    throw new Exception(languageCode == Language.En
+                           ? "can't execute action because no one or more candidates have been selected to send back"
+                           : "لا يمكن تنفيذ هذا الاجراء لأنه لم يتم تحديد واحد أو أكثر من المرشحين لإعادته");
+                }
+            }
 
             // prepare bpm payload
             var bpmPayload = new Dictionary<string, dynamic>();
@@ -2322,15 +2340,15 @@ namespace SelfService.Services.Services.TasksService
             if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensationDirector &&
                 action.ActionCode == Domain.Enum.Action.SendBack)
             {
-                var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
-                    c.DidCompensationDirectorSendBack == true);
+                var rotationCandidates = await _emsRotationCandidateRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
+                    c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack == true, include: src => src.Include(c => c.EMSRotationCandidateDestination));
 
-                var compensationUsers = rotationCandidates.Select(c => c.EmployeeId);
+                var compensationFocalPoints = rotationCandidates.DistinctBy(c => c.CompensationFocalPoint).Select(c => c.CompensationFocalPoint).ToList();
 
-                bpmPayload.Add("compensationTeamList", compensationUsers);
+                bpmPayload.Add("compensationTeamList", compensationFocalPoints);
             }
 
-            if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
+            else if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
                 action.ActionCode == Domain.Enum.Action.Approve)
             {
                 var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder);
@@ -2343,6 +2361,7 @@ namespace SelfService.Services.Services.TasksService
                         FutureManagerId = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId
                     });
                 }
+
                 bpmPayload.Add("employeesData", employees);
             }
 
@@ -2374,18 +2393,32 @@ namespace SelfService.Services.Services.TasksService
                     return GetResponse(false);
             }
 
+            await AddTaskAttachment(dto.Attachments, task.Id);
             task.IsCompleted = true;
             task.CompletionDate = DateTime.UtcNow;
             await _taskRepository.UpdateAsync(task);
 
-            if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSHRBusinessPartner &&
+            if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensation &&
                 action.ActionCode == Domain.Enum.Action.Approve)
             {
-                var rotationCandidates = await _emsRotationCandidateDestinationRepository.GetAllAsync(c => c.RequestOrder == task.Request.RequestOrder);
-                rotationCandidates.ForEach(c => c.DidCompensationDirectorSendBack = false);
-                _emsRotationCandidateDestinationRepository.UpdateRange(rotationCandidates);
+                var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
+                    c.EMSRotationCandidate.CompensationFocalPoint == Regex.GetUserId(userEmail) && c.DidCompensationDirectorSendBack == true,
+                    include: src => src.Include(c => c.EMSRotationCandidate), disableTracking: false);
+
+                if(rotationCandidates.Any())
+                {
+                    rotationCandidates.ForEach(c => c.DidCompensationDirectorSendBack = false);
+                    _emsRotationCandidateDestinationRepository.UpdateRange(rotationCandidates);
+                }
             }
 
+            else if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
+               action.ActionCode == Domain.Enum.Action.Approve)
+            {
+                var rotationRequest = await _emsRotationRequestRepository.GetAsync(c => c.RequestId == task.Request.Id);
+                rotationRequest.IsGovernorApprove = true;
+                await _emsRotationRequestRepository.UpdateAsync(rotationRequest);
+            }
             await _uow.CommitAsync();
 
             return GetResponse(true);

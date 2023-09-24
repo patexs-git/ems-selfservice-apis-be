@@ -809,6 +809,20 @@
             <param name="dto"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.UpdateCompensationDirectorSendBack(SelfService.Services.Services.EMSRotationRequestService.Dto.UpdateCompensationDirectorSendBackDto)">
+            <summary>
+            Edit Rotation Candidate HR Future Info 
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.GetRotationCandidateDetatils(System.Guid)">
+            <summary>
+            Get Rotation Request Candidate Detatils
+            </summary>
+            <param name="rotationCandidateId"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.GeneralSettingsConfigController.#ctor(SelfService.Services.Services.GeneralSettingsConfigService.IGeneralSettingsConfigService)">
             <summary>
             Constructor
