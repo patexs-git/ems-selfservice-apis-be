@@ -3290,15 +3290,15 @@ namespace SelfService.DAL.DataInitializer
              new RequestPendingOn
             {
                 Id = new Guid("bdc065e3-fe0a-4b52-a65b-2bc6f90fb6f9"),
-                NameAr = "مدير الاكاديمية",
+                NameAr = "مدير الإدارة",
                 NameEn = "Academy Director",
                 PendingOnCode = "AcademyDirector"
              },
              new RequestPendingOn
             {
                 Id = new Guid("97e93135-1730-4e15-97ca-b292016ad0c5"),
-                NameAr = "اخصائي اكاديمية",
-                NameEn = "Academy Specialist",
+                NameAr = "أخصائي التعلم والتطوير",
+                NameEn = "Learning & Development Specialist",
                 PendingOnCode = "AcademySpecialist"
              },
              new RequestPendingOn
@@ -4764,7 +4764,7 @@ namespace SelfService.DAL.DataInitializer
             {
             Id = new Guid("cb24a4f9-ee8f-4dbe-9bf4-f749ee10cdaa"),
             NameAr = "نائب المحافظ لخدمات اوتار",
-            NameEn = "Deputy of Awtar",
+            NameEn = "DPT",
             PendingOnCode = "AwtarDPT"
             }, new RequestPendingOn
             {
@@ -4902,6 +4902,48 @@ namespace SelfService.DAL.DataInitializer
               NameAr = "أخصائي دعم التدريب",
               NameEn = "Training Support Specialist",
               PendingOnCode = "TrainingSupport"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("a1847c12-258e-40ec-85c6-4377fbffeef1"),
+              NameAr = " مدير عام تحليل المخاطر",
+              NameEn = "General Manager - Risk Analytics",
+              PendingOnCode = "GMRiskAnalytics"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("886ef11c-1675-41ba-83c7-cbe21dbf0cd4"),
+              NameAr = "فريق تنفيذ تحليلات المخاطر",
+              NameEn = "Execution Pool – Risk Analytics",
+              PendingOnCode = "ExecutionPoolRiskAnalytics"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("e9d0d235-0e15-4881-8c9b-c47418949a43"),
+              NameAr = "فريق تحليلات المخاطر",
+              NameEn = "Risk Analytics - Pool",
+              PendingOnCode= "RiskAnalyticsPool"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("24fe2d72-05df-40a5-a628-2295148979ab"),
+              NameAr = "مالك تطبيق تكنولوجيا المعلومات",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "ITApplicationOwnerSAS"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("52f825a9-3619-4a2f-a056-f59be056ae8a"),
+              NameAr = "الأمن السيبراني",
+              NameEn = "Cyber Security",
+              PendingOnCode = "CyberSecuritySAS"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("2a1d6144-e2f3-47b1-b3a5-452550e14087"),
+              NameAr = "فريق التنفيذ",
+              NameEn = "Execution Team",
+              PendingOnCode = "SASExecutionTeam"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("ed3c0b0e-0baa-49aa-8653-6b9674a83bd5"),
+              NameAr = "إدارة الوصول",
+              NameEn = "Access Management",
+              PendingOnCode = "AccessManagementSAS"
             }
             };
 

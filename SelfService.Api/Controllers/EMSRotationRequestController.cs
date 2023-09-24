@@ -18,11 +18,9 @@ namespace SelfService.Api.Controllers
     public class EMSRotationRequestController : IJusoorController
     {
         private readonly IEMSRotationRequestService _emsRotationRequestService;
-        private readonly ILogger<EMSRotationRequestController> _logger;
-        public EMSRotationRequestController(IEMSRotationRequestService emsRotationRequestService, ILogger<EMSRotationRequestController> logger)
+        public EMSRotationRequestController(IEMSRotationRequestService emsRotationRequestService)
         {
-            emsRotationRequestService = _emsRotationRequestService;
-            _logger = logger;
+            _emsRotationRequestService = emsRotationRequestService;
         }
 
         /// <summary>

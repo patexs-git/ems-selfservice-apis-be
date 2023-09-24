@@ -85,6 +85,7 @@ using SelfService.Domain.DTO.EMSFillVacancy;
 using Dapper;
 using Microsoft.Data.SqlClient;
 using System.Data;
+using SelfService.Domain.DTO.Surveys;
 using SelfService.Services.Services.EMSRotationRequestService.Dto;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
 
@@ -105,7 +106,8 @@ namespace SelfService.Services.Services.TasksService
             IGSTCService gstcService,
             IEMSExceptionalTransferRequestsDashboardsRepository emsExceptionalTransferRequestsDashboardsRepository,
             IEMSMobilityFillVacancyRepository fillVacancyRepo,
-            IEMSFillVacancyService fillVacancyService, IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository)
+            IEMSFillVacancyService fillVacancyService, IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository,
+            IEMSRotationRequestRepository emsRotationRequestRepository)
         {
             _uow = uow;
             _domainEventManager = domainEventManager;
@@ -154,6 +156,7 @@ namespace SelfService.Services.Services.TasksService
             _fillVacancyRepo = fillVacancyRepo;
             _fillVacancyService = fillVacancyService;
             _emsRotationCandidateDestinationRepository = emsRotationCandidateDestinationRepository;
+            _emsRotationRequestRepository = emsRotationRequestRepository;
         }
 
         #region Private Fields
@@ -204,6 +207,7 @@ namespace SelfService.Services.Services.TasksService
         private readonly IEMSMobilityFillVacancyRepository _fillVacancyRepo;
         private readonly IEMSFillVacancyService _fillVacancyService;
         private readonly IEMSRotationCandidateDestinationRepository _emsRotationCandidateDestinationRepository;
+        private readonly IEMSRotationRequestRepository _emsRotationRequestRepository;
         #endregion
 
         #region Public Methods
@@ -307,6 +311,14 @@ namespace SelfService.Services.Services.TasksService
 
                     foreach (var task in query1)
                     {
+                        task.IsOwner = tasks.Where(r => r.TaskId == task.Id).Select(r => r.IsOwner).FirstOrDefault() == "true";
+
+                        if (delegationtasksIds.Where(x => x.Equals(task.Id)).FirstNonDefault() != null)
+                            task.ActionCode = "DELEGATION";
+
+                        if (task.BusinessServiceName == "ReportingViolation")
+                            task.EmpName = null; 
+                        
                         var query4 = _mapper.Map<TaskPagedList>(task);
 
                         var query3 = _mapper.Map<RequestPagedList>(task);
@@ -364,6 +376,7 @@ namespace SelfService.Services.Services.TasksService
                         [t].[ItRequestId], 
                         [t].[LeaveRequestId], 
                         [ts].[IsCompleted], 
+                        [ts].[IsOwner], 
                         [s].[IsRequestAgain], 
                         [t].[RequestOrder] as RequestId, 
                         [s].[PageCode], 
@@ -796,8 +809,18 @@ namespace SelfService.Services.Services.TasksService
         /// <returns></returns>
         public async Task<ServiceOutput> ExecuteAction(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
-            var employeeData = await GetEmployeeData(userEmail, languageCode);
+            var employeeData = new CacheEmployeeDto();
+            if (!String.IsNullOrEmpty(userEmail) && userEmail.ToLower() == "diwan@zatca.gov.sa")
+            {
+                //employee static data
+                employeeData = GetDiwanSystemDetails();
+            }
+            else
+            {
+                employeeData = await GetEmployeeData(userEmail, languageCode);
+            }
             employeeData.IsOwner = dto.IsOwner;
+
             var task = await _taskRepository.GetAsync(a => a.BpmTaskId == dto.BpmTaskId, a => a.Request);
 
             var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
@@ -2632,6 +2655,14 @@ namespace SelfService.Services.Services.TasksService
             //task.TaskPendingOnId = task.Request.RequestPendingOnId;
             task.TaskOnUserDomain = dto.CreatedByEmpDomain;
 
+            var isTaskUpdatedFromBpm = CheckTaskUpdatedFromBpm(task?.TaskOnUserPersonId, task?.TaskOnUserEmployeeNumber);
+
+            if (isTaskUpdatedFromBpm)
+            {
+                task.System = Entities.Enum.System.Bpm;
+                task.TaskOnUserPersonId = "0";
+                task.TaskOnUserEmployeeNumber = "0";
+            }
             //if (action.IsLocalAction)
             //{
             //    var pendingOn =
@@ -3801,7 +3832,7 @@ namespace SelfService.Services.Services.TasksService
         {
             try
             {
-                if (service?.ServiceRequestPrefix == "TRFSCS" || service?.ServiceRequestPrefix == "IVM" || service?.ServiceRequestPrefix == "JVA")
+                if (service?.ServiceRequestPrefix == "TRFSCS" || service?.ServiceRequestPrefix == "IVM" || service?.ServiceRequestPrefix == "JVA" || service?.ServiceRequestPrefix == "EMSJR")
                 {
                     switch (Enum.Parse<ServiceRequestPrefix>(service?.ServiceRequestPrefix, true))
                     {
@@ -3818,6 +3849,9 @@ namespace SelfService.Services.Services.TasksService
                             break;
                         case ServiceRequestPrefix.JVA:
                             await _jobApplicationRepository.UpdateRequestFromBPM(request);
+                            break;
+                        case ServiceRequestPrefix.EMSJR:
+                            await _emsRotationRequestRepository.UpdateRequestFromBPM(request);
                             break;
                     }
 
@@ -4781,6 +4815,33 @@ namespace SelfService.Services.Services.TasksService
                 }
             }
             return temp;
+        }
+
+        private CacheEmployeeDto GetDiwanSystemDetails()
+        {
+            return new CacheEmployeeDto()
+            {
+                CreatedByDepartmentNameAr = _configuration["SystemTaskData:TaskOnUserDepartmentNameAr"],
+                CreatedByDepartmentNameEn = _configuration["SystemTaskData:TaskOnUserDepartmentNameEN"],
+                CreatedByEmail = _configuration["SystemTaskData:TaskOnUserEmail"],
+                CreatedByJobTitleAr = _configuration["SystemTaskData:TaskOnUserJobTitleAr"],
+                CreatedByJobTitleEn = _configuration["SystemTaskData:TaskOnUserJobTitleEn"],
+                CreatedByNameAr = _configuration["SystemTaskData:TaskOnUserNameAr"],
+                CreatedByNameEn = _configuration["SystemTaskData:TaskOnUserNameEn"],
+                CreatedByPersonId = "diwansystem",
+                CreatedByEmployeeNumber = "diwansystem",
+                //IsOwner = false
+           };
+        }
+
+        private bool CheckTaskUpdatedFromBpm(string personId, string employeeId)
+        {
+            if (!String.IsNullOrEmpty(personId) && personId == "diwansystem" && !String.IsNullOrEmpty(employeeId) && employeeId == "diwansystem")
+            {
+                return true;
+            }
+
+            return false;
         }
         public async Task<ServiceOutput> ExecuteActionRotationExtentionProcess(ExecuteActionDto dto, string userEmail, Language languageCode)
         {

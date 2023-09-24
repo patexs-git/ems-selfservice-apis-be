@@ -470,10 +470,11 @@ namespace SelfService.Services.Services.RequestServices
                         [r1].[StatusColor],
                         [t].[RequestPendingOnId], [t].[RequestedBy], [t].[ServiceId], 
                         [t].[StatusId],[t].[UserId], 
-                         (
+                        (
                             SELECT TOP(1) [t0].[BpmTaskId]
                             FROM [Tasks] AS [t0]
-                            WHERE [t].[Id] = [t0].[RequestId] AND [t0].[IsCompleted] = CAST(0 AS bit))
+                            WHERE [t].[Id] = [t0].[RequestId] AND [t0].[IsCompleted] = CAST(0 AS bit)
+                        ) AS ActiveBpmTaskId 
                         FROM (
                             SELECT [r].[Id], 
 	                        [r].[ServiceId], 
@@ -586,7 +587,8 @@ namespace SelfService.Services.Services.RequestServices
                          (
                             SELECT TOP(1) [t0].[BpmTaskId]
                             FROM [Tasks] AS [t0]
-                            WHERE [t].[Id] = [t0].[RequestId] AND [t0].[IsCompleted] = CAST(0 AS bit))
+                            WHERE [t].[Id] = [t0].[RequestId] AND [t0].[IsCompleted] = CAST(0 AS bit)
+                            ) AS ActiveBpmTaskId 
                         FROM (
                             SELECT [r].[Id], 
 	                        [r].[ServiceId], 
@@ -3471,6 +3473,20 @@ namespace SelfService.Services.Services.RequestServices
         /// <returns></returns>
         public async Task<ServiceOutput> AddPreviousAction(AddPreviousActionDto taskDto)
         {
+            if (!string.IsNullOrEmpty(taskDto.OldBpmTaskId))
+            {
+                var oldTask = await _taskRepository.GetAsync(x => x.BpmTaskId == taskDto.OldBpmTaskId);
+                if (oldTask != null)
+                {
+                    if (!String.IsNullOrEmpty(oldTask.System.ToString()) && oldTask.System == Entities.Enum.System.Bpm)
+                        return GetResponse(true);
+                    oldTask.IsCompleted = true;
+                    oldTask.TakenActionId = (await _actionRepository.GetAsync(x => x.ActionCode == "COMPLETE_ATTACHMENT"))?.Id;
+                    oldTask.CompletionDate = DateTime.UtcNow;
+                    await _taskRepository.UpdateAsync(oldTask);
+                }
+            }
+
             var entity = await _requestRepository.GetAsync(x => x.RequestOrder == taskDto.requestId);
             if (entity == null) throw new EntityNotFoundException(taskDto.requestId);
             //var employee = await GetEmployeeData(taskDto.userEmail);
@@ -3482,18 +3498,7 @@ namespace SelfService.Services.Services.RequestServices
             var action = await _actionRepository.GetAsync(x => x.ActionCode == taskDto.actionCode);
 
             if (action == null) throw new EntityNotFoundException(taskDto.actionCode);
-
-            if (!string.IsNullOrEmpty(taskDto.OldBpmTaskId))
-            {
-                var oldTask = await _taskRepository.GetAsync(x => x.BpmTaskId == taskDto.OldBpmTaskId);
-                if (oldTask != null)
-                {
-                    oldTask.IsCompleted = true;
-                    oldTask.TakenActionId = (await _actionRepository.GetAsync(x => x.ActionCode == "COMPLETE_ATTACHMENT"))?.Id;
-                    oldTask.CompletionDate = DateTime.UtcNow;
-                    await _taskRepository.UpdateAsync(oldTask);
-                }
-            }
+     
             var task = new Task
             {
                 Id = Guid.NewGuid(),
@@ -3523,16 +3528,32 @@ namespace SelfService.Services.Services.RequestServices
             //var system = SetSystemTaskData(task, dto.System);
             //task.System = system == 0 ? Entities.Enum.System.Diwan : (Entities.Enum.System)system;
             // SetUserData(task, employee);
-            task.TaskOnUserDepartmentNameAr = taskDto.userEmail;
-            task.TaskOnUserDepartmentNameEn = taskDto.userEmail;
-            task.TaskOnUserEmail = taskDto.userEmail;
-            task.TaskOnUserJobTitleAr = taskDto.userEmail;
-            task.TaskOnUserJobTitleEn = taskDto.userEmail;
-            task.TaskOnUserNameAr = taskDto.userEmail;
-            task.TaskOnUserNameEn = taskDto.userEmail;
-            task.TaskOnUserPersonId = taskDto.userEmail;
-            task.TaskOnUserEmployeeNumber = taskDto.userEmail;
-            task.TaskOnUserId = taskDto.userEmail;
+            if (!String.IsNullOrEmpty(taskDto.userEmail) && taskDto.userEmail.ToLower() == "diwan")
+            {
+                task.TaskOnUserDepartmentNameAr = _configuration["SystemTaskData:TaskOnUserDepartmentNameAr"];
+                task.TaskOnUserDepartmentNameEn = _configuration["SystemTaskData:TaskOnUserDepartmentNameEN"];
+                task.TaskOnUserEmail = _configuration["SystemTaskData:TaskOnUserEmail"];
+                task.TaskOnUserJobTitleAr = _configuration["SystemTaskData:TaskOnUserJobTitleAr"];
+                task.TaskOnUserJobTitleEn = _configuration["SystemTaskData:TaskOnUserJobTitleEn"];
+                task.TaskOnUserNameAr = _configuration["SystemTaskData:TaskOnUserNameAr"];
+                task.TaskOnUserNameEn = _configuration["SystemTaskData:TaskOnUserNameEn"];
+                task.TaskOnUserPersonId = "0";
+                task.TaskOnUserEmployeeNumber = "0";
+                task.TaskOnUserId = "0";
+            }
+            else
+            {
+                task.TaskOnUserDepartmentNameAr = taskDto.userEmail;
+                task.TaskOnUserDepartmentNameEn = taskDto.userEmail;
+                task.TaskOnUserEmail = taskDto.userEmail;
+                task.TaskOnUserJobTitleAr = taskDto.userEmail;
+                task.TaskOnUserJobTitleEn = taskDto.userEmail;
+                task.TaskOnUserNameAr = taskDto.userEmail;
+                task.TaskOnUserNameEn = taskDto.userEmail;
+                task.TaskOnUserPersonId = taskDto.userEmail;
+                task.TaskOnUserEmployeeNumber = taskDto.userEmail;
+                task.TaskOnUserId = taskDto.userEmail;
+            }
 
             await _taskRepository.AddAsync(task);
             var affectedRows = await _uow.CommitAsync();

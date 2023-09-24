@@ -43,9 +43,9 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService
 
             var result = new SatisfactionScoreResponse()
             {
-                NoSatisfactionEmployee = Decimal.Parse(response.satisficationScore.satisfied),
-                NoNotSatisfactionEmployee = Decimal.Parse(response.satisficationScore.notSatisied),
-                TotalNoOfEmployees = Decimal.Parse(response.numberofEmployees.noOfEmployees)
+                NoSatisfactionEmployee = Math.Round(Decimal.Parse(response.satisficationScore.satisfied), 2),
+                NoNotSatisfactionEmployee = Math.Round(Decimal.Parse(response.satisficationScore.notSatisied), 2),
+                TotalNoOfEmployees = Math.Round(Decimal.Parse(response.numberofEmployees.noOfEmployees), 2)
             };
             return GetResponse(result);
         }

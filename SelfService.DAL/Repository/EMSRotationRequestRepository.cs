@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using SelfService.DAL.DataContext;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.EmsReport;
 using SelfService.Domain.Helpers;
@@ -6,7 +7,6 @@ using SelfService.Entities.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Youxel.EntityFramework;
 
@@ -14,8 +14,12 @@ namespace SelfService.DAL.Repository
 {
     public class EMSRotationRequestRepository : Repository<EMSRotationRequest>, IEMSRotationRequestRepository
     {
-        public EMSRotationRequestRepository(DbContext dbContext) : base(dbContext)
+        private readonly DbContext _dbContext;
+        private SelfServiceDbContext _selfServiceDbContext;
+        public EMSRotationRequestRepository(DbContext dbContext, SelfServiceDbContext selfServiceDbContext) : base(dbContext)
         {
+            _dbContext = dbContext;
+            _selfServiceDbContext = selfServiceDbContext;
         }
         public async Task<IEnumerable<EMSRotationRequest>> GetRequestsOfFRotationProcessForLog(EMSReportRotationRequest dto)
         {
@@ -29,7 +33,7 @@ namespace SelfService.DAL.Repository
 
                 include: src => src
                 .Include(x => x.Request).ThenInclude(x => x.RequestPendingOn)
-                .Include(x => x.Request).ThenInclude(x=>x.Tasks).ThenInclude(x => x.TakenAction)
+                .Include(x => x.Request).ThenInclude(x => x.Tasks).ThenInclude(x => x.TakenAction)
                 .Include(x => x.Request).ThenInclude(x => x.Tasks).ThenInclude(x => x.RequestPendingOn)
                 .Include(x => x.Request).ThenInclude(x => x.Status));
 
@@ -46,10 +50,26 @@ namespace SelfService.DAL.Repository
 
                 include: src => src
                     .Include(x => x.Request).ThenInclude(x => x.Status)
-                    .Include(x=>x.EMSRotationCandidates)
-                    .ThenInclude(x=>x.EMSRotationCandidateDestination));
-            
+                    .Include(x => x.EMSRotationCandidates)
+                    .ThenInclude(x => x.EMSRotationCandidateDestination));
+
             return (reqeusts.Count(), reqeusts.Take(dto.Take).Skip(dto.Skip).ToList());
+        }
+
+        public async System.Threading.Tasks.Task UpdateRequestFromBPM(Request request)
+        {
+            if (request == null)
+                return;
+
+            var rotationRequest = await _dbContext.Set<EMSRotationRequest>().FirstOrDefaultAsync(c => c.RequestId == request.Id);
+            if (rotationRequest == null)
+                return;
+
+            // Update Status & RequestPendingOn
+            rotationRequest.RequestStatusId = request.StatusId;
+            rotationRequest.RequestPendingOnId = request.RequestPendingOnId;
+
+            _dbContext.Set<EMSRotationRequest>().Update(rotationRequest);
         }
     }
 }

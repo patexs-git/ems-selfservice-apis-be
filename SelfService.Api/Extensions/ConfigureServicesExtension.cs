@@ -111,6 +111,7 @@ using SelfService.Services.Services.EMSFlowsDashboardService;
 using SelfService.Services.Services.EMSReport;
 using SelfService.Services.Services.EMSRotationSpecialDashboard;
 using SelfService.Services.Services.EMSRotationSpecialDashboardService;
+using SelfService.Services.Services.EMSRotationRequestService;
 
 namespace SelfService.Api.Extensions
 {
@@ -425,6 +426,7 @@ namespace SelfService.Api.Extensions
             services.AddTransient<IEMSReportService, EMSReportService>();
             services.AddTransient<IEMSFlowsDashboardService, EMSFlowsDashboardService>();
             services.AddTransient<IEMSRotationSpecialDashboardService, EMSRotationSpecialDashboardService>();
+            services.AddTransient<IEMSRotationRequestService, EMSRotationRequestService>();
 
 
             services.AddTransient<IGSTCService, GSTCService>();

@@ -87,11 +87,11 @@ namespace SelfService.DAL.Repository
             if (!string.IsNullOrWhiteSpace(filter.JobCode))
                 query = query.Where(c => c.JobCode == filter.JobCode || c.EMSRotationCandidateDestination.JobCode == filter.JobCode);
 
-            if (query.First().EMSRotationRequest?.RequestPendingOn?.PendingOnCode == PendingOn.EMSHRBusinessPartner)
-                query = query.Where(c => c.HRBPFocalPoint == userId && c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack != false);
+            if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner))
+                query = query.Where(c => c.HRBPFocalPoint == userId);
 
-            if (query.First().EMSRotationRequest?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensation)
-                query = query.Where(c => c.CompensationFocalPoint == userId);
+            if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation))
+                query = query.Where(c => c.CompensationFocalPoint == userId && c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack != false);
 
             return await query.Take(filter.Take).Skip(filter.Skip).ToListAsync();
         }

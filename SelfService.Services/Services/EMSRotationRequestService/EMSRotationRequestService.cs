@@ -10,6 +10,7 @@ using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dt
 using SelfService.Services.Services.EMSRotationRequestService.Dto;
 using ServiceStack;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -62,7 +63,7 @@ namespace SelfService.Services.Services.EMSRotationRequestService
             if (!rotationCandidates.ToList().Any() || rotationCandidates == null)
                 return GetResponse(null);
 
-            var data = _mapper.Map<GetRotationRequestCandidateDto>(rotationCandidates);
+            var data = _mapper.Map<List<GetRotationRequestCandidateDto>>(rotationCandidates);
             return GetResponse(data);
         }
 

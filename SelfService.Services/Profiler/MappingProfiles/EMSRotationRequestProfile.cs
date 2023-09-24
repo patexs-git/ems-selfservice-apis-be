@@ -19,7 +19,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                  "تدوير" : "مبادلة"))
                 .ForMember(dest => dest.RotationPeriodEn, opt => opt.MapFrom(src => Enum.Parse<RotationPeriodType>(src.RotationPeriodType) == RotationPeriodType.Short ?
                  RotationPeriodType.Short.ToString() : RotationPeriodType.Long.ToString()))
-                .ForMember(dest => dest.RequestTypeAr, opt => opt.MapFrom(src => Enum.Parse<RotationPeriodType>(src.RotationPeriodType) == RotationPeriodType.Short ?
+                .ForMember(dest => dest.RotationPeriodAr, opt => opt.MapFrom(src => Enum.Parse<RotationPeriodType>(src.RotationPeriodType) == RotationPeriodType.Short ?
                  "قصيرة" : "طويلة"))
                 .ReverseMap();
 
