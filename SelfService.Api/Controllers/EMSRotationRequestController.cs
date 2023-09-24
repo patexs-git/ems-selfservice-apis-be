@@ -63,10 +63,34 @@ namespace SelfService.Api.Controllers
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        [HttpPost("edit-hr-future-info/{rotationCandidateId}")]
-        public async Task<IActionResult> EditHRFutureInfo(EditHRFutureInfoDto dto)
+        [HttpPost("edit-hr-future-info")]
+        public async Task<IActionResult> EditHRFutureInfo([FromBody] EditHRFutureInfoDto dto)
         {
             var result = await _emsRotationRequestService.EditHRFutureInfo(dto);
+            return Ok(new ApiResponse(result));
+        }
+
+        /// <summary>
+        /// Edit Rotation Candidate HR Future Info 
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost("update-compensation-director-send-back")]
+        public async Task<IActionResult> UpdateCompensationDirectorSendBack([FromBody] UpdateCompensationDirectorSendBackDto dto)
+        {
+            var result = await _emsRotationRequestService.UpdateCompensationDirectorSendBack(dto);
+            return Ok(new ApiResponse(result));
+        }
+
+        /// <summary>
+        /// Get Rotation Request Candidate Detatils
+        /// </summary>
+        /// <param name="rotationCandidateId"></param>
+        /// <returns></returns>
+        [HttpGet("get-rotation-candidate-detatils/{rotationCandidateId}")]
+        public async Task<IActionResult> GetRotationCandidateDetatils(Guid rotationCandidateId)
+        {
+            var result = await _emsRotationRequestService.GetRotationCandidateDetatils(rotationCandidateId);
             return Ok(new ApiResponse(result));
         }
     }
