@@ -349,7 +349,7 @@ namespace SelfService.Api.Controllers
         [HttpPost("get-employees-by-filter")]
         public async Task<ActionResult> GetEmployeesByFilter(EmployeeFilter filter)
         {
-            var result = await _emsService.GetEmployeesByFilter(filter);
+            var result = await _emsService.GetEmployeesByFilter(filter, Language);
             return Ok(result);
         }
 

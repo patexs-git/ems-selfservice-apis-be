@@ -7,10 +7,12 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
 {
     public class EmployeesJobTitle
     {
-        [JsonProperty("positionname")]
-        public string JobTitle { get; set; }
         [JsonProperty("jobcode")]
         public string Jobcode { get; set; }
+        [JsonProperty("positionname_ar")]
+        public string JobTitleAr { get; set; }
+        [JsonProperty("positionname_en")]
+        public string JobTitleEn { get; set; }
     }
 
     public class EmployeesJobTitleResponse

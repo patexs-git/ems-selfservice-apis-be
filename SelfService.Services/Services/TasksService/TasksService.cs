@@ -4032,6 +4032,28 @@ namespace SelfService.Services.Services.TasksService
                         });
                     dto.NextApproval = data?.FocalPoint?.Id;
                 }
+                if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= (int)TransferProcessRoleLevelEnum.CompensationTeam)
+                {
+                    decimal oldSalary = 0;
+                    decimal futureSalary = 0;
+                    bool oldSalaParsed = Decimal.TryParse(dto.Payload?.Payload[33]?.value[0], out oldSalary);
+                    bool futureSalaParsed = Decimal.TryParse(dto.Payload?.Payload[34]?.value[0], out futureSalary);
+
+                    if (!oldSalaParsed || !futureSalaParsed)
+                        return GetResponse(null, "EMS_TRANS_PROC_COMP_INV_INT_01", false);
+
+                    transferProcessRequest.FinanicalImpact = oldSalary != futureSalary;
+                    await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
+                    await _uow.CommitAsync();
+
+                    //string IsTotalSaleryChange = dto.Payload?.Payload[35]?.value[0];
+                    //if (IsTotalSaleryChange != null)
+                    //{
+                    //    transferProcessRequest.FinanicalImpact = Boolean.Parse(IsTotalSaleryChange);
+                    //    await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
+                    //    await _uow.CommitAsync();
+                    //}
+                }
                 if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
                 {
                     temp = await AddAdditionalDataToPayloadInTransferProcess(dto, temp, additionalDataEditableLevel, task.RequestId, transferProcessRequest);
@@ -4283,7 +4305,6 @@ namespace SelfService.Services.Services.TasksService
             }
         }
 
-
         private async Task<List<InitiateRequestDto>> AddAdditionalDataToPayloadInExceptionalTransfer(ExecuteActionDto dto, List<InitiateRequestDto> temp, int additionalDataEditableLevel
             , Guid requestId, EMSExceptionTransferRequestsDashboard exceptionalTransferRequest)
         {
@@ -4419,6 +4440,138 @@ namespace SelfService.Services.Services.TasksService
             }
         }
 
+        //private async Task<List<InitiateRequestDto>> AddAdditionalDataToPayloadInFillVacancy(ExecuteActionDto dto, List<InitiateRequestDto> temp, int additionalDataEditableLevel
+        //    , Guid requestId, EMSMobilityFillVacancy fillVacancyRequest)
+        //{
+        //    try
+        //    {
+        //        var newSalaryCompensationList = await GetPayrollAddtionalFormDataFromTask(new GetAddtionalFormDataFromTaskDto
+        //        {
+        //            AdditionalDataEditableLevel = "5",
+        //            AddtionalFormCode = "FVCompensationAdditionalForm",
+        //            RequestId = requestId
+        //        });
+
+        //        var newSalaryCompensation = newSalaryCompensationList?.FirstOrDefault();
+
+        //        if (newSalaryCompensation!= null)
+        //        {
+        //            var salaryCompensation = JsonConvert.DeserializeObject<AddtionalFormDataFromTaskDto>(newSalaryCompensation.ToString());
+        //            var salaryCompensationPayload = salaryCompensation.Payload;
+
+        //            if (additionalDataEditableLevel >= 9)
+        //            {
+        //                string oldBasicSalary = salaryCompensationPayload.FirstOrDefault(c => c.name == "oldBasicSalary")?.value?.Count > 0 ?
+        //                            salaryCompensationPayload.FirstOrDefault(c => c.name == "oldBasicSalary")?.value[0] : "0";
+
+        //                string futureBasicSalary = salaryCompensationPayload.FirstOrDefault(c => c.name == "futureBasicSalary")?.value?.Count > 0 ?
+        //                            salaryCompensationPayload.FirstOrDefault(c => c.name == "futureBasicSalary")?.value[0] : oldBasicSalary;
+
+
+
+        //                bool hasFinancialImpact = salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value?.Count > 0 ?
+        //                               Boolean.Parse(salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value[0]) :
+        //                               (Convert.ToInt64(oldBasicSalary?.Trim()) != Convert.ToInt64(futureBasicSalary?.Trim()));
+
+
+        //                fillVacancyRequest.HasFinancialImpact = hasFinancialImpact;
+        //                await _fillVacancyRepo.UpdateAsync(fillVacancyRequest);
+        //                await _uow.CommitAsync();
+
+        //                if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
+        //                {
+        //                    temp.Add(new InitiateRequestDto
+        //                    {
+        //                        id = "hasFinancialImpact",
+        //                        name = "hasFinancialImpact",
+        //                        value = new List<dynamic>() { hasFinancialImpact }
+        //                    });
+        //                }
+
+        //                temp.Add(new InitiateRequestDto
+        //                {
+        //                    id = "basicSalary",
+        //                    name = "basicSalary",
+        //                    value = new List<dynamic>() { futureBasicSalary }
+        //                });
+        //                temp.Add(new InitiateRequestDto
+        //                {
+        //                    id = "transportationAllowance",
+        //                    name = "transportationAllowance",
+        //                    value = new List<dynamic>() {
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTransportationAllowance")?.value?.Count>0?
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTransportationAllowance")?.value[0]:
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "oldTransportationAllowance")?.value?.Count>0?
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "oldTransportationAllowance")?.value[0]:0
+        //                    }
+        //                });
+        //                temp.Add(new InitiateRequestDto
+        //                {
+        //                    id = "domesticAllowance",
+        //                    name = "domesticAllowance",
+        //                    value = new List<dynamic>() {
+        //                       salaryCompensationPayload.FirstOrDefault(c => c.name == "futureHousingAllowance")?.value?.Count>0?
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "futureHousingAllowance")?.value[0]:
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "oldHousingAllowance")?.value?.Count>0?
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "oldHousingAllowance")?.value[0]:0
+        //                    }
+        //                });
+        //                temp.Add(new InitiateRequestDto
+        //                {
+        //                    id = "housingAllowance",
+        //                    name = "housingAllowance",
+        //                    value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "futureHousingAllowance")?.value[0] }
+        //                });
+        //                temp.Add(new InitiateRequestDto
+        //                {
+        //                    id = "k-9",
+        //                    name = "k-9",
+        //                    value = new List<dynamic>() {
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "futureK9")?.value?.Count>0?
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "futureK9")?.value[0]:
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "oldK9")?.value?.Count>0?
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "oldK9")?.value[0]:0
+        //                    }
+        //                });
+        //                temp.Add(new InitiateRequestDto
+        //                {
+        //                    id = "fieldPortAllowance",
+        //                    name = "fieldPortAllowance",
+        //                    value = new List<dynamic>() {
+        //                       salaryCompensationPayload.FirstOrDefault(c => c.name == "futureFieldPortAllowance")?.value?.Count>0?
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "futureFieldPortAllowance")?.value[0]:
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "oldFieldPortAllowance")?.value?.Count>0?
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "oldFieldPortAllowance")?.value[0]:0
+        //                    }
+        //                });
+        //                temp.Add(new InitiateRequestDto
+        //                {
+        //                    id = "distantLocationAllowance",
+        //                    name = "distantLocationAllowance",
+        //                    value = new List<dynamic>() {
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "futureDistantLocationAllowance")?.value?.Count>0?
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "futureDistantLocationAllowance")?.value[0]:
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "oldDistantLocationAllowance")?.value?.Count>0?
+        //                        salaryCompensationPayload.FirstOrDefault(c => c.name == "oldDistantLocationAllowance")?.value[0]:0
+        //                    }
+        //                });
+        //                temp.Add(new InitiateRequestDto
+        //                {
+        //                    id = "totalSalary",
+        //                    name = "totalSalary",
+        //                    value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTotalSalary")?.value[0] }
+        //                });
+        //            }
+        //        }
+        //        return temp;
+        //    }
+        //    catch (Exception ex)
+        //    {
+
+        //        throw;
+        //    }
+        //}
+
         public async Task<ServiceOutput> ExecuteActionExceptionalTransfer(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
             var employeeData = await GetEmployeeData(userEmail, languageCode);
@@ -4436,7 +4589,7 @@ namespace SelfService.Services.Services.TasksService
             additionalItem.value = new List<dynamic>();
             additionalItem.value.Add(task.AdditionalDataEditableLevel);
 
-            var transferProcessRequest = await _emsExceptionalTransferRequestsDashboardsRepository.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
+            var exceptionaltransferRequest = await _emsExceptionalTransferRequestsDashboardsRepository.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
 
             var temp = dto.Payload.Payload.ToList();
             temp.Add(additionalItem);
@@ -4447,11 +4600,21 @@ namespace SelfService.Services.Services.TasksService
                 {
                     try
                     {
-                        temp = await AddAdditionalDataToPayloadInExceptionalTransfer(dto, temp, additionalDataEditableLevel, task.RequestId, transferProcessRequest);
+                        temp = await AddAdditionalDataToPayloadInExceptionalTransfer(dto, temp, additionalDataEditableLevel, task.RequestId, exceptionaltransferRequest);
                     }
                     catch (Exception ex)
                     {
 
+                    }
+                }
+                else if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= 5)
+                {
+                    string IsTotalSaleryChange = dto.Payload?.Payload[35]?.value[0];
+                    if (IsTotalSaleryChange != null)
+                    {
+                        exceptionaltransferRequest.FinanicalImpact = Boolean.Parse(IsTotalSaleryChange);
+                        await _emsExceptionalTransferRequestsDashboardsRepository.UpdateAsync(exceptionaltransferRequest);
+                        await _uow.CommitAsync();
                     }
                 }
             }
@@ -4557,7 +4720,18 @@ namespace SelfService.Services.Services.TasksService
                     temp[1].value.Add(HRBusinessPartnerFocalPoint);
                 }
 
+                var fillVacancyRequest = await _fillVacancyRepo.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
+                if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= (int)FillVacancyRoleLevelEnum.CompensationTeam)
+                {
+                    string IsTotalSaleryChange = dto.Payload?.Payload[35]?.value[0];
+                    if (IsTotalSaleryChange != null)
+                    {
+                        fillVacancyRequest.HasFinancialImpact = Boolean.Parse(IsTotalSaleryChange);
+                        await _fillVacancyRepo.UpdateAsync(fillVacancyRequest);
+                        await _uow.CommitAsync();
+                    }
                 }
+            }
 
             dto.Payload.Payload = temp.ToArray();
 

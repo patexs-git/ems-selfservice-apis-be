@@ -1,6 +1,7 @@
 ﻿using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
 using System.Threading.Tasks;
 using Youxel.BaseServices.Models;
+using Youxel.Dtos;
 
 namespace SelfService.Services.Services.EMS
 {
@@ -44,7 +45,7 @@ namespace SelfService.Services.Services.EMS
         Task<ServiceOutput> GetUserRoleForLiveDashboard(string userId);
         Task<ServiceOutput> GetNumericalGrades();
         Task<ServiceOutput> GetEmployeesJobTitles();
-        Task<ServiceOutput> GetEmployeesByFilter(EmployeeFilter filter);
+        Task<ServiceOutput> GetEmployeesByFilter(EmployeeFilter filter, Language languageCode);
         Task<ServiceOutput> UpdateScoreConfiguration(UpdateScoreBody body);
     }
 }

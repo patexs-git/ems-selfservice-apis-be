@@ -10,7 +10,7 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService.DTO
         [JsonProperty("totalNoOfEmployees")]
         public int TotalNoOfEmployees { get; set; }
         [JsonProperty("noOfRotatedEmployees")]
-        public int NoOfRotationEmployees { get; set; }
+        public int? NoOfRotationEmployees { get; set; }
         [JsonProperty("noOfExemptedEmployees")]
         public int NoOfExemptedEmployees { get; set; }
     }

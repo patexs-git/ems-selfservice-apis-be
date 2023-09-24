@@ -13,6 +13,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
+using Youxel.Dtos;
 using Youxel.EntityFramework;
 using Youxel.Exceptions;
 
@@ -513,10 +514,10 @@ namespace SelfService.Services.Services.EMS
             var response = await _emsRepository.GetEmployeesJobTitles();
             if (response == null && !response.EmployeesJobTitles.Any())
                 return GetResponse(null, null, false);
-            var data = _mapper.Map< List<EmployeesJobTitle>,List<EmployeeJobTitleDto>>(response.EmployeesJobTitles);
+            var data = _mapper.Map<List<GetLookupDto>>(response.EmployeesJobTitles);
             return GetResponse(data);
         }
-        public async Task<ServiceOutput> GetEmployeesByFilter(EmployeeFilter filter)
+        public async Task<ServiceOutput> GetEmployeesByFilter(EmployeeFilter filter, Language languageCode)
         {
             if(string.IsNullOrWhiteSpace(filter.SectorCode) && string.IsNullOrWhiteSpace(filter.LocationCode) && string.IsNullOrWhiteSpace(filter.JobTitleCode))
                 throw new YouxelException("at least job title, sector or location is mandatory");
@@ -525,9 +526,11 @@ namespace SelfService.Services.Services.EMS
             if (response == null && !response.Employees.Any())
                 return GetResponse(null, null, false);
 
-            if(!string.IsNullOrWhiteSpace(filter.Name))
-                response.Employees = response.Employees.Where(e => e.Name.Contains(filter.Name)).ToList();
-            var data = _mapper.Map< List<EmployeeEmployeesByFilte>,List<GetEmployeeByFilterResponseDto>>(response.Employees);
+            var data = _mapper.Map<List<GetEmployeeByFilterResponseDto>>(response.Employees);
+
+            if (!string.IsNullOrWhiteSpace(filter.Name))
+                data = languageCode == Language.En ? data.Where(e => e.FullNameEn.Contains(filter.Name)).ToList() : data.Where(e => e.FullNameAr.Contains(filter.Name)).ToList();
+
             return GetResponse(data);
         }
 

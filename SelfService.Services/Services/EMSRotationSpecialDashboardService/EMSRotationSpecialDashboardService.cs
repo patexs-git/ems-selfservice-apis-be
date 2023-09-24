@@ -1,4 +1,5 @@
-﻿using SelfService.Domain.Abstraction;
+﻿using Microsoft.EntityFrameworkCore.Storage;
+using SelfService.Domain.Abstraction;
 using SelfService.Entities.Entities;
 using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Services.Services.EMSRotationSpecialDashboard;
@@ -17,11 +18,15 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService
     {
         private readonly IEMSRepository _emsRepository;
         private readonly IEmployeeExemptionRepository _employeeExemptionRepository;
-        public EMSRotationSpecialDashboardService(IEMSRepository emsRepository, IEMSRotationCandidateDestinationRepository emsRotationCandidateRepository,
-            IEmployeeExemptionRepository employeeExemptionRepository)
+        private readonly IEMSRotationRequestRepository _emsRotationRequestRepository;
+        public EMSRotationSpecialDashboardService(IEMSRepository emsRepository,
+            IEMSRotationCandidateDestinationRepository emsRotationCandidateRepository,
+            IEmployeeExemptionRepository employeeExemptionRepository,
+            IEMSRotationRequestRepository emsRotationRequestRepository)
         {
             _emsRepository = emsRepository;
             _employeeExemptionRepository = employeeExemptionRepository;
+            _emsRotationRequestRepository = emsRotationRequestRepository;   
         }
 
         public async Task<ServiceOutput> GetEMSRotationSpecialNoEmployeesDashboard()
@@ -128,23 +133,22 @@ namespace SelfService.Services.Services.EMSRotationSpecialDashboardService
             return GetResponse(result);
         }
 
-        //    public async Task<ServiceOutput> GetEMSRotationSpecialEmployeesRotatedExemptedDashboard()
-        //    {
-        //        //var Employees = await _emsRotationCandidateRepository.GetEmployeesRotatedExempted();
+        public async Task<ServiceOutput> GetEMSRotationSpecialEmployeesRotatedExemptedDashboard()
+        {
+            var EmployeesRotated = await _emsRotationRequestRepository.FindAllAsync(x => x.IsGovernorApprove == true);
+            var EmployeesExempted = await _employeeExemptionRepository.GetEmployeeExemptions();
 
-        //        var EmployeesExempted = await _employeeExemptionRepository.GetEmployeeExemptions();
+            if (!EmployeesExempted.Any() && !EmployeesExempted.Any())
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
 
-        //        //if (!Employees.Any())
-        //        //    return GetResponse(null);
+            var response = new EmployeesRotatedExemptedResponse
+            {
+                TotalNoOfEmployees = EmployeesExempted.Count() + EmployeesRotated.Count(),
+                NoOfRotationEmployees = EmployeesRotated.Count(),
+                NoOfExemptedEmployees = EmployeesExempted.Count()
+            };
 
-        //        var response = new EmployeesRotatedExemptedResponse
-        //        {
-        //            TotalNoOfEmployees = EmployeesExempted.Count(),
-        //            //NoOfRotationEmployees = Employees.Where(x => x.IsExempt == true).Count(),
-        //            NoOfExemptedEmployees = EmployeesExempted.Count()
-        //        };
-
-        //        return GetResponse(response);
-        //    }
+            return GetResponse(response);
+        }
     }
 }

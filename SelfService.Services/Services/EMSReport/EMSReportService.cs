@@ -1020,8 +1020,8 @@ namespace SelfService.Services.Services.EMSReport
                 PendingOnRoleAr = R.Request.RequestPendingOn.NameAr,
                 StatusAr = R.Request.Status.NameAr,
                 StatusEn = R.Request.Status.NameEn,
-                SectorEn = null,    // after abdelrahman insert the sector field in table "EMSFlowRotation".
-                SectorAr = null,
+                SectorEn = R.SectorEn,    
+                SectorAr = R.SectorAr,
                 EffectiveDate = R.EffectiveDate,
 
                 MobilityDirectorActionAr = R.Request.Tasks
