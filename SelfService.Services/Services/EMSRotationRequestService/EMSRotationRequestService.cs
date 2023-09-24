@@ -108,5 +108,34 @@ namespace SelfService.Services.Services.EMSRotationRequestService
 
             return GetResponse(true);
         }
+
+        public async Task<ServiceOutput> UpdateCompensationDirectorSendBack(UpdateCompensationDirectorSendBackDto dto)
+        {
+            var rotationCandidate = await _emsRotationCandidateDestinationRepository.GetAsync(c => c.EMSRotationCandidateId == dto.Id);
+            if (rotationCandidate == null)
+                throw new YouxelException("Rotation Candidate Not Found!");
+
+            rotationCandidate.DidCompensationDirectorSendBack = dto.IsSendBack;
+            rotationCandidate.CompensationDirectorSendBackComment = !dto.IsSendBack ? null : dto.SendBackReason;
+            await _emsRotationCandidateDestinationRepository.UpdateAsync(rotationCandidate);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                throw new YouxelException("Error Updating Compensation Director Send Back");
+
+            return GetResponse(true);
+        }
+
+        public async Task<ServiceOutput> GetRotationCandidateDetatils(Guid rotationCandidateId)
+        {
+            var rotationCandidate = await _emsRotationCandidateRepository.FirstOrDefaultAsync(c => c.Id == rotationCandidateId,
+                include: src => src.Include(c => c.EMSRotationCandidateDestination));
+            if (rotationCandidate == null)
+                throw new YouxelException("Rotation Candidate Not Found!");
+
+            var data = _mapper.Map<GetRotationCandidateDetatilsDto>(rotationCandidate);
+            data.Image = _microServicesUrls.GetUserImageByMail + "/?userMail=" + rotationCandidate.Email;
+
+            return GetResponse(data);
+        }
     }
 }

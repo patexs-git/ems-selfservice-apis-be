@@ -283,7 +283,7 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
             var rotationRequestFocalPoints = new GetRotationRequestFocalPointsDto
             {
                 HRBPFocalPoints = rotationCandidates.DistinctBy(c => c.HRBPFocalPoint).Select(c => c.HRBPFocalPoint).ToList(),
-                CompensationFocalPoints = rotationCandidates.DistinctBy(c => c.HRBPFocalPoint).Select(c => c.CompensationFocalPoint).ToList(),
+                CompensationFocalPoints = rotationCandidates.DistinctBy(c => c.CompensationFocalPoint).Select(c => c.CompensationFocalPoint).ToList(),
             };
 
             return rotationRequestFocalPoints;

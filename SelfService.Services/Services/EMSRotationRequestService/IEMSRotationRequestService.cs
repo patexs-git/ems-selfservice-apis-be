@@ -12,5 +12,7 @@ namespace SelfService.Services.Services.EMSRotationRequestService
         Task<ServiceOutput> GetAllRotationRequestCandidates(RotationCandidateFilterDto filter);
         Task<ServiceOutput> GetHRFutureInfo(Guid rotationCandidateId);
         Task<ServiceOutput> EditHRFutureInfo(EditHRFutureInfoDto dto);
+        Task<ServiceOutput> UpdateCompensationDirectorSendBack(UpdateCompensationDirectorSendBackDto dto);
+        Task<ServiceOutput> GetRotationCandidateDetatils(Guid rotationCandidateId);
     }
 }
