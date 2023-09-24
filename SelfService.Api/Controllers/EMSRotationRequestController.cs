@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using SelfService.Domain.DTO.RotationRequest;
 using SelfService.Services.Services.EMSRotationRequestService;
 using SelfService.Services.Services.EMSRotationRequestService.Dto;
