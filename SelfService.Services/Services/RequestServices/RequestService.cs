@@ -6137,7 +6137,7 @@ namespace SelfService.Services.Services.RequestServices
 
                 var fileIds = await AddRequestSubmittedAttachment(entity.Id, payload, employeeData);
 
-                await AddIntoTransferProcesRequests(entity.Id, payload.Payload, (int)entity.StatusId);
+                await AddIntoTransferProcesRequests(entity.Id, payload.Payload, (int)entity.StatusId, entity.RequestOrder);
 
                 if (service.IsBpmAttachmentRequired)
                     if (fileIds.Count > 0)
@@ -6524,7 +6524,7 @@ namespace SelfService.Services.Services.RequestServices
             return GetResponse(entity.RequestOrder, "SUCCESS_08");
         }
 
-        private async System.Threading.Tasks.Task AddIntoTransferProcesRequests(Guid requestId, InitiateRequestDto[] payload, int StatusId)
+        private async System.Threading.Tasks.Task AddIntoTransferProcesRequests(Guid requestId, InitiateRequestDto[] payload, int StatusId, string RequestOrder)
         {
             string employeeId = payload[1].value[0]["employeeId"];
             string newSector = string.Empty;
@@ -6593,7 +6593,7 @@ namespace SelfService.Services.Services.RequestServices
                     DestinsionPortEn = newLocation,
                     DestinsionPortAr = newLocation,
                     IsDeleted = false,
-
+                    RequestOrder = RequestOrder
 
                 };
 
