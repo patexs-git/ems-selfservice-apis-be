@@ -184,6 +184,13 @@ namespace SelfService.Api.Controllers
         {
             return Success(await _tasksService.GetPreviousActionsForEndServiceRequest(FromCode,From, To, Lang));
         }
+        [HttpGet("GetPreviuosActionForJobOffer")]
+        //[Authorize(AuthenticationSchemes = "BasicAuthentication")]
+        [ProducesResponseType(typeof(GenericGlobalResponse<object>), 200)]
+        public async Task<IActionResult> GetPreviuosActionForJobOffer(string FromCode, string From, string To, string Lang, string RequestNumber)
+        {
+            return Success(await _tasksService.GetPreviousActionsForJobOffer(FromCode, From, To, Lang, RequestNumber));
+        }
         /// <summary>
         /// Used By BPM to Notify self-service backend that a human task is Queued (Basic Authorization)
         /// </summary>
