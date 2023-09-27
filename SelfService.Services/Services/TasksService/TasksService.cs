@@ -88,6 +88,7 @@ using System.Data;
 using SelfService.Domain.DTO.Surveys;
 using SelfService.Services.Services.EMSRotationRequestService.Dto;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
+using SelfService.Services.Services.EMS.DomainEvents.SAPUpdateFillVacancy;
 
 namespace SelfService.Services.Services.TasksService
 {
@@ -3860,7 +3861,15 @@ namespace SelfService.Services.Services.TasksService
             });
             return await _domainEventManager.DispatchDomainEvents();
         }
-
+        private async Task<(bool, string)> FireDomainEventsForFillVacancy(Action action, Task task)
+        {
+            _domainEventManager.AddDomainEvent(new SapUpdatedFillVacancyRequestDomainEvent
+            {
+                Action = action,
+                Task = task,
+            });
+            return await _domainEventManager.DispatchDomainEvents();
+        }
         private async Task<bool> UpdateRelatedRequest(Request request, Service service)
         {
             try
@@ -4561,7 +4570,7 @@ namespace SelfService.Services.Services.TasksService
         {
             var employeeData = await GetEmployeeData(userEmail, languageCode);
 
-            employeeData.IsOwner = dto.IsOwner;
+           employeeData.IsOwner = dto.IsOwner;
             var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
                src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
             var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
@@ -4615,19 +4624,16 @@ namespace SelfService.Services.Services.TasksService
                     HRBusinessPartnerFocalPoint.value.Add(data?.FocalPoint?.Id);
                     temp[1].value.Add(HRBusinessPartnerFocalPoint);
                 }
-
+ 
                 var fillVacancyRequest = await _fillVacancyRepo.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
                 if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.CompensationTeam)
                 {
-                    decimal oldSalary = 0;
-                    decimal futureSalary = 0;
-                    bool oldSalaParsed = Decimal.TryParse(dto.Payload?.Payload[33]?.value[0], out oldSalary);
-                    bool futureSalaParsed = Decimal.TryParse(dto.Payload?.Payload[34]?.value[0], out futureSalary);
-
-                    if (!oldSalaParsed || !futureSalaParsed)
-                        return GetResponse(null, "EMS_TRANS_PROC_COMP_INV_INT_01", false);
-
-                    fillVacancyRequest.HasFinancialImpact = oldSalary != futureSalary;
+                    //decimal oldSalary = 0;
+                    //decimal futureSalary = 0;
+                    //bool oldSalaParsed = Decimal.TryParse(dto.Payload?.Payload[2]?.value[33]?.value[0], out oldSalary);
+                    //bool futureSalaParsed = Decimal.TryParse(dto.Payload?.Payload[2].value[34]?.value[0], out futureSalary);
+                    
+                    fillVacancyRequest.HasFinancialImpact = dto.Payload?.Payload[2].value[0];
                     await _fillVacancyRepo.UpdateAsync(fillVacancyRequest);
                     await _uow.CommitAsync();
                 }
@@ -4642,7 +4648,7 @@ namespace SelfService.Services.Services.TasksService
             {
                 if (task.AdditionalDataEditableLevel == "10")
                 {
-                    //var (res, messageCode) = await FireDomainEventsForExecuteAction(action, task);
+                    //var (res, messageCode) = await FireDomainEventsForFillVacancy(action, task);
                     //if (!res)
                     //    return GetResponse(null, messageCode, false);
                 }

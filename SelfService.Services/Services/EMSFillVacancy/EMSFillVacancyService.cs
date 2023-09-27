@@ -121,7 +121,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
             }
             if(filter.From != null && filter.To != null)
             {
-                MyJobdata = MyJobdata.FindAll(x=>filter.From <= x.RequestDate && filter.To >= x.RequestDate);
+                MyJobdata = MyJobdata.FindAll(x=>filter.From.Value.Date <= x.RequestDate&& filter.To.Value.Date >= x.RequestDate);
             }
             if (MyJobdata == null)
                 return GetResponse(null, null, false);

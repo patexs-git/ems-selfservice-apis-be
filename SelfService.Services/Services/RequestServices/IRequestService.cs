@@ -348,5 +348,8 @@ namespace SelfService.Services.Services.RequestServices
 
         Task<ServiceOutput> UpdateRequestAction(BpmUpdateRequestActionDto dto);
 
+        Task<ServiceOutput> ResubmitRotationRequest(string userEmail,
+            InitiateRequestDtoRoot payload, Request entity = null);
+
     }
 }

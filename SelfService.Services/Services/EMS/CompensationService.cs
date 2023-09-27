@@ -63,7 +63,7 @@ namespace SelfService.Services.Services.EMS
 
 
                 CompensationJobDto compansationData = CalculteCompansation(compensationInfoData,
-                    jobdata.Grade, jobdata.LocationId, jobdata.JobCode.ToString());
+                    jobdata.Grade, jobdata.LocationId, jobCode);
                 compansationData.IsTotalSaleryChange = (compansationData.OldTotalSalary != compansationData.AutoTotalSalary);
                 return GetResponse(compansationData);
             }

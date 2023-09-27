@@ -801,6 +801,18 @@ namespace SelfService.Api.Controllers
             var result = await _requestService.InitiateRotationRequest(serviceId, userEmail, payload, Language, platform);
             return Ok(new ApiResponse(result));
         }
-    }
 
+        /// <summary>
+        /// Resubmit Rotation Request (Portal JWT) (Calling BPM)
+        /// </summary>
+        /// <param name="payload"></param>
+        /// <returns></returns>
+        [HttpPost("resubmit-rotation-request")]
+        public async Task<IActionResult> ResubmitRotationRequestAsync([FromBody] InitiateRequestDtoRoot payload)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            return Ok(new ApiResponse(await _requestService.ResubmitRotationRequest(userEmail, payload)));
+        }
+    }
 }

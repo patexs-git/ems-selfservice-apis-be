@@ -16,8 +16,9 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
     {
         void Execute(Func<IEMSMobilityFillVacancyCandidateRepository, IEMSRepository, Task> databaseWork);
         void ExecuteAddingEmployeeExemptions(Func<IEmployeeExemptionRepository, IEMSRepository, IUnitOfWork, Task> databaseWork);
-        void ExecuteAddingRotationRequest(Func<IEMSRotationRequestInternalService, IRestSharpContainer, MicroServicesUrls, IBpmRepository, IUnitOfWork, IFileRepository,
+        void ExecuteRotationRequest(Func<IEMSRotationRequestInternalService, IRestSharpContainer, MicroServicesUrls, IBpmRepository, IUnitOfWork, IFileRepository,
                     IEMSRotationPlanPreparationRepository, IEMSRotationRequestRepository, IEMSRotationCandidateRepository,
-                    IEMSRotationCandidateDestinationRepository, ISpecialCircuTransferRequestInternalServices, Task> databaseWork);
+                    IEMSRotationCandidateDestinationRepository, ISpecialCircuTransferRequestInternalServices, ITaskRepository,
+                    IPendingOnRepository, IActionRepository, Task> databaseWork);
     }
 }
