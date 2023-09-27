@@ -10,5 +10,6 @@ namespace SelfService.Domain.Abstraction
     {
         Task<List<EmployeeExemption>> GetEmployeeExemptions();
         Task<(int, List<EmployeeExemption>)> GetEmployeeExemptionsPaged(EmployeeExemptionFilter filter);
+        Task<List<EmployeeExemption>> GetAllEmployeeExemptions(ExportEmployeeExemptionsFilter filter);
     }
 }

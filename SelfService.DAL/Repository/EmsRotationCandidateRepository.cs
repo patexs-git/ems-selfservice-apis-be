@@ -69,7 +69,7 @@ namespace SelfService.DAL.Repository
             return requests;
         }
 
-        public async Task<IEnumerable<EMSRotationCandidate>> GetAllRotationRequestCandidates(RotationCandidateFilterDto filter, string userId)
+        public async Task<(int, IEnumerable<EMSRotationCandidate>)> GetAllRotationRequestCandidatesPaged(RotationCandidateFilterDto filter, string userId)
         {
             var query = _selfServiceDbContext.EMSRotationCandidates.Where(c => c.EMSRotationRequest.RequestId == filter.RequestId).AsQueryable().AsNoTracking();
             query = query.Include(c => c.EMSRotationRequest).ThenInclude(c => c.RequestPendingOn)
@@ -93,7 +93,7 @@ namespace SelfService.DAL.Repository
             if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation))
                 query = query.Where(c => c.CompensationFocalPoint == userId && c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack != false);
 
-            return await query.Take(filter.Take).Skip(filter.Skip).ToListAsync();
+            return (query.Count(), await query.Take(filter.Take).Skip(filter.Skip).ToListAsync());
         }
     }
 }

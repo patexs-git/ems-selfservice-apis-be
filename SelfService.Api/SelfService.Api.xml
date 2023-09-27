@@ -553,6 +553,13 @@
             <param name="employeeIds"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EmployeeExemptionController.ExportEmployeeExemptions(SelfService.Domain.DTO.EmployeeExemption.ExportEmployeeExemptionsFilter)">
+            <summary>
+            Export Employee Exemptions
+            </summary>
+            <param name="filter"></param>
+            <returns></returns>
+        </member>
         <member name="T:SelfService.Api.Controllers.EMSController">
             <summary>
             EMS Controller
@@ -821,6 +828,20 @@
             Get Rotation Request Candidate Detatils
             </summary>
             <param name="rotationCandidateId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.GetRotationCandidateCompensation(System.Guid)">
+            <summary>
+            Get Rotation Candidate Compensation
+            </summary>
+            <param name="rotationCandidateId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.UpdateCompensationData(SelfService.Services.Services.EMSRotationRequestService.Dto.UpdateCompensationDataDto)">
+            <summary>
+            Update Rotation Candidate Compensation Data
+            </summary>
+            <param name="dto"></param>
             <returns></returns>
         </member>
         <member name="M:SelfService.Api.Controllers.GeneralSettingsConfigController.#ctor(SelfService.Services.Services.GeneralSettingsConfigService.IGeneralSettingsConfigService)">

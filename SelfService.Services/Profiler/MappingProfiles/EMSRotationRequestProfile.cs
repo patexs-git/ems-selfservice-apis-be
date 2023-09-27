@@ -64,8 +64,16 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForMember(dest => dest.FuturePositionTitleEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.PositionTitleEn))
                 .ForMember(dest => dest.FurureLocationAr, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().LocationAr))
                 .ForMember(dest => dest.FutureLocationEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().LocationEn))
+                .ForMember(dest => dest.OldCompensationData, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.OldCompensationData))
+                .ForMember(dest => dest.LastCompensationData, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LastCompensationData))
+                .ForMember(dest => dest.DidCompensationDirectorSendBack, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.DidCompensationDirectorSendBack))
+                .ForMember(dest => dest.CompensationDirectorSendBackComment, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.CompensationDirectorSendBackComment))
                 .ReverseMap();
 
+            CreateMap<EMSRotationCandidate, GetRotationCandidateCompensationDto>()
+                .ForMember(dest => dest.OldCompensationData, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.OldCompensationData))
+                .ForMember(dest => dest.LastCompensationData, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LastCompensationData))
+                .ReverseMap();
         }
     }
 }
