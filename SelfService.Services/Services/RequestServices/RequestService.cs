@@ -124,7 +124,7 @@ namespace SelfService.Services.Services.RequestServices
             IEMSFillVacancyService fillVacancyService,
             IEMSTransferProcessDashboardRepositoy eMSTransferProcessDashboardRepositoy,
             IEMSExceptionalTransferRequestsDashboardsRepository eMSExceptionalTransferRequestsDashboardsRepository,
-            IEMSRotationRequestInternalService emsRotationRequestInternalService, IGSTCService gstcService, IFireForgetRepositoryHandler fireForgetRepositoryHandler)
+            IEMSRotationRequestInternalService emsRotationRequestInternalService, IGSTCService gstcService, IFireForgetRepositoryHandler fireForgetRepositoryHandler, IEMSRotationRequestRepository emsRotationRequestRepository)
             
         {
             _uow = unitOfWork;
@@ -171,6 +171,7 @@ namespace SelfService.Services.Services.RequestServices
             _emsRotationRequestInternalService = emsRotationRequestInternalService;
             _gstcService = gstcService;
             _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
+            _emsRotationRequestRepository = emsRotationRequestRepository;
         }
 
         #region private fields
@@ -217,6 +218,7 @@ namespace SelfService.Services.Services.RequestServices
         private readonly IEMSRotationRequestInternalService _emsRotationRequestInternalService;
         private readonly IGSTCService _gstcService;
         private readonly IFireForgetRepositoryHandler _fireForgetRepositoryHandler;
+        private readonly IEMSRotationRequestRepository _emsRotationRequestRepository;
         #endregion
 
 
@@ -5701,9 +5703,9 @@ namespace SelfService.Services.Services.RequestServices
         {
             try
             {
-                if (service?.ServiceRequestPrefix == "TRFSCS" || service?.ServiceRequestPrefix == "IVM" || service?.ServiceRequestPrefix == "JVA")
+                if (Enum.TryParse<ServiceRequestPrefix>(service?.ServiceRequestPrefix, true, out ServiceRequestPrefix serviceRequestPrefix))
                 {
-                    switch (Enum.Parse<ServiceRequestPrefix>(service?.ServiceRequestPrefix, true))
+                    switch (serviceRequestPrefix)
                     {
                         case ServiceRequestPrefix.TRFSCS:
                             await _adminDashboardRequestRepository.UpdateRequestStatusFromBPM(request);
@@ -5717,6 +5719,9 @@ namespace SelfService.Services.Services.RequestServices
                             break;
                         case ServiceRequestPrefix.JVA:
                             await _jobApplicationRepository.UpdateRequestStatusFromBPM(request);
+                            break;
+                        case ServiceRequestPrefix.EMSJR:
+                            await _emsRotationRequestRepository.UpdateRequestFromBPM(request);
                             break;
                     }
 

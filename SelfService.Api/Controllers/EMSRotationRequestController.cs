@@ -93,5 +93,29 @@ namespace SelfService.Api.Controllers
             var result = await _emsRotationRequestService.GetRotationCandidateDetatils(rotationCandidateId);
             return Ok(new ApiResponse(result));
         }
+
+        /// <summary>
+        /// Get Rotation Candidate Compensation
+        /// </summary>
+        /// <param name="rotationCandidateId"></param>
+        /// <returns></returns>
+        [HttpGet("get-rotation-candidate-compensation/{rotationCandidateId}")]
+        public async Task<IActionResult> GetRotationCandidateCompensation(Guid rotationCandidateId)
+        {
+            var result = await _emsRotationRequestService.GetRotationCandidateCompensation(rotationCandidateId);
+            return Ok(new ApiResponse(result));
+        }
+
+        /// <summary>
+        /// Update Rotation Candidate Compensation Data
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost("update-rotation-candidate-compensation-data")]
+        public async Task<IActionResult> UpdateCompensationData([FromBody] UpdateCompensationDataDto dto)
+        {
+            var result = await _emsRotationRequestService.UpdateCompensationData(dto);
+            return Ok(new ApiResponse(result));
+        }
     }
 }

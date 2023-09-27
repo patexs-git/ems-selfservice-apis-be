@@ -81,5 +81,17 @@ namespace SelfService.Api.Controllers
             var result = await _employeeExemptionService.AddEmployeeExemptions(employeeIds);
             return Ok(new ApiResponse(result));
         }
+
+        /// <summary>
+        /// Export Employee Exemptions
+        /// </summary>
+        /// <param name="filter"></param>
+        /// <returns></returns>
+        [HttpGet("export-employee-exemptions")]
+        public async Task<IActionResult> ExportEmployeeExemptions(ExportEmployeeExemptionsFilter filter)
+        {
+            var result = await _employeeExemptionService.ExportEmployeeExemptions(filter);
+            return Ok(new ApiResponse(result));
+        }
     }
 }

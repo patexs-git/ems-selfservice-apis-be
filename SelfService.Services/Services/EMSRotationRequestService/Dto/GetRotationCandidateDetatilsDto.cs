@@ -44,5 +44,9 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         public float? SpecialCaseScore { get; set; }
         public float? SeizureScore { get; set; }
         public float? TotalScore { get; set; }
+        public string OldCompensationData { get; set; }
+        public string LastCompensationData { get; set; }
+        public bool? DidCompensationDirectorSendBack { get; set; }
+        public string CompensationDirectorSendBackComment { get; set; }
     }
 }
