@@ -1,4 +1,5 @@
-﻿using MoreLinq;
+﻿using Microsoft.EntityFrameworkCore;
+using MoreLinq;
 using Newtonsoft.Json;
 using OfficeOpenXml;
 using SelfService.Domain.Abstraction;
@@ -68,15 +69,20 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                 var (rotationPlanCandidateOriginals, rotationPlanCandidateDestinations) = ConvertExcelToRotationPlanCandidates(package);
 
                 // workaround to relate rotation request with plan preparation
-                Guid? fileName = new Guid(fileNameWithExtension.Substring(0, fileNameWithExtension.LastIndexOf(".")));
+                string fileName = fileNameWithExtension.Substring(0, fileNameWithExtension.LastIndexOf("."));
+                var isGuid = Guid.TryParse(fileName, out Guid planPreparationId);
+                bool hasPlanPreparation = false;
                 var planPreparation = new EMSRotationPlanPreparation();
                 var rotationPlanPreparation = new RotationPlanPreparationDto();
                 var swappingPlanPreparation = new SwappingPlanPreparationDto();
-                if (fileName != null)
+                var employeeSelectedInSwapping = new EmployeeInfo();
+
+                if (isGuid)
                 {
-                    planPreparation = await _emsRotationPlanPreparationRepository.FindAsync(fileName);
+                    planPreparation = await _emsRotationPlanPreparationRepository.FindAsync(planPreparationId);
                     if (planPreparation != null && Enum.TryParse<PlanType>(planPreparation.RotationType, true, out PlanType planType))
                     {
+                        hasPlanPreparation = true;
                         switch (planType)
                         {
                             case PlanType.Rotation:
@@ -91,40 +97,62 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                                 break;
                         }
                     }
-                }
-
-                var employeeSelectedInSwapping = new EmployeeInfo();
-                if (rotationPlanPreparation.Sector?.Id == null)
-                {
-                    employeeSelectedInSwapping = await _emsRepository.GetEmployeeInfoById(swappingPlanPreparation.EmployeeId);
+                    if (rotationPlanPreparation.Sector?.Id == null)
+                    {
+                        employeeSelectedInSwapping = await _emsRepository.GetEmployeeInfoById(swappingPlanPreparation.EmployeeId);
+                    }
                 }
 
                 string effectiveDateStr = newPayload.value[0]["effectiveDate"];
                 string description = newPayload.value[0]["description"];
 
-                var rotationRequest = new EMSRotationRequest
+                var rotationRequest = await _emsRotationRequestRepository.FirstOrDefaultAsync(c => c.RequestId == request.Id,
+                        include: src => src.Include(c => c.EMSRotationCandidates).ThenInclude(c => c.EMSRotationCandidateDestination), disableTracking: false);
+                bool isNewRotationRequst = false;
+                if (rotationRequest == null)
                 {
-                    Id = Guid.NewGuid(),
-                    RequestId = request.Id,
-                    RequestOrder = request.RequestOrder,
-                    CreatedByEmpId = request.CreatedByEmpId,
-                    CreatedByEmpEmail = request.CreatedByEmail,
-                    EffectiveDate = DateTime.ParseExact(effectiveDateStr, "dd/MM/yyyy", null),
-                    Description = description,
-                    EMSRotationPlanPreparationId = planPreparation.Id,
-                    RequestType = planPreparation.RotationType,
-                    NumberOfEmployees = (ulong)rotationPlanPreparation.NumOfEmployees,
-                    RotationPeriodType = swappingPlanPreparation != null ? rotationPlanPreparation.RotationPeriod.ToString() : null,
-                    SectorId = rotationPlanPreparation.Sector?.Id ?? swappingPlanPreparation.Sector?.Id ?? employeeSelectedInSwapping?.SectorId,
-                    SectorEn = rotationPlanPreparation.Sector?.NameEn ?? swappingPlanPreparation.Sector?.NameEn ?? employeeSelectedInSwapping?.SectorEn,
-                    SectorAr = rotationPlanPreparation.Sector?.NameAr ?? swappingPlanPreparation.Sector?.NameAr ?? employeeSelectedInSwapping?.SectorAr,
-                    EMSRotationCandidates = new List<EMSRotationCandidate>(),
-                };
+                    isNewRotationRequst = true;
+                    rotationRequest = new EMSRotationRequest
+                    {
+                        Id = Guid.NewGuid(),
+                        RequestId = request.Id,
+                        RequestOrder = request.RequestOrder,
+                        CreatedByEmpId = request.CreatedByEmpId,
+                        CreatedByEmpEmail = request.CreatedByEmail,
+                        EffectiveDate = DateTime.ParseExact(effectiveDateStr, "dd/MM/yyyy", null),
+                        Description = description,
+                        EMSRotationPlanPreparationId = hasPlanPreparation ? planPreparation.Id : (Guid?)null,
+                        RequestType = hasPlanPreparation ? planPreparation.RotationType : null,
+                        NumberOfEmployees = (ulong)rotationPlanPreparation.NumOfEmployees,
+                        RotationPeriodType = hasPlanPreparation ? (swappingPlanPreparation != null ? rotationPlanPreparation.RotationPeriod.ToString() : null) : null,
+                        SectorId = hasPlanPreparation ? (rotationPlanPreparation.Sector?.Id ?? swappingPlanPreparation.Sector?.Id ?? employeeSelectedInSwapping?.SectorId) : null,
+                        SectorEn = hasPlanPreparation ? (rotationPlanPreparation.Sector?.NameEn ?? swappingPlanPreparation.Sector?.NameEn ?? employeeSelectedInSwapping?.SectorEn) : null,
+                        SectorAr = hasPlanPreparation ? (rotationPlanPreparation.Sector?.NameAr ?? swappingPlanPreparation.Sector?.NameAr ?? employeeSelectedInSwapping?.SectorAr) : null,
+                        EMSRotationCandidates = new List<EMSRotationCandidate>(),
+                    };
+                }
+                else //update (delete old rotation candidates)
+                {
+                    isNewRotationRequst = false;
+
+                    rotationRequest.EffectiveDate = DateTime.ParseExact(effectiveDateStr, "dd/MM/yyyy", null);
+                    rotationRequest.Description = description;
+                    rotationRequest.EMSRotationPlanPreparationId = hasPlanPreparation ? planPreparation.Id : (Guid?)null;
+                    rotationRequest.RequestType = hasPlanPreparation ? planPreparation.RotationType : null;
+                    rotationRequest.NumberOfEmployees = (ulong)rotationPlanPreparation.NumOfEmployees;
+                    rotationRequest.RotationPeriodType = hasPlanPreparation ? (swappingPlanPreparation != null ? rotationPlanPreparation.RotationPeriod.ToString() : null) : null;
+                    rotationRequest.SectorId = hasPlanPreparation ? (rotationPlanPreparation.Sector?.Id ?? swappingPlanPreparation.Sector?.Id ?? employeeSelectedInSwapping?.SectorId) : null;
+                    rotationRequest.SectorEn = hasPlanPreparation ? (rotationPlanPreparation.Sector?.NameEn ?? swappingPlanPreparation.Sector?.NameEn ?? employeeSelectedInSwapping?.SectorEn) : null;
+                    rotationRequest.SectorAr = hasPlanPreparation ? (rotationPlanPreparation.Sector?.NameAr ?? swappingPlanPreparation.Sector?.NameAr ?? employeeSelectedInSwapping?.SectorAr) : null;
+                    rotationRequest.EMSRotationCandidates = new List<EMSRotationCandidate>();
+                }
 
                 foreach (var candidate in rotationPlanCandidateOriginals)
                 {
+                    if (string.IsNullOrWhiteSpace(candidate.EmployeeId) || string.IsNullOrWhiteSpace(candidate.PositionCode)) continue;
+
                     var candidateDestination = rotationPlanCandidateDestinations.FirstOrDefault(d => d.EmployeeId == candidate.EmployeeId);
-                    if (candidateDestination == null)
+                    if (candidateDestination == null || string.IsNullOrWhiteSpace(candidateDestination.PositionCode))
                         continue;
 
                     var employeeOriginalData = await _emsRepository.GetEmployeeInfoById(candidate.EmployeeId);
@@ -171,7 +199,7 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                         LocationEn = jobDestinationData.LocationEn,
                         FutureManagerId = jobDestinationData.ManagerId,
                         FutureManagerAr = jobDestinationData.ManagerNameAr,
-                        FutureManagerEn= jobDestinationData.ManagerNameEn,
+                        FutureManagerEn = jobDestinationData.ManagerNameEn,
                     };
 
                     rotationRequest.EMSRotationCandidates.Add(new EMSRotationCandidate
@@ -261,7 +289,14 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                     });
                 }
 
-                await _emsRotationRequestRepository.AddAsync(rotationRequest);
+                if (isNewRotationRequst)
+                {
+                    rotationRequest.CreatedDate = DateTime.UtcNow;
+                    await _emsRotationRequestRepository.AddAsync(rotationRequest);
+                }
+                else
+                    await _emsRotationRequestRepository.UpdateAsync(rotationRequest);
+
                 var affectedRows = await _unitOfWork.CommitAsync();
                 if (affectedRows <= 0)
                     throw new YouxelException("Error Adding Rotation Request");

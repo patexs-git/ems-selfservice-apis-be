@@ -61,9 +61,9 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
             });
         }
 
-        public void ExecuteAddingRotationRequest(Func<IEMSRotationRequestInternalService, IRestSharpContainer, MicroServicesUrls, IBpmRepository, IUnitOfWork, IFileRepository,
+        public void ExecuteRotationRequest(Func<IEMSRotationRequestInternalService, IRestSharpContainer, MicroServicesUrls, IBpmRepository, IUnitOfWork, IFileRepository,
             IEMSRotationPlanPreparationRepository, IEMSRotationRequestRepository, IEMSRotationCandidateRepository, IEMSRotationCandidateDestinationRepository,
-            ISpecialCircuTransferRequestInternalServices, Task> databaseWork)
+            ISpecialCircuTransferRequestInternalServices, ITaskRepository, IPendingOnRepository, IActionRepository, Task> databaseWork)
         {
             Task.Run(async () =>
             {
@@ -82,9 +82,13 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
                     var emsRotationCandidateRepository = scope.ServiceProvider.GetRequiredService<IEMSRotationCandidateRepository>();
                     var emsRotationCandidateDestinationRepository = scope.ServiceProvider.GetRequiredService<IEMSRotationCandidateDestinationRepository>();
                     var specialCircuTransferRequestInternalServices = scope.ServiceProvider.GetRequiredService<ISpecialCircuTransferRequestInternalServices>();
+                    var taskRepository = scope.ServiceProvider.GetRequiredService<ITaskRepository>();
+                    var pendingOnRepository = scope.ServiceProvider.GetRequiredService<IPendingOnRepository>();
+                    var actionRepository = scope.ServiceProvider.GetRequiredService<IActionRepository>();
 
                     await databaseWork(emsRotationRequestInternalService, restSharpContainer, microServicesUrls, bpmRepository, unitOfWork, fileRepository, emsRotationPlanPreparationRepository,
-                        emsRotationRequestRepository, emsRotationCandidateRepository, emsRotationCandidateDestinationRepository, specialCircuTransferRequestInternalServices);
+                        emsRotationRequestRepository, emsRotationCandidateRepository, emsRotationCandidateDestinationRepository, specialCircuTransferRequestInternalServices, taskRepository,
+                        pendingOnRepository, actionRepository);
                 }
                 catch (Exception e)
                 {

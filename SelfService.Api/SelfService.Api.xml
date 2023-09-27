@@ -1503,6 +1503,13 @@
             <param name="payload"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.ResubmitRotationRequestAsync(SelfService.Domain.DTO.InitiateRequestDtoRoot)">
+            <summary>
+            Resubmit Rotation Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="payload"></param>
+            <returns></returns>
+        </member>
         <member name="T:SelfService.Api.Controllers.SavingDeductionController">
             <summary>
             SavingDeductions Controller

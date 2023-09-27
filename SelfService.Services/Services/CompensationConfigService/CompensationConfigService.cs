@@ -23,6 +23,7 @@ using SelfService.Domain.DTO.Attatchment;
 using SelfService.Integration.Repositories.BpmRepository;
 using SelfService.Integration.Repositories.FileRepository;
 using SelfService.Domain.DTO.CompensationConfigDto;
+using System.Linq.Expressions;
 
 namespace SelfService.Services.Services.CompensationConfigService
 {
@@ -123,8 +124,20 @@ namespace SelfService.Services.Services.CompensationConfigService
                 using (ExcelPackage package = new ExcelPackage(file.File.OpenReadStream()))
                 {
                     ExcelWorksheet worksheetTransportation = package.Workbook.Worksheets["Transportation"];
+                   
+                    var lastRowIndex = worksheetTransportation.Dimension.End.Row;
+                    for (int rowIndex = lastRowIndex; rowIndex >= 1 ; rowIndex--)//need to include this check in the next for loop
+                    {
+                        ExcelRange row = worksheetTransportation.Cells[rowIndex, 1, rowIndex, worksheetTransportation.Dimension.End.Column];
+
+                        bool isEmpty = row.All(cell => cell.Value == null || string.IsNullOrWhiteSpace(cell.Value.ToString()));
+
+                        if (isEmpty) worksheetTransportation.DeleteRow(rowIndex); 
+                    }
+
                     int colCountTransportation = worksheetTransportation.Dimension.End.Column;
                     int rowCountTransportation = worksheetTransportation.Dimension.End.Row;     //get row count
+                    
                     for (int row = 2; row <= rowCountTransportation; row++)
                     {
                         TransportationConfigurations transConfigObj = new TransportationConfigurations();
@@ -139,8 +152,20 @@ namespace SelfService.Services.Services.CompensationConfigService
                     _transportationConfigurationsRepository.AddRange(transportationConfigLst);
 
                     ExcelWorksheet worksheetHousing = package.Workbook.Worksheets["Housing"];
+
+                    var lastRowIndexHousing = worksheetHousing.Dimension.End.Row;
+                    for (int rowIndex = lastRowIndexHousing; rowIndex >= 1; rowIndex--)//need to include this check in the next for loop
+                    {
+                        ExcelRange row = worksheetHousing.Cells[rowIndex, 1, rowIndex, worksheetHousing.Dimension.End.Column];
+
+                        bool isEmpty = row.All(cell => cell.Value == null || string.IsNullOrWhiteSpace(cell.Value.ToString()));
+
+                        if (isEmpty) worksheetHousing.DeleteRow(rowIndex);
+                    }
+
                     int colCountHousing = worksheetHousing.Dimension.End.Column;
                     int rowCountHousing = worksheetHousing.Dimension.End.Row;     //get row count
+                    
                     for (int row = 2; row <= rowCountHousing; row++)
                     {
                         HousingConfigurations housingConfigObj = new HousingConfigurations();
@@ -155,8 +180,20 @@ namespace SelfService.Services.Services.CompensationConfigService
                     _housingConfigurationsRepository.AddRange(housingConfigLst);
 
                     ExcelWorksheet worksheetK9 = package.Workbook.Worksheets["K9"];
+
+                    var lastRowIndexKg = worksheetK9.Dimension.End.Row;
+                    for (int rowIndex = lastRowIndexKg; rowIndex >= 1; rowIndex--)//need to include this check in the next for loop
+                    {
+                        ExcelRange row = worksheetK9.Cells[rowIndex, 1, rowIndex, worksheetK9.Dimension.End.Column];
+
+                        bool isEmpty = row.All(cell => cell.Value == null || string.IsNullOrWhiteSpace(cell.Value.ToString()));
+
+                        if (isEmpty)  worksheetK9.DeleteRow(rowIndex);
+                    }
+
                     int colCountK9 = worksheetK9.Dimension.End.Column;
                     int rowCountK9 = worksheetK9.Dimension.End.Row;     //get row count
+                    
                     for (int row = 2; row <= rowCountK9; row++)
                     {
                         K9Configurations k9ConfigObj = new K9Configurations();
@@ -174,8 +211,20 @@ namespace SelfService.Services.Services.CompensationConfigService
                     _k9ConfigurationsRepository.AddRange(k9ConfigLst);
 
                     ExcelWorksheet worksheetDistantLocation = package.Workbook.Worksheets["Distant Location"];
+                    
+                    var lastRowIndexDistantLocation = worksheetDistantLocation.Dimension.End.Row;
+                    for (int rowIndex = lastRowIndexDistantLocation; rowIndex >= 1; rowIndex--)//need to include this check in the next for loop
+                    {
+                        ExcelRange row = worksheetDistantLocation.Cells[rowIndex, 1, rowIndex, worksheetDistantLocation.Dimension.End.Column];
+
+                        bool isEmpty = row.All(cell => cell.Value == null || string.IsNullOrWhiteSpace(cell.Value.ToString()));
+
+                        if (isEmpty) worksheetDistantLocation.DeleteRow(rowIndex);
+                    }
+
                     int colCountDistantLocation = worksheetDistantLocation.Dimension.End.Column;
                     int rowCountDistantLocation = worksheetDistantLocation.Dimension.End.Row;     //get row count
+                    
                     for (int row = 2; row <= rowCountDistantLocation; row++)
                     {
                         DistantLocationConfigurations distantLocationConfigObj = new DistantLocationConfigurations();
@@ -193,8 +242,24 @@ namespace SelfService.Services.Services.CompensationConfigService
                     _distantLocationConfigurationsRepository.AddRange(distancLocationConfigLst);
 
                     ExcelWorksheet worksheetFieldPort = package.Workbook.Worksheets["FieldPort"];
+
+                    var lastRowIndexFieldPort = worksheetFieldPort.Dimension.End.Row;
+                    for (int rowIndex = lastRowIndexFieldPort; rowIndex >= 1; rowIndex--)//need to include this check in the next for loop
+                    {
+                        ExcelRange row = worksheetFieldPort.Cells[rowIndex, 1, rowIndex, worksheetFieldPort.Dimension.End.Column];
+
+                        // check if all cells in the row are empty
+                        bool isEmpty = row.All(cell => cell.Value == null || string.IsNullOrWhiteSpace(cell.Value.ToString()));
+
+                        if (isEmpty)
+                        {
+                            worksheetFieldPort.DeleteRow(rowIndex);
+                        }
+                    }
+
                     int colCountFieldPort = worksheetFieldPort.Dimension.End.Column;
                     int rowCountFieldPort = worksheetFieldPort.Dimension.End.Row;     //get row count
+                    
                     for (int row = 2; row <= rowCountFieldPort; row++)
                     {
                         FieldPortAllowanceConfigurations FieldPortConfigObj = new FieldPortAllowanceConfigurations();
@@ -212,8 +277,20 @@ namespace SelfService.Services.Services.CompensationConfigService
                     _fieldPortAllowanceConfigurationsRepository.AddRange(fieldPortAllownsConfigLst);
 
                     ExcelWorksheet worksheetRelocation = package.Workbook.Worksheets["Relocation"];
+
+                    var lastRowIndexRelocation = worksheetRelocation.Dimension.End.Row;
+                    for (int rowIndex = lastRowIndexRelocation; rowIndex >= 1; rowIndex--)//need to include this check in the next for loop
+                    {
+                        ExcelRange row = worksheetRelocation.Cells[rowIndex, 1, rowIndex, worksheetRelocation.Dimension.End.Column];
+
+                        bool isEmpty = row.All(cell => cell.Value == null || string.IsNullOrWhiteSpace(cell.Value.ToString()));
+
+                        if (isEmpty) worksheetRelocation.DeleteRow(rowIndex);
+                    }
+
                     int colCountRelocation = worksheetRelocation.Dimension.End.Column;
                     int rowCountRelocation = worksheetRelocation.Dimension.End.Row;     //get row count
+                    
                     for (int row = 2; row <= rowCountRelocation; row++)
                     {
                         RelocationConfigurations relocationConfigObj = new RelocationConfigurations();
@@ -258,7 +335,10 @@ namespace SelfService.Services.Services.CompensationConfigService
                 return GetResponse(null, "ERR_INT_01", false);
             }
         }
+        //private dynamic deleteRowsEmpty(dynamic sheet)
+        //{
 
+        //}
     }
 
 }
