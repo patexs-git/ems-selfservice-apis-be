@@ -89,6 +89,7 @@ using SelfService.Domain.DTO.Surveys;
 using SelfService.Services.Services.EMSRotationRequestService.Dto;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
 using SelfService.Services.Services.EMS.DomainEvents.SAPUpdateFillVacancy;
+using SelfService.Services.Services.FireForgetRepositoryHandlerService;
 
 namespace SelfService.Services.Services.TasksService
 {
@@ -108,7 +109,7 @@ namespace SelfService.Services.Services.TasksService
             IEMSExceptionalTransferRequestsDashboardsRepository emsExceptionalTransferRequestsDashboardsRepository,
             IEMSMobilityFillVacancyRepository fillVacancyRepo,
             IEMSFillVacancyService fillVacancyService, IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository,
-            IEMSRotationRequestRepository emsRotationRequestRepository, IEMSRotationCandidateRepository emsRotationCandidateRepository)
+            IEMSRotationRequestRepository emsRotationRequestRepository, IEMSRotationCandidateRepository emsRotationCandidateRepository, IFireForgetRepositoryHandler fireForgetRepositoryHandler)
         {
             _uow = uow;
             _domainEventManager = domainEventManager;
@@ -159,6 +160,7 @@ namespace SelfService.Services.Services.TasksService
             _emsRotationCandidateDestinationRepository = emsRotationCandidateDestinationRepository;
             _emsRotationRequestRepository = emsRotationRequestRepository;
             _emsRotationCandidateRepository = emsRotationCandidateRepository;
+            _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
         }
 
         #region Private Fields
@@ -211,6 +213,7 @@ namespace SelfService.Services.Services.TasksService
         private readonly IEMSRotationCandidateDestinationRepository _emsRotationCandidateDestinationRepository;
         private readonly IEMSRotationRequestRepository _emsRotationRequestRepository;
         private readonly IEMSRotationCandidateRepository _emsRotationCandidateRepository;
+        private readonly IFireForgetRepositoryHandler _fireForgetRepositoryHandler;
         #endregion
 
         #region Public Methods
@@ -2398,6 +2401,40 @@ namespace SelfService.Services.Services.TasksService
             task.IsCompleted = true;
             task.CompletionDate = DateTime.UtcNow;
             await _taskRepository.UpdateAsync(task);
+
+            if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.HRBPTeam &&
+               action.ActionCode == Domain.Enum.Action.Approve)
+            {
+                var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
+                    c.EMSRotationCandidate.HRBPFocalPoint == Regex.GetUserId(userEmail),
+                    include: src => src.Include(c => c.EMSRotationCandidate), disableTracking: false);
+
+                if (rotationCandidates.Any())
+                {
+                    _fireForgetRepositoryHandler.ExecuteGettingFutureEmployeeCompensation(async (compensationInternalService, emsRepository, k9ConfigurationsRepository, housingConfigurationsRepository, relocationConfigurationsRepository, transportationConfigurationsRepository,
+                        distantLocationConfigurationsRepository, fieldPortAllowanceConfigurationsRepository, emsRotationCandidateDestinationRepository, unitOfWork) =>
+                    {
+                        try
+                        {
+                            foreach (var rotationCandidate in rotationCandidates)
+                            {
+                                var futureEmployeeCompensation = await compensationInternalService.GetFutureEmployeeCompensation(rotationCandidate.EmployeeId, rotationCandidate.PositionCode);
+                                rotationCandidate.FutureTotalSalary = futureEmployeeCompensation.TotalSalary;
+                                rotationCandidate.HasFinancialImpact = rotationCandidate.EMSRotationCandidate.CurrentTotalSalary != futureEmployeeCompensation.TotalSalary;
+                                rotationCandidate.LastCompensationData = futureEmployeeCompensation.ToJson();
+                            }
+                            emsRotationCandidateDestinationRepository.UpdateRange(rotationCandidates);
+                            var affectedRows = await unitOfWork.CommitAsync();
+                            if (affectedRows <= 0)
+                                throw new YouxelException("Error Adding Future Employee Compensation!");
+                        }
+                        catch (Exception ex)
+                        {
+                            throw new YouxelException(ex.Message);
+                        }
+                    });
+                }
+            }
 
             if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensation &&
                 action.ActionCode == Domain.Enum.Action.Approve)

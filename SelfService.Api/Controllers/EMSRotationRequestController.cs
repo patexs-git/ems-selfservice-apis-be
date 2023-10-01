@@ -107,14 +107,14 @@ namespace SelfService.Api.Controllers
         }
 
         /// <summary>
-        /// Update Rotation Candidate Compensation Data
+        /// Update Rotation Candidate Compensation
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        [HttpPost("update-rotation-candidate-compensation-data")]
-        public async Task<IActionResult> UpdateCompensationData([FromBody] UpdateCompensationDataDto dto)
+        [HttpPost("update-rotation-candidate-compensation")]
+        public async Task<IActionResult> UpdateRotationCandidateCompensation([FromBody] UpdateRotationCandidateCompensationDto dto)
         {
-            var result = await _emsRotationRequestService.UpdateCompensationData(dto);
+            var result = await _emsRotationRequestService.UpdateRotationCandidateCompensation(dto);
             return Ok(new ApiResponse(result));
         }
     }

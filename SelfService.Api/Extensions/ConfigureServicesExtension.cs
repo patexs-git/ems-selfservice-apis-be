@@ -112,6 +112,7 @@ using SelfService.Services.Services.EMSReport;
 using SelfService.Services.Services.EMSRotationSpecialDashboard;
 using SelfService.Services.Services.EMSRotationSpecialDashboardService;
 using SelfService.Services.Services.EMSRotationRequestService;
+using SelfService.Services.InternalServices.CompensationInternalService;
 
 namespace SelfService.Api.Extensions
 {
@@ -459,6 +460,7 @@ namespace SelfService.Api.Extensions
             internalServices.AddScoped<ITasksInternalService, TasksInternalService>();
             internalServices.AddScoped<ITemporaryAssignmentInternalService, TemporaryAssignmentInternalService>();
             internalServices.AddScoped<IEMSRotationRequestInternalService, EMSRotationRequestInternalService>();
+            internalServices.AddScoped<ICompensationInternalService, CompensationInternalService>();
         }
 
         /// <summary>

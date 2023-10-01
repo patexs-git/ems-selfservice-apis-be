@@ -6,6 +6,7 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
     {
         public Guid Id { get; set; }
         public string RequestOrder { get; set; }
+        public string Errors { get; set; }
         public string EmployeeId { get; set; }
         public string EmployeeNameEn { get; set; }
         public string EmployeeNameAr { get; set; }
@@ -34,8 +35,8 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         public string FutureManagerId { get; set; }
         public string FutureManagerNameAr { get; set; }
         public string FutureManagerNameEn { get; set; }
-        public decimal CurrentTotalSalary { get; set; }
-        public decimal FutureTotalSalary { get; set; }
+        public float CurrentTotalSalary { get; set; }
+        public float FutureTotalSalary { get; set; }
 
     }
 }

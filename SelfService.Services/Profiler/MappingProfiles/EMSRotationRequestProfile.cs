@@ -24,6 +24,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ReverseMap();
 
             CreateMap<EMSRotationCandidate, GetRotationRequestCandidateDto>()
+                .ForMember(dest => dest.Errors, opt => opt.MapFrom(src => src.EMSRotationRequest.Errors))
                 .ForMember(dest => dest.CurrentPositionCode, opt => opt.MapFrom(src => src.PositionCode))
                 .ForMember(dest => dest.CurrentPositionTitleAr, opt => opt.MapFrom(src => src.PositionTitleAr))
                 .ForMember(dest => dest.CurrentPositionTitleEn, opt => opt.MapFrom(src => src.PositionTitleEn))
@@ -42,6 +43,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForMember(dest => dest.FutureManagerId, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId))
                 .ForMember(dest => dest.FutureManagerNameAr, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerAr))
                 .ForMember(dest => dest.FutureManagerNameEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn))
+                .ForMember(dest => dest.FutureTotalSalary, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.FutureTotalSalary))
                 .ReverseMap();
 
             CreateMap<EMSRotationCandidate, GetHRFutureInfoDto>()
@@ -64,15 +66,16 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForMember(dest => dest.FuturePositionTitleEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.PositionTitleEn))
                 .ForMember(dest => dest.FurureLocationAr, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().LocationAr))
                 .ForMember(dest => dest.FutureLocationEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().LocationEn))
-                .ForMember(dest => dest.OldCompensationData, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.OldCompensationData))
-                .ForMember(dest => dest.LastCompensationData, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LastCompensationData))
+                .ForMember(dest => dest.CurrentEmployeeCompensation, opt => opt.MapFrom(src => src.CurrentCompensationData == null ? null : src.CurrentCompensationData.FromJson<CurrentEmployeeCompensationDto>()))
+                .ForMember(dest => dest.OldFutureEmployeeCompensation, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.OldCompensationData == null ? null : src.EMSRotationCandidateDestination.OldCompensationData.FromJson<FutureEmployeeCompensationDto>()))
+                .ForMember(dest => dest.LastFutureEmployeeCompensation, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LastCompensationData == null ? null : src.EMSRotationCandidateDestination.LastCompensationData.FromJson<FutureEmployeeCompensationDto>()))
                 .ForMember(dest => dest.DidCompensationDirectorSendBack, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.DidCompensationDirectorSendBack))
                 .ForMember(dest => dest.CompensationDirectorSendBackComment, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.CompensationDirectorSendBackComment))
                 .ReverseMap();
 
             CreateMap<EMSRotationCandidate, GetRotationCandidateCompensationDto>()
-                .ForMember(dest => dest.OldCompensationData, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.OldCompensationData))
-                .ForMember(dest => dest.LastCompensationData, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LastCompensationData))
+                .ForMember(dest => dest.CurrentEmployeeCompensation, opt => opt.MapFrom(src => src.CurrentCompensationData == null ? null : src.CurrentCompensationData.FromJson<CurrentEmployeeCompensationDto>()))
+                .ForMember(dest => dest.FutureEmployeeCompensation, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LastCompensationData == null ? null : src.EMSRotationCandidateDestination.LastCompensationData.FromJson<FutureEmployeeCompensationDto>()))
                 .ReverseMap();
         }
     }

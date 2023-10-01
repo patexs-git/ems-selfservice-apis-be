@@ -4832,7 +4832,7 @@ namespace SelfService.Services.Services.RequestServices
 
                 _fireForgetRepositoryHandler.ExecuteRotationRequest(async (emsRotationRequestInternalService, restSharpContainer, microServicesUrls, bpmRepository, unitOfWork, fileRepository,
                     emsRotationPlanPreparationRepository, emsRotationRequestRepository, emsRotationCandidateRepository, emsRotationCandidateDestinationRepository,
-                    specialCircuTransferRequestInternalServices, taskRepository, pendingOnRepository, actionRepository) =>
+                    specialCircuTransferRequestInternalServices, taskRepository, pendingOnRepository, actionRepository, emsScoreCriteriaEmployeeConfigurationRepository) =>
                 {
                     try
                     {
@@ -4946,7 +4946,7 @@ namespace SelfService.Services.Services.RequestServices
 
             _fireForgetRepositoryHandler.ExecuteRotationRequest(async (emsRotationRequestInternalService, restSharpContainer, microServicesUrls, bpmRepository, unitOfWork, fileRepository,
                     emsRotationPlanPreparationRepository, emsRotationRequestRepository, emsRotationCandidateRepository, emsRotationCandidateDestinationRepository,
-                    specialCircuTransferRequestInternalServices, taskRepository, pendingOnRepository, actionRepository) =>
+                    specialCircuTransferRequestInternalServices, taskRepository, pendingOnRepository, actionRepository, emsScoreCriteriaEmployeeConfigurationRepository) =>
             {
                 try
                 {
