@@ -36,6 +36,11 @@ namespace SelfService.DAL.Migrations
                 nullable: false,
                 defaultValue: 0f);
 
+            migrationBuilder.AddColumn<string>(
+                name: "AutoCompensationData",
+                table: "EMSRotationCandidateDestinations",
+                nullable: true);
+
             migrationBuilder.AddColumn<float>(
                 name: "FutureTotalSalary",
                 table: "EMSRotationCandidateDestinations",
@@ -60,6 +65,10 @@ namespace SelfService.DAL.Migrations
             migrationBuilder.DropColumn(
                 name: "CurrentTotalSalary",
                 table: "EMSRotationCandidates");
+
+            migrationBuilder.DropColumn(
+                name: "AutoCompensationData",
+                table: "EMSRotationCandidateDestinations");
 
             migrationBuilder.DropColumn(
                 name: "FutureTotalSalary",

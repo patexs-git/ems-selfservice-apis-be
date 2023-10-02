@@ -10,7 +10,7 @@ using SelfService.DAL.DataContext;
 namespace SelfService.DAL.Migrations
 {
     [DbContext(typeof(SelfServiceDbContext))]
-    [Migration("20231001200202_AddRotationCompensationProps")]
+    [Migration("20231002110137_AddRotationCompensationProps")]
     partial class AddRotationCompensationProps
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -3398,6 +3398,9 @@ namespace SelfService.DAL.Migrations
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AutoCompensationData")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CompensationDirectorSendBackComment")
                         .HasColumnType("nvarchar(max)");

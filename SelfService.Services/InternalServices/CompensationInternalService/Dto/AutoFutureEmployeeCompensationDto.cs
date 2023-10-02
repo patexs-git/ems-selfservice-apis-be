@@ -1,6 +1,6 @@
 ﻿namespace SelfService.Services.InternalServices.CompensationInternalService.Dto
 {
-    public class GetFutureEmployeeCompensation
+    public class AutoFutureEmployeeCompensationDto
     {
         public string Grade { get; set; }
         public float BasicSalary { get; set; }

@@ -29,7 +29,7 @@ namespace SelfService.Services.InternalServices.CompensationInternalService
             _fieldPortAllowanceConfigurationsRepository = fieldPortAllowanceConfigurationsRepository;
         }
 
-        public async Task<GetFutureEmployeeCompensation> GetFutureEmployeeCompensation(string employeeId, string futurePositionCode)
+        public async Task<AutoFutureEmployeeCompensationDto> GetAutoFutureEmployeeCompensation(string employeeId, string futurePositionCode)
         {
             try
             {
@@ -52,10 +52,10 @@ namespace SelfService.Services.InternalServices.CompensationInternalService
         }
 
         #region Helper
-        private GetFutureEmployeeCompensation CalculteCompansation(CompensationInfo currentEmployeeCompensation,
+        private AutoFutureEmployeeCompensationDto CalculteCompansation(CompensationInfo currentEmployeeCompensation,
             string futureGrade, string futureLocationId, string futurePositionCode)
         {
-            var futureEmployeeCompansation = new GetFutureEmployeeCompensation();
+            var futureEmployeeCompansation = new AutoFutureEmployeeCompensationDto();
             futureEmployeeCompansation.Grade = futureGrade;
 
             if (futureEmployeeCompansation.Grade.ToString() != currentEmployeeCompensation.Grade)
@@ -87,17 +87,17 @@ namespace SelfService.Services.InternalServices.CompensationInternalService
             float BaasicSalaryAfterlwanse = oldBasicSalary + alwanseInBaasicSalary;
             return BaasicSalaryAfterlwanse;
         }
-        private void CalculateFutureHousingAndTransportationAllowances(GetFutureEmployeeCompensation futureEmployeeCompansation)
+        private void CalculateFutureHousingAndTransportationAllowances(AutoFutureEmployeeCompensationDto futureEmployeeCompansation)
         {
             futureEmployeeCompansation.HousingAllowance = GetHousingAllowance(futureEmployeeCompansation.BasicSalary);
             futureEmployeeCompansation.TransportationAllowance = GetTransportationAllowance(futureEmployeeCompansation.BasicSalary);
         }
-        private void SetFutureHousingAndTransportationAllowances(CompensationInfo currentEmployeeCompensation, GetFutureEmployeeCompensation futureEmployeeCompansation)
+        private void SetFutureHousingAndTransportationAllowances(CompensationInfo currentEmployeeCompensation, AutoFutureEmployeeCompensationDto futureEmployeeCompansation)
         {
             futureEmployeeCompansation.HousingAllowance = float.Parse(currentEmployeeCompensation.HousingAllowance);
             futureEmployeeCompansation.TransportationAllowance = float.Parse(currentEmployeeCompensation.TransportationAllowance);
         }
-        private void SetRemainingFutureAllowances(GetFutureEmployeeCompensation futureEmployeeCompansation, string futureLocationId, string futurePositionCode)
+        private void SetRemainingFutureAllowances(AutoFutureEmployeeCompensationDto futureEmployeeCompansation, string futureLocationId, string futurePositionCode)
         {
             futureEmployeeCompansation.K9 = GetK9(futureEmployeeCompansation.BasicSalary, futureLocationId, futurePositionCode);
             futureEmployeeCompansation.FieldPortAllowance = GetFieldPortAllowance(futureEmployeeCompansation.BasicSalary, futureLocationId, futurePositionCode);
@@ -206,7 +206,7 @@ namespace SelfService.Services.InternalServices.CompensationInternalService
 
             return distantLocationAllowanc;
         }
-        private void GeRelocationAllowance(GetFutureEmployeeCompensation futureEmployeeCompansation, string locationId)
+        private void GeRelocationAllowance(AutoFutureEmployeeCompensationDto futureEmployeeCompansation, string locationId)
         {
             float relocationAllowanc = 0;
             var relocationAllowanceRepo = _relocationConfigurationsRepository.Get(x => x.LocationCode == locationId);

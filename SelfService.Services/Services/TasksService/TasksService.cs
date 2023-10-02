@@ -2418,10 +2418,10 @@ namespace SelfService.Services.Services.TasksService
                         {
                             foreach (var rotationCandidate in rotationCandidates)
                             {
-                                var futureEmployeeCompensation = await compensationInternalService.GetFutureEmployeeCompensation(rotationCandidate.EmployeeId, rotationCandidate.PositionCode);
+                                var futureEmployeeCompensation = await compensationInternalService.GetAutoFutureEmployeeCompensation(rotationCandidate.EmployeeId, rotationCandidate.PositionCode);
                                 rotationCandidate.FutureTotalSalary = futureEmployeeCompensation.TotalSalary;
                                 rotationCandidate.HasFinancialImpact = rotationCandidate.EMSRotationCandidate.CurrentTotalSalary != futureEmployeeCompensation.TotalSalary;
-                                rotationCandidate.LastCompensationData = futureEmployeeCompensation.ToJson();
+                                rotationCandidate.AutoCompensationData = futureEmployeeCompensation.ToJson();
                             }
                             emsRotationCandidateDestinationRepository.UpdateRange(rotationCandidates);
                             var affectedRows = await unitOfWork.CommitAsync();

@@ -1,6 +1,7 @@
 ﻿using SelfService.Domain.Enum.EMS;
 using SelfService.Domain.Lookup.EMS;
 using SelfService.Entities.Entities;
+using SelfService.Services.InternalServices.CompensationInternalService.Dto;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
 using SelfService.Services.Services.EMSRotationRequestService.Dto;
 using ServiceStack;
@@ -66,16 +67,17 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForMember(dest => dest.FuturePositionTitleEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.PositionTitleEn))
                 .ForMember(dest => dest.FurureLocationAr, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().LocationAr))
                 .ForMember(dest => dest.FutureLocationEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().LocationEn))
-                .ForMember(dest => dest.CurrentEmployeeCompensation, opt => opt.MapFrom(src => src.CurrentCompensationData == null ? null : src.CurrentCompensationData.FromJson<CurrentEmployeeCompensationDto>()))
+                .ForMember(dest => dest.CurrentEmployeeCompensation, opt => opt.MapFrom(src => src.CurrentCompensationData.FromJson<CurrentEmployeeCompensationDto>()))
                 .ForMember(dest => dest.OldFutureEmployeeCompensation, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.OldCompensationData == null ? null : src.EMSRotationCandidateDestination.OldCompensationData.FromJson<FutureEmployeeCompensationDto>()))
-                .ForMember(dest => dest.LastFutureEmployeeCompensation, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LastCompensationData == null ? null : src.EMSRotationCandidateDestination.LastCompensationData.FromJson<FutureEmployeeCompensationDto>()))
+                .ForMember(dest => dest.LastFutureEmployeeCompensation, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LastCompensationData == null ? src.EMSRotationCandidateDestination.AutoCompensationData.FromJson<AutoFutureEmployeeCompensationDto>() : src.EMSRotationCandidateDestination.LastCompensationData.FromJson<FutureEmployeeCompensationDto>()))
                 .ForMember(dest => dest.DidCompensationDirectorSendBack, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.DidCompensationDirectorSendBack))
                 .ForMember(dest => dest.CompensationDirectorSendBackComment, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.CompensationDirectorSendBackComment))
                 .ReverseMap();
 
             CreateMap<EMSRotationCandidate, GetRotationCandidateCompensationDto>()
-                .ForMember(dest => dest.CurrentEmployeeCompensation, opt => opt.MapFrom(src => src.CurrentCompensationData == null ? null : src.CurrentCompensationData.FromJson<CurrentEmployeeCompensationDto>()))
-                .ForMember(dest => dest.FutureEmployeeCompensation, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LastCompensationData == null ? null : src.EMSRotationCandidateDestination.LastCompensationData.FromJson<FutureEmployeeCompensationDto>()))
+                .ForMember(dest => dest.CurrentEmployeeCompensation, opt => opt.MapFrom(src => src.CurrentCompensationData.FromJson<CurrentEmployeeCompensationDto>()))
+                .ForMember(dest => dest.AutoFutureEmployeeCompensation, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.AutoCompensationData.FromJson<AutoFutureEmployeeCompensationDto>()))
+                .ForMember(dest => dest.FutureEmployeeCompensation, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LastCompensationData == null ? src.EMSRotationCandidateDestination.AutoCompensationData.FromJson<AutoFutureEmployeeCompensationDto>() : src.EMSRotationCandidateDestination.LastCompensationData.FromJson<FutureEmployeeCompensationDto>()))
                 .ReverseMap();
         }
     }

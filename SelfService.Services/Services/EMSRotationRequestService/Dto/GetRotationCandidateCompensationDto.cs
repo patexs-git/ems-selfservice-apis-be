@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using SelfService.Services.InternalServices.CompensationInternalService.Dto;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
 using System;
 
@@ -14,6 +15,8 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         public string Image { get; set; }
         [JsonProperty("currentCompensation")]
         public CurrentEmployeeCompensationDto CurrentEmployeeCompensation { get; set; }
+        [JsonProperty("autoCompensation")]
+        public AutoFutureEmployeeCompensationDto AutoFutureEmployeeCompensation { get; set; }
         [JsonProperty("futureCompensation")]
         public FutureEmployeeCompensationDto FutureEmployeeCompensation { get; set; }
     }

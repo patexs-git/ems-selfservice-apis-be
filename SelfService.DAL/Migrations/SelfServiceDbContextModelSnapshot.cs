@@ -3397,6 +3397,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("AutoCompensationData")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CompensationDirectorSendBackComment")
                         .HasColumnType("nvarchar(max)");
 

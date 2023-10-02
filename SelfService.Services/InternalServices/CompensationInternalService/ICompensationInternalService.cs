@@ -5,6 +5,6 @@ namespace SelfService.Services.InternalServices.CompensationInternalService
 {
     public interface ICompensationInternalService
     {
-        Task<GetFutureEmployeeCompensation> GetFutureEmployeeCompensation(string employeeId, string futurePositionCode);
+        Task<AutoFutureEmployeeCompensationDto> GetAutoFutureEmployeeCompensation(string employeeId, string futurePositionCode);
     }
 }
