@@ -25,7 +25,6 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ReverseMap();
 
             CreateMap<EMSRotationCandidate, GetRotationRequestCandidateDto>()
-                .ForMember(dest => dest.Errors, opt => opt.MapFrom(src => src.EMSRotationRequest.Errors))
                 .ForMember(dest => dest.CurrentPositionCode, opt => opt.MapFrom(src => src.PositionCode))
                 .ForMember(dest => dest.CurrentPositionTitleAr, opt => opt.MapFrom(src => src.PositionTitleAr))
                 .ForMember(dest => dest.CurrentPositionTitleEn, opt => opt.MapFrom(src => src.PositionTitleEn))

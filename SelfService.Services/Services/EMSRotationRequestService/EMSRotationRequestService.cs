@@ -63,6 +63,10 @@ namespace SelfService.Services.Services.EMSRotationRequestService
             if (!rotationCandidates.ToList().Any() || rotationCandidates == null)
                 return GetResponse(null);
 
+            var errors = rotationCandidates.FirstOrDefault().EMSRotationRequest.Errors;
+            if (errors.Any())
+                throw new YouxelException(string.Join(", ", errors));
+
             var data = _mapper.Map<List<GetRotationRequestCandidateDto>>(rotationCandidates);
             return GetPaginatedResponse(data, totalCount, totalCount / filter.Take);
         }

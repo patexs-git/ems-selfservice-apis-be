@@ -152,38 +152,35 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                 var errors = new List<string>();
                 foreach (var candidate in rotationPlanCandidateOriginals)
                 {
-                    if (string.IsNullOrWhiteSpace(candidate.EmployeeId) || string.IsNullOrWhiteSpace(candidate.PositionCode)) continue;
+                    if (string.IsNullOrWhiteSpace(candidate.EmployeeId) || string.IsNullOrWhiteSpace(candidate.PositionCode))
+                        continue;
 
                     var candidateDestination = rotationPlanCandidateDestinations.FirstOrDefault(d => d.EmployeeId == candidate.EmployeeId);
                     if (candidateDestination == null || string.IsNullOrWhiteSpace(candidateDestination.PositionCode))
                         continue;
 
-                    candidate.EmployeeId = candidate.EmployeeId.Trim();
                     var employeeOriginalData = await _emsRepository.GetEmployeeInfoById(candidate.EmployeeId);
                     if (employeeOriginalData == null)
                     {
                         errors.Add($"Employee Info For {candidate.EmployeeId} Not Found!");
-                        continue;
+                        break;
                     }
 
-                    candidate.PositionCode = candidate.PositionCode.Trim();
                     var jobOriginalData = await _emsRepository.GetJobInfoByPositionId(candidate.PositionCode);
                     if (jobOriginalData == null)
                     {
                         errors.Add($"Original Position Info For {candidate.PositionCode} Not Found!");
-                        continue;
+                        break;
                     }
 
-                    //candidateDestination.EmployeeId = candidateDestination.EmployeeId.Trim();
                     //var employeeDestinationData = await _emsRepository.GetEmployeeInfoById(candidateDestination.EmployeeId);
                     //if (employeeDestinationData == null) continue;
 
-                    candidateDestination.PositionCode = candidateDestination.PositionCode.Trim();
                     var jobDestinationData = await _emsRepository.GetJobInfoByPositionId(candidateDestination.PositionCode);
                     if (jobDestinationData == null)
                     {
                         errors.Add($"Destination Position Info For {candidateDestination.PositionCode} Not Found!");
-                        continue;
+                        break;
                     }
 
                     var rotationCandidateId = Guid.NewGuid();
@@ -198,7 +195,7 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                     if (string.IsNullOrWhiteSpace(hrbpFocalPoint))
                     {
                         errors.Add($"HRBP Focal Point For Employee {candidate.EmployeeId} Not Found!");
-                        continue;
+                        break;
                     }
 
                     var compensationFocalPoint = (await _specialCircuTransferRequestInternalServices.GetByCriteria(new MachMapReqDto
@@ -212,7 +209,7 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                     if (string.IsNullOrWhiteSpace(compensationFocalPoint))
                     {
                         errors.Add($"Compensation Focal Point For Employee {candidate.EmployeeId} Not Found!");
-                        continue;
+                        break;
                     }
 
                     var hrData = new HRFutureInfoDto
@@ -231,7 +228,7 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                     if (employeeCompensation == null)
                     {
                         errors.Add($"Compensation Data For Employee {candidate.EmployeeId} Not Found!");
-                        continue;
+                        break;
                     }
                     var currentCompensationData = new CurrentEmployeeCompensationDto
                     {
@@ -339,6 +336,9 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                     });
                 }
 
+                if (errors.Any())
+                    rotationRequest.EMSRotationCandidates = null;
+
                 if (isNewRotationRequst)
                 {
                     rotationRequest.Errors = errors.ToJson();
@@ -410,8 +410,8 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                     rotationPlanCandidateOriginals.Add(new GetRotationPlanCandidateDto
                     {
                         // Assuming the data is in columns A, B, and C
-                        EmployeeId = originalWorksheet.Cells[row, 1].Value?.ToString(),
-                        PositionCode = originalWorksheet.Cells[row, 2].Value?.ToString()
+                        EmployeeId = originalWorksheet.Cells[row, 1].Value?.ToString().Trim(),
+                        PositionCode = originalWorksheet.Cells[row, 2].Value?.ToString().Trim()
                     });
                 }
 
@@ -425,8 +425,8 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                     rotationPlanCandidateDestinations.Add(new GetRotationPlanCandidateDto
                     {
                         // Assuming the data is in columns A, B, and C
-                        EmployeeId = destinationWorksheet.Cells[row, 1].Value?.ToString(),
-                        PositionCode = destinationWorksheet.Cells[row, 2].Value?.ToString()
+                        EmployeeId = destinationWorksheet.Cells[row, 1].Value?.ToString().Trim(),
+                        PositionCode = destinationWorksheet.Cells[row, 2].Value?.ToString().Trim()
                     });
                 }
             }
