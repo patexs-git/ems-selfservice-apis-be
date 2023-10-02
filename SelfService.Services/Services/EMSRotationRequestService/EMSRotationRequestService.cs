@@ -64,7 +64,7 @@ namespace SelfService.Services.Services.EMSRotationRequestService
                 return GetResponse(null);
 
             var errors = (rotationCandidates.FirstOrDefault().EMSRotationRequest.Errors).FromJson<List<string>>();
-            if (errors.Any())
+            if (errors != null && errors.Any())
                 throw new YouxelException(string.Join(", ", errors));
 
             var data = _mapper.Map<List<GetRotationRequestCandidateDto>>(rotationCandidates);
