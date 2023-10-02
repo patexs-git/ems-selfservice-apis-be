@@ -63,7 +63,7 @@ namespace SelfService.Services.Services.EMSRotationRequestService
             if (!rotationCandidates.ToList().Any() || rotationCandidates == null)
                 return GetResponse(null);
 
-            var errors = rotationCandidates.FirstOrDefault().EMSRotationRequest.Errors;
+            var errors = (rotationCandidates.FirstOrDefault().EMSRotationRequest.Errors).FromJson<List<string>>();
             if (errors.Any())
                 throw new YouxelException(string.Join(", ", errors));
 
