@@ -4,6 +4,7 @@ using SelfService.Integration.Helpers.RestSharp;
 using SelfService.Integration.Repositories.BpmRepository;
 using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Integration.Repositories.FileRepository;
+using SelfService.Services.InternalServices.CompensationInternalService;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService;
 using SelfService.Services.InternalServices.SpecialCircuTransferRequestInternalServices;
 using System;
@@ -19,6 +20,9 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
         void ExecuteRotationRequest(Func<IEMSRotationRequestInternalService, IRestSharpContainer, MicroServicesUrls, IBpmRepository, IUnitOfWork, IFileRepository,
                     IEMSRotationPlanPreparationRepository, IEMSRotationRequestRepository, IEMSRotationCandidateRepository,
                     IEMSRotationCandidateDestinationRepository, ISpecialCircuTransferRequestInternalServices, ITaskRepository,
-                    IPendingOnRepository, IActionRepository, Task> databaseWork);
+                    IPendingOnRepository, IActionRepository, IEMSScoreCriteriaEmployeeConfigurationRepository, Task> databaseWork);
+        void ExecuteGettingFutureEmployeeCompensation(Func<ICompensationInternalService, IEMSRepository, IK9ConfigurationsRepository, IHousingConfigurationsRepository,
+                    IRelocationConfigurationsRepository, ITransportationConfigurationsRepository, IDistantLocationConfigurationsRepository, IFieldPortAllowanceConfigurationsRepository,
+                    IEMSRotationCandidateDestinationRepository, IUnitOfWork, Task> databaseWork);
     }
 }

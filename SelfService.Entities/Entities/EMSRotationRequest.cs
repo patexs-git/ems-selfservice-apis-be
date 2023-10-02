@@ -14,7 +14,7 @@ namespace SelfService.Entities.Entities
         public string SectorEn { get; set; }
         public string SectorAr { get; set; }
         public string RotationPeriodType { get; set; }
-        public ulong NumberOfEmployees { get; set; }
+        public int NumberOfEmployees { get; set; }
 
         public bool? IsGovernorApprove { get; set; }
 
@@ -25,9 +25,12 @@ namespace SelfService.Entities.Entities
         public Guid RequestId { get; set; }
         public Request Request { get; set; }
 
-        public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
+        public DateTime CreatedDate { get; set; }
         public string CreatedByEmpId { get; set; }
         public string CreatedByEmpEmail { get; set; }
+        public DateTime ModifiedDate { get; set; }
+
+        public string Errors { get; set; }
 
         public int? RequestStatusId { get; set; }
         public virtual RequestStatus RequestStatus { get; set; }

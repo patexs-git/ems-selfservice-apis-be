@@ -837,9 +837,9 @@
             <param name="rotationCandidateId"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.UpdateCompensationData(SelfService.Services.Services.EMSRotationRequestService.Dto.UpdateCompensationDataDto)">
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.UpdateRotationCandidateCompensation(SelfService.Services.Services.EMSRotationRequestService.Dto.UpdateRotationCandidateCompensationDto)">
             <summary>
-            Update Rotation Candidate Compensation Data
+            Update Rotation Candidate Compensation
             </summary>
             <param name="dto"></param>
             <returns></returns>

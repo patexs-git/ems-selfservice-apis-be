@@ -63,6 +63,10 @@ namespace SelfService.Services.Services.EMSRotationRequestService
             if (!rotationCandidates.ToList().Any() || rotationCandidates == null)
                 return GetResponse(null);
 
+            var errors = rotationCandidates.FirstOrDefault().EMSRotationRequest.Errors;
+            if (errors.Any())
+                throw new YouxelException(string.Join(", ", errors));
+
             var data = _mapper.Map<List<GetRotationRequestCandidateDto>>(rotationCandidates);
             return GetPaginatedResponse(data, totalCount, totalCount / filter.Take);
         }
@@ -151,15 +155,16 @@ namespace SelfService.Services.Services.EMSRotationRequestService
             return GetResponse(data);
         }
 
-        public async Task<ServiceOutput> UpdateCompensationData(UpdateCompensationDataDto dto)
+        public async Task<ServiceOutput> UpdateRotationCandidateCompensation(UpdateRotationCandidateCompensationDto dto)
         {
-            var rotationCandidate = await _emsRotationCandidateDestinationRepository.GetAsync(c => c.EMSRotationCandidateId == dto.Id);
+            var rotationCandidate = await _emsRotationCandidateDestinationRepository.GetAsync(c => c.EMSRotationCandidateId == dto.Id, c => c.EMSRotationCandidate);
             if (rotationCandidate == null)
                 throw new YouxelException("Rotation Candidate Not Found!");
 
             rotationCandidate.OldCompensationData = rotationCandidate.LastCompensationData;
-            rotationCandidate.LastCompensationData = dto.CompensationData;
-            rotationCandidate.HasFinancialImpact = dto.HasFinancialImpact;
+            rotationCandidate.LastCompensationData = dto.FutureEmployeeCompensation.ToJson();
+            rotationCandidate.FutureTotalSalary = dto.FutureEmployeeCompensation.TotalSalary;
+            rotationCandidate.HasFinancialImpact = rotationCandidate.EMSRotationCandidate.CurrentTotalSalary != dto.FutureEmployeeCompensation.TotalSalary;
             await _emsRotationCandidateDestinationRepository.UpdateAsync(rotationCandidate);
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)

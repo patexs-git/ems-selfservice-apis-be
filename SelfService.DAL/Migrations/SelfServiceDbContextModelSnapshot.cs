@@ -3209,6 +3209,12 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("nvarchar(255)")
                         .HasMaxLength(255);
 
+                    b.Property<string>("CurrentCompensationData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<float>("CurrentTotalSalary")
+                        .HasColumnType("real");
+
                     b.Property<string>("DepartmentAr")
                         .HasColumnType("nvarchar(255)")
                         .HasMaxLength(255);
@@ -3391,6 +3397,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("AutoCompensationData")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CompensationDirectorSendBackComment")
                         .HasColumnType("nvarchar(max)");
 
@@ -3435,6 +3444,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("EmployeeNameEn")
                         .HasColumnType("nvarchar(255)")
                         .HasMaxLength(255);
+
+                    b.Property<float>("FutureTotalSalary")
+                        .HasColumnType("real");
 
                     b.Property<string>("GeneralDepartmentAr")
                         .HasColumnType("nvarchar(255)")
@@ -3869,11 +3881,17 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime>("EffectiveDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Errors")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool?>("IsGovernorApprove")
                         .HasColumnType("bit");
 
-                    b.Property<decimal>("NumberOfEmployees")
-                        .HasColumnType("decimal(20,0)");
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("NumberOfEmployees")
+                        .HasColumnType("int");
 
                     b.Property<Guid>("RequestId")
                         .HasColumnType("uniqueidentifier");
