@@ -3874,9 +3874,9 @@ namespace SelfService.Services.Services.TasksService
         {
             try
             {
-                if (service?.ServiceRequestPrefix == "TRFSCS" || service?.ServiceRequestPrefix == "IVM" || service?.ServiceRequestPrefix == "JVA" || service?.ServiceRequestPrefix == "EMSJR")
+                if(Enum.TryParse<ServiceRequestPrefix>(service?.ServiceRequestPrefix, true, out ServiceRequestPrefix serviceRequestPrefix))
                 {
-                    switch (Enum.Parse<ServiceRequestPrefix>(service?.ServiceRequestPrefix, true))
+                    switch (serviceRequestPrefix)
                     {
                         case ServiceRequestPrefix.TRFSCS:
                             await _adminDashboardRequestRepository.UpdateRequestFromBPM(request);

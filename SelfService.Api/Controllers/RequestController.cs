@@ -351,7 +351,15 @@ namespace SelfService.Api.Controllers
 
         public async Task<IActionResult> UpdateRequestStatus([FromBody] BpmUpdateRequestStatusDto dto)
         {
-            return Success(await _requestService.UpdateRequestStatus(dto));
+            var result = await _requestService.UpdateRequestStatus(dto);
+            if (result == true)
+            {
+                return Success(result);
+            }
+            else
+            {
+                return Error("Not Updated", 500);
+            }
         }
 
         /// <summary>

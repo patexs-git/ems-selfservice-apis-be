@@ -59,12 +59,12 @@ namespace SelfService.Services.Services.EMSRotationRequestService
 
         public async Task<ServiceOutput> GetAllRotationRequestCandidates(RotationCandidateFilterDto filter)
         {
-            var rotationCandidates = await _emsRotationCandidateRepository.GetAllRotationRequestCandidates(filter, _userId);
+            var (totalCount, rotationCandidates) = await _emsRotationCandidateRepository.GetAllRotationRequestCandidatesPaged(filter, _userId);
             if (!rotationCandidates.ToList().Any() || rotationCandidates == null)
                 return GetResponse(null);
 
             var data = _mapper.Map<List<GetRotationRequestCandidateDto>>(rotationCandidates);
-            return GetResponse(data);
+            return GetPaginatedResponse(data, totalCount, totalCount / filter.Take);
         }
 
         public async Task<ServiceOutput> GetHRFutureInfo(Guid rotationCandidateId)
@@ -136,6 +136,36 @@ namespace SelfService.Services.Services.EMSRotationRequestService
             data.Image = _microServicesUrls.GetUserImageByMail + "/?userMail=" + rotationCandidate.Email;
 
             return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> GetRotationCandidateCompensation(Guid rotationCandidateId)
+        {
+            var rotationCandidate = await _emsRotationCandidateRepository.FirstOrDefaultAsync(c => c.Id == rotationCandidateId,
+                include: src => src.Include(c => c.EMSRotationCandidateDestination));
+            if (rotationCandidate == null)
+                throw new YouxelException("Rotation Candidate Not Found!");
+
+            var data = _mapper.Map<GetRotationCandidateCompensationDto>(rotationCandidate);
+            data.Image = _microServicesUrls.GetUserImageByMail + "/?userMail=" + rotationCandidate.Email;
+
+            return GetResponse(data);
+        }
+
+        public async Task<ServiceOutput> UpdateCompensationData(UpdateCompensationDataDto dto)
+        {
+            var rotationCandidate = await _emsRotationCandidateDestinationRepository.GetAsync(c => c.EMSRotationCandidateId == dto.Id);
+            if (rotationCandidate == null)
+                throw new YouxelException("Rotation Candidate Not Found!");
+
+            rotationCandidate.OldCompensationData = rotationCandidate.LastCompensationData;
+            rotationCandidate.LastCompensationData = dto.CompensationData;
+            rotationCandidate.HasFinancialImpact = dto.HasFinancialImpact;
+            await _emsRotationCandidateDestinationRepository.UpdateAsync(rotationCandidate);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                throw new YouxelException("Error Updating Compensation Data");
+
+            return GetResponse(true);
         }
     }
 }

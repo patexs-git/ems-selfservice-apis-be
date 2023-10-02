@@ -107,6 +107,16 @@ namespace SelfService.Services.Services.EmployeeExemptionService
             return GetResponse(true);
         }
 
+        public async Task<ServiceOutput> ExportEmployeeExemptions(ExportEmployeeExemptionsFilter filter)
+        {
+            var employeeExemptions = await _employeeExemptionRepository.GetAllEmployeeExemptions(filter);
+            if (!employeeExemptions.Any())
+                return GetResponse(null);
+
+            var data = _mapper.Map<List<GetEmployeeExemptionDetailsDto>>(employeeExemptions);
+            return GetResponse(data);
+        }
+
         #region Helper
         private void AddEmployeeExemptionsHandler(List<string> employeeIds)
         {
