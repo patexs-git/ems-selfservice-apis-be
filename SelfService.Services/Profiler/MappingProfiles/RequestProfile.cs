@@ -18,6 +18,9 @@ namespace SelfService.Services.Profiler.MappingProfiles
         public void MapRequest()
         {
             CreateMap<RequestPagedQueryList, RequestPagedList>().ReverseMap();
+            CreateMap<TaskPagedQueryList, RequestPagedList>()
+                .ForMember(dest => dest.ActiveBpmTaskId, opt => opt.MapFrom(src => src.Id)).ReverseMap();
+
             CreateMap<Request, RequestPagedList>()
                 .ForMember(dest => dest.RequestId, opt => opt.MapFrom(src => src.RequestOrder))
                 .ForMember(dest => dest.DaysRequested,
@@ -155,6 +158,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
                .ReverseMap();
 
+            CreateMap<RequestPagedListInExcel, SavingDeductionRequestPagedList>()
+                .ReverseMap();
 
             CreateMap<Request, SavingDeductionRequestPagedList>()
                     .ForMember(dest => dest.EmployeeId, opt => opt.MapFrom(src => src.CreatedByEmpId))
@@ -163,7 +168,6 @@ namespace SelfService.Services.Profiler.MappingProfiles
                                 "New" : src.SavingDeductionAction.RequestType.ToString()))
                     .ForMember(dest => dest.EffectiveDate, opt => opt.MapFrom(src => _GetEffecvieDate(src.SavingDeduction, src.SavingDeductionAction)))
                 .IncludeBase<Request, RequestPagedListInExcel>();
-
 
             CreateMap<AddRequestDto, Request>()
                 .ForMember(dest => dest.CreatedByEmail, opt => opt.MapFrom(src => src.Employee.Mail))
@@ -405,9 +409,6 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<Request, UpdateSpecialCircumstancesTransferRequestDto>()
                    .ForMember(dest => dest.RequstOrder, opt => opt.MapFrom(src => src.RequestOrder))
                    .ReverseMap();
-            CreateMap<TaskPagedQueryList, RequestPagedList>()
-                  .ForMember(dest => dest.ActiveBpmTaskId, opt => opt.MapFrom(src => src.Id)).ReverseMap();
-
         }
 
         private string _GetEffecvieDate(SavingDeduction savingDeduction, SavingDeductionAction savingDeductionAction)

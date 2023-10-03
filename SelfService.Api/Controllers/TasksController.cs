@@ -185,7 +185,7 @@ namespace SelfService.Api.Controllers
             return Success(await _tasksService.GetPreviousActionsForEndServiceRequest(FromCode,From, To, Lang));
         }
         [HttpGet("GetPreviuosActionForJobOffer")]
-        //[Authorize(AuthenticationSchemes = "BasicAuthentication")]
+        [Authorize(AuthenticationSchemes = "BasicAuthentication")]
         [ProducesResponseType(typeof(GenericGlobalResponse<object>), 200)]
         public async Task<IActionResult> GetPreviuosActionForJobOffer(string FromCode, string From, string To, string Lang, string RequestNumber)
         {
