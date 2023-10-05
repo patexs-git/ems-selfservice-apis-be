@@ -5,7 +5,7 @@ using System.Text;
 
 namespace SelfService.Domain.Lookup.EMS
 {
-    public class CompetencyDto
+    public class CompetencyDto //not applicable from SF side
     {
         public string Code { get; set; }
         public string NameAr { get; set; }

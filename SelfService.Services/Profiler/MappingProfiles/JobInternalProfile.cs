@@ -45,7 +45,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                        .ForMember(dest => dest.jobTitleEn, opt => opt.MapFrom(src => src.JobTitleEN))
                        .ForMember(dest => dest.DepartmentAR, opt => opt.MapFrom(src => src.DepartmentAR))
                        .ForMember(dest => dest.DepartmentEN, opt => opt.MapFrom(src => src.DepartmentEN))
-                       .ForMember(dest => dest.Yearsofexperience, opt => opt.MapFrom(src => src.Yearsofexperience))
+                       //.ForMember(dest => dest.Yearsofexperience, opt => opt.MapFrom(src => src.Yearsofexperience))
                        .ForMember(dest => dest.RequestStatus, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.RequestStatus.NameEn : src.RequestStatus.NameAr))
                        .ForMember(dest => dest.StatusCode, opt => opt.MapFrom(src => src.RequestStatus.StatusCode));
 

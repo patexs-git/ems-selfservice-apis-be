@@ -5,6 +5,7 @@ using System.Text;
 
 namespace SelfService.Domain.Lookup.EMS
 {
+    // this become old agreement - new agreement with EducationAndExperience model
     public class Educations
     {
         [JsonProperty("educationCode")]

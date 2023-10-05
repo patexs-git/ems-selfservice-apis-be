@@ -9,8 +9,9 @@ namespace SelfService.Entities.Entities
 {
     public class JobVacancy : Entity, IAudited
     {
-        public string Code { get; set; }
-        //public string Title { get; set; }
+        public string Code { get; set; }//code of position not job code
+        public string PositionNameAr { get; set; }
+        public string PositionNameEn { get; set; }
         public DateTime? StartDate { get; set; }
         public string Company { get; set; }
         public string Competency { get; set; }
@@ -23,14 +24,14 @@ namespace SelfService.Entities.Entities
         public string SlaStatusCode { get; set; }
         public string SlaStatusEN { get; set; }
         public string SlaStatusAR { get; set; }
-        public int? Yearsofexperience { get; set; }
         public string Educations { get; set; }
         public string Incumbent { get; set; }
-        //public string JobTitleCode { get; set; }
+        public string JobCode { get; set; }
         public string JobTitleEN { get; set; }
         public string JobTitleAR { get; set; }
         public string EmployeeClassCode { get; set; }
-        public string EmployeeclassDesc { get; set; }
+        public string EmployeeclassDescEn { get; set; }
+        public string EmployeeclassDescAr { get; set; }
         public string PayGradCode { get; set; }
         public string FTE { get; set; }
         public bool? ToBeRecruited { get; set; }
@@ -64,11 +65,8 @@ namespace SelfService.Entities.Entities
         public string PositionCriticality { get; set; }
         public int? StandardWeeklyHours { get; set; }
         public int? CriticalityScore { get; set; }
-        public string JobRequisition { get; set; }
         public string Notes { get; set; }
-        public string Hirelevelposition { get; set; }
-        public float? MinimumSalary { get; set; }
-        public float? MaximumSalary { get; set; }
+        public string HireLevelPosition { get; set; }
         public int? RegularOrTemporary { get; set; }
         public string Comment { get; set; }
         public string Discription { get; set; }
@@ -139,18 +137,10 @@ namespace SelfService.Entities.Entities
         public virtual ICollection<SmartMatchNotificationHistory> SmartMatchNotificationHistory { get; set; } = new Collection<SmartMatchNotificationHistory>();
 
         public DateTime? DateOfRelease_More { get; set; }
-        public string JobFamily3_More { get; set; }
-        public string FTE2_More { get; set; }
         public string RemarkComment_More { get; set; }
         public DateTime? LastUpdate_More { get; set; }
         public DateTime? EffictiveDate { get; set; }
         public DateTime? EndDate { get; set; }
-
-
-
-
-
-
-
+        public decimal TotalYearsOfExperience { get; set; }
     }
 }
