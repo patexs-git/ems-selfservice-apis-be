@@ -25,7 +25,7 @@ namespace SelfService.Domain.DTO.EmployeesJobVacanciesDTO
     public class EmpInfoForSmatMatchDto
     {
         public string JobfamilyId { get; set; }
-        public int Yearsofexperience { get; set; }
+        public decimal Yearsofexperience { get; set; }
         public List<CompetencyDto> Competency { get; set; }
         public List<Educations> EducationLevels { get; set; }
     }
@@ -33,7 +33,7 @@ namespace SelfService.Domain.DTO.EmployeesJobVacanciesDTO
     public class JobInfoForSmatMatchDto
     {
         public string JobfamilyId { get; set; }
-        public int Yearsofexperience { get; set; }
+        public decimal Yearsofexperience { get; set; }
         public Educations EducationLevel { get; set; }
         public List<CompetencyDto> Competency { get; set; }
     }

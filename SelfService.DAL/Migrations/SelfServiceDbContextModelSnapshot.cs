@@ -4902,6 +4902,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("SectorEN")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal>("TotalYearsOfExperience")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("UnitAR")
                         .HasColumnType("nvarchar(max)");
 
@@ -4910,9 +4913,6 @@ namespace SelfService.DAL.Migrations
 
                     b.Property<string>("UnitEN")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Yearsofexperience")
-                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -6161,7 +6161,10 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("EmployeeClassCode")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("EmployeeclassDesc")
+                    b.Property<string>("EmployeeclassDescAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeclassDescEn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmploymentTypDescriptionAr")
@@ -6177,9 +6180,6 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("FTE")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FTE2_More")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("GeneralDepartmentAR")
@@ -6209,7 +6209,7 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("HRBPEmail")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Hirelevelposition")
+                    b.Property<string>("HireLevelPosition")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HiringMangerCode")
@@ -6239,10 +6239,7 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("InterviewPanel")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("JobFamily3_More")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("JobRequisition")
+                    b.Property<string>("JobCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("JobStatusId")
@@ -6278,12 +6275,6 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("LocationEN")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<float?>("MaximumSalary")
-                        .HasColumnType("real");
-
-                    b.Property<float?>("MinimumSalary")
-                        .HasColumnType("real");
-
                     b.Property<string>("ModifiedById")
                         .HasColumnType("nvarchar(max)");
 
@@ -6306,6 +6297,12 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PositionCriticality")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PositionNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PositionNameEn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PostingStatusAR")
@@ -6410,6 +6407,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<bool?>("ToBeRecruited")
                         .HasColumnType("bit");
 
+                    b.Property<decimal>("TotalYearsOfExperience")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("UnitAR")
                         .HasColumnType("nvarchar(max)");
 
@@ -6421,9 +6421,6 @@ namespace SelfService.DAL.Migrations
 
                     b.Property<string>("UnitType")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("Yearsofexperience")
-                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
