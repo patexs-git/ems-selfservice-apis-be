@@ -27,6 +27,7 @@ namespace SelfService.Services.Common.Dtos
         public bool ViewFromMobile { get; set; }
         public string ItRequestId { get; set; }
         public bool? IsEditable { get; set; }
+        public bool? IsMobileEditable { get; set; }
         public bool? IsAssignUser { get; set; }
         public bool? IsWithdrawal { get; set; }
         public bool? IsAdditionalDataEditable { get; set; }
@@ -60,5 +61,16 @@ namespace SelfService.Services.Common.Dtos
         public List<ActionDto> Actions { get; set; }
         public List<RequestAttachmentDto> Attachments { get; set; } = new List<RequestAttachmentDto>();
         public List<TaskDetailDto> PreviousActions { get; set; } = new List<TaskDetailDto>();
+        public string CreatedByEmpId { get; set; }
+        public string CreatedByEmpDomain { get; set; }
+        public string CreatedByDepartmentNameEn { get; set; }
+        public string CreatedByDepartmentNameAr { get; set; }
+        public string CreatedByJobTitleEn { get; set; }
+        public string CreatedByJobTitleAr { get; set; }
+        public long? StatusId { get; set; }
+        public string StatusNameEn { get; set; }
+        public string StatusNameAr { get; set; }
+        public string StatusCode { get; set; }
+        public string StatusColor { get; set; }
     }
 }

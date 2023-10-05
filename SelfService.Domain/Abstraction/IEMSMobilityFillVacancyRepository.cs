@@ -1,4 +1,5 @@
-﻿using SelfService.Domain.DTO.EmsReport;
+﻿using SelfService.Domain.DTO.EMSFillVacancy;
+using SelfService.Domain.DTO.EmsReport;
 using SelfService.Entities.Entities;
 using System;
 using System.Collections.Generic;
@@ -16,5 +17,6 @@ namespace SelfService.Domain.Abstraction
         Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancyForLog(EMSReportFillVacancyRequest dto);
         Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancyByFinanicalImpact(DateTime? FromDate, DateTime? ToDate);
         void DeattacheEntity(EMSMobilityFillVacancy enti);
+        List<FillVacancyListDto> GetFillVacancies(FillVacancyListFilterDto filter);
     }
 }

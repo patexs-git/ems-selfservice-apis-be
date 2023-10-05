@@ -224,13 +224,12 @@ namespace SelfService.Services.Services.RequestServices
 
         #region Public Methods
 
-        /// <summary>
-        ///     Get My Requests
-        /// </summary>
-        /// <param name="filter"></param>
-        /// <param name="userEmail"></param>
-        /// <returns></returns>
-
+        ///// <summary>
+        /////     Get My Requests
+        ///// </summary>
+        ///// <param name = "filter" ></ param >
+        ///// < param name="userEmail"></param>
+        ///// <returns></returns>
         //public async Task<ServiceOutput> GetAllPagedAsync(BaseParam<RequestFilter> filter, string userEmail)
         //{
 
@@ -356,7 +355,7 @@ namespace SelfService.Services.Services.RequestServices
                     var sqlQuery = generateSqlQuery(filter);
                     var query = await connection.QueryAsync<RequestPagedQueryList>(
                         sqlQuery, parameters,
-                        commandType: CommandType.Text); 
+                        commandType: CommandType.Text);
 
                     var sqlQueryCount = generateSqlCountQuery();
                     var countQuery = await connection.QueryAsync<RequestPagedQueryList>(
@@ -415,163 +414,163 @@ namespace SelfService.Services.Services.RequestServices
         {
 
             var sqlQuery = $@"
-                        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                        SELECT [t].[Id] 
-                        FROM (
-                            SELECT [r].[Id], 
-	                        [r].[ServiceId], 
-	                        [r].[RequestOrder], 
-	                        [r].[ItRequestId],
-	                        [r].[RequestPendingOnId], 
-	                        [r].[StatusId], 
-	                        [r].[CreatedDate], 
-	                        [r].[CreatedByPersonId], 
-	                        [r].[CreatedByNameEn],
-	                        [r].[CreatedByNameAr],
-	                        [r].[CreatedByEmail],
-	                        [r].[UserId]
-                            FROM [Requests] AS [r]
-                            WHERE
-                            ((@username IS NULL OR @username='') OR (LOWER([r].[UserId]) = @username OR [r].[CreatedByEmail] = @email))
-						    AND ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
-	                        AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
-	                        AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
-	                        AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
-	                        AND ((@statusId IS NULL OR @statusId ='') OR (LOWER([r].[StatusId]) =@statusId) )
-                            AND (
-                                (@statusIds IS NULL OR @statusIds='')
-                                OR [r].[StatusId] IN (SELECT value FROM STRING_SPLIT(@statusIds, ','))
-	                        )
-	                        AND ((@fromDate IS NULL OR @fromDate ='') OR ([r].[CreatedDate] >= @fromDate))
-	                        AND ((@toDate IS NULL OR @toDate ='') OR ([r].[CreatedDate] <= @toDate))
-	                        AND ((@requestPendingOnId IS NULL) OR ([r].[RequestPendingOnId] = CAST(@requestPendingOnId AS UNIQUEIDENTIFIER)))
-	                        AND ((@employeeId IS NULL OR @employeeId ='') OR ([r].[CreatedByPersonId] = @employeeId))
-                            AND ((@isReceived IS NULL OR @isReceived ='') OR ([r].[IsReceived] = @isReceived))
-                        ) AS [t]
-                        INNER JOIN [Services] AS [s] ON [t].[ServiceId] = [s].[Id]
-						AND ((@isServiceParent=CAST(0 AS bit) OR @serviceId IS NULL) OR [s].[ParentId] = CAST(@serviceId AS UNIQUEIDENTIFIER)) " +
+                          SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                          SELECT [t].[Id] 
+                          FROM (
+                              SELECT [r].[Id], 
+                           [r].[ServiceId], 
+                           [r].[RequestOrder], 
+                           [r].[ItRequestId],
+                           [r].[RequestPendingOnId], 
+                           [r].[StatusId], 
+                           [r].[CreatedDate], 
+                           [r].[CreatedByPersonId], 
+                           [r].[CreatedByNameEn],
+                           [r].[CreatedByNameAr],
+                           [r].[CreatedByEmail],
+                           [r].[UserId]
+                              FROM [Requests] AS [r]
+                              WHERE
+                              ((@username IS NULL OR @username='') OR (LOWER([r].[UserId]) = @username OR [r].[CreatedByEmail] = @email))
+            AND ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
+                           AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
+                           AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
+                           AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
+                           AND ((@statusId IS NULL OR @statusId ='') OR (LOWER([r].[StatusId]) =@statusId) )
+                              AND (
+                                  (@statusIds IS NULL OR @statusIds='')
+                                  OR [r].[StatusId] IN (SELECT value FROM STRING_SPLIT(@statusIds, ','))
+                           )
+                           AND ((@fromDate IS NULL OR @fromDate ='') OR ([r].[CreatedDate] >= @fromDate))
+                           AND ((@toDate IS NULL OR @toDate ='') OR ([r].[CreatedDate] <= @toDate))
+                           AND ((@requestPendingOnId IS NULL) OR ([r].[RequestPendingOnId] = CAST(@requestPendingOnId AS UNIQUEIDENTIFIER)))
+                           AND ((@employeeId IS NULL OR @employeeId ='') OR ([r].[CreatedByPersonId] = @employeeId))
+                              AND ((@isReceived IS NULL OR @isReceived ='') OR ([r].[IsReceived] = @isReceived))
+                          ) AS [t]
+                          INNER JOIN [Services] AS [s] ON [t].[ServiceId] = [s].[Id]
+        AND ((@isServiceParent=CAST(0 AS bit) OR @serviceId IS NULL) OR [s].[ParentId] = CAST(@serviceId AS UNIQUEIDENTIFIER)) " +
                         "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
             return sqlQuery;
         }
         private string generateSqlQuery(BaseParam<RequestFilter> filter)
         {
             var sqlQuery = $@"
-                        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                        SELECT [t].[Id] ,[t].[ItRequestId], 
-                        [t].[LeaveRequestId], 
-                        [t].[IsCompleted], 
-                        [s].[IsRequestAgain], 
-                        [t].[RequestOrder] as RequestId, 
-                        [s].[PageCode], 
-                        [t].[Platform], 
-                        [t].[CreatedDate], 
-                        [t].[ModifiedDate],DATEDIFF(DAY, [t].[CreatedDate], GETDATE()) AS DaysRequested,
-                        CASE
-							WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[NameEn]
-							WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[NameAr]
-							WHEN @lang='en' THEN [s0].[NameEn]
-							ELSE [s0].[NameAr]
-						END as ServiceName
-                        ,
-						CASE
-							WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[DisplayNameEn]
-							WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[DisplayNameAr]
-							WHEN @lang='en' THEN [s0].[DisplayNameEn]
-							ELSE [s0].[DisplayNameAr]
-						END as DisplayServiceName,
-                        [r0].[Id] as PendingOnId, 
-                        CASE 
-	                        WHEN @lang='en' THEN [r0].[NameEn]
-	                        ELSE [r0].[NameAr]
-                        END as PendingOnName,
-                        [r0].[PendingOnCode], 
-                        [t].[CreatedByEmpId] as EmpId, 
-                        [t].[CreatedByPersonId] as EmpPersonId,
-                        CASE 
-	                        WHEN @lang='en' THEN [t].[CreatedByNameEn]
-	                        ELSE [t].[CreatedByNameAr]
-                        END as EmpName,
-                        [t].[CreatedByEmail] as EmpEmail, 
-                        CASE 
-	                        WHEN @lang='en' THEN [t].[CreatedByDepartmentNameEn]
-	                        ELSE [t].[CreatedByDepartmentNameAr]
-                        END as EmpDepartment,
-                        CASE 
-	                        WHEN @lang='en' THEN  [t].[CreatedForJobTitleEn]
-	                        ELSE [t].[CreatedForJobTitleAr]
-                        END as EmpPosition,
-                        [t].[CreatedByEmpDomain] as EmpDomain,
-                        [r1].[Id] as StatusId, 
-                        [r1].[NameEn] as StatusNameEn, 
-                        [r1].[NameAr] as StatusNameAr, 
-                        CASE 
-	                        WHEN @lang='en' THEN  [r1].[NameEn]
-	                        ELSE [r1].[NameAr]
-                        END as StatusName,
-                        [r1].[StatusCode], 
-                        [r1].[StatusColor],
-                        [t].[RequestPendingOnId], [t].[RequestedBy], [t].[ServiceId], 
-                        [t].[StatusId],[t].[UserId], 
-                         (
-                            SELECT TOP(1) [t0].[BpmTaskId]
-                            FROM [Tasks] AS [t0]
-                            WHERE [t].[Id] = [t0].[RequestId] AND [t0].[IsCompleted] = CAST(0 AS bit)
-                            ) AS ActiveBpmTaskId 
-                        FROM (
-                            SELECT [r].[Id], 
-	                        [r].[ServiceId], 
-	                        [r].[IsCompleted], 
-	                        [r].[RequestOrder], 
-	                        [r].[Platform], 
-	                        [r].[ModifiedDate], 
-	                        [r].[LeaveRequestId],
-	                        [r].[ItRequestId],
-	                        [r].[RequestPendingOnId], 
-	                        [r].[StatusId], 
-	                        [r].[CreatedDate], 
-	                        [r].[CreatedByEmpId], 
-	                        [r].[CreatedByPersonId], 
-	                        [r].[CreatedByNameEn],
-	                        [r].[CreatedByNameAr],
-	                        [r].[CreatedByEmail],
-	                        [r].[CreatedByDepartmentNameEn],
-	                        [r].[CreatedByDepartmentNameAr],
-	                        [r].[CreatedForJobTitleEn],
-	                        [r].[CreatedForJobTitleAr],
-	                        [r].[CreatedByEmpDomain],
-	                        [r].[RequestedBy],
-	                        [r].[UserId]
-                            FROM [Requests] AS [r]
-                            WHERE 
-                            ((@serviceId IS NULL ) OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))	
-                            AND ((@username IS NULL OR @username='') OR (LOWER([r].[UserId]) = @username OR [r].[CreatedByEmail] = @email))
-						    AND ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
-	                        AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
-	                        AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
-	                        AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
-	                        AND ((@statusId IS NULL OR @statusId ='') OR (LOWER([r].[StatusId]) =@statusId) )
-                            AND (
-                                (@statusIds IS NULL OR @statusIds='')
-                                OR [r].[StatusId] IN (SELECT value FROM STRING_SPLIT(@statusIds, ','))
-	                        )
-	                        AND ((@fromDate IS NULL OR @fromDate ='') OR ([r].[CreatedDate] >= @fromDate))
-	                        AND ((@toDate IS NULL OR @toDate ='') OR ([r].[CreatedDate] <= @toDate))
-	                        AND ((@requestPendingOnId IS NULL) OR ([r].[RequestPendingOnId] = CAST(@requestPendingOnId AS UNIQUEIDENTIFIER)))
-	                        AND ((@employeeId IS NULL OR @employeeId ='') OR ([r].[CreatedByPersonId] = @employeeId))
-                            AND ((@isReceived IS NULL OR @isReceived ='') OR ([r].[IsReceived] = @isReceived))
-                        ) AS [t]
-                        INNER JOIN [Services] AS [s] ON [t].[ServiceId] = [s].[Id]
-						AND ((@isServiceParent=CAST(0 AS bit) OR @serviceId IS NULL) OR [s].[ParentId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
-                        LEFT JOIN [Services] AS [s0] ON [s].[ParentId] = [s0].[Id]
-                        LEFT JOIN [RequestPendingOns] AS [r0] ON [t].[RequestPendingOnId] = [r0].[Id]
-                        LEFT JOIN [RequestStatuses] AS [r1] ON [t].[StatusId] = [r1].[Id] ";
-                        if (filter.OrderByValue != null && filter.OrderByValue.Any())
-                            sqlQuery += @"ORDER BY " + filter.OrderByValue.FirstOrDefault().ColId + " " + filter.OrderByValue.FirstOrDefault().Sort;
-                        else
-                            sqlQuery += @"order by CreatedDate desc ";
-                        sqlQuery += @"  OFFSET @page ROWS FETCH NEXT @limit ROWS ONLY "
-                                     + "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
-                        return sqlQuery;
+                          SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                          SELECT [t].[Id] ,[t].[ItRequestId], 
+                          [t].[LeaveRequestId], 
+                          [t].[IsCompleted], 
+                          [s].[IsRequestAgain], 
+                          [t].[RequestOrder] as RequestId, 
+                          [s].[PageCode], 
+                          [t].[Platform], 
+                          [t].[CreatedDate], 
+                          [t].[ModifiedDate],DATEDIFF(DAY, [t].[CreatedDate], GETDATE()) AS DaysRequested,
+                          CASE
+        	WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[NameEn]
+        	WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[NameAr]
+        	WHEN @lang='en' THEN [s0].[NameEn]
+        	ELSE [s0].[NameAr]
+        END as ServiceName
+                          ,
+        CASE
+        	WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[DisplayNameEn]
+        	WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[DisplayNameAr]
+        	WHEN @lang='en' THEN [s0].[DisplayNameEn]
+        	ELSE [s0].[DisplayNameAr]
+        END as DisplayServiceName,
+                          [r0].[Id] as PendingOnId, 
+                          CASE 
+                           WHEN @lang='en' THEN [r0].[NameEn]
+                           ELSE [r0].[NameAr]
+                          END as PendingOnName,
+                          [r0].[PendingOnCode], 
+                          [t].[CreatedByEmpId] as EmpId, 
+                          [t].[CreatedByPersonId] as EmpPersonId,
+                          CASE 
+                           WHEN @lang='en' THEN [t].[CreatedByNameEn]
+                           ELSE [t].[CreatedByNameAr]
+                          END as EmpName,
+                          [t].[CreatedByEmail] as EmpEmail, 
+                          CASE 
+                           WHEN @lang='en' THEN [t].[CreatedByDepartmentNameEn]
+                           ELSE [t].[CreatedByDepartmentNameAr]
+                          END as EmpDepartment,
+                          CASE 
+                           WHEN @lang='en' THEN  [t].[CreatedForJobTitleEn]
+                           ELSE [t].[CreatedForJobTitleAr]
+                          END as EmpPosition,
+                          [t].[CreatedByEmpDomain] as EmpDomain,
+                          [r1].[Id] as StatusId, 
+                          [r1].[NameEn] as StatusNameEn, 
+                          [r1].[NameAr] as StatusNameAr, 
+                          CASE 
+                           WHEN @lang='en' THEN  [r1].[NameEn]
+                           ELSE [r1].[NameAr]
+                          END as StatusName,
+                          [r1].[StatusCode], 
+                          [r1].[StatusColor],
+                          [t].[RequestPendingOnId], [t].[RequestedBy], [t].[ServiceId], 
+                          [t].[StatusId],[t].[UserId], 
+                           (
+                              SELECT TOP(1) [t0].[BpmTaskId]
+                              FROM [Tasks] AS [t0]
+                              WHERE [t].[Id] = [t0].[RequestId] AND [t0].[IsCompleted] = CAST(0 AS bit)
+                              ) AS ActiveBpmTaskId 
+                          FROM (
+                              SELECT [r].[Id], 
+                           [r].[ServiceId], 
+                           [r].[IsCompleted], 
+                           [r].[RequestOrder], 
+                           [r].[Platform], 
+                           [r].[ModifiedDate], 
+                           [r].[LeaveRequestId],
+                           [r].[ItRequestId],
+                           [r].[RequestPendingOnId], 
+                           [r].[StatusId], 
+                           [r].[CreatedDate], 
+                           [r].[CreatedByEmpId], 
+                           [r].[CreatedByPersonId], 
+                           [r].[CreatedByNameEn],
+                           [r].[CreatedByNameAr],
+                           [r].[CreatedByEmail],
+                           [r].[CreatedByDepartmentNameEn],
+                           [r].[CreatedByDepartmentNameAr],
+                           [r].[CreatedForJobTitleEn],
+                           [r].[CreatedForJobTitleAr],
+                           [r].[CreatedByEmpDomain],
+                           [r].[RequestedBy],
+                           [r].[UserId]
+                              FROM [Requests] AS [r]
+                              WHERE 
+                              ((@serviceId IS NULL ) OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))	
+                              AND ((@username IS NULL OR @username='') OR (LOWER([r].[UserId]) = @username OR [r].[CreatedByEmail] = @email))
+            AND ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
+                           AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
+                           AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
+                           AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
+                           AND ((@statusId IS NULL OR @statusId ='') OR (LOWER([r].[StatusId]) =@statusId) )
+                              AND (
+                                  (@statusIds IS NULL OR @statusIds='')
+                                  OR [r].[StatusId] IN (SELECT value FROM STRING_SPLIT(@statusIds, ','))
+                           )
+                           AND ((@fromDate IS NULL OR @fromDate ='') OR ([r].[CreatedDate] >= @fromDate))
+                           AND ((@toDate IS NULL OR @toDate ='') OR ([r].[CreatedDate] <= @toDate))
+                           AND ((@requestPendingOnId IS NULL) OR ([r].[RequestPendingOnId] = CAST(@requestPendingOnId AS UNIQUEIDENTIFIER)))
+                           AND ((@employeeId IS NULL OR @employeeId ='') OR ([r].[CreatedByPersonId] = @employeeId))
+                              AND ((@isReceived IS NULL OR @isReceived ='') OR ([r].[IsReceived] = @isReceived))
+                          ) AS [t]
+                          INNER JOIN [Services] AS [s] ON [t].[ServiceId] = [s].[Id]
+        AND ((@isServiceParent=CAST(0 AS bit) OR @serviceId IS NULL) OR [s].[ParentId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
+                          LEFT JOIN [Services] AS [s0] ON [s].[ParentId] = [s0].[Id]
+                          LEFT JOIN [RequestPendingOns] AS [r0] ON [t].[RequestPendingOnId] = [r0].[Id]
+                          LEFT JOIN [RequestStatuses] AS [r1] ON [t].[StatusId] = [r1].[Id] ";
+            if (filter.OrderByValue != null && filter.OrderByValue.Any())
+                sqlQuery += @"ORDER BY " + filter.OrderByValue.FirstOrDefault().ColId + " " + filter.OrderByValue.FirstOrDefault().Sort;
+            else
+                sqlQuery += @"order by CreatedDate desc ";
+            sqlQuery += @"  OFFSET @page ROWS FETCH NEXT @limit ROWS ONLY "
+                         + "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+            return sqlQuery;
         }
 
         /// <summary>
@@ -579,7 +578,6 @@ namespace SelfService.Services.Services.RequestServices
         /// </summary>
         /// <param name="filter"></param>
         /// <returns></returns>
-
         public async Task<ServiceOutput> GetAllRequestsForAdminAsync(RequestFilter filter)
 
         {
@@ -615,14 +613,59 @@ namespace SelfService.Services.Services.RequestServices
             return GetResponse(data);
 
         }
+     
         /// <summary>
         ///     Get Employee Approval History
         /// </summary>
         /// <param name="filter"></param>
         /// <param name="userEmail"></param>
-        /// <returns></returns>
+        /// <returns></returns>      
+        //public async Task<ServiceOutput> GetAllApprovalHistoryPagedAsync(BaseParam<RequestFilter> filter,
+        //    string userEmail)
+        //{
+        //    var userTasks = await GetUserPreviousActions(userEmail);
+        //    var requestIds = userTasks.Select(x => x.RequestId).ToList();
+        //    var limit = filter.PageSize == 0 ? 10 : filter.PageSize;
+        //    var offset = --filter.PageNumber * filter.PageSize;
+
+        //    var isServiceParent = false;
+        //    if (filter?.Filter?.ServiceId != Guid.Empty && filter?.Filter?.ServiceId != null)
+        //    {
+        //        var serviceObj = await _serviceRepository.FindAsync(filter.Filter.ServiceId);
+        //        if (serviceObj != null && serviceObj.HasSubService)
+        //        {
+        //            isServiceParent = true;
+        //        }
+        //    }
+
+
+        //    var query = await _requestRepository.FindPagedAsync(
+        //        PredicateApprovalBuilderFunction(filter.Filter, requestIds, isServiceParent), offset, limit, filter.OrderByValue,
+        //        src =>
+        //            src.Include(s => s.Status)
+        //                .Include(p => p.RequestPendingOn)
+        //                .Include(sr => sr.Service).ThenInclude(ps => ps.ParentService));
+
+        //    var data = _mapper.Map<IEnumerable<Request>, IEnumerable<RequestPagedList>>(query.Item2);
+        //    foreach (var request in data)
+        //    {
+        //        request.ServiceName = request?.ServiceDto.ParentService == null ? request?.ServiceDto?.Name : request?.ServiceDto?.ParentName;
+
+
+        //        request.DisplayServiceName = request?.ServiceDto.ParentService == null ? request?.ServiceDto?.DisplayName : request?.ServiceDto?.ParentDisplayName;
+
+
+        //        request.Employee.Photo = _microServicesUrls.GetUserImageByMail + "?userMail=" +
+        //                                 (request.Employee.Email ?? request.Employee.Name) + "&domain=" +
+        //                                 request.Employee.Domain;
+        //        request.ServiceImage = _microServicesUrls.GetAttachmentById + "/" + request.ServiceImage;
+        //    }
+
+        //    return GetPaginatedResponse(data, query.Item1, Convert.ToInt32(Math.Ceiling((double)query.Item1 / limit)));
+        //}
+
         public async Task<ServiceOutput> GetAllApprovalHistoryPagedAsync(BaseParam<RequestFilter> filter,
-            string userEmail)
+           string userEmail)
         {
             var requestIds = await GetUserPreviousActions(userEmail);
             if (requestIds == null)
@@ -730,116 +773,115 @@ namespace SelfService.Services.Services.RequestServices
             }
         }
 
-
         private string generateApprovalHistorySqlQuery(BaseParam<RequestFilter> filter)
         {
             var sqlQuery = $@"
-                        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                        SELECT [t].[Id] ,[t].[ItRequestId], 
-                        [t].[LeaveRequestId], 
-                        [t].[IsCompleted], 
-                        [s].[IsRequestAgain], 
-                        [t].[RequestOrder] as RequestId, 
-                        [s].[PageCode], 
-                        [t].[Platform], 
-                        [t].[CreatedDate], 
-                        [t].[ModifiedDate],DATEDIFF(DAY, [t].[CreatedDate], GETDATE()) AS DaysRequested,    
-                        [s].[ImageUrl] as ServiceImage,
-                        CASE
-							WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[NameEn]
-							WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[NameAr]
-							WHEN @lang='en' THEN [s0].[NameEn]
-							ELSE [s0].[NameAr]
-						END as ServiceName,
-						CASE
-							WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[DisplayNameEn]
-							WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[DisplayNameAr]
-							WHEN @lang='en' THEN [s0].[DisplayNameEn]
-							ELSE [s0].[DisplayNameAr]
-						END as DisplayServiceName,
-                        [r0].[Id] as PendingOnId, 
-                        CASE 
-	                        WHEN @lang='en' THEN [r0].[NameEn]
-	                        ELSE [r0].[NameAr]
-                        END as PendingOnName,
-                        [r0].[PendingOnCode], 
-                        [t].[CreatedByEmpId] as EmpId, 
-                        [t].[CreatedByPersonId] as EmpPersonId,
-                        CASE 
-	                        WHEN @lang='en' THEN [t].[CreatedByNameEn]
-	                        ELSE [t].[CreatedByNameAr]
-                        END as EmpName,
-                        [t].[CreatedByEmail] as EmpEmail, 
-                        CASE 
-	                        WHEN @lang='en' THEN [t].[CreatedByDepartmentNameEn]
-	                        ELSE [t].[CreatedByDepartmentNameAr]
-                        END as EmpDepartment,
-                        CASE 
-	                        WHEN @lang='en' THEN  [t].[CreatedForJobTitleEn]
-	                        ELSE [t].[CreatedForJobTitleAr]
-                        END as EmpPosition,
-                        [t].[CreatedByEmpDomain] as EmpDomain,
-                        [r1].[Id] as StatusId, 
-                        [r1].[NameEn] as StatusNameEn, 
-                        [r1].[NameAr] as StatusNameAr, 
-                        CASE 
-	                        WHEN @lang='en' THEN  [r1].[NameEn]
-	                        ELSE [r1].[NameAr]
-                        END as StatusName,
-                        [r1].[StatusCode], 
-                        [r1].[StatusColor],
-                        [t].[RequestPendingOnId], [t].[RequestedBy], [t].[ServiceId], 
-                        [t].[StatusId],[t].[UserId], 
-                         (
-                            SELECT TOP(1) [t0].[BpmTaskId]
-                            FROM [Tasks] AS [t0]
-                            WHERE [t].[Id] = [t0].[RequestId] AND [t0].[IsCompleted] = CAST(0 AS bit))
-                        FROM (
-                            SELECT [r].[Id], 
-	                        [r].[ServiceId], 
-	                        [r].[IsCompleted], 
-	                        [r].[RequestOrder], 
-	                        [r].[Platform], 
-	                        [r].[ModifiedDate], 
-	                        [r].[LeaveRequestId],
-	                        [r].[ItRequestId],
-	                        [r].[RequestPendingOnId], 
-	                        [r].[StatusId], 
-	                        [r].[CreatedDate], 
-	                        [r].[CreatedByEmpId], 
-	                        [r].[CreatedByPersonId], 
-	                        [r].[CreatedByNameEn],
-	                        [r].[CreatedByNameAr],
-	                        [r].[CreatedByEmail],
-	                        [r].[CreatedByDepartmentNameEn],
-	                        [r].[CreatedByDepartmentNameAr],
-	                        [r].[CreatedForJobTitleEn],
-	                        [r].[CreatedForJobTitleAr],
-	                        [r].[CreatedByEmpDomain],
-	                        [r].[RequestedBy],
-	                        [r].[UserId]
-                            FROM [Requests] AS [r]
-                            WHERE
-                            ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
-	                        AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
-	                        AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
-	                        AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
-	                        AND ((@statusId IS NULL OR @statusId ='') OR (LOWER([r].[StatusId]) =@statusId) )
-                            AND (
-                                (@statusIds IS NULL OR @statusIds='')
-                                OR [r].[StatusId] IN (SELECT value FROM STRING_SPLIT(@statusIds, ','))
-	                        )
-	                        AND ((@fromDate IS NULL OR @fromDate ='') OR ([r].[CreatedDate] >= @fromDate))
-	                        AND ((@toDate IS NULL OR @toDate ='') OR ([r].[CreatedDate] <= @toDate))
-                        ) AS [t]
-                        INNER JOIN @RequestsIds tmp ON [t].[Id] = tmp.ID                                  
+                          SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                          SELECT [t].[Id] ,[t].[ItRequestId], 
+                          [t].[LeaveRequestId], 
+                          [t].[IsCompleted], 
+                          [s].[IsRequestAgain], 
+                          [t].[RequestOrder] as RequestId, 
+                          [s].[PageCode], 
+                          [t].[Platform], 
+                          [t].[CreatedDate], 
+                          [t].[ModifiedDate],DATEDIFF(DAY, [t].[CreatedDate], GETDATE()) AS DaysRequested,    
+                          [s].[ImageUrl] as ServiceImage,
+                          CASE
+        	WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[NameEn]
+        	WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[NameAr]
+        	WHEN @lang='en' THEN [s0].[NameEn]
+        	ELSE [s0].[NameAr]
+        END as ServiceName,
+        CASE
+        	WHEN [s0].[Id] IS NULL AND @lang='en' THEN [s].[DisplayNameEn]
+        	WHEN [s0].[Id] IS NULL AND @lang='ar' THEN [s].[DisplayNameAr]
+        	WHEN @lang='en' THEN [s0].[DisplayNameEn]
+        	ELSE [s0].[DisplayNameAr]
+        END as DisplayServiceName,
+                          [r0].[Id] as PendingOnId, 
+                          CASE 
+                           WHEN @lang='en' THEN [r0].[NameEn]
+                           ELSE [r0].[NameAr]
+                          END as PendingOnName,
+                          [r0].[PendingOnCode], 
+                          [t].[CreatedByEmpId] as EmpId, 
+                          [t].[CreatedByPersonId] as EmpPersonId,
+                          CASE 
+                           WHEN @lang='en' THEN [t].[CreatedByNameEn]
+                           ELSE [t].[CreatedByNameAr]
+                          END as EmpName,
+                          [t].[CreatedByEmail] as EmpEmail, 
+                          CASE 
+                           WHEN @lang='en' THEN [t].[CreatedByDepartmentNameEn]
+                           ELSE [t].[CreatedByDepartmentNameAr]
+                          END as EmpDepartment,
+                          CASE 
+                           WHEN @lang='en' THEN  [t].[CreatedForJobTitleEn]
+                           ELSE [t].[CreatedForJobTitleAr]
+                          END as EmpPosition,
+                          [t].[CreatedByEmpDomain] as EmpDomain,
+                          [r1].[Id] as StatusId, 
+                          [r1].[NameEn] as StatusNameEn, 
+                          [r1].[NameAr] as StatusNameAr, 
+                          CASE 
+                           WHEN @lang='en' THEN  [r1].[NameEn]
+                           ELSE [r1].[NameAr]
+                          END as StatusName,
+                          [r1].[StatusCode], 
+                          [r1].[StatusColor],
+                          [t].[RequestPendingOnId], [t].[RequestedBy], [t].[ServiceId], 
+                          [t].[StatusId],[t].[UserId], 
+                           (
+                              SELECT TOP(1) [t0].[BpmTaskId]
+                              FROM [Tasks] AS [t0]
+                              WHERE [t].[Id] = [t0].[RequestId] AND [t0].[IsCompleted] = CAST(0 AS bit))
+                          FROM (
+                              SELECT [r].[Id], 
+                           [r].[ServiceId], 
+                           [r].[IsCompleted], 
+                           [r].[RequestOrder], 
+                           [r].[Platform], 
+                           [r].[ModifiedDate], 
+                           [r].[LeaveRequestId],
+                           [r].[ItRequestId],
+                           [r].[RequestPendingOnId], 
+                           [r].[StatusId], 
+                           [r].[CreatedDate], 
+                           [r].[CreatedByEmpId], 
+                           [r].[CreatedByPersonId], 
+                           [r].[CreatedByNameEn],
+                           [r].[CreatedByNameAr],
+                           [r].[CreatedByEmail],
+                           [r].[CreatedByDepartmentNameEn],
+                           [r].[CreatedByDepartmentNameAr],
+                           [r].[CreatedForJobTitleEn],
+                           [r].[CreatedForJobTitleAr],
+                           [r].[CreatedByEmpDomain],
+                           [r].[RequestedBy],
+                           [r].[UserId]
+                              FROM [Requests] AS [r]
+                              WHERE
+                              ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
+                           AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
+                           AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
+                           AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
+                           AND ((@statusId IS NULL OR @statusId ='') OR (LOWER([r].[StatusId]) =@statusId) )
+                              AND (
+                                  (@statusIds IS NULL OR @statusIds='')
+                                  OR [r].[StatusId] IN (SELECT value FROM STRING_SPLIT(@statusIds, ','))
+                           )
+                           AND ((@fromDate IS NULL OR @fromDate ='') OR ([r].[CreatedDate] >= @fromDate))
+                           AND ((@toDate IS NULL OR @toDate ='') OR ([r].[CreatedDate] <= @toDate))
+                          ) AS [t]
+                          INNER JOIN @RequestsIds tmp ON [t].[Id] = tmp.ID                                  
 
-                        INNER JOIN [Services] AS [s] ON [t].[ServiceId] = [s].[Id]
-						AND ((@isServiceParent=CAST(0 AS bit) OR @serviceId IS NULL) OR [s].[ParentId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
-                        LEFT JOIN [Services] AS [s0] ON [s].[ParentId] = [s0].[Id]
-                        LEFT JOIN [RequestPendingOns] AS [r0] ON [t].[RequestPendingOnId] = [r0].[Id]
-                        LEFT JOIN [RequestStatuses] AS [r1] ON [t].[StatusId] = [r1].[Id]
-                        ORDER BY " + filter.OrderByValue.FirstOrDefault().ColId + " " + filter.OrderByValue.FirstOrDefault().Sort +
+                          INNER JOIN [Services] AS [s] ON [t].[ServiceId] = [s].[Id]
+        AND ((@isServiceParent=CAST(0 AS bit) OR @serviceId IS NULL) OR [s].[ParentId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
+                          LEFT JOIN [Services] AS [s0] ON [s].[ParentId] = [s0].[Id]
+                          LEFT JOIN [RequestPendingOns] AS [r0] ON [t].[RequestPendingOnId] = [r0].[Id]
+                          LEFT JOIN [RequestStatuses] AS [r1] ON [t].[StatusId] = [r1].[Id]
+                          ORDER BY " + filter.OrderByValue.FirstOrDefault().ColId + " " + filter.OrderByValue.FirstOrDefault().Sort +
                         " OFFSET @page ROWS FETCH NEXT @limit ROWS ONLY " +
                         "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
             return sqlQuery;
@@ -848,83 +890,39 @@ namespace SelfService.Services.Services.RequestServices
         private string generateApprovalHistorySqlCountQuery(BaseParam<RequestFilter> filter)
         {
             var sqlQuery = $@"
-                       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                        SELECT [t].[Id] 
-                        FROM (
-                            SELECT
-                                [r].[Id],
-                                [r].[ServiceId]
-                            FROM [Requests] AS [r]
-                            WHERE
-                            ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
-	                        AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
-	                        AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
-	                        AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
-	                        AND ((@statusId IS NULL OR @statusId ='') OR (LOWER([r].[StatusId]) =@statusId) )
-                            AND (
-                                (@statusIds IS NULL OR @statusIds='')
-                                OR [r].[StatusId] IN (SELECT value FROM STRING_SPLIT(@statusIds, ','))
-	                        )
-	                        AND ((@fromDate IS NULL OR @fromDate ='') OR ([r].[CreatedDate] >= @fromDate))
-	                        AND ((@toDate IS NULL OR @toDate ='') OR ([r].[CreatedDate] <= @toDate))
-                        ) AS [t]
-                        INNER JOIN @RequestsIds tmp ON [t].[Id] = tmp.ID                                  
+                         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                          SELECT [t].[Id] 
+                          FROM (
+                              SELECT
+                                  [r].[Id],
+                                  [r].[ServiceId]
+                              FROM [Requests] AS [r]
+                              WHERE
+                              ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
+                           AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
+                           AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
+                           AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
+                           AND ((@statusId IS NULL OR @statusId ='') OR (LOWER([r].[StatusId]) =@statusId) )
+                              AND (
+                                  (@statusIds IS NULL OR @statusIds='')
+                                  OR [r].[StatusId] IN (SELECT value FROM STRING_SPLIT(@statusIds, ','))
+                           )
+                           AND ((@fromDate IS NULL OR @fromDate ='') OR ([r].[CreatedDate] >= @fromDate))
+                           AND ((@toDate IS NULL OR @toDate ='') OR ([r].[CreatedDate] <= @toDate))
+                          ) AS [t]
+                          INNER JOIN @RequestsIds tmp ON [t].[Id] = tmp.ID                                  
 
-                        INNER JOIN [Services] AS [s] ON [t].[ServiceId] = [s].[Id]
-						AND ((@isServiceParent=CAST(0 AS bit) OR @serviceId IS NULL) OR [s].[ParentId] = CAST(@serviceId AS UNIQUEIDENTIFIER))";
+                          INNER JOIN [Services] AS [s] ON [t].[ServiceId] = [s].[Id]
+        AND ((@isServiceParent=CAST(0 AS bit) OR @serviceId IS NULL) OR [s].[ParentId] = CAST(@serviceId AS UNIQUEIDENTIFIER))";
             return sqlQuery;
         }
 
-        //public async Task<ServiceOutput> GetAllApprovalHistoryPagedAsync(BaseParam<RequestFilter> filter,
-        //    string userEmail)
-        //{
-        //    var userTasks = await GetUserPreviousActions(userEmail);
-        //    var requestIds = userTasks.Select(x => x.RequestId).ToList();
-        //    var limit = filter.PageSize == 0 ? 10 : filter.PageSize;
-        //    var offset = --filter.PageNumber * filter.PageSize;
 
-        //    var isServiceParent = false;
-        //    if (filter?.Filter?.ServiceId != Guid.Empty && filter?.Filter?.ServiceId != null)
-        //    {
-        //        var serviceObj = await _serviceRepository.FindAsync(filter.Filter.ServiceId);
-        //        if (serviceObj != null && serviceObj.HasSubService)
-        //        {
-        //            isServiceParent = true;
-        //        }
-        //    }
-
-
-        //    var query = await _requestRepository.FindPagedAsync(
-        //        PredicateApprovalBuilderFunction(filter.Filter, requestIds, isServiceParent), offset, limit, filter.OrderByValue,
-        //        src =>
-        //            src.Include(s => s.Status)
-        //                .Include(p => p.RequestPendingOn)
-        //                .Include(sr => sr.Service).ThenInclude(ps => ps.ParentService));
-
-        //    var data = _mapper.Map<IEnumerable<Request>, IEnumerable<RequestPagedList>>(query.Item2);
-        //    foreach (var request in data)
-        //    {
-        //        request.ServiceName = request?.ServiceDto.ParentService == null ? request?.ServiceDto?.Name : request?.ServiceDto?.ParentName;
-
-
-        //        request.DisplayServiceName = request?.ServiceDto.ParentService == null ? request?.ServiceDto?.DisplayName : request?.ServiceDto?.ParentDisplayName;
-
-
-        //        request.Employee.Photo = _microServicesUrls.GetUserImageByMail + "?userMail=" +
-        //                                 (request.Employee.Email ?? request.Employee.Name) + "&domain=" +
-        //                                 request.Employee.Domain;
-        //        request.ServiceImage = _microServicesUrls.GetAttachmentById + "/" + request.ServiceImage;
-        //    }
-
-        //    return GetPaginatedResponse(data, query.Item1, Convert.ToInt32(Math.Ceiling((double)query.Item1 / limit)));
-        //}
-
-
-        ///// <summary>
-        /////     Get Requests For Admin
-        ///// </summary>
-        ///// <param name="filter"></param>
-        ///// <returns></returns>
+        /// <summary>
+        ///     Get Requests For Admin
+        /// </summary>
+        /// <param name="filter"></param>
+        /// <returns></returns>
         //public async Task<ServiceOutput> GetRequestsForAdminAllPagedAsync(BaseParam<RequestFilter> filter)
         //{
         //    var limit = filter.PageSize;
@@ -1080,7 +1078,7 @@ namespace SelfService.Services.Services.RequestServices
             {
                 throw;
             }
-        }      
+        }
 
         public async Task<ServiceOutput> GetRequestsAllPaged(BaseParam<RequestFilter> filter)
         {
@@ -1135,11 +1133,11 @@ namespace SelfService.Services.Services.RequestServices
                 Convert.ToInt32(Math.Ceiling((double)query.Item1 / limit)));
         }
 
-        ///// <summary>
-        /////     Export Excel sheet Requests ForAdmin
-        ///// </summary>
-        ///// <param name="filter"></param>
-        ///// <returns></returns>
+        /// <summary>
+        ///     Export Excel sheet Requests ForAdmin
+        /// </summary>
+        /// <param name="filter"></param>
+        /// <returns></returns>
         //public async Task<ServiceOutput> ExportRequestsForAdminAsync(RequestFilter filter)
         //{
         //    bool isSavingDeductionSerive = string.Equals(filter.ServiceId?.ToString(), Constants.SavingServiceId, StringComparison.InvariantCultureIgnoreCase);
@@ -2395,51 +2393,156 @@ namespace SelfService.Services.Services.RequestServices
         }
 
 
+        //public async Task<ServiceOutput> GetById(Guid id, Language lang, string userEmail)
+        //{
+        //    var entity = await _requestRepository.FirstOrDefaultAsync(x => x.Id == id,
+        //        include: src => src.Include(s => s.Service)
+        //            .Include(st => st.Status)
+        //            .Include(st => st.SubmittedForm)
+        //            .Include(st => st.RequestPendingOn)
+        //            .Include(c => c.Comments));
+
+        //    if (entity == null) throw new BusinessException("ERR_Internal_031");
+        //    var requestDto = _mapper.Map<Request, RequestDetailDto>(entity);
+        //    var request = new ViewFormRequest
+        //    {
+        //        FormCode = entity.FormCode,
+        //        Version = entity.FormVersion,
+        //        Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewForm.ToString())
+        //    };
+
+
+        //    if (entity.SubmittedForm != null)
+        //    {
+        //        var requestSubmittedForm = new ViewFormRequest
+        //        {
+        //            FormCode = entity.AdditionalFormCode,
+        //            Version = entity.AdditionalFormVersion,
+        //            Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewAdditionalForm.ToString())
+        //        };
+        //        //requestDto.ViewAdditionalForm = await _formRepository.GetViewForm(requestSubmittedForm);
+        //        var addForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
+        //            .GetAsync(a => a.RequestId == entity.Id);
+        //        requestDto.ViewAdditionalForm = JsonConvert.DeserializeObject<object>(addForm?.SubmittedRowDataJson);
+        //    }
+
+
+        //    // get view form data from form builder
+        //    requestDto.ViewForm = await _formRepository.GetViewForm(request);
+
+        //    requestDto.Employee.Photo = _microServicesUrls.GetUserImageByMail + "?userMail=" +
+        //                                (requestDto.Employee.Email ?? requestDto.Employee.Name) + "&domain=" +
+        //                                requestDto.Employee.Domain;
+        //    // get previous actions
+        //    await GetPreviousActions(requestDto);
+        //    return GetResponse(requestDto);
+        //}
+
+
         public async Task<ServiceOutput> GetById(Guid id, Language lang, string userEmail)
         {
-            var entity = await _requestRepository.FirstOrDefaultAsync(x => x.Id == id,
-                include: src => src.Include(s => s.Service)
-                    .Include(st => st.Status)
-                    .Include(st => st.SubmittedForm)
-                    .Include(st => st.RequestPendingOn)
-                    .Include(c => c.Comments));
-
-            if (entity == null) throw new BusinessException("ERR_Internal_031");
-            var requestDto = _mapper.Map<Request, RequestDetailDto>(entity);
-            var request = new ViewFormRequest
+            var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
+            bool isLanguageEn = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower();
+            using (var connection = new SqlConnection(connectionString))
             {
-                FormCode = entity.FormCode,
-                Version = entity.FormVersion,
-                Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewForm.ToString())
-            };
+                await connection.OpenAsync();
 
+                string commentsquery = "Select * from RequestComments WHERE RequestId=@requestId;";
+                var basicResult = await connection.QueryAsync<RequestDetailDto>(BuildGetAsyncQuery(), new { requestId = id });
+                var commentsResult = await connection.QueryAsync<RequestComment>(commentsquery, new { requestId = basicResult.FirstOrDefault().RequestId });
 
-            if (entity.SubmittedForm != null)
-            {
-                var requestSubmittedForm = new ViewFormRequest
+                var requestDto = basicResult.FirstOrDefault();
+                if (requestDto == null)
+                    throw new BusinessException("ERR_Internal_031");
+
+                requestDto.Employee = new Employee();
+                requestDto.Employee.Id = requestDto.CreatedByEmpId;
+                requestDto.Employee.PersonId = requestDto.CreatedByEmpId;
+                requestDto.Employee.Email = requestDto.CreatedByEmail;
+                requestDto.Employee.Domain = requestDto.CreatedByEmpDomain;
+                requestDto.Employee.Name = isLanguageEn ? requestDto.CreatedByNameEn : requestDto.CreatedByNameAr;
+                requestDto.Employee.Department = isLanguageEn ? requestDto.CreatedByDepartmentNameEn : requestDto.CreatedByDepartmentNameAr;
+                requestDto.Employee.Position = isLanguageEn ? requestDto.CreatedByJobTitleEn : requestDto.CreatedByJobTitleAr;
+                requestDto.ServiceName = isLanguageEn ? requestDto.ServiceNameEn : requestDto.ServiceNameAr;
+                requestDto.DisplayServiceName = isLanguageEn ? requestDto.DisplayServiceNameEn : requestDto.DisplayServiceNameAr;
+                requestDto.HasComments = commentsResult.Any();
+                requestDto.Status = new StatusDto();
+                requestDto.Status.Id = requestDto.StatusId;
+                requestDto.Status.NameAr = requestDto.StatusNameAr;
+                requestDto.Status.NameEn = requestDto.StatusNameEn;
+                requestDto.Status.StatusCode = requestDto.StatusCode;
+                requestDto.Status.StatusColor = requestDto.StatusColor;
+                requestDto.Status.Name = isLanguageEn ? requestDto.StatusNameEn : requestDto.StatusNameAr;
+
+                // View Default Form
+                var viewRequest = new ViewFormRequest
                 {
-                    FormCode = entity.AdditionalFormCode,
-                    Version = entity.AdditionalFormVersion,
-                    Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewAdditionalForm.ToString())
+                    FormCode = requestDto.FormCode,
+                    Version = requestDto.FormVersion,
+                    Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewForm.ToString())
                 };
-                //requestDto.ViewAdditionalForm = await _formRepository.GetViewForm(requestSubmittedForm);
-                var addForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
-                    .GetAsync(a => a.RequestId == entity.Id);
-                requestDto.ViewAdditionalForm = JsonConvert.DeserializeObject<object>(addForm?.SubmittedRowDataJson);
+
+                if (requestDto.ViewAdditionalForm != null)
+                {
+                    var requestSubmittedForm = new ViewFormRequest
+                    {
+                        FormCode = requestDto.AdditionalFormCode,
+                        Version = requestDto.AdditionalFormVersion,
+                        Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewAdditionalForm.ToString())
+                    };
+                    var addForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
+                        .GetAsync(a => a.RequestId == id);
+                    requestDto.ViewAdditionalForm = JsonConvert.DeserializeObject<object>(addForm?.SubmittedRowDataJson);
+                }
+
+                // get view form data from form builder
+                requestDto.ViewForm = await _formRepository.GetViewForm(viewRequest);
+
+                requestDto.Employee.Photo = _microServicesUrls.GetUserImageByMail + "?userMail=" +
+                                            (requestDto.Employee.Email ?? requestDto.Employee.Name) + "&domain=" +
+                                            requestDto.Employee.Domain;
+                await GetPreviousActions(requestDto, userEmail);
+                return GetResponse(requestDto);
             }
-
-
-            // get view form data from form builder
-            requestDto.ViewForm = await _formRepository.GetViewForm(request);
-
-            requestDto.Employee.Photo = _microServicesUrls.GetUserImageByMail + "?userMail=" +
-                                        (requestDto.Employee.Email ?? requestDto.Employee.Name) + "&domain=" +
-                                        requestDto.Employee.Domain;
-            // get previous actions
-            await GetPreviousActions(requestDto);
-            return GetResponse(requestDto);
         }
+        private string BuildGetAsyncQuery()
+        {
+            string query = string.Empty;
+            query += $@"SELECT 
+                        R.*,
+                        SF.SubmittedRowDataJson ViewAdditionalForm,
+                        S.AdditionalFormCode AdditionalFormCode,
+                        S.ViewFromMobile ViewFromMobile,
+                        R.SubmittedRowDataJson ViewForm,
+                        R.CreatedByDepartmentNameAr CreatedByDepartmentNameAr,
+                        R.CreatedByDepartmentNameEn CreatedByDepartmentNameEn,
+                        R.CreatedByJobTitleAr CreatedByJobTitleAr,
+                        R.CreatedByJobTitleEn CreatedByJobTitleEn,
+                        S.NameAr ServiceNameAr,
+                        S.NameEn ServiceNameEn,
+                        S.IsRequestAgain IsRequestAgain,
+                        S.DisplayNameAr displayServiceNameAr,
+                        S.DisplayNameEn displayServiceNameEn,
+                        S.RequestSubmissionMobileVisibilityIos RequestSubmissionMobileVisibilityIos,
+                        S.RequestSubmissionMobileVisibilityAndroid RequestSubmissionMobileVisibilityAndroid,
+                        ST.Id StatusId,
+                        ST.NameAr StatusNameAr,
+                        ST.NameEn StatusNameEn,
+                        ST.StatusCode StatusCode,
+                        ST.StatusColor StatusColor,
+                        RP.NameAr RequestPendingOnNameAr,
+                        RP.NameEn RequestPendingOnNameEn
+                        FROM Tasks AS T 
+                        JOIN Requests AS R ON T.RequestId = R.Id 
+                        LEFT JOIN RequestPendingOns AS RP ON R.RequestPendingOnId = RP.Id 
+                        LEFT JOIN RequestSubmittedForms AS SF ON R.Id = SF.RequestId 
+                        LEFT JOIN RequestStatuses AS ST ON R.StatusId = ST.Id 
+                        LEFT JOIN RequestComments AS C ON R.Id = C.RequestId 
+                      
+                        WHERE R.Id =@requestId;";
 
+            return query;
+        }
         public async Task<ServiceOutput> GetDelegationRequestsNoAsync(string userEmail)
         {
             var delegationServiceId = _configuration["DelegationServiceId"];
@@ -5230,44 +5333,120 @@ namespace SelfService.Services.Services.RequestServices
         }
 
         #region Admin Services
-
         public async Task<ServiceOutput> GetByIdForAdminAsync(string id)
         {
-            var entity = await _requestRepository.FirstOrDefaultAsync(x => x.RequestOrder == id,
-                include: src => src.Include(s => s.Service)
-                    .Include(st => st.Status)
-                    .Include(st => st.SubmittedForm)
-                    .Include(c => c.Comments));
-
-            if (entity == null) throw new BusinessException("ERR_Internal_031");
-            var requestDto = _mapper.Map<Request, RequestDetailDto>(entity);
-            var request = new ViewFormRequest
+            try
             {
-                FormCode = entity.FormCode,
-                Version = entity.FormVersion,
-                Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewForm.ToString())
-            };
-
-            if (entity.SubmittedForm != null)
-            {
-                var requestSubmittedForm = new ViewFormRequest
+                var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
+                using (var connection = new SqlConnection(connectionString))
                 {
-                    FormCode = entity.AdditionalFormCode,
-                    Version = entity.AdditionalFormVersion,
-                    Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewAdditionalForm.ToString())
-                };
-                requestDto.ViewAdditionalForm = await _formRepository.GetViewForm(requestSubmittedForm);
-            }
+                    var statusSqlQuery = @"SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                                           Select * from RequestStatuses where Id = @statusId ;
+                                           SET TRANSACTION ISOLATION LEVEL READ COMMITTED";
 
-            // get view form data from form builder
-            requestDto.ViewForm = await _formRepository.GetViewForm(request);
-            requestDto.Employee.Photo = _microServicesUrls.GetUserImageByMail + "?userMail=" +
-                                        (requestDto.Employee.Email ?? requestDto.Employee.Name) + "&domain=" +
-                                        requestDto.Employee.Domain;
-            // get previous actions
-            await GetPreviousActions(requestDto);
-            return GetResponse(requestDto);
+                    var requestSqlQuery = @"SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                                            Select * from requests where RequestOrder = @requestOrder ;
+                                            SET TRANSACTION ISOLATION LEVEL READ COMMITTED";
+
+                    var serviceSqlQuery = @"SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                                            Select * from services where Id = @serviceId ;
+                                            SET TRANSACTION ISOLATION LEVEL READ COMMITTED";
+
+                    var submittedFormSqlQuery = @"SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                                            Select * from RequestSubmittedForms where [RequestId] = @requestId ;
+                                            SET TRANSACTION ISOLATION LEVEL READ COMMITTED";
+
+                    var requestCommentsSqlQuery = @"SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                                            Select * from RequestComments where [RequestId] = @requestId ;
+                                            SET TRANSACTION ISOLATION LEVEL READ COMMITTED";
+
+                    await connection.OpenAsync();
+                    var requestEntity = await connection.QueryFirstOrDefaultAsync<Request>(requestSqlQuery, new { requestOrder = id });
+                    if (requestEntity == null) throw new YouxelException("Request Not Found In Db");
+
+                    requestEntity.Status = await connection.QueryFirstOrDefaultAsync<RequestStatus>(statusSqlQuery, new { statusId = requestEntity.StatusId });
+
+
+                    requestEntity.Service = await connection.QueryFirstOrDefaultAsync<Service>(serviceSqlQuery, new { serviceId = requestEntity.ServiceId });
+
+                    requestEntity.SubmittedForm = await connection.QueryFirstOrDefaultAsync<RequestSubmittedForms>(submittedFormSqlQuery, new { requestId = requestEntity.Id });
+
+                    var requestCommentsFormQuery = await connection.QueryAsync<RequestComment>(requestCommentsSqlQuery, new { requestId = requestEntity.Id });
+                    requestEntity.Comments = requestCommentsFormQuery.ToList();
+                    await connection.CloseAsync();
+
+
+                    var requestDto = _mapper.Map<Request, RequestDetailDto>(requestEntity);
+                    var request = new ViewFormRequest
+                    {
+                        FormCode = requestEntity.FormCode,
+                        Version = requestEntity.FormVersion,
+                        Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewForm.ToString())
+                    };
+
+                    if (requestEntity.SubmittedForm != null)
+                    {
+                        var requestSubmittedForm = new ViewFormRequest
+                        {
+                            FormCode = requestEntity.AdditionalFormCode,
+                            Version = requestEntity.AdditionalFormVersion,
+                            Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewAdditionalForm.ToString())
+                        };
+                        requestDto.ViewAdditionalForm = await _formRepository.GetViewForm(requestSubmittedForm);
+                    }
+
+                    // get view form data from form builder
+                    requestDto.ViewForm = await _formRepository.GetViewForm(request);
+                    requestDto.Employee.Photo = _microServicesUrls.GetUserImageByMail + "?userMail=" +
+                                                (requestDto.Employee.Email ?? requestDto.Employee.Name) + "&domain=" +
+                                                requestDto.Employee.Domain;
+                    // get previous actions
+                    await GetPreviousActions(requestDto);
+                    return GetResponse(requestDto);
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
         }
+        //public async Task<ServiceOutput> GetByIdForAdminAsync(string id)
+        //{
+        //    var entity = await _requestRepository.FirstOrDefaultAsync(x => x.RequestOrder == id,
+        //        include: src => src.Include(s => s.Service)
+        //            .Include(st => st.Status)
+        //            .Include(st => st.SubmittedForm)
+        //            .Include(c => c.Comments));
+
+        //    if (entity == null) throw new BusinessException("ERR_Internal_031");
+        //    var requestDto = _mapper.Map<Request, RequestDetailDto>(entity);
+        //    var request = new ViewFormRequest
+        //    {
+        //        FormCode = entity.FormCode,
+        //        Version = entity.FormVersion,
+        //        Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewForm.ToString())
+        //    };
+
+        //    if (entity.SubmittedForm != null)
+        //    {
+        //        var requestSubmittedForm = new ViewFormRequest
+        //        {
+        //            FormCode = entity.AdditionalFormCode,
+        //            Version = entity.AdditionalFormVersion,
+        //            Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewAdditionalForm.ToString())
+        //        };
+        //        requestDto.ViewAdditionalForm = await _formRepository.GetViewForm(requestSubmittedForm);
+        //    }
+
+        //    // get view form data from form builder
+        //    requestDto.ViewForm = await _formRepository.GetViewForm(request);
+        //    requestDto.Employee.Photo = _microServicesUrls.GetUserImageByMail + "?userMail=" +
+        //                                (requestDto.Employee.Email ?? requestDto.Employee.Name) + "&domain=" +
+        //                                requestDto.Employee.Domain;
+        //    // get previous actions
+        //    await GetPreviousActions(requestDto);
+        //    return GetResponse(requestDto);
+        //}
 
         #endregion
 
@@ -5440,13 +5619,13 @@ namespace SelfService.Services.Services.RequestServices
         ///// </summary>
         ///// <param name="userEmail"></param>
         ///// <returns></returns>
-        //private async Task<IEnumerable<Task>> GetUserPreviousActions(string userEmail)
-        //{
-        //    var userTasks = await _taskRepository.FindAllAsync(
-        //        x => x.IsCompleted && x.TaskOnUserId == Regex.GetUserId(userEmail) && !x.IsHidden &&
-        //             x.TakenAction.ActionCode != Action.Reopen && x.TakenAction.ActionCode != Action.Updated && x.TakenAction.ActionCode != Action.Withdraw, include: src => src.Include(ta => ta.TakenAction));
-        //    return userTasks;
-        //}
+        ////private async Task<IEnumerable<Task>> GetUserPreviousActions(string userEmail)
+        ////{
+        ////    var userTasks = await _taskRepository.FindAllAsync(
+        ////        x => x.IsCompleted && x.TaskOnUserId == Regex.GetUserId(userEmail) && !x.IsHidden &&
+        ////             x.TakenAction.ActionCode != Action.Reopen && x.TakenAction.ActionCode != Action.Updated && x.TakenAction.ActionCode != Action.Withdraw, include: src => src.Include(ta => ta.TakenAction));
+        ////    return userTasks;
+        ////}
 
         /// <summary>
         ///     Get User Previous Actions
