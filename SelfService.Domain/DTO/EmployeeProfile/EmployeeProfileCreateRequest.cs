@@ -2,6 +2,7 @@
 using SelfService.Domain.Lookup.EMS;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace SelfService.Domain.DTO.EmployeeProfile
@@ -24,12 +25,18 @@ namespace SelfService.Domain.DTO.EmployeeProfile
         public List<CompetencyRequest> CompetencyReq { get; set; }
         [JsonIgnore]
         public string Competency { get; set; }
-        [JsonProperty("yearsofexperience")]
-        public int Yearsofexperience { get; set; }
-        [JsonProperty("educations")]
-        public List<Educations> EducationsLst { get; set; }
+        [JsonProperty("educationAndExperience")]
+        public List<EducationAndExperience> EducationAndExperience { get; set; }
+
         [JsonIgnore]
-        public string Educations { get { return JsonConvert.SerializeObject(EducationsLst); } set { Educations = JsonConvert.SerializeObject(EducationsLst); } }
+        public string Educations
+        {
+            get
+            {
+                return JsonConvert.SerializeObject(EducationAndExperience);
+            }
+        }
+
         [JsonProperty("sectorCod")]
         public string SectorCode { get; set; }
         [JsonProperty("sectorEn")]
@@ -136,9 +143,15 @@ namespace SelfService.Domain.DTO.EmployeeProfile
         public string JobfamilyEN { get; set; }
         [JsonProperty("jobfamilyAR")]
         public string JobfamilyAR { get; set; }
+        public decimal TotalYearsOfExperience
+        {
+            get
+            {
+                if (EducationAndExperience != null && EducationAndExperience.Any())
+                    return EducationAndExperience.Sum(x => x.YearsOfExperience);
+                else
+                    return 0;
+            }
+        }
     }
-
-   
-
-
 }

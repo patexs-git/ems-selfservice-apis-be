@@ -363,7 +363,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
                      .ForMember(dest => dest.CurrentEmployeeSectorAr, opt => opt.MapFrom(src => src.EmployeeProfile.SectorAR))
                      .ForMember(dest => dest.CurrentEmployeeSectorEn, opt => opt.MapFrom(src => src.EmployeeProfile.SectorEN))
-                     .ForMember(dest => dest.Yearsofexperience, opt => opt.MapFrom(src => src.EmployeeProfile.Yearsofexperience))
+                     .ForMember(dest => dest.Yearsofexperience, opt => opt.MapFrom(src => src.EmployeeProfile.TotalYearsOfExperience))
 
                      .ForMember(dest => dest.JobApplicationCreatedDate, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.CreatedDate.Value.ToString("dd MMM yyyy", null) : src.CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))))
 
@@ -391,7 +391,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
                      .ForMember(dest => dest.CurrentEmployeeSectorAr, opt => opt.MapFrom(src => src.EmployeeProfile.SectorAR))
                      .ForMember(dest => dest.CurrentEmployeeSectorEn, opt => opt.MapFrom(src => src.EmployeeProfile.SectorEN))
-                     .ForMember(dest => dest.Yearsofexperience, opt => opt.MapFrom(src => src.EmployeeProfile.Yearsofexperience))
+                     .ForMember(dest => dest.Yearsofexperience, opt => opt.MapFrom(src => src.EmployeeProfile.TotalYearsOfExperience))
 
                      .ForMember(dest => dest.JobApplicationCreatedDate, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.CreatedDate.Value.ToString("dd MMM yyyy", null) : src.CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))))
 

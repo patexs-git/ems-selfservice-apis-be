@@ -90,8 +90,8 @@ namespace SelfService.Services.Services.JobInternal
 
             var MyJob = await _jobVacancyRepository.FindPagedAsync(x =>
 
-            //(filter.YearExperienceFrom == null || x.Yearsofexperience >= filter.YearExperienceFrom) &&
-            //  (filter.YearExperienceFrom == null || filter.YearExperienceTo == null || x.Yearsofexperience <= filter.YearExperienceTo) &&
+            (filter.YearExperienceFrom == null || x.TotalYearsOfExperience >= filter.YearExperienceFrom) &&
+              (filter.YearExperienceFrom == null || filter.YearExperienceTo == null || x.TotalYearsOfExperience <= filter.YearExperienceTo) &&
                (filter.DatePostfrom == null || (x.StartDatePosting >= filter.DatePostfrom)) &&
                 (filter.DatePostfrom == null || filter.DatePostTo == null || (x.StartDatePosting <= filter.DatePostTo)) &&
                  (filter.DateRelaseFrom == null || (x.Request != null && x.Request.CreatedDate >= filter.DateRelaseFrom)) &&
@@ -185,8 +185,8 @@ namespace SelfService.Services.Services.JobInternal
 
             var MyJob = await _jobVacancyRepository.FindPagedAsync(x =>
 
-                //(filter.YearexperienceFrom == null || x.Yearsofexperience >= filter.YearexperienceFrom) &&
-                //(filter.YearexperienceFrom == null || filter.YearexperienceTo == null || x.Yearsofexperience <= filter.YearexperienceTo) &&
+                (filter.YearexperienceFrom == null || x.TotalYearsOfExperience >= filter.YearexperienceFrom) &&
+                (filter.YearexperienceFrom == null || filter.YearexperienceTo == null || x.TotalYearsOfExperience <= filter.YearexperienceTo) &&
                 (filter.DateRelaseFrom == null || (x.Request != null && x.Request.CreatedDate.Date >= filter.DateRelaseFrom.Value.Date)) &&
                 (filter.DateRelaseFrom == null || filter.DateRelaseTo == null || (x.Request != null && x.Request.CreatedDate.Date <= filter.DateRelaseTo.Value.Date)) &&
                 //(filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId)) &&
@@ -211,7 +211,7 @@ namespace SelfService.Services.Services.JobInternal
                 sectorEn = x.SectorEN,
                 jobTitleAr = x.JobTitleAR,
                 jobTitleEn = x.JobTitleEN,
-                //Yearsofexperience = x.Yearsofexperience.Value,
+                Yearsofexperience = x.TotalYearsOfExperience,
                 RequestStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "EN".ToString().ToLower() ? x.RequestStatus.NameEn : x.RequestStatus.NameAr,
                 StatusCode = x.RequestStatus.StatusCode,
                 matchStatus = x.EmployeesJobVacancies != null && x.EmployeesJobVacancies.Count() > 0 ? (bool)x.EmployeesJobVacancies.FirstOrDefault(v => v.EmployeeEmail.ToLower() == userEmail.ToLower() && v.JobVacancyId == x.Id)?.IsMatching : (bool?)null

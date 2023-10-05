@@ -16,6 +16,7 @@ using SelfService.Integration.Repositories.UserRepository;
 using Youxel.Dtos;
 using Youxel.Helpers.Regex;
 using SelfService.Services.Helpers.EMS.CompetencyPreaparing;
+using SelfService.Services.Services.JobInternal;
 
 namespace SelfService.Services.Services.EmployeeProfileService
 {
@@ -25,13 +26,15 @@ namespace SelfService.Services.Services.EmployeeProfileService
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IUserRepository _userRepository;
-
-        public EmployeeProfileService(IEmployeeProfileRepository employeeProfileRepository, IMapper mapper, IUnitOfWork unitOfWork, IUserRepository userRepository)
+        private readonly ILogger _logger;
+        public EmployeeProfileService(IEmployeeProfileRepository employeeProfileRepository, IMapper mapper, IUnitOfWork unitOfWork, IUserRepository userRepository,
+            ILogger<InternalJobService> logger)
         {
             _employeeProfileRepository = employeeProfileRepository;
             _mapper = mapper;
             _unitOfWork = unitOfWork;
             _userRepository = userRepository;
+            _logger = logger;
         }
 
         public async Task<ServiceOutput> GetEmployeeProfile(string userEmail)
@@ -78,6 +81,12 @@ namespace SelfService.Services.Services.EmployeeProfileService
             }
             catch (Exception ex)
             {
+                var emsRunTimeObject = new EMSLoggerModel();
+                emsRunTimeObject.Model = employeeProfileAddOrEditDto;
+                emsRunTimeObject.Exception = ex;
+
+                _logger.LogError("EMS Log Error Add Or Update Employee Profile, BPM Integration " + JsonConvert.SerializeObject(emsRunTimeObject));
+
                 return GetResponse(null, "ERR_Internal_23", false);
             }
         }

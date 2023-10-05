@@ -90,7 +90,7 @@ namespace SelfService.Domain.DTO.EmsReport
         [JsonProperty("rankReason")]
         public string RankReason { get; set; }
         [JsonProperty("yearsOfExperience")]
-        public int YearsOfExperience { get; set; }
+        public decimal YearsOfExperience { get; set; }
         [JsonProperty("jobGrade")]
         public string JobGrade { get; set; }
         [JsonProperty("specialization")]

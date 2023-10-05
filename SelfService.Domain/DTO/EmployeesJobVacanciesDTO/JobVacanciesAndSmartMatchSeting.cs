@@ -16,7 +16,7 @@ namespace SelfService.Domain.DTO.EmployeesJobVacanciesDTO
         public string JobfamilyId { get; set; }
         public string JobfamilyEN { get; set; }
         public string JobfamilyAR { get; set; }
-        public int Yearsofexperience { get; set; }
+        public decimal Yearsofexperience { get; set; }
         public string Educations { get; set; }
         public string EducationNameAR { get; set; }
         public string EducationNameEN { get; set; }

@@ -111,7 +111,7 @@ namespace SelfService.Services.Services.EMSReport
                 ReasonForNotSelecting = x.JobApplication.ReasonForChangingRank,
                 Rank = x.JobApplication.Rank,
                 RankReason = x.JobApplication.ReasonForChangingRank,
-                //YearsOfExperience = x.JobVacancy.Yearsofexperience.Value,
+                YearsOfExperience = x.JobVacancy.TotalYearsOfExperience,
                 JobGrade = x.JobApplication.JobGrade,
                 //specialization = x.JobApplication.SpecialCaseScoring
                 Competencies = x.JobApplication.Competency,

@@ -21,7 +21,8 @@ namespace SelfService.DAL.Repository
         }
         public List<EmployeesJobVacanciesBridgDto> GetEmployeesJobVacancies()
         {
-        List<EmployeesJobVacanciesBridgDto> empJobVancesLst = (from emp in _selfServiceDbContext.EmployeeProfile.ToList()
+        
+            List<EmployeesJobVacanciesBridgDto> empJobVancesLst = (from emp in _selfServiceDbContext.EmployeeProfile.ToList()
                                                                    join empJobVacancy in _selfServiceDbContext.EmployeesJobVacancies.ToList()
                                                                   on emp.Id equals empJobVacancy.EmployeeId into gj
                                                                    from x in gj.DefaultIfEmpty()
@@ -37,7 +38,7 @@ namespace SelfService.DAL.Repository
                                                                        JobfamilyId=emp.JobfamilyCode,
                                                                        JobfamilyEN=emp.JobfamilyEN,
                                                                        JobfamilyAR=emp.JobfamilyAR,
-                                                                       Yearsofexperience=emp.Yearsofexperience,
+                                                                       Yearsofexperience=emp.TotalYearsOfExperience,
                                                                        //EducationLevelId=emp.EducationLeve,
                                                                        //EducationNameAR=emp.EducationNameAR,
                                                                        //EducationNameEN=emp.EducationNameEN,

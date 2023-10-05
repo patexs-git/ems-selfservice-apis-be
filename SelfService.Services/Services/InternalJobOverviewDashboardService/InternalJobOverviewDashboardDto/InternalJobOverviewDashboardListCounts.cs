@@ -26,7 +26,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Inte
         public int AverageTimeOfClosingPosition { get; set; }
 
         [JsonProperty("applicantsAvgYearsOfExpCount")]
-        public int ApplicantsAverageYearsOfExperience { get; set; }
+        public decimal ApplicantsAverageYearsOfExperience { get; set; }
 
         [JsonProperty("timeOfServiceInZatca")]
         public int TimeOfServiceInZatcaCount { get; set; }

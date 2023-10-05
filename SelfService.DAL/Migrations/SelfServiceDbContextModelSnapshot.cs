@@ -4902,6 +4902,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("SectorEN")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal>("TotalYearsOfExperience")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("UnitAR")
                         .HasColumnType("nvarchar(max)");
 
@@ -4910,9 +4913,6 @@ namespace SelfService.DAL.Migrations
 
                     b.Property<string>("UnitEN")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Yearsofexperience")
-                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
