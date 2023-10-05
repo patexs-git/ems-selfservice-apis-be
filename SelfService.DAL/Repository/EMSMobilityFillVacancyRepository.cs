@@ -2,16 +2,21 @@
 using Microsoft.EntityFrameworkCore;
 using SelfService.DAL.DataContext;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.EMSFillVacancy;
 using SelfService.Domain.DTO.EmsReport;
 using SelfService.Domain.Enum;
 using SelfService.Domain.Helpers;
 using SelfService.Entities.Entities;
+using SelfService.Services.Services.EMSFillVacancy.Enum;
+using ServiceStack;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Transactions;
+using Youxel.Dtos;
 using Youxel.Entities;
 using Youxel.EntityFramework;
 
@@ -20,9 +25,11 @@ namespace SelfService.DAL.Repository
     public class EMSMobilityFillVacancyRepository : Repository<EMSMobilityFillVacancy>, IEMSMobilityFillVacancyRepository
     {
         private  readonly DbContext _context;
-        public EMSMobilityFillVacancyRepository(DbContext context) : base(context)
+        private readonly SelfServiceDbContext _selfServiceDbContext;
+        public EMSMobilityFillVacancyRepository(DbContext context, SelfServiceDbContext selfServiceDbContext) : base(context)
         {
             _context = context;
+            _selfServiceDbContext = selfServiceDbContext;
         }
         public async Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancy(DateTime? FromDate, DateTime? ToDate)
         {
@@ -89,5 +96,105 @@ namespace SelfService.DAL.Repository
         {
             _context.Entry(enti).State = EntityState.Detached;
         }
+
+        public List<FillVacancyListDto> GetFillVacancies(FillVacancyListFilterDto filter)
+        {
+            try
+            {
+                var list = (from _jobVacancy in _selfServiceDbContext.JobVacancy.ToList()
+                            join _request in _selfServiceDbContext.EMSMobilityFillVacancies.ToList()
+                             on _jobVacancy.Code equals _request.VacancyCode into _groupedRequests
+                            where
+                            (
+                               ( _groupedRequests.Count() == 0 && filter.From == null && filter.To == null && filter.Status == null) ||
+                               (
+                               _groupedRequests.Count() !=0
+                               &&
+                                _groupedRequests.All(x =>
+                                x.StatusId != (int)FillVacancyStatusEnum.Rejected &&
+                                (
+                                    (filter.From == null && filter.To == null) ||
+                                    (filter.From != null && filter.To != null &&
+                                    filter.From.Value.Date <= x.RequestDate.Date && filter.To.Value.Date >= x.RequestDate.Date)
+                                )
+                                &&
+                                ((filter.Status == null || filter.Status?.Count() == 0) || 
+                                (filter.Status != null && filter.Status?.Count() > 0 && 
+                                    filter.Status.Contains(x.StatusId.ToString()) ))
+                                )
+                               )
+                            )
+                            && _jobVacancy.ToBeRecruited != null && _jobVacancy.ToBeRecruited.Value && _jobVacancy.RequestStatusId == 1
+                            && (
+                                (filter.Location == null || (filter.Location.Count() > 0 && filter.Location == _jobVacancy.LocationCode))
+                                && (filter.Sector == null || (filter.Sector.Count() > 0 && filter.Sector == _jobVacancy.SectorCode))
+                                && (filter.VacancyList == null || (filter.VacancyList.Count() > 0 && filter.VacancyList.Contains(_jobVacancy.Code)))
+                               )
+                            && (filter.SearchTxt == null || _jobVacancy.JobTitleEN.Contains(filter.SearchTxt) || _jobVacancy.JobTitleEN.Contains(filter.SearchTxt))
+
+
+                            select new
+                            {
+                                FillVacancy = (from req in _groupedRequests join _status in _selfServiceDbContext.RequestStatuses
+                                               on req.StatusId equals _status.Id select new {Req = req, Status = _status})
+                                               .OrderByDescending(x => x.Req.CreatedDate),
+                                Vacancy = _jobVacancy
+                            }).ToList();
+                List<FillVacancyListDto> requests = new List<FillVacancyListDto>();
+                foreach (var req in list)
+                {
+                    if(req.FillVacancy.Count() > 0)
+                    foreach (var fill in req.FillVacancy)
+                    {
+                        requests.Add(new FillVacancyListDto
+                        {
+                            Code = req.Vacancy.Code,
+                            Title = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? req.Vacancy.JobTitleEN : req.Vacancy.JobTitleAR,
+                            SectorCode = req.Vacancy.SectorCode,
+                            SectorEN = req.Vacancy.SectorEN,
+                            SectorAR = req.Vacancy.SectorAR,
+                            SectorType = req.Vacancy.SectorType,
+                            LocationCode = req.Vacancy.LocationCode,
+                            LocationAR = req.Vacancy.LocationAR,
+                            LocationEN = req.Vacancy.LocationEN,
+                            RequestOrder = fill.Req.RequestOrder,
+                            StatusId = fill.Req.StatusId,
+                            StatusCode = fill.Status?.StatusCode,
+                            StatusEn = fill.Status?.NameEn,
+                            StatusAr = fill.Status?.NameAr,
+                            RequestDate = fill.Req.RequestDate
+                        });
+                    }
+                    else
+                    {
+                        requests.Add(new FillVacancyListDto
+                        {
+                            Code = req.Vacancy.Code,
+                            Title = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? req.Vacancy.JobTitleEN : req.Vacancy.JobTitleAR,
+                            SectorCode = req.Vacancy.SectorCode,
+                            SectorEN = req.Vacancy.SectorEN,
+                            SectorAR = req.Vacancy.SectorAR,
+                            SectorType = req.Vacancy.SectorType,
+                            LocationCode = req.Vacancy.LocationCode,
+                            LocationAR = req.Vacancy.LocationAR,
+                            LocationEN = req.Vacancy.LocationEN,
+                            RequestOrder = null,
+                            StatusId = null,
+                            StatusCode = null,
+                            StatusEn = null,
+                            StatusAr = null,
+                            RequestDate = null
+                        });
+                    }
+                }
+                return requests;
+            }
+            catch(Exception e)
+            {
+                return null;
+            }
+
+        }
+
     }
 }

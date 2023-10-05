@@ -1,4 +1,7 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using SelfService.Services.InternalServices.CompensationInternalService.Dto;
+using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
+using System;
 
 namespace SelfService.Services.Services.EMSRotationRequestService.Dto
 {
@@ -10,7 +13,11 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         public string DepartmentAr { get; set; }
         public string DepartmentEn { get; set; }
         public string Image { get; set; }
-        public string OldCompensationData { get; set; }
-        public string LastCompensationData { get; set; }
+        [JsonProperty("currentCompensation")]
+        public CurrentEmployeeCompensationDto CurrentEmployeeCompensation { get; set; }
+        [JsonProperty("autoCompensation")]
+        public AutoFutureEmployeeCompensationDto AutoFutureEmployeeCompensation { get; set; }
+        [JsonProperty("futureCompensation")]
+        public FutureEmployeeCompensationDto FutureEmployeeCompensation { get; set; }
     }
 }

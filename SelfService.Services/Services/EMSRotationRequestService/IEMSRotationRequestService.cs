@@ -15,6 +15,6 @@ namespace SelfService.Services.Services.EMSRotationRequestService
         Task<ServiceOutput> UpdateCompensationDirectorSendBack(UpdateCompensationDirectorSendBackDto dto);
         Task<ServiceOutput> GetRotationCandidateDetatils(Guid rotationCandidateId);
         Task<ServiceOutput> GetRotationCandidateCompensation(Guid rotationCandidateId);
-        Task<ServiceOutput> UpdateCompensationData(UpdateCompensationDataDto dto);
+        Task<ServiceOutput> UpdateRotationCandidateCompensation(UpdateRotationCandidateCompensationDto dto);
     }
 }

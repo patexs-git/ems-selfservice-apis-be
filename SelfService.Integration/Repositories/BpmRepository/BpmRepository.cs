@@ -211,7 +211,7 @@ namespace SelfService.Integration.Repositories.BpmRepository
             // get list
 
             var tasksList = result.TasksList.OrderBy(r => r.Date).ToList();
-            var lst = tasksList.GetRange(Convert.ToInt32(startIndex), Convert.ToInt32(endIndex) - Convert.ToInt32(startIndex));
+            //var lst = tasksList.GetRange(Convert.ToInt32(startIndex), Convert.ToInt32(endIndex) - Convert.ToInt32(startIndex));
             var tasks = new BpmTasks
             {
                 Tasks = tasksList,

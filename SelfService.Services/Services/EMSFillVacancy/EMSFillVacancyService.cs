@@ -71,58 +71,59 @@ namespace SelfService.Services.Services.EMSFillVacancy
 
         public async Task<ServiceOutput> GetVacancyList(FillVacancyListFilterDto filter) 
         {
-            
-            var MyJobdata = new List<FillVacancyListDto>();
-            //var x = filter.VacancyList.Contains("Fill1234");
-            var MyJob = await _jobVacancyRepository.FindAllAsync(x =>
-             (x.ToBeRecruited.Value && x.RequestStatusId == 1  //&& x.Code == "Fill1234"
-             
-             && (
-             //((filter.From == null && filter.To == null) || (filter.From <= x.CreatedDate && filter.To >= x.CreatedDate)) &&
-             ( filter.Location == null || (filter.Location.Count() > 0 &&filter.Location == x.LocationCode)) &&
-             (filter.Sector == null || (filter.Sector.Count() > 0 &&  filter.Sector == x.SectorCode)) &&
-             (filter.VacancyList == null || (filter.VacancyList.Count() > 0 && filter.VacancyList.Contains(x.Code)))
-             )
-             && (filter.SearchTxt==null || x.JobTitleEN.Contains(filter.SearchTxt) || x.JobTitleEN.Contains(filter.SearchTxt))
-                )
-             
-            );
 
-            MyJobdata = _mapper.Map<List<JobVacancy>, List<FillVacancyListDto>>(MyJob.OrderByDescending(x=>x.CreatedDate).ToList());
+            //var MyJobdata = new List<FillVacancyListDto>();
+            ////var x = filter.VacancyList.Contains("Fill1234");
+            //var MyJob = await _jobVacancyRepository.FindAllAsync(x =>
+            // (x.ToBeRecruited.Value && x.RequestStatusId == 1  //&& x.Code == "Fill1234"
 
-            foreach (var job in MyJobdata)
-            {
-                var existEntityList = await _fillVacancyRepo.FindAllAsync(x => 
-                (x.VacancyCode == job.Code && x.StatusId != (int)FillVacancyStatusEnum.Rejected), 
-                    include: src => src.Include(ta => ta.Status),
-                    orderBy: x=> x.OrderByDescending(a=>a.RequestDate));
-                var existEntity = existEntityList.FirstOrDefault();
-                if ( existEntity != null)
-                {
-                    job.RequestOrder = existEntity.RequestOrder;
-                    job.RequestDate = existEntity.RequestDate;
-                    job.StatusId = existEntity.StatusId;
-                    job.StatusAr = existEntity.Status.NameAr;
-                    job.StatusEn = existEntity.Status.NameEn;
-                }
-                else
-                {
-                    job.RequestOrder = null;
-                    job.RequestDate = null;
-                    job.StatusId = null;
-                    job.StatusAr = null;
-                    job.StatusEn = null;
-                }
-            };
-            
-            if(filter.Status!=null && filter.Status.Count() > 0)
-            {
-                MyJobdata = MyJobdata.FindAll(x => filter.Status.Contains(x.StatusId.ToString()));
-            }
-            if(filter.From != null && filter.To != null)
-            {
-                MyJobdata = MyJobdata.FindAll(x=>filter.From.Value.Date <= x.RequestDate&& filter.To.Value.Date >= x.RequestDate);
-            }
+            // && (
+            // //((filter.From == null && filter.To == null) || (filter.From <= x.CreatedDate && filter.To >= x.CreatedDate)) &&
+            // ( filter.Location == null || (filter.Location.Count() > 0 &&filter.Location == x.LocationCode)) &&
+            // (filter.Sector == null || (filter.Sector.Count() > 0 &&  filter.Sector == x.SectorCode)) &&
+            // (filter.VacancyList == null || (filter.VacancyList.Count() > 0 && filter.VacancyList.Contains(x.Code)))
+            // )
+            // && (filter.SearchTxt==null || x.JobTitleEN.Contains(filter.SearchTxt) || x.JobTitleEN.Contains(filter.SearchTxt))
+            //    )
+
+            //);
+
+            //MyJobdata = _mapper.Map<List<JobVacancy>, List<FillVacancyListDto>>(MyJob.OrderByDescending(x=>x.CreatedDate).ToList());
+
+            //foreach (var job in MyJobdata)
+            //{
+            //    var existEntityList = await _fillVacancyRepo.FindAllAsync(x => 
+            //    (x.VacancyCode == job.Code && x.StatusId != (int)FillVacancyStatusEnum.Rejected), 
+            //        include: src => src.Include(ta => ta.Status),
+            //        orderBy: x=> x.OrderByDescending(a=>a.RequestDate));
+            //    var existEntity = existEntityList.FirstOrDefault();
+            //    if ( existEntity != null)
+            //    {
+            //        job.RequestOrder = existEntity.RequestOrder;
+            //        job.RequestDate = existEntity.RequestDate;
+            //        job.StatusId = existEntity.StatusId;
+            //        job.StatusAr = existEntity.Status.NameAr;
+            //        job.StatusEn = existEntity.Status.NameEn;
+            //    }
+            //    else
+            //    {
+            //        job.RequestOrder = null;
+            //        job.RequestDate = null;
+            //        job.StatusId = null;
+            //        job.StatusAr = null;
+            //        job.StatusEn = null;
+            //    }
+            //};
+
+            //if(filter.Status!=null && filter.Status.Count() > 0)
+            //{
+            //    MyJobdata = MyJobdata.FindAll(x => filter.Status.Contains(x.StatusId.ToString()));
+            //}
+            //if(filter.From != null && filter.To != null)
+            //{
+            //    MyJobdata = MyJobdata.FindAll(x=>filter.From.Value.Date <= x.RequestDate&& filter.To.Value.Date >= x.RequestDate);
+            //}
+            List<FillVacancyListDto> MyJobdata = _fillVacancyRepo.GetFillVacancies(filter);
             if (MyJobdata == null)
                 return GetResponse(null, null, false);
 
@@ -607,7 +608,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
         {
             try
             {
-                var vac = await _jobVacancyRepository.GetAllAsync(x => (x.ToBeRecruited.Value && x.JobStatusId == 1));
+                var vac = await _jobVacancyRepository.GetAllAsync(x => (x.ToBeRecruited.Value && x.JobStatusId == 1 && x.RequestStatusId != (int)FillVacancyStatusEnum.Rejected));
                 if (!vac.Any())
                     return GetResponse(null);
 

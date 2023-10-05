@@ -4944,6 +4944,192 @@ namespace SelfService.DAL.DataInitializer
               NameAr = "إدارة الوصول",
               NameEn = "Access Management",
               PendingOnCode = "AccessManagementSAS"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("745aaca4-97b5-4231-8815-3eb3f3365213"),
+              NameAr = "فريق تنفيذ معلومات البيان الجمركي",
+              NameEn = "DID Execution Team",
+              PendingOnCode = "DIDExecutionTeam"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("1e7fa7e0-ac84-42c6-a03a-0866ba2681b5"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "GREETERITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("782d77c8-e23d-4981-bd20-1c8968541af9"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "DIWANITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("b6a5db00-40be-4b50-b2b9-674f707e3ecf"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "SAPERPITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("5bcd10bc-00ae-4a55-a10d-4b41528515d7"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "OPENTEXTITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("48675ee6-5448-4dd6-9385-0c3518fbcdb0"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "CHATBOTITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("9f26838d-c8e5-4334-aa8e-92df5af35a68"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "FATCAITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("ab073ad7-e873-41cd-97a2-697a1a23d1bf"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "INQUIRYPORTALITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("b2b3fb28-4140-48cf-aac1-313d9804a0cc"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "MLSDITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("604df127-d6e4-4620-95b6-8992b27acb72"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "SAMAINQUIRYITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("0c4b83d7-861b-4a1b-b514-e5e1a2195742"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "RETTITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("910112e7-bfbb-48ba-9e36-ff04b1bf5843"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "LIVECHATITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("478db17d-f69c-4ca4-a005-927fac610697"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "SASSMARTCONTRACTITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("1e0cff1a-b9c8-476b-bb5a-1475b3fdcfe7"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "SAHLITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("a98375c4-0dca-47b4-8ab0-237bd19e2cbf"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "DPPITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("84251017-4e44-4534-9308-d44351747b5c"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "SMSITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("4ffe1f80-f6c4-49dd-ae03-71dd98b0a358"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "BPMITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("48418bdd-3491-4010-a85c-de3dfba89aae"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "GSTCITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("a54b03ca-ed94-40ea-a846-3550729b2f08"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "NEBRASITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("41fa2347-22c1-408b-b0fc-ae80e56f1d9d"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "ERADITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("d3014070-2e48-4b78-a244-8dffd8b25648"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "EINVOICEITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("b1190d51-9171-4416-a948-671ccb3e6990"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "MURASALATITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("b7bef024-d307-40d9-a41a-da5776b279f9"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "ZAKATYITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("3e6a05e2-bddc-4f10-a23b-ed7206021810"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "DIDITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("c18f713e-7ce1-416b-a15f-da6653a87e08"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "REMEDYITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("d40ab1e4-e2f7-430b-8a72-a27f918ec550"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "CRMITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("bf42ed0c-8f41-4d64-b7b6-e9ee342a7949"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "JIRAITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("9a41c71f-79a4-4010-a985-a7786f70b499"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "LIJANITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("a1372955-f836-4946-a784-542ddde8b9ed"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "MOJITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("92e50825-0177-4314-b791-c5a5a26d1eda"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "PEGAITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("3e338049-4c48-4b42-b810-670693253273"),
+              NameAr = "المالك التقنى للتطبيق",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "SAMASERVICESITApplicationOwner"
             }
             };
 
@@ -5427,7 +5613,7 @@ namespace SelfService.DAL.DataInitializer
                     ExemptionPeriod=12,
                     MaxPerDept=10,
                     MinGrade="33"
-                    
+
                 }
             };
         }

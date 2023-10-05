@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
+using System;
 
 namespace SelfService.Services.Services.EMSRotationRequestService.Dto
 {
@@ -44,8 +46,12 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         public float? SpecialCaseScore { get; set; }
         public float? SeizureScore { get; set; }
         public float? TotalScore { get; set; }
-        public string OldCompensationData { get; set; }
-        public string LastCompensationData { get; set; }
+        [JsonProperty("currentCompensation")]
+        public CurrentEmployeeCompensationDto CurrentEmployeeCompensation { get; set; }
+        [JsonProperty("oldFutureCompensation")]
+        public FutureEmployeeCompensationDto OldFutureEmployeeCompensation { get; set; }
+        [JsonProperty("lastFutureCompensation")]
+        public FutureEmployeeCompensationDto LastFutureEmployeeCompensation { get; set; }
         public bool? DidCompensationDirectorSendBack { get; set; }
         public string CompensationDirectorSendBackComment { get; set; }
     }

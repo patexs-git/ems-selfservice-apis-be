@@ -5,6 +5,7 @@ using SelfService.Integration.Helpers.RestSharp;
 using SelfService.Integration.Repositories.BpmRepository;
 using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Integration.Repositories.FileRepository;
+using SelfService.Services.InternalServices.CompensationInternalService;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService;
 using SelfService.Services.InternalServices.SpecialCircuTransferRequestInternalServices;
 using System;
@@ -63,7 +64,7 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
 
         public void ExecuteRotationRequest(Func<IEMSRotationRequestInternalService, IRestSharpContainer, MicroServicesUrls, IBpmRepository, IUnitOfWork, IFileRepository,
             IEMSRotationPlanPreparationRepository, IEMSRotationRequestRepository, IEMSRotationCandidateRepository, IEMSRotationCandidateDestinationRepository,
-            ISpecialCircuTransferRequestInternalServices, ITaskRepository, IPendingOnRepository, IActionRepository, Task> databaseWork)
+            ISpecialCircuTransferRequestInternalServices, ITaskRepository, IPendingOnRepository, IActionRepository, IEMSScoreCriteriaEmployeeConfigurationRepository, Task> databaseWork)
         {
             Task.Run(async () =>
             {
@@ -85,10 +86,11 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
                     var taskRepository = scope.ServiceProvider.GetRequiredService<ITaskRepository>();
                     var pendingOnRepository = scope.ServiceProvider.GetRequiredService<IPendingOnRepository>();
                     var actionRepository = scope.ServiceProvider.GetRequiredService<IActionRepository>();
+                    var emsScoreCriteriaEmployeeConfigurationRepository = scope.ServiceProvider.GetRequiredService<IEMSScoreCriteriaEmployeeConfigurationRepository>();
 
                     await databaseWork(emsRotationRequestInternalService, restSharpContainer, microServicesUrls, bpmRepository, unitOfWork, fileRepository, emsRotationPlanPreparationRepository,
                         emsRotationRequestRepository, emsRotationCandidateRepository, emsRotationCandidateDestinationRepository, specialCircuTransferRequestInternalServices, taskRepository,
-                        pendingOnRepository, actionRepository);
+                        pendingOnRepository, actionRepository, emsScoreCriteriaEmployeeConfigurationRepository);
                 }
                 catch (Exception e)
                 {
@@ -96,6 +98,35 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
                 }
             });
 
+        }
+
+        public void ExecuteGettingFutureEmployeeCompensation(Func<ICompensationInternalService, IEMSRepository, IK9ConfigurationsRepository, IHousingConfigurationsRepository,
+            IRelocationConfigurationsRepository, ITransportationConfigurationsRepository, IDistantLocationConfigurationsRepository, IFieldPortAllowanceConfigurationsRepository,
+            IEMSRotationCandidateDestinationRepository, IUnitOfWork, Task> databaseWork)
+        {
+            Task.Run(async () =>
+            {
+                try
+                {
+                    using var scope = _serviceScopeFactory.CreateScope();
+                    var compensationInternalService = scope.ServiceProvider.GetRequiredService<ICompensationInternalService>();
+                    var emsRepository = scope.ServiceProvider.GetRequiredService<IEMSRepository>();
+                    var k9ConfigurationsRepository = scope.ServiceProvider.GetRequiredService<IK9ConfigurationsRepository>();
+                    var housingConfigurationsRepository = scope.ServiceProvider.GetRequiredService<IHousingConfigurationsRepository>();
+                    var relocationConfigurationsRepository = scope.ServiceProvider.GetRequiredService<IRelocationConfigurationsRepository>();
+                    var transportationConfigurationsRepository = scope.ServiceProvider.GetRequiredService<ITransportationConfigurationsRepository>();
+                    var distantLocationConfigurationsRepository = scope.ServiceProvider.GetRequiredService<IDistantLocationConfigurationsRepository>();
+                    var fieldPortAllowanceConfigurationsRepository = scope.ServiceProvider.GetRequiredService<IFieldPortAllowanceConfigurationsRepository>();
+                    var emsRotationCandidateDestinationRepository = scope.ServiceProvider.GetRequiredService<IEMSRotationCandidateDestinationRepository>();
+                    var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+                    await databaseWork(compensationInternalService, emsRepository, k9ConfigurationsRepository, housingConfigurationsRepository, relocationConfigurationsRepository,
+                        transportationConfigurationsRepository, distantLocationConfigurationsRepository, fieldPortAllowanceConfigurationsRepository, emsRotationCandidateDestinationRepository, unitOfWork);
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine(e);
+                }
+            });
         }
     }
 }

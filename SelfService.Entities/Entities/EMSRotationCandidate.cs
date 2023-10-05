@@ -54,6 +54,9 @@ namespace SelfService.Entities.Entities
         public string CompensationFocalPoint { get; set; }
         public string HRBPFocalPoint { get; set; }
 
+        public string CurrentCompensationData { get; set; }
+        public float CurrentTotalSalary { get; set; }
+
         public Guid EMSRotationRequestId { get; set; }
         public virtual EMSRotationRequest EMSRotationRequest { get; set; }
 

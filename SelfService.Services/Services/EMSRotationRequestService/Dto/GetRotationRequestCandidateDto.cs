@@ -34,8 +34,7 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         public string FutureManagerId { get; set; }
         public string FutureManagerNameAr { get; set; }
         public string FutureManagerNameEn { get; set; }
-        public decimal CurrentTotalSalary { get; set; }
-        public decimal FutureTotalSalary { get; set; }
-
+        public float CurrentTotalSalary { get; set; }
+        public float FutureTotalSalary { get; set; }
     }
 }

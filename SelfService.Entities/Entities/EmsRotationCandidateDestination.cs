@@ -43,8 +43,10 @@ namespace SelfService.Entities.Entities
         public string Grade { get; set; }
 
         public string HRBPData { get; set; }
+        public string AutoCompensationData { get; set; }
         public string OldCompensationData { get; set; }
         public string LastCompensationData { get; set; }
+        public float FutureTotalSalary { get; set; }
         public bool? HasFinancialImpact { get; set; }
         public bool? DidCompensationDirectorSendBack { get; set; }
         public string CompensationDirectorSendBackComment { get; set; }
