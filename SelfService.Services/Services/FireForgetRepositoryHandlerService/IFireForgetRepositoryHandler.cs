@@ -23,6 +23,6 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
                     IPendingOnRepository, IActionRepository, IEMSScoreCriteriaEmployeeConfigurationRepository, Task> databaseWork);
         void ExecuteGettingFutureEmployeeCompensation(Func<ICompensationInternalService, IEMSRepository, IK9ConfigurationsRepository, IHousingConfigurationsRepository,
                     IRelocationConfigurationsRepository, ITransportationConfigurationsRepository, IDistantLocationConfigurationsRepository, IFieldPortAllowanceConfigurationsRepository,
-                    IEMSRotationCandidateDestinationRepository, IUnitOfWork, Task> databaseWork);
+                    IEMSRotationCandidateRepository, IUnitOfWork, Task> databaseWork);
     }
 }

@@ -2547,28 +2547,30 @@ namespace SelfService.Services.Services.TasksService
             task.CompletionDate = DateTime.UtcNow;
             await _taskRepository.UpdateAsync(task);
 
-            if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.HRBPTeam &&
+            if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSHRBusinessPartner &&
                action.ActionCode == Domain.Enum.Action.Approve)
             {
-                var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
-                    c.EMSRotationCandidate.HRBPFocalPoint == Regex.GetUserId(userEmail),
-                    include: src => src.Include(c => c.EMSRotationCandidate), disableTracking: false);
+                var rotationCandidates = await _emsRotationCandidateRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
+                    c.HRBPFocalPoint == Regex.GetUserId(userEmail),
+                    include: src => src.Include(c => c.EMSRotationCandidateDestination), disableTracking: false);
 
                 if (rotationCandidates.Any())
                 {
                     _fireForgetRepositoryHandler.ExecuteGettingFutureEmployeeCompensation(async (compensationInternalService, emsRepository, k9ConfigurationsRepository, housingConfigurationsRepository, relocationConfigurationsRepository, transportationConfigurationsRepository,
-                        distantLocationConfigurationsRepository, fieldPortAllowanceConfigurationsRepository, emsRotationCandidateDestinationRepository, unitOfWork) =>
+                        distantLocationConfigurationsRepository, fieldPortAllowanceConfigurationsRepository, emsRotationCandidateRepository, unitOfWork) =>
                     {
                         try
                         {
                             foreach (var rotationCandidate in rotationCandidates)
                             {
-                                var futureEmployeeCompensation = await compensationInternalService.GetAutoFutureEmployeeCompensation(rotationCandidate.EmployeeId, rotationCandidate.PositionCode);
-                                rotationCandidate.FutureTotalSalary = futureEmployeeCompensation.TotalSalary;
-                                rotationCandidate.HasFinancialImpact = rotationCandidate.EMSRotationCandidate.CurrentTotalSalary != futureEmployeeCompensation.TotalSalary;
-                                rotationCandidate.AutoCompensationData = futureEmployeeCompensation.ToJson();
+                                var employeeCompensation = await compensationInternalService.GetAutoFutureEmployeeCompensation(rotationCandidate.EmployeeId, rotationCandidate.PositionCode);
+                                rotationCandidate.CurrentTotalSalary = employeeCompensation.CurrentEmployeeCompensation.TotalSalary;
+                                rotationCandidate.CurrentCompensationData = employeeCompensation.CurrentEmployeeCompensation.ToJson();
+                                rotationCandidate.EMSRotationCandidateDestination.FutureTotalSalary = employeeCompensation.AutoFutureEmployeeCompensation.TotalSalary;
+                                rotationCandidate.EMSRotationCandidateDestination.AutoCompensationData = employeeCompensation.AutoFutureEmployeeCompensation.ToJson();
+                                rotationCandidate.EMSRotationCandidateDestination.HasFinancialImpact = employeeCompensation.CurrentEmployeeCompensation.TotalSalary != employeeCompensation.AutoFutureEmployeeCompensation.TotalSalary;
                             }
-                            emsRotationCandidateDestinationRepository.UpdateRange(rotationCandidates);
+                            emsRotationCandidateRepository.UpdateRange(rotationCandidates);
                             var affectedRows = await unitOfWork.CommitAsync();
                             if (affectedRows <= 0)
                                 throw new YouxelException("Error Adding Future Employee Compensation!");

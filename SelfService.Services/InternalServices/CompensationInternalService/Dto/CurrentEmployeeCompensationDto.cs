@@ -1,4 +1,4 @@
-﻿namespace SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto
+﻿namespace SelfService.Services.InternalServices.CompensationInternalService.Dto
 {
     public class CurrentEmployeeCompensationDto
     {

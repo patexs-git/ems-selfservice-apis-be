@@ -102,7 +102,7 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
 
         public void ExecuteGettingFutureEmployeeCompensation(Func<ICompensationInternalService, IEMSRepository, IK9ConfigurationsRepository, IHousingConfigurationsRepository,
             IRelocationConfigurationsRepository, ITransportationConfigurationsRepository, IDistantLocationConfigurationsRepository, IFieldPortAllowanceConfigurationsRepository,
-            IEMSRotationCandidateDestinationRepository, IUnitOfWork, Task> databaseWork)
+            IEMSRotationCandidateRepository, IUnitOfWork, Task> databaseWork)
         {
             Task.Run(async () =>
             {
@@ -117,10 +117,10 @@ namespace SelfService.Services.Services.FireForgetRepositoryHandlerService
                     var transportationConfigurationsRepository = scope.ServiceProvider.GetRequiredService<ITransportationConfigurationsRepository>();
                     var distantLocationConfigurationsRepository = scope.ServiceProvider.GetRequiredService<IDistantLocationConfigurationsRepository>();
                     var fieldPortAllowanceConfigurationsRepository = scope.ServiceProvider.GetRequiredService<IFieldPortAllowanceConfigurationsRepository>();
-                    var emsRotationCandidateDestinationRepository = scope.ServiceProvider.GetRequiredService<IEMSRotationCandidateDestinationRepository>();
+                    var emsRotationCandidateRepository = scope.ServiceProvider.GetRequiredService<IEMSRotationCandidateRepository>();
                     var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
                     await databaseWork(compensationInternalService, emsRepository, k9ConfigurationsRepository, housingConfigurationsRepository, relocationConfigurationsRepository,
-                        transportationConfigurationsRepository, distantLocationConfigurationsRepository, fieldPortAllowanceConfigurationsRepository, emsRotationCandidateDestinationRepository, unitOfWork);
+                        transportationConfigurationsRepository, distantLocationConfigurationsRepository, fieldPortAllowanceConfigurationsRepository, emsRotationCandidateRepository, unitOfWork);
                 }
                 catch (Exception e)
                 {
