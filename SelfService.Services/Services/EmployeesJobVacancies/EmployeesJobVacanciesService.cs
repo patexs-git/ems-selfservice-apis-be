@@ -271,7 +271,7 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                     {
                         EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(emp.Educations),
                         JobfamilyId = emp.JobfamilyCode,
-                        Yearsofexperience = emp.Yearsofexperience,
+                        Yearsofexperience = emp.TotalYearsOfExperience,
                         Competency= JsonConvert.DeserializeObject<List<CompetencyDto>>(emp.Competency)
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto
@@ -340,7 +340,7 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                     {
                         EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(newEmpsForJob.Educations),
                         JobfamilyId = newEmpsForJob.JobfamilyCode,
-                        Yearsofexperience = newEmpsForJob.Yearsofexperience,
+                        Yearsofexperience = newEmpsForJob.TotalYearsOfExperience,
                         Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(newEmpsForJob.Competency)
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto
@@ -407,7 +407,7 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                     {
                         EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(emp.Educations),
                         JobfamilyId = emp.JobfamilyCode,
-                        Yearsofexperience = emp.Yearsofexperience,
+                        Yearsofexperience = emp.TotalYearsOfExperience,
                         Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(emp.Competency)
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto
@@ -477,7 +477,7 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                     {
                         EducationLevels = JsonConvert.DeserializeObject<List<Educations>>(newEmpsForJob.Educations),
                         JobfamilyId = newEmpsForJob.JobfamilyCode,
-                        Yearsofexperience = newEmpsForJob.Yearsofexperience,
+                        Yearsofexperience = newEmpsForJob.TotalYearsOfExperience,
                         Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(newEmpsForJob.Competency)
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto

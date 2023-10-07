@@ -1,6 +1,5 @@
 ﻿using SelfService.Domain.Abstraction;
 using SelfService.Integration.Repositories.EMSRepository;
-using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
 using SelfService.Services.InternalServices.CompensationInternalService.Dto;
 using System;
 using System.Threading.Tasks;
@@ -29,13 +28,26 @@ namespace SelfService.Services.InternalServices.CompensationInternalService
             _fieldPortAllowanceConfigurationsRepository = fieldPortAllowanceConfigurationsRepository;
         }
 
-        public async Task<AutoFutureEmployeeCompensationDto> GetAutoFutureEmployeeCompensation(string employeeId, string futurePositionCode)
+        public async Task<GetEmployeeCompensationDto> GetAutoFutureEmployeeCompensation(string employeeId, string futurePositionCode)
         {
             try
             {
-                var currentEmployeeCompensation = await _emsRepository.GetCompensationInfoByEmployeeId(employeeId);
-                if (currentEmployeeCompensation == null)
+                var employeeCompensation = await _emsRepository.GetCompensationInfoByEmployeeId(employeeId);
+                if (employeeCompensation == null)
                     return null;
+
+                var currentEmployeeCompensation = new CurrentEmployeeCompensationDto
+                {
+                    Grade = employeeCompensation?.Grade,
+                    BasicSalary = float.TryParse(employeeCompensation?.BasicSalary, out float basicSalary) ? basicSalary : 0,
+                    DistantLocationAllowance = float.TryParse(employeeCompensation?.DistantLocationAllowance, out float distantLocationAllowance) ? distantLocationAllowance : 0,
+                    FieldPortAllowance = float.TryParse(employeeCompensation?.FieldPortAllowance, out float fieldPortAllowance) ? fieldPortAllowance : 0,
+                    HousingAllowance = float.TryParse(employeeCompensation?.HousingAllowance, out float housingAllowance) ? housingAllowance : 0,
+                    K9 = float.TryParse(employeeCompensation?.K_9, out float k9) ? k9 : 0,
+                    TransportationAllowance = float.TryParse(employeeCompensation?.TransportationAllowance, out float transportationAllowance) ? transportationAllowance : 0,
+                    TotalSalary = float.TryParse(employeeCompensation?.TotalSalary, out float totalSalary) ? totalSalary : 0,
+                };
+
 
                 var jobInfo = await _emsRepository.GetJobInfoByPositionId(futurePositionCode);
                 if (jobInfo == null)
@@ -43,7 +55,11 @@ namespace SelfService.Services.InternalServices.CompensationInternalService
 
                 var futureEmployeeCompansation = CalculteCompansation(currentEmployeeCompensation, jobInfo.GradeEn, jobInfo.LocationId, futurePositionCode);
 
-                return futureEmployeeCompansation;
+                return new GetEmployeeCompensationDto
+                {
+                    CurrentEmployeeCompensation = currentEmployeeCompensation,
+                    AutoFutureEmployeeCompensation = futureEmployeeCompansation
+                };
             }
             catch (Exception ex)
             {
@@ -52,7 +68,7 @@ namespace SelfService.Services.InternalServices.CompensationInternalService
         }
 
         #region Helper
-        private AutoFutureEmployeeCompensationDto CalculteCompansation(CompensationInfo currentEmployeeCompensation,
+        private AutoFutureEmployeeCompensationDto CalculteCompansation(CurrentEmployeeCompensationDto currentEmployeeCompensation,
             string futureGrade, string futureLocationId, string futurePositionCode)
         {
             var futureEmployeeCompansation = new AutoFutureEmployeeCompensationDto();
@@ -60,7 +76,7 @@ namespace SelfService.Services.InternalServices.CompensationInternalService
 
             if (futureEmployeeCompansation.Grade.ToString() != currentEmployeeCompensation.Grade)
             {
-                float oldBasicSalary = currentEmployeeCompensation != null ? float.Parse(currentEmployeeCompensation.BasicSalary) : 0;
+                float oldBasicSalary = currentEmployeeCompensation != null ? currentEmployeeCompensation.BasicSalary : 0;
                 futureEmployeeCompansation.BasicSalary = GetBasicSalary(oldBasicSalary);
                 if (futureEmployeeCompansation.BasicSalary != oldBasicSalary)
                 {
@@ -92,10 +108,10 @@ namespace SelfService.Services.InternalServices.CompensationInternalService
             futureEmployeeCompansation.HousingAllowance = GetHousingAllowance(futureEmployeeCompansation.BasicSalary);
             futureEmployeeCompansation.TransportationAllowance = GetTransportationAllowance(futureEmployeeCompansation.BasicSalary);
         }
-        private void SetFutureHousingAndTransportationAllowances(CompensationInfo currentEmployeeCompensation, AutoFutureEmployeeCompensationDto futureEmployeeCompansation)
+        private void SetFutureHousingAndTransportationAllowances(CurrentEmployeeCompensationDto currentEmployeeCompensation, AutoFutureEmployeeCompensationDto futureEmployeeCompansation)
         {
-            futureEmployeeCompansation.HousingAllowance = float.Parse(currentEmployeeCompensation.HousingAllowance);
-            futureEmployeeCompansation.TransportationAllowance = float.Parse(currentEmployeeCompensation.TransportationAllowance);
+            futureEmployeeCompansation.HousingAllowance = currentEmployeeCompensation.HousingAllowance;
+            futureEmployeeCompansation.TransportationAllowance = currentEmployeeCompensation.TransportationAllowance;
         }
         private void SetRemainingFutureAllowances(AutoFutureEmployeeCompensationDto futureEmployeeCompansation, string futureLocationId, string futurePositionCode)
         {

@@ -80,7 +80,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService
                     src => src.Include(ta => ta.JobVacancy).Include(e => e.EmployeeProfile)
                 );
 
-            var sumApplicantsAverageYearsOfExperience = countApplicantsAverageYearsOfExperience.Sum(e => e.EmployeeProfile.Yearsofexperience);
+            var sumApplicantsAverageYearsOfExperience = countApplicantsAverageYearsOfExperience.Sum(e => e.EmployeeProfile.TotalYearsOfExperience);
 
             var totalNumberOfApplicationPerCurrentSector = (await _jobApplicationRepository.FindAllAsync(x =>
                 x.SectorId == x.JobVacancy.SectorCode &&

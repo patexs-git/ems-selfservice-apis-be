@@ -106,7 +106,7 @@ namespace SelfService.Services.Services.JobApplication
             if (employeeProfile == null)
                 return GetResponse(null, "ERR_EMS_Internal_42", false);
 
-            if (employeeProfile.Yearsofexperience < 1)
+            if (employeeProfile.TotalYearsOfExperience < 1)
                 return GetResponse(null, "ERR_EMS_Internal_45", false);
 
             var jobApplications = await _jobApplicationRepository.GetAllAsync(j => j.CreatedByUserId.ToLower() == userId);

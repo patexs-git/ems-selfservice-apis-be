@@ -1,5 +1,5 @@
 ﻿using Newtonsoft.Json;
-using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
+using SelfService.Services.InternalServices.CompensationInternalService.Dto;
 using System;
 
 namespace SelfService.Services.Services.EMSRotationRequestService.Dto

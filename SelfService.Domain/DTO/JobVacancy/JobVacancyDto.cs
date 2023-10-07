@@ -2,6 +2,7 @@
 using SelfService.Domain.Lookup.EMS;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace SelfService.Domain.DTO.JobVacancy
@@ -10,12 +11,16 @@ namespace SelfService.Domain.DTO.JobVacancy
     {
         [JsonIgnore]
         public string Id { get; set; }
-        [JsonProperty("code")]
+        [JsonProperty("code")]//position code not job code
         public string Code { get; set; }
-        [JsonProperty("startDate")]
+        [JsonProperty("positionNameAr")]
+        public string PositionNameAr { get; set; }
+        [JsonProperty("positionNameEn")]
+        public string PositionNameEn { get; set; }
+        [JsonProperty("startDate")] //effective date
         public DateTime StartDate { get; set; }
-        [JsonProperty("company")]
-        public string Company { get; set; }
+        [JsonProperty("company")] //always zatca
+        public string Company { get; set; } 
         [JsonProperty("competency")]
         public List<CompetencyRequest> CompetencyReq { get; set; }
         [JsonIgnore]
@@ -33,29 +38,37 @@ namespace SelfService.Domain.DTO.JobVacancy
         public string SlaStatusEN { get; set; }
         [JsonProperty("slaStatusAr")]
         public string SlaStatusAR { get; set; }
-        [JsonProperty("yearsofexperience")]
-        public int Yearsofexperience { get; set; }
-        [JsonProperty("education")]
-        public Educations Education { get; set; }
+
+        [JsonProperty("educationAndExperience")]
+        public List<EducationAndExperience> EducationAndExperience { get; set; }
+
         [JsonIgnore]
-        public string Educations { get { return JsonConvert.SerializeObject(Education); } set { Educations = JsonConvert.SerializeObject(Education); } }
+        public string Educations {
+            get 
+            {
+                return JsonConvert.SerializeObject(EducationAndExperience); 
+            }
+        }
+
         [JsonProperty("incumbent")]
         public string Incumbent { get; set; }
-        [JsonProperty("jobTitleCode")]
-        public string JobTitleCode { get; set; }
+        [JsonProperty("jobCode")]
+        public string JobCode { get; set; }
         [JsonProperty("jobTitleEn")]
         public string JobTitleEN { get; set; }
         [JsonProperty("jobTitleAr")]
         public string JobTitleAR { get; set; }
         [JsonProperty("employeeclassCode")]
         public string EmployeeclassCode { get; set; }
-        [JsonProperty("employeeclassDescription")]
-        public string EmployeeclassDesc { get; set; }
+        [JsonProperty("employeeclassDescriptionEn")]
+        public string EmployeeclassDescEn { get; set; }
+        [JsonProperty("employeeclassDescriptionAr")]
+        public string EmployeeclassDescAr { get; set; }
         [JsonProperty("payGradCode")]
         public string PayGradCode { get; set; }
-        [JsonProperty("fet")]
+        [JsonProperty("fte")]// in SF refer to targetFTE
         public string FTE { get; set; }
-        [JsonProperty("toBeRecruited")]
+        [JsonProperty("toBeRecruited")] // in SF refer to "vacant" / "incumbent"
         public bool ToBeRecruited { get; set; }
         [JsonProperty("sectorCode")]
         public string SectorCode { get; set; }
@@ -117,22 +130,31 @@ namespace SelfService.Domain.DTO.JobVacancy
         public int StandardWeeklyHours { get; set; }
         [JsonProperty("criticalityScore")]
         public int CriticalityScore { get; set; }
-        [JsonProperty("jobRequisition")]
-        public string JobRequisition { get; set; }
+
+        /*as agreed with bpm side will delete this*/
+        //[JsonProperty("jobRequisition")]
+        //public string JobRequisition { get; set; }
+        
         [JsonProperty("notes")]
         public string Notes { get; set; }
         [JsonProperty("hireLevelPosition")]
-        public string Hirelevelposition { get; set; }
-        [JsonProperty("minsalary")]
-        public float? MinimumSalary { get; set; }
-        [JsonProperty("maxsalary")]
-        public float? MaximumSalary { get; set; }
+        public string HireLevelPosition { get; set; }
+
+        /*https://arabdt.atlassian.net/browse/ZTCE-13088*/
+        //[JsonProperty("minsalary")]
+        //public float? MinimumSalary { get; set; }
+        //[JsonProperty("maxsalary")]
+        //public float? MaximumSalary { get; set; }
+
         [JsonProperty("regularOrTemporary")]
         public int RegularOrTemporary { get; set; }
         [JsonProperty("comment")]
         public string Comment { get; set; }
-        [JsonProperty("discription")]
-        public string Discription { get; set; }
+
+        /*hr will provide it https://arabdt.atlassian.net/browse/ZTCE-13089 */
+        //[JsonProperty("discription")]
+        //public string Discription { get; set; }
+
         [JsonProperty("hRBPCode")]
         public string HRBCode { get; set; }
         [JsonProperty("hRBPEmail")]
@@ -173,13 +195,26 @@ namespace SelfService.Domain.DTO.JobVacancy
         public string JobTitleClassification { get; set; }
         [JsonProperty("dateOfRelease")]
         public DateTime? DateOfRelease_More { get; set; }
-        [JsonProperty("jobFamily3")]
-        public string JobFamily3_More { get; set; }
-        [JsonProperty("fTE2")]
-        public string FTE2_More { get; set; }
+
+        /*https://arabdt.atlassian.net/browse/ZTCE-13088*/
+        //[JsonProperty("jobFamily3")]
+        //public string JobFamily3_More { get; set; }
+        //[JsonProperty("fTE2")]
+        //public string FTE2_More { get; set; }
+
         [JsonProperty("remarkComment")]
         public string RemarkComment_More { get; set; }
         [JsonProperty("lastUpdate")]
         public DateTime? LastUpdate_More { get; set; }
+        public decimal TotalYearsOfExperience
+        {
+            get
+            {
+                if (EducationAndExperience != null && EducationAndExperience.Any())
+                    return EducationAndExperience.Sum(x => x.YearsOfExperience);
+                else
+                    return 0;
+            }
+        }
     }
 }

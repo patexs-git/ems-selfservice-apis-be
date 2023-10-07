@@ -224,24 +224,6 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                         FutureManagerEn = jobDestinationData.ManagerNameEn,
                     };
 
-                    var employeeCompensation = await _emsRepository.GetCompensationInfoByEmployeeId(candidate.EmployeeId);
-                    if (employeeCompensation == null)
-                    {
-                        errors.Add($"Compensation Data For Employee {candidate.EmployeeId} Not Found!");
-                        break;
-                    }
-                    var currentCompensationData = new CurrentEmployeeCompensationDto
-                    {
-                        Grade = employeeCompensation?.Grade,
-                        BasicSalary = float.TryParse(employeeCompensation?.BasicSalary, out float basicSalary) ? basicSalary : 0,
-                        DistantLocationAllowance = float.TryParse(employeeCompensation?.DistantLocationAllowance, out float distantLocationAllowance) ? distantLocationAllowance : 0,
-                        FieldPortAllowance = float.TryParse(employeeCompensation?.FieldPortAllowance, out float fieldPortAllowance) ? fieldPortAllowance : 0,
-                        HousingAllowance = float.TryParse(employeeCompensation?.HousingAllowance, out float housingAllowance) ? housingAllowance : 0,
-                        K9 = float.TryParse(employeeCompensation?.K_9, out float k9) ? k9 : 0,
-                        TransportationAllowance = float.TryParse(employeeCompensation?.TransportationAllowance, out float transportationAllowance) ? transportationAllowance : 0,
-                        TotalSalary = float.TryParse(employeeCompensation?.TotalSalary, out float totalSalary) ? totalSalary : 0,
-                    };
-
                     var employeeSeizureScores = (await _emsScoreCriteriaEmployeeConfigurationRepository.FindAllAsync(s => s.EmployeeCode == candidate.EmployeeId && s.ValidDate >= DateTime.Now,
                             include: src => src.Include(s => s.EMSScoreCriteriaConfiguration)))
                             ?.Select(s => s.EMSScoreCriteriaConfiguration.Score);
@@ -287,8 +269,6 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                         Grade = employeeOriginalData.GradeEn,
                         CategoryAr = employeeOriginalData.CategoryAr,
                         CategoryEn = employeeOriginalData.CategoryEn,
-                        CurrentCompensationData = currentCompensationData.ToJson(),
-                        CurrentTotalSalary = currentCompensationData.TotalSalary,
                         SeizureScore = employeeSeizureScores.Any() ? (float?)employeeSeizureScores.Sum() : null,
                         HRBPFocalPoint = hrbpFocalPoint,
                         CompensationFocalPoint = compensationFocalPoint,
@@ -366,8 +346,15 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
         public async Task<GetRotationRequestFocalPointsDto> GetRotationRequestFocalPoints(string requestOrder)
         {
             var rotationCandidates = await _emsRotationCandidateRepository.GetAllAsync(c => c.RequestOrder == requestOrder);
+            //if (rotationCandidates == null || !rotationCandidates.Any())
+            //    throw new YouxelException("Rotation Candidates Not Found!");
+
             if (rotationCandidates == null || !rotationCandidates.Any())
-                throw new YouxelException("Rotation Candidates Not Found!");
+                return new GetRotationRequestFocalPointsDto
+                {
+                    HRBPFocalPoints = new List<string>(),
+                    CompensationFocalPoints = new List<string>()
+                };
 
             var rotationRequestFocalPoints = new GetRotationRequestFocalPointsDto
             {

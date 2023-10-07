@@ -32,7 +32,7 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public string DepartmentEN { get; set; }
 
         [JsonProperty("exprnc")]
-        public int Yearsofexperience { get; set; }
+        public decimal Yearsofexperience { get; set; }
 
         [JsonProperty("crtionDt")]
         public DateTime dateRelase { get; set; }

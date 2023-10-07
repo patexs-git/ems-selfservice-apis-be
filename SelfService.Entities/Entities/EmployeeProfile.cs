@@ -16,7 +16,6 @@ namespace SelfService.Entities.Entities
         public string JobfamilyCode { get; set; }
         public string JobfamilyEN { get; set; }
         public string JobfamilyAR { get; set; }
-        public int Yearsofexperience { get; set; }
         public string Educations { get; set; }
         public string SectorCode { get; set; }
         public string SectorEN { get; set; }
@@ -74,6 +73,7 @@ namespace SelfService.Entities.Entities
         public DateTime PositionStartDate { get; set; }
         public string PositionNameAr { get; set; }
         public string PositionNameEn { get; set; }
+        public decimal TotalYearsOfExperience { get; set; }
 
     }
 }

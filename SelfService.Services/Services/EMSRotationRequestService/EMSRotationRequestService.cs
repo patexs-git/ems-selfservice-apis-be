@@ -53,6 +53,10 @@ namespace SelfService.Services.Services.EMSRotationRequestService
             if (rotationRequest == null)
                 throw new YouxelException("Rotation Request Not Found!");
 
+            var errors = rotationRequest.Errors.FromJson<List<string>>();
+            if (errors != null && errors.Any())
+                throw new YouxelException(string.Join(", ", errors));
+
             var data = _mapper.Map<GetRotationRequestDetailsDto>(rotationRequest);
             return GetResponse(data);
         }
@@ -60,12 +64,9 @@ namespace SelfService.Services.Services.EMSRotationRequestService
         public async Task<ServiceOutput> GetAllRotationRequestCandidates(RotationCandidateFilterDto filter)
         {
             var (totalCount, rotationCandidates) = await _emsRotationCandidateRepository.GetAllRotationRequestCandidatesPaged(filter, _userId);
+
             if (!rotationCandidates.ToList().Any() || rotationCandidates == null)
                 return GetResponse(null);
-
-            var errors = (rotationCandidates.FirstOrDefault().EMSRotationRequest.Errors).FromJson<List<string>>();
-            if (errors != null && errors.Any())
-                throw new YouxelException(string.Join(", ", errors));
 
             var data = _mapper.Map<List<GetRotationRequestCandidateDto>>(rotationCandidates);
             return GetPaginatedResponse(data, totalCount, totalCount / filter.Take);
