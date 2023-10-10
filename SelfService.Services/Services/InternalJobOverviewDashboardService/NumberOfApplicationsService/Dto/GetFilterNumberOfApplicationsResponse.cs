@@ -75,7 +75,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
 
         [JsonProperty("appSts")]
-        public string RequestStatus { get; set; }
+        public int? RequestStatus { get; set; }
 
         [JsonProperty("stsCode")]
         public string StatusCode { get; set; }

@@ -7,8 +7,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
 {
     public class ExcelAverageTimeOfClosingPositionsResponse
     {
-        [JsonProperty("codVac")]
-        public string Code { get; set; }
+        //[JsonProperty("codVac")]
+        //public string Code { get; set; }
 
         [JsonProperty("posAr")]
         public string JobTitleAR { get; set; }
