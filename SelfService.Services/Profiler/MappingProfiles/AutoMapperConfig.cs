@@ -87,6 +87,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
             MapEmployeeExemptionProfile();
             MapEMSScoreCriteriaConfigurationProfile();
             MapEMSRotationRequest();
+            MapEMSRotationCandidate();
         }
     }
 }
