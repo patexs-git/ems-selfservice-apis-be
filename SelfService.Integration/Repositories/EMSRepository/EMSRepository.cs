@@ -366,5 +366,12 @@ namespace SelfService.Integration.Repositories.EMSRepository
                 return null;
             return result;
         }
+
+        public async Task<EMSDynamicRolesVacancyDashboardResponse> EMSDynamicRolesVacancyDashboard(string empId)
+        {
+            var url = string.Concat(_externalServicesUrls.EMSDynamicRolesVacancyDashboard, empId);
+            var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSDynamicRolesVacancyDashboardResponse>(url, Method.GET, _userName, _password);
+            return result;
+        }
     }
 }

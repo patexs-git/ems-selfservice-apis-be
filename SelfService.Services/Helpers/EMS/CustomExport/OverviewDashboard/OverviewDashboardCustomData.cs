@@ -147,7 +147,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {8,new CustomExportColumDBDictionary {ColumName="JobApplicationCreatedDate",QueryName="EmployeeProfile.CreatedDate as JobApplicationCreatedDate"}},
 
-                {9,new CustomExportColumDBDictionary {ColumName="TimeOfServiceInZatca",QueryName="CreatedDate.Year-(src.EmployeeProfile.HiringDate.Year) as TimeOfServiceInZatca"}},
+                //{9,new CustomExportColumDBDictionary {ColumName="TimeOfServiceInZatca",QueryName="CreatedDate.Year-(src.EmployeeProfile.HiringDate.Year) as TimeOfServiceInZatca"}},
 
 
                 {10,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.Code as JobCode"}},
@@ -258,10 +258,10 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {8,new CustomExportColumDBDictionary {ColumName="JobApplicationCreatedDate",QueryName="CreatedDate as JobApplicationCreatedDate"}},
 
-                {9,new CustomExportColumDBDictionary {ColumName="Yearsofexperience",QueryName="EmployeeProfile.Yearsofexperience as Yearsofexperience"}},
+                {9,new CustomExportColumDBDictionary {ColumName="Yearsofexperience",QueryName="EmployeeProfile.TotalYearsOfExperience as Yearsofexperience"}},
 
 
-                 {10,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.Code as JobCode"}},
+                {10,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobVacancy.Code as JobCode"}},
 
                 {11,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobVacancy.JobTitleEN as JobTitleEn"}},
 
@@ -350,7 +350,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
             {
 
-                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="JobCode as JobCode"}},
+                {1,new CustomExportColumDBDictionary {ColumName="JobCode",QueryName="Code as JobCode"}},
 
                 {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEN as JobTitleEn"}},
 
@@ -368,14 +368,13 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {9,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="GeneralDepartmentAr"}},
 
-                {10,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="DepartmentAr"}},
+                {10,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName="DepartmentEn"}},
 
-                {11,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName="DepartmentEn"}},
-
+                {11,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="DepartmentAr"}},
 
                 {12,new CustomExportColumDBDictionary {ColumName="JobVacancyCloseDate",QueryName="ClosingDate as JobVacancyCloseDate"}},
 
-                {13,new CustomExportColumDBDictionary {ColumName="TotalNumberOfDays",QueryName="(src.JobVacancy.Request.CreatedDate).Days as TotalNumberOfDays"}},
+                //{13,new CustomExportColumDBDictionary {ColumName="TotalNumberOfDays",QueryName="(src.JobVacancy.Request.CreatedDate).Days as TotalNumberOfDays"}},
 
 
                 {14,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
@@ -457,13 +456,13 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {9,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="GeneralDepartmentAR as GeneralDepartmentAr"}},
 
-                {10,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="  DepartmentAR as DepartmentAr"}},
+                {10,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName=" DepartmentEN as DepartmentEn"}},
 
-                {11,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName=" DepartmentEN as DepartmentEn"}},
+                {11,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="  DepartmentAR as DepartmentAr"}},
 
-                {12,new CustomExportColumDBDictionary {ColumName="PostingStatusAr",QueryName=" PostingStatusAR as PostingStatusAr"}},
+                {12,new CustomExportColumDBDictionary {ColumName="PostingStatusEn",QueryName=" PostingStatusEN as PostingStatusEn"}},
 
-                {13,new CustomExportColumDBDictionary {ColumName="PostingStatusEn",QueryName=" PostingStatusEN as PostingStatusEn"}},
+                {13,new CustomExportColumDBDictionary {ColumName="PostingStatusAr",QueryName=" PostingStatusAR as PostingStatusAr"}},              
 
                 {14,new CustomExportColumDBDictionary  {ColumName="StartDatePosting",QueryName="StartDatePosting"}},
 
@@ -555,9 +554,9 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {9,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="GeneralDepartmentAR as GeneralDepartmentAr"}},
 
-                {10,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="  DepartmentAR as DepartmentAr"}},
+                {10,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName=" DepartmentEN as DepartmentEn"}},
 
-                {11,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName=" DepartmentEN as DepartmentEn"}},
+                {11,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="  DepartmentAR as DepartmentAr"}},
 
                 {12,new CustomExportColumDBDictionary {ColumName="JobVacancyCloseDate",QueryName="ClosingDate"}},
 
@@ -646,9 +645,9 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {9,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="JobVacancy.GeneralDepartmentAR as GeneralDepartmentAr"}},
 
-                {10,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="JobVacancy.DepartmentAR as DepartmentAr"}},
+                {10,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName="JobVacancy.DepartmentEN as DepartmentEn"}},
 
-                {11,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName="JobVacancy.DepartmentEN as DepartmentEn"}},
+                {11,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="JobVacancy.DepartmentAR as DepartmentAr"}},
 
                 {12,new CustomExportColumDBDictionary {ColumName="EmployeeNameEn",QueryName="EmployeeNameEn"}},
 
@@ -664,15 +663,15 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {18,new CustomExportColumDBDictionary {ColumName="PreviousJobTitleEn",QueryName="EmployeeProfile.PreviousPositionEN as PreviousJobTitleEn"}},
 
-                {20,new CustomExportColumDBDictionary {ColumName="PreviousJobTitleAr",QueryName="EmployeeProfile.PreviousPositionAR as PreviousJobTitleAr"}},
+                {19,new CustomExportColumDBDictionary {ColumName="PreviousJobTitleAr",QueryName="EmployeeProfile.PreviousPositionAR as PreviousJobTitleAr"}},
 
 
 
-                {21,new CustomExportColumDBDictionary {ColumName="EffectiveDate",QueryName="JobVacancy.EffectiveDate as EffectiveDate"}},
+                {20,new CustomExportColumDBDictionary {ColumName="EffectiveDate",QueryName="JobVacancy.EffictiveDate as EffectiveDate"}},
 
-                {22,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
+                {21,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
 
-                {23,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
+                {22,new CustomExportColumDBDictionary {ColumName="RequestStatusAr",QueryName="RequestStatus.NameAr as RequestStatusAr"}},
 
         };
 
@@ -1228,9 +1227,9 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
 
 
-                {17,new CustomExportColumDBDictionary {ColumName="RejectedByAr",QueryName="RejectedByAr"}},
+                //{17,new CustomExportColumDBDictionary {ColumName="RejectedByAr",QueryName="RejectedByAr"}},
 
-                {18,new CustomExportColumDBDictionary {ColumName="RejectedByEn",QueryName="RejectedByEn"}},
+                //{18,new CustomExportColumDBDictionary {ColumName="RejectedByEn",QueryName="RejectedByEn"}},
 
 
 
