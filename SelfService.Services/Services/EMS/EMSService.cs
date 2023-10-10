@@ -7,6 +7,7 @@ using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
 using SelfService.Services.Services.EMS.Dto;
+using SelfService.Services.Services.UserServices;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,14 +27,17 @@ namespace SelfService.Services.Services.EMS
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _uow;
         private readonly IJobVacancyRepository _jobVacancyRepository;
+        private readonly IUserCacheService _userCacheService;
 
-        public EMSService(IEMSRepository emsRepository, IAdminDashboardRequestRepository adminDashboardRequestRepository, IMapper mapper, IUnitOfWork uow)
+        public EMSService(IEMSRepository emsRepository, IAdminDashboardRequestRepository adminDashboardRequestRepository, IMapper mapper, IUnitOfWork uow,
+            IUserCacheService userCacheService)
         {
             _emsRepository = emsRepository;
             _adminDashboardRequestRepository = adminDashboardRequestRepository;
             _mapper = mapper;
             _uow = uow;
             _jobVacancyRepository = _uow.GetRepository<IJobVacancyRepository>();
+            _userCacheService = userCacheService;
         }
 
         public async Task<ServiceOutput> GetEmployeeInfoById(string id)
@@ -230,7 +234,7 @@ namespace SelfService.Services.Services.EMS
             return GetResponse(null, null, false);
         }
 
-        public async Task<ServiceOutput> GetUserRoleAdv(string userId)
+        public async Task<ServiceOutput> GetUserRoleAdv(string userId, string domain, Language language)
         {
             var roles = new List<string>()
             {
@@ -263,22 +267,24 @@ namespace SelfService.Services.Services.EMS
                 //    return GetResponse(role);
             }
 
-            //var dynamicRoles = await _emsRepository.EMSDynamicRolesVacancyDashboard("");
-            //if (!dynamicRoles.Status.Equals("1"))
-            //{
-            //    switch (dynamicRoles.UserLevel)
-            //    {
-            //        case "1":
-            //            assignedUserRoles.Add(PendingOn.DeputyGovernorOfHiringManager);
-            //            break;
-            //        case "2":
-            //            assignedUserRoles.Add(PendingOn.GMOfHiringManager);
-            //            break;
-            //        case "3":
-            //            assignedUserRoles.Add(PendingOn.HiringManager);
-            //            break;
-            //    }
-            //}
+            await _userCacheService.RestoreUserFromCache(userId + domain , language);
+
+            var dynamicRoles = await _emsRepository.EMSDynamicRolesVacancyDashboard("");
+            if (!dynamicRoles.Status.Equals("1"))
+            {
+                switch (dynamicRoles.UserLevel)
+                {
+                    case "1":
+                        assignedUserRoles.Add(PendingOn.DeputyGovernorOfHiringManager);
+                        break;
+                    case "2":
+                        assignedUserRoles.Add(PendingOn.GMOfHiringManager);
+                        break;
+                    case "3":
+                        assignedUserRoles.Add(PendingOn.HiringManager);
+                        break;
+                }
+            }
 
             return GetResponse(assignedUserRoles);//always success - in case of fialure the list will be empty
         }
