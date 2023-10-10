@@ -262,6 +262,24 @@ namespace SelfService.Services.Services.EMS
                 //if (roleMembers != null && roleMembers.Count() > 0 && roleMembers.Contains(userId))
                 //    return GetResponse(role);
             }
+
+            var dynamicRoles = await _emsRepository.EMSDynamicRolesVacancyDashboard("");
+            if (!dynamicRoles.Status.Equals("1"))
+            {
+                switch (dynamicRoles.UserLevel)
+                {
+                    case "1":
+                        assignedUserRoles.Add(PendingOn.DeputyGovernorOfHiringManager);
+                        break;
+                    case "2":
+                        assignedUserRoles.Add(PendingOn.GMOfHiringManager);
+                        break;
+                    case "3":
+                        assignedUserRoles.Add(PendingOn.HiringManager);
+                        break;
+                }
+            }
+
             return GetResponse(assignedUserRoles);//always success - in case of fialure the list will be empty
         }
 
