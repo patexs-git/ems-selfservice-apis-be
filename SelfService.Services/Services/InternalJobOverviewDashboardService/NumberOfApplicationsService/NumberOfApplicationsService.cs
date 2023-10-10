@@ -7,6 +7,7 @@ using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.NumberOfApplicationsService.Dto;
 using ServiceStack;
+using ServiceStack.Script;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -72,12 +73,36 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                 orderBy: src => src.OrderByDescending(el => el.CreatedDate),
                 skip: (int)filter.Skip, take: (int)filter.Take);
 
-                MyJobdata = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<GetFilterNumberOfApplicationsResponse>>(MyJob.Item2.ToList());
+                var Response = MyJob.Item2.Select(x => new GetFilterNumberOfApplicationsResponse
+                {
+                    id = x.Id,
+                    VacancyId = x.JobVacancyId,
+                    Code = x.RequestOrder,
+                    JobTitleAR = x.JobVacancy.JobTitleAR,
+                    JobTitleEN = x.JobVacancy.JobTitleEN,
+                    SectorAR = x.JobVacancy.SectorAR,
+                    SectorEN = x.JobVacancy.SectorEN,
+                    LocationAR = x.JobVacancy.LocationAR,
+                    LocationEN = x.JobVacancy.LocationEN,
+                    EmployeeCode = x.EmployeeCode,
+                    EmployeeNameAr = x.EmployeeNameAr,
+                    EmployeeNameEn = x.EmployeeNameEn,
+                    CurrentSectorAr = x.SectorAr,
+                    CurrenSectorEn = x.SectorEn,
+                    CurrentLocationAr = x.LocationAr,
+                    CurrentLocationEn = x.LocationEn,
+                    JobVacEndingPostingDate = x.JobVacancy.EndDatePosting.Value.ToString("dd MMM yyyy"),
+                    JobAppCreatedDate = x.JobVacancy.CreatedDate.Value.ToString("dd MMM yyyy"),
+                    StatusCode = x.JobVacancy.RequestStatus.StatusCode,
+                    RequestStatus = x.JobVacancy.RequestStatusId
+                }).ToList();
 
-                if (MyJobdata == null)
+                //MyJobdata = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<GetFilterNumberOfApplicationsResponse>>(MyJob.Item2.ToList());
+
+                if (Response == null)
                     return GetResponse(null, null, false);
 
-                return GetResponse(new { count = MyJob.Item1, jobData = MyJobdata });
+                return GetResponse(new { count = MyJob.Item1, jobData = Response });
 
 
              }

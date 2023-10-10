@@ -193,7 +193,7 @@ namespace SelfService.Services.Services.JobInternal
                 (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.Code)) &&
                 (filter.MatchStatus == null || x.EmployeesJobVacancies.Any(v => v.EmployeeEmail.ToLower() == userEmail.ToLower() && v.JobVacancyId == x.Id && v.IsMatching == filter.MatchStatus)) &&
                 (x.RequestStatusId == (int)Status.InProgress) &&
-                (x.StartDatePosting <= DateTime.Now && DateTime.Now < x.EndDatePosting),
+                (x.StartDatePosting <= DateTime.Now && DateTime.Now.Date <= x.EndDatePosting),
                 //(filter.MyApplication == false || (x.RequestId != null && x.Request.CreatedByEmail == userEmail)),
                 include:
                 src => src.Include(ta => ta.Request)
