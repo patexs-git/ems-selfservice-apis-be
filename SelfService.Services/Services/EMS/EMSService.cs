@@ -52,14 +52,14 @@ namespace SelfService.Services.Services.EMS
         {
             var data = new EmployeeJobInfoResponse();
             data.EmployeeInfo = await _emsRepository.GetEmployeeInfoById(id);
-            
+
             if (data.EmployeeInfo == null)
                 return GetResponse(null, null, false);
-            
+
             data.VacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(data.EmployeeInfo.PositionId);
             data.SecondLastRating = await _emsRepository.GetSecondLatestRating(id);
             data.LatestEmployeeRating = await _emsRepository.GetLatestEmployeeRating(id);
-            
+
             return GetResponse(data);
         }
 
@@ -267,10 +267,10 @@ namespace SelfService.Services.Services.EMS
                 //    return GetResponse(role);
             }
 
-            await _userCacheService.RestoreUserFromCache(userId + domain , language);
+            var emp = await _userCacheService.RestoreUserFromCache(userId + domain, language);
 
-            var dynamicRoles = await _emsRepository.EMSDynamicRolesVacancyDashboard("");
-            if (!dynamicRoles.Status.Equals("1"))
+            var dynamicRoles = await _emsRepository.EMSDynamicRolesVacancyDashboard(emp.EmployeeId);
+            if (dynamicRoles != null && dynamicRoles.Status != null && !dynamicRoles.Status.Equals("1"))
             {
                 switch (dynamicRoles.UserLevel)
                 {
@@ -293,7 +293,7 @@ namespace SelfService.Services.Services.EMS
         {
             var roles = new List<string>()
             {
-                PendingOn.EMSMobilityTeam, 
+                PendingOn.EMSMobilityTeam,
                 PendingOn.EMSMedicalInsurance,
                 PendingOn.Governor,
                 PendingOn.EMSHRBusinessPartner,
@@ -335,7 +335,7 @@ namespace SelfService.Services.Services.EMS
                 }
             }
 
-            return GetResponse(lookupData?.OrderBy(x=>x));
+            return GetResponse(lookupData?.OrderBy(x => x));
         }
         #endregion
         public async Task<ServiceOutput> AddEmployeeMovement(AddEmployeeMovementDto dto)
@@ -533,7 +533,7 @@ namespace SelfService.Services.Services.EMS
 
         }
 
-        public async Task<ServiceOutput> GetEmployeesJobTitles( )
+        public async Task<ServiceOutput> GetEmployeesJobTitles()
         {
             var response = await _emsRepository.GetEmployeesJobTitles();
             if (response == null && !response.EmployeesJobTitles.Any())
@@ -543,7 +543,7 @@ namespace SelfService.Services.Services.EMS
         }
         public async Task<ServiceOutput> GetEmployeesByFilter(EmployeeFilter filter, Language languageCode)
         {
-            if(string.IsNullOrWhiteSpace(filter.SectorCode) && string.IsNullOrWhiteSpace(filter.LocationCode) && string.IsNullOrWhiteSpace(filter.JobTitleCode))
+            if (string.IsNullOrWhiteSpace(filter.SectorCode) && string.IsNullOrWhiteSpace(filter.LocationCode) && string.IsNullOrWhiteSpace(filter.JobTitleCode))
                 throw new YouxelException("at least job title, sector or location is mandatory");
 
             var response = await _emsRepository.GetEmployeesByFilter(filter);
@@ -561,10 +561,10 @@ namespace SelfService.Services.Services.EMS
         public async Task<ServiceOutput> UpdateScoreConfiguration(UpdateScoreBody body)
         {
             var response = await _emsRepository.UpdateScoreEngine(body);
-            
+
             if (response == null)
                 return GetResponse(null, "ERR_EMS_51", false);
-            
+
             return GetResponse(response);
         }
     }
