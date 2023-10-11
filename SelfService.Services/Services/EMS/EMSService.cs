@@ -7,6 +7,7 @@ using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
 using SelfService.Services.Services.EMS.Dto;
+using SelfService.Services.Services.UserServices;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,14 +27,17 @@ namespace SelfService.Services.Services.EMS
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _uow;
         private readonly IJobVacancyRepository _jobVacancyRepository;
+        private readonly IUserCacheService _userCacheService;
 
-        public EMSService(IEMSRepository emsRepository, IAdminDashboardRequestRepository adminDashboardRequestRepository, IMapper mapper, IUnitOfWork uow)
+        public EMSService(IEMSRepository emsRepository, IAdminDashboardRequestRepository adminDashboardRequestRepository, IMapper mapper, IUnitOfWork uow,
+            IUserCacheService userCacheService)
         {
             _emsRepository = emsRepository;
             _adminDashboardRequestRepository = adminDashboardRequestRepository;
             _mapper = mapper;
             _uow = uow;
             _jobVacancyRepository = _uow.GetRepository<IJobVacancyRepository>();
+            _userCacheService = userCacheService;
         }
 
         public async Task<ServiceOutput> GetEmployeeInfoById(string id)
@@ -48,14 +52,14 @@ namespace SelfService.Services.Services.EMS
         {
             var data = new EmployeeJobInfoResponse();
             data.EmployeeInfo = await _emsRepository.GetEmployeeInfoById(id);
-            
+
             if (data.EmployeeInfo == null)
                 return GetResponse(null, null, false);
-            
+
             data.VacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(data.EmployeeInfo.PositionId);
             data.SecondLastRating = await _emsRepository.GetSecondLatestRating(id);
             data.LatestEmployeeRating = await _emsRepository.GetLatestEmployeeRating(id);
-            
+
             return GetResponse(data);
         }
 
@@ -230,7 +234,7 @@ namespace SelfService.Services.Services.EMS
             return GetResponse(null, null, false);
         }
 
-        public async Task<ServiceOutput> GetUserRoleAdv(string userId)
+        public async Task<ServiceOutput> GetUserRoleAdv(string userId, string domain, Language language)
         {
             var roles = new List<string>()
             {
@@ -263,22 +267,24 @@ namespace SelfService.Services.Services.EMS
                 //    return GetResponse(role);
             }
 
-            //var dynamicRoles = await _emsRepository.EMSDynamicRolesVacancyDashboard("");
-            //if (!dynamicRoles.Status.Equals("1"))
-            //{
-            //    switch (dynamicRoles.UserLevel)
-            //    {
-            //        case "1":
-            //            assignedUserRoles.Add(PendingOn.DeputyGovernorOfHiringManager);
-            //            break;
-            //        case "2":
-            //            assignedUserRoles.Add(PendingOn.GMOfHiringManager);
-            //            break;
-            //        case "3":
-            //            assignedUserRoles.Add(PendingOn.HiringManager);
-            //            break;
-            //    }
-            //}
+            var emp = await _userCacheService.RestoreUserFromCache(userId + domain, language);
+
+            var dynamicRoles = await _emsRepository.EMSDynamicRolesVacancyDashboard(emp.EmployeeId);
+            if (dynamicRoles != null && dynamicRoles.Status != null && !dynamicRoles.Status.Equals("1"))
+            {
+                switch (dynamicRoles.UserLevel)
+                {
+                    case "1":
+                        assignedUserRoles.Add(PendingOn.DeputyGovernorOfHiringManager);
+                        break;
+                    case "2":
+                        assignedUserRoles.Add(PendingOn.GMOfHiringManager);
+                        break;
+                    case "3":
+                        assignedUserRoles.Add(PendingOn.HiringManager);
+                        break;
+                }
+            }
 
             return GetResponse(assignedUserRoles);//always success - in case of fialure the list will be empty
         }
@@ -287,7 +293,7 @@ namespace SelfService.Services.Services.EMS
         {
             var roles = new List<string>()
             {
-                PendingOn.EMSMobilityTeam, 
+                PendingOn.EMSMobilityTeam,
                 PendingOn.EMSMedicalInsurance,
                 PendingOn.Governor,
                 PendingOn.EMSHRBusinessPartner,
@@ -329,7 +335,7 @@ namespace SelfService.Services.Services.EMS
                 }
             }
 
-            return GetResponse(lookupData?.OrderBy(x=>x));
+            return GetResponse(lookupData?.OrderBy(x => x));
         }
         #endregion
         public async Task<ServiceOutput> AddEmployeeMovement(AddEmployeeMovementDto dto)
@@ -527,7 +533,7 @@ namespace SelfService.Services.Services.EMS
 
         }
 
-        public async Task<ServiceOutput> GetEmployeesJobTitles( )
+        public async Task<ServiceOutput> GetEmployeesJobTitles()
         {
             var response = await _emsRepository.GetEmployeesJobTitles();
             if (response == null && !response.EmployeesJobTitles.Any())
@@ -537,7 +543,7 @@ namespace SelfService.Services.Services.EMS
         }
         public async Task<ServiceOutput> GetEmployeesByFilter(EmployeeFilter filter, Language languageCode)
         {
-            if(string.IsNullOrWhiteSpace(filter.SectorCode) && string.IsNullOrWhiteSpace(filter.LocationCode) && string.IsNullOrWhiteSpace(filter.JobTitleCode))
+            if (string.IsNullOrWhiteSpace(filter.SectorCode) && string.IsNullOrWhiteSpace(filter.LocationCode) && string.IsNullOrWhiteSpace(filter.JobTitleCode))
                 throw new YouxelException("at least job title, sector or location is mandatory");
 
             var response = await _emsRepository.GetEmployeesByFilter(filter);
@@ -555,10 +561,10 @@ namespace SelfService.Services.Services.EMS
         public async Task<ServiceOutput> UpdateScoreConfiguration(UpdateScoreBody body)
         {
             var response = await _emsRepository.UpdateScoreEngine(body);
-            
+
             if (response == null)
                 return GetResponse(null, "ERR_EMS_51", false);
-            
+
             return GetResponse(response);
         }
     }

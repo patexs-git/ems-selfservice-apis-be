@@ -565,7 +565,7 @@
             EMS Controller
             </summary>
         </member>
-        <member name="M:SelfService.Api.Controllers.EMSController.#ctor(SelfService.Services.Services.EMS.IEMSService,SelfService.Services.Services.EMS.ICompensationService)">
+        <member name="M:SelfService.Api.Controllers.EMSController.#ctor(SelfService.Services.Services.EMS.IEMSService,SelfService.Services.Services.EMS.ICompensationService,Microsoft.Extensions.Configuration.IConfiguration)">
             <inheritdoc />
         </member>
         <member name="M:SelfService.Api.Controllers.EMSController.GetEmployeeInfo(System.String)">

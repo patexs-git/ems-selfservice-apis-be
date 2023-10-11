@@ -143,15 +143,17 @@ namespace SelfService.Domain.DTO.EmployeeProfile
         public string JobfamilyEN { get; set; }
         [JsonProperty("jobfamilyAR")]
         public string JobfamilyAR { get; set; }
-        public decimal TotalYearsOfExperience
-        {
-            get
-            {
-                if (EducationAndExperience != null && EducationAndExperience.Any())
-                    return EducationAndExperience.Sum(x => x.YearsOfExperience);
-                else
-                    return 0;
-            }
-        }
+        [JsonProperty("TotalYearsOfExperience")]
+        public decimal TotalYearsOfExperience { get; set; }
+        //public decimal TotalYearsOfExperience
+        //{
+        //    get
+        //    {
+        //        if (EducationAndExperience != null && EducationAndExperience.Any())
+        //            return EducationAndExperience.Sum(x => x.YearsOfExperience);
+        //        else
+        //            return 0;
+        //    }
+        //}
     }
 }

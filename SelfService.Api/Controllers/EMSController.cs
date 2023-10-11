@@ -1,6 +1,7 @@
 ﻿using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
 using SelfService.Services.Services.EMS;
@@ -20,13 +21,15 @@ namespace SelfService.Api.Controllers
     {
         private readonly IEMSService _emsService;
         private readonly ICompensationService _compensationService;
+        private readonly IConfiguration _configuration;
 
 
         /// <inheritdoc />
-        public EMSController(IEMSService emsService, ICompensationService compensationService)
+        public EMSController(IEMSService emsService, ICompensationService compensationService, IConfiguration configuration)
         {
             _emsService = emsService;
             _compensationService = compensationService;
+            _configuration = configuration;
         }
 
         /// <summary>
@@ -198,7 +201,8 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> GetUserRoleAdv()
         {
             var userId = GetUserClaimByValue("user");
-            return Ok(new ApiResponse(await _emsService.GetUserRoleAdv(userId)));
+            var domain = _configuration["MailDomainName"];
+            return Ok(new ApiResponse(await _emsService.GetUserRoleAdv(userId, domain, Language)));
         }
 
         /// <summary>
@@ -218,7 +222,7 @@ namespace SelfService.Api.Controllers
         /// <returns></returns>
         [HttpGet("get-grades")]
         public async Task<IActionResult> GetGrades() => Ok(new ApiResponse(await _emsService.GetGrades()));
-       
+
 
         /// <summary>
         /// Add Employee Movement When HRBusinessPartner Fill Data (Portal JWT - Calling BPM)
@@ -250,9 +254,10 @@ namespace SelfService.Api.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("get-education-level")]
-   public async Task<IActionResult> GetEducationLevel() {
+        public async Task<IActionResult> GetEducationLevel()
+        {
             var result = await _emsService.GetEductionLevel();
-             return  Ok(new ApiResponse(result));
+            return Ok(new ApiResponse(result));
         }
 
 
@@ -340,7 +345,7 @@ namespace SelfService.Api.Controllers
             return Ok(result);
         }
         [HttpGet("get-employees-jobTitles-list")]
-     
+
         public async Task<IActionResult> GetEmployeesJobTitles()
         {
             return Ok(new ApiResponse(await _emsService.GetEmployeesJobTitles()));
@@ -355,8 +360,8 @@ namespace SelfService.Api.Controllers
 
         [HttpGet("get-numerical-grades")]
         public async Task<IActionResult> GetNumericalGrades() => Ok(new ApiResponse(await _emsService.GetNumericalGrades()));
-        
-        
+
+
 
         [AllowAnonymous]
         [HttpPost("update-score-configuration")]
