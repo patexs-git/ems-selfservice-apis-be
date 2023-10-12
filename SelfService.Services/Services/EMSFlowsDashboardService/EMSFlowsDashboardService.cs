@@ -823,8 +823,8 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                .Select(g => new FlowsBasedSectorResponse
                {
                    CountOfReuqests = g.Count(),
-                   SectorAR = g.FirstOrDefault().SectorAr,
-                   SectorEN = g.FirstOrDefault().SectorEn,
+                   SectorAR = g.FirstOrDefault()?.SectorAr == null ? g.FirstOrDefault()?.SectorEn : null,
+                   SectorEN = g.FirstOrDefault()?.SectorEn,
                });
 
             return result.ToList();
@@ -1117,8 +1117,8 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
               .Select(g => new FlowsBasedSourceDestinationResponse
               {
                   PortId = g.Key,
-                  PortAr = g.FirstOrDefault().LocationAr,
-                  PortEn = g.FirstOrDefault().LocationEn,
+                  PortAr = g.FirstOrDefault()?.LocationAr == null ? g.FirstOrDefault()?.LocationEn : null,
+                  PortEn = g.FirstOrDefault()?.LocationEn,
                   CountOfSrc = g.Count()
               });
 
@@ -1128,8 +1128,8 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
              .Select(g => new FlowsBasedSourceDestinationResponse
              {
                  PortId = g.Key,
-                 PortAr = g.FirstOrDefault().LocationAr,
-                 PortEn = g.FirstOrDefault().LocationEn,
+                 PortAr = g.FirstOrDefault()?.LocationAr == null ? g.FirstOrDefault().LocationEn : null,
+                 PortEn = g.FirstOrDefault()?.LocationEn,
                  CountOfSrc = g.Count()
              });
             
