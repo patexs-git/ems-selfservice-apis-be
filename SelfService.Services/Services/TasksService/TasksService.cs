@@ -109,7 +109,8 @@ namespace SelfService.Services.Services.TasksService
             IEMSExceptionalTransferRequestsDashboardsRepository emsExceptionalTransferRequestsDashboardsRepository,
             IEMSMobilityFillVacancyRepository fillVacancyRepo,
             IEMSFillVacancyService fillVacancyService, IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository,
-            IEMSRotationRequestRepository emsRotationRequestRepository, IEMSRotationCandidateRepository emsRotationCandidateRepository, IFireForgetRepositoryHandler fireForgetRepositoryHandler)
+            IEMSRotationRequestRepository emsRotationRequestRepository, IEMSRotationCandidateRepository emsRotationCandidateRepository, IFireForgetRepositoryHandler fireForgetRepositoryHandler,
+            IEMSRotationProcessGridRepository emsRotationProcessGridRepository)
         {
             _uow = uow;
             _domainEventManager = domainEventManager;
@@ -161,6 +162,7 @@ namespace SelfService.Services.Services.TasksService
             _emsRotationRequestRepository = emsRotationRequestRepository;
             _emsRotationCandidateRepository = emsRotationCandidateRepository;
             _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
+            _emsRotationProcessGridRepository = emsRotationProcessGridRepository;
         }
 
         #region Private Fields
@@ -214,6 +216,7 @@ namespace SelfService.Services.Services.TasksService
         private readonly IEMSRotationRequestRepository _emsRotationRequestRepository;
         private readonly IEMSRotationCandidateRepository _emsRotationCandidateRepository;
         private readonly IFireForgetRepositoryHandler _fireForgetRepositoryHandler;
+        private readonly IEMSRotationProcessGridRepository _emsRotationProcessGridRepository;
         #endregion
 
         #region Public Methods
@@ -249,7 +252,7 @@ namespace SelfService.Services.Services.TasksService
                     }
                 }
             }
-            var tasksIds = tasks.Select(a => a.TaskId);
+            var tasksIds = tasks.Select(a => a.TaskId).Distinct();
 
             var limit = filter.PageSize;
 
@@ -671,7 +674,7 @@ namespace SelfService.Services.Services.TasksService
                 }
             }
             var userTasksIds = userTasks.Select(a => a.TaskId);
-            var loginedUserTaskIds = loginedUserTasks.Select(a => a.TaskId);
+            var loginedUserTaskIds = loginedUserTasks.Select(a => a.TaskId).Distinct();
             var limit = filter.PageSize;
             var offset = --filter.PageNumber * filter.PageSize;
             var predicate = PredicateBuilderFunction(filter.Filter, userTasksIds);
@@ -2603,6 +2606,32 @@ namespace SelfService.Services.Services.TasksService
                 var rotationRequest = await _emsRotationRequestRepository.GetAsync(c => c.RequestId == task.Request.Id);
                 rotationRequest.IsGovernorApprove = true;
                 await _emsRotationRequestRepository.UpdateAsync(rotationRequest);
+
+                var candidates = await _emsRotationCandidateDestinationRepository.GetAsync(c =>
+                    c.RequestOrder.Equals(rotationRequest.RequestOrder));
+
+                var EMSRotationEntity = new EMSCandidateRotationExtension()
+                {
+                    EmployeeId = candidates.EmployeeId,
+                    EmployeeNameAr = candidates.EmployeeNameAr,
+                    EmployeeNameEn = candidates.EmployeeNameEn,
+                    ManagerId = candidates.ManagerId,
+                    ManagerNameAr = candidates.ManagerNameAr,
+                    ManagerNameEn = candidates.ManagerNameEn,
+                    JobCode = candidates.JobCode,
+                    JobTitleAr = candidates.JobTitleAr,
+                    JobTitleEn = candidates.JobTitleEn,
+                    LocationId = candidates.LocationId,
+                    LocationAr = candidates.LocationAr,
+                    LocationEn = candidates.LocationEn,
+                    GovernorApprovalDate = DateTime.Now,
+                    EffectiveDate = rotationRequest.EffectiveDate,
+                    ExtensionNotificationDate = rotationRequest.RotationPeriodType == "Long" ? DateTime.Now.AddMonths(47) : DateTime.Now.AddMonths(5),
+                    TenureEndDate = rotationRequest.RotationPeriodType == "Long" ? DateTime.Now.AddMonths(48) : DateTime.Now.AddMonths(6),
+                    RotationPeriodType = rotationRequest.RotationPeriodType,
+                    EMSRotationRequestId = rotationRequest.Id
+                };
+                _emsRotationProcessGridRepository.Add(EMSRotationEntity);
             }
             await _uow.CommitAsync();
 
@@ -5263,5 +5292,64 @@ namespace SelfService.Services.Services.TasksService
             }
         }
         #endregion
+
+
+        public async Task<ServiceOutput> ExecuteActionHandOver(ExecuteActionDto dto, string userEmail, Language languageCode)
+        {
+            var employeeData = new CacheEmployeeDto();
+            if (!String.IsNullOrEmpty(userEmail) && userEmail.ToLower() == "diwan@zatca.gov.sa")
+            {
+                //employee static data
+                employeeData = GetDiwanSystemDetails();
+            }
+            else
+            {
+                employeeData = await GetEmployeeData(userEmail, languageCode);
+            }
+            employeeData.IsOwner = dto.IsOwner;
+
+            var task = await _taskRepository.GetAsync(a => a.BpmTaskId == dto.BpmTaskId, a => a.Request);
+
+            var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
+
+
+            await AddTaskAttachment(dto.Attachments, task.Id);
+
+            var completeTaskBody = new CompleteTaskBody
+            {
+                TaskId = dto.BpmTaskId,
+                ProcessId = task.BpmProcessId.ToString(),
+                ActionType = "Complete",
+                UserAction = action.ActionCode,
+                AssignTo = "",
+                CompletedBy = String.IsNullOrEmpty(employeeData.CreatedByEmail) ? "" : Regex.GetUserId(employeeData.CreatedByEmail),
+                NextApproval = dto.NextApproval,
+                UserComment = dto.Payload?.Comment
+            };
+
+            var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
+
+            if (!bpmResult)
+            {
+                throw new Exception(languageCode == Language.En
+                        ? "can't execute action from bpm side'"
+                        : "لا يمكن تنفيذ هذا الاجراء");
+            }
+            else
+            {
+                var result = await UpdateTask(task, action, dto.Payload, employeeData);
+                if (!result)
+                    return GetResponse(false);
+            }
+
+            task.IsCompleted = true;
+            task.CompletionDate = DateTime.UtcNow;
+            await _taskRepository.UpdateAsync(task);
+            await _uow.CommitAsync();
+
+
+            return GetResponse(true);
+        }
+
     }
 }

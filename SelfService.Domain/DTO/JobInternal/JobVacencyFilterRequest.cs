@@ -8,9 +8,9 @@ namespace SelfService.Domain.DTO.JobInternal
     public class JobVacencyFilterRequest
     {
         [JsonProperty("yearExperienceFrom")]
-        public int? YearExperienceFrom { get; set; }
+        public decimal? YearExperienceFrom { get; set; }
         [JsonProperty("yearExperienceTo")]
-        public int? YearExperienceTo { get; set; }
+        public decimal? YearExperienceTo { get; set; }
         [JsonProperty("educationList")]
         public List<EdcationList> EducationList { get; set; }
         [JsonProperty("datePostfrom")]

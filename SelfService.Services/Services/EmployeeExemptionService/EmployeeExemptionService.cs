@@ -95,9 +95,9 @@ namespace SelfService.Services.Services.EmployeeExemptionService
             await _employeeExemptionRepository.UpdateAsync(employeeExemption);
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)
-                return GetResponse(false);
+                return GetResponse(false, "ERR_EMS_54");
 
-            return GetResponse(true);
+            return GetResponse(true, "EMS_DSH_DEL_01");
         }
 
         public async Task<ServiceOutput> AddEmployeeExemptions(List<string> employeeIds)

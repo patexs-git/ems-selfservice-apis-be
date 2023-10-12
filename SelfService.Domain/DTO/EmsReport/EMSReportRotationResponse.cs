@@ -25,6 +25,8 @@ namespace SelfService.Domain.DTO.EmsReport
         public string SectorAr { get; set; }
         [JsonProperty("effectiveDate")]
         public DateTime EffectiveDate { get; set; }
+        [JsonProperty("description")]
+        public string Description { get; set; }
         [JsonProperty("MobilityDirectorActionEn")]
         public String MobilityDirectorActionEn { get; set; }
         [JsonProperty("MobilityDirectorActionAr")]

@@ -67,9 +67,9 @@ namespace SelfService.Services.Services.EMSRotationRequestService
 
             if (!rotationCandidates.ToList().Any() || rotationCandidates == null)
                 return GetResponse(null);
-
+            var pagesCount = totalCount <= 10 ? 1 : totalCount / filter.Take;
             var data = _mapper.Map<List<GetRotationRequestCandidateDto>>(rotationCandidates);
-            return GetPaginatedResponse(data, totalCount, totalCount / filter.Take);
+            return GetPaginatedResponse(data, totalCount, pagesCount);
         }
 
         public async Task<ServiceOutput> GetHRFutureInfo(Guid rotationCandidateId)

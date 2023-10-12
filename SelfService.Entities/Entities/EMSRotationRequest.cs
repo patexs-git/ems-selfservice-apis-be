@@ -39,5 +39,6 @@ namespace SelfService.Entities.Entities
         public virtual RequestPendingOn RequestPendingOn { get; set; }
 
         public virtual ICollection<EMSRotationCandidate> EMSRotationCandidates { get; set; }
+        public virtual ICollection<EMSCandidateRotationExtension> EMSCandidateRotationExtensions { get; set; }
     }
 }

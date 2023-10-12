@@ -1,9 +1,12 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using SelfService.Domain.Abstraction;
 using SelfService.Services.Services.EMSRotationPlanPreparation;
 using SelfService.Services.Services.EMSRotationPlanPreparationService.Dto;
+using ServiceStack;
 using System;
+using System.Configuration;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -23,10 +26,12 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
         private readonly IEMSGeneralConfigurationRepository _emsGeneralConfigurationRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly string _userName;
+        private readonly string _fileDownload;
+        private readonly IConfiguration _configuration;
 
         public EMSRotationPlanPreparationService(IUnitOfWork unitOfWork, IEMSRotationPlanPreparationRepository emsRotationPlanPreparationRepository, IEmployeeExemptionRepository employeeExemptionRepository,
             IMobilityEngineConfigurationRepository emsMobilityEngineConfigurationRepository, IEMSMobIndexConfigRepository emsMobilityIndexConfigurationRepository, IEMSGeneralConfigurationRepository emsGeneralConfigurationRepository,
-            IHttpContextAccessor httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor, IConfiguration configuration)
         {
             _unitOfWork = unitOfWork;
             _emsRotationPlanPreparationRepository = emsRotationPlanPreparationRepository;
@@ -36,6 +41,7 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
             _emsGeneralConfigurationRepository = emsGeneralConfigurationRepository;
             _httpContextAccessor = httpContextAccessor;
             _userName = _httpContextAccessor.HttpContext.User.FindFirstValue("user");
+            _configuration = configuration;
         }
 
         public async Task<ServiceOutput> AddAsync(AddPlanPreparationDto dto)
@@ -61,5 +67,6 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
 
             return GetResponse(planPreparation.Id);
         }
+
     }
 }

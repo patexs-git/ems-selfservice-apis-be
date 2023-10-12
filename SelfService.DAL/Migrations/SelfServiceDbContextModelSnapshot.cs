@@ -2325,6 +2325,79 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("DistantLocationConfigurations");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSCandidateRotationExtension", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EMSRotationRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("EffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ExtensionNotificationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("GovernorApprovalDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("IsDelete")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("IsExtended")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JobCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobTitleAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobTitleEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ManagerId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ManagerNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ManagerNameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RotationPeriodType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("TenureEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EMSRotationRequestId");
+
+                    b.ToTable("EMSCandidateRotationExtension");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.EMSExceptionTransferRequestsDashboard", b =>
                 {
                     b.Property<Guid>("Id")
@@ -10893,6 +10966,20 @@ namespace SelfService.DAL.Migrations
                             NameAr = "المالك التقنى للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "SAMASERVICESITApplicationOwner"
+                        },
+                        new
+                        {
+                            Id = new Guid("f5bde26d-5c8b-444d-afa0-48b570b293e0"),
+                            NameAr = "مالك تطبيق تكنولوجيا المعلومات",
+                            NameEn = "IT Application Owner",
+                            PendingOnCode = "MICROSOFTTEAMSITApplicationOwner"
+                        },
+                        new
+                        {
+                            Id = new Guid("c75d9e15-2092-49d0-a3c0-5b69648a6226"),
+                            NameAr = "مالك تطبيق تكنولوجيا المعلومات",
+                            NameEn = "IT Application Owner",
+                            PendingOnCode = "WEBEXITApplicationOwner"
                         });
                 });
 
@@ -13039,6 +13126,15 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.Request", "Request")
                         .WithMany("Consultations")
                         .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.EMSCandidateRotationExtension", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.EMSRotationRequest", "RotationRequest")
+                        .WithMany("EMSCandidateRotationExtensions")
+                        .HasForeignKey("EMSRotationRequestId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

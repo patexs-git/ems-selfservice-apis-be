@@ -5130,6 +5130,18 @@ namespace SelfService.DAL.DataInitializer
               NameAr = "المالك التقنى للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "SAMASERVICESITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("f5bde26d-5c8b-444d-afa0-48b570b293e0"),
+              NameAr = "مالك تطبيق تكنولوجيا المعلومات",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "MICROSOFTTEAMSITApplicationOwner"
+            }, new RequestPendingOn
+            {
+              Id=new Guid("c75d9e15-2092-49d0-a3c0-5b69648a6226"),
+              NameAr = "مالك تطبيق تكنولوجيا المعلومات",
+              NameEn = "IT Application Owner",
+              PendingOnCode = "WEBEXITApplicationOwner"
             }
             };
 

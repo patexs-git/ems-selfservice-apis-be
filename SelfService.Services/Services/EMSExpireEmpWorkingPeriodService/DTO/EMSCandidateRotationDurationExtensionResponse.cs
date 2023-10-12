@@ -1,0 +1,23 @@
+﻿using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO
+{
+    public class EMSCandidateRotationDurationExtensionResponse
+    {
+        [JsonProperty("employeeId")]
+        public string EmployeeId { get; set; } 
+        [JsonProperty("employeeNameAr")]
+        public string EmployeeNameAr { get; set; }
+        [JsonProperty("employeeNameEn")]
+        public string EmployeeNameEn { get; set; }
+        [JsonProperty("eanagerId")]
+        public string ManagerId { get; set; }
+        [JsonProperty("managerNameEn")]
+        public string ManagerNameEn { get; set; }
+        [JsonProperty("managerNameAr")]
+        public string ManagerNameAr { get; set; }
+    }
+}

@@ -63,7 +63,9 @@ namespace SelfService.DAL.Repository
                         //e.ExemptionEndDate.ToString("dd-MM-yyyy").Contains(filter.SearchKeyword) ||
                         e.EmployeeNameEn.Contains(filter.SearchKeyword) ||
                         e.LocationEn.Contains(filter.SearchKeyword) ||
-                        e.SectionEn.Contains(filter.SearchKeyword));
+                        e.SectionEn.Contains(filter.SearchKeyword)||
+                        e.SectorEn.Contains(filter.SearchKeyword)||
+                        e.JobTitleEn.Contains(filter.SearchKeyword));
                 }
                 else
                 {
@@ -72,7 +74,9 @@ namespace SelfService.DAL.Repository
                         //e.ExemptionEndDate.ToString("dd-MM-yyyy").Contains(filter.SearchKeyword) ||
                         e.EmployeeNameAr.Contains(filter.SearchKeyword) ||
                         e.LocationAr.Contains(filter.SearchKeyword) ||
-                        e.SectionAr.Contains(filter.SearchKeyword));
+                        e.SectionAr.Contains(filter.SearchKeyword)||
+                        e.SectorEn.Contains(filter.SearchKeyword) ||
+                        e.JobTitleEn.Contains(filter.SearchKeyword));
                 }
             }
 
