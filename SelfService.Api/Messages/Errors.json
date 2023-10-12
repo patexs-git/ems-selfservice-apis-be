@@ -375,6 +375,11 @@
     "Message_ID": "EMS_TRANS_PROC_COMP_INV_INT_01",
     "Message_Description_EN": "old  or new salary has incorrect values",
     "Message_Description_AR": "قيمة الراتب القديم او الجديد غير صحيحة"
+  },
+  {
+    "Message_ID": "EMS_DSH_DEL_01",
+    "Message_Description_EN": "Deleted Successfully",
+    "Message_Description_AR": "تم الحذف بنجاح"
   }
 
 ]

@@ -46,6 +46,7 @@ namespace SelfService.Services.Services.TasksService
         Task<ServiceOutput> GetPreviousActionsForJobOffer(string FormCode, string From, string To, string Language, string RequestNumber);
 
         Task<ServiceOutput> ExecuteActionOnRotation(ExecuteActionDto dto, string userEmail, Language languageCode);
+        Task<ServiceOutput> ExecuteActionHandOver(ExecuteActionDto dto, string userEmail, Language languageCode);
 
     }
 }

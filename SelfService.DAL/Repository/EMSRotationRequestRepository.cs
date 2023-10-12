@@ -41,7 +41,7 @@ namespace SelfService.DAL.Repository
             return reqeusts;
         }
 
-        public async Task<(int, List<EMSRotationRequest>)> GetRequestsOfFGridRotationProcessForLog(EMSReportGridRotationRequest dto)
+        public async Task<(int, IEnumerable<EMSRotationRequest>)> GetRequestsOfFGridRotationProcessForLog(EMSReportGridRotationRequest dto)
         {
             var reqeusts = await FindAllAsync(x =>
                 (dto.DateFrom == null || (dto.DateFrom.HasValue && x.Request.CreatedDate.Date >= dto.DateFrom.Value.Date))
@@ -55,7 +55,7 @@ namespace SelfService.DAL.Repository
                     .Include(x => x.EMSRotationCandidates)
                     .ThenInclude(x => x.EMSRotationCandidateDestination));
 
-            return (reqeusts.Count(), reqeusts.Take(dto.Take).Skip(dto.Skip).ToList());
+            return (reqeusts.Count(), reqeusts.Take(dto.Take).Skip(dto.Skip));
         }
 
         public async System.Threading.Tasks.Task UpdateRequestFromBPM(Request request)

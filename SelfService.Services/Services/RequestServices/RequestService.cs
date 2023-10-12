@@ -105,6 +105,9 @@ using DocumentFormat.OpenXml.EMMA;
 using SelfService.Services.Services.EMSFillVacancy.Enum;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService;
 using SelfService.Services.Services.FireForgetRepositoryHandlerService;
+using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
+using SelfService.Services.Services.EMSRotationRequestService.Dto;
+using System.Net.Mail;
 
 namespace SelfService.Services.Services.RequestServices
 {
@@ -124,7 +127,8 @@ namespace SelfService.Services.Services.RequestServices
             IEMSFillVacancyService fillVacancyService,
             IEMSTransferProcessDashboardRepositoy eMSTransferProcessDashboardRepositoy,
             IEMSExceptionalTransferRequestsDashboardsRepository eMSExceptionalTransferRequestsDashboardsRepository,
-            IEMSRotationRequestInternalService emsRotationRequestInternalService, IGSTCService gstcService, IFireForgetRepositoryHandler fireForgetRepositoryHandler, IEMSRotationRequestRepository emsRotationRequestRepository)
+            IEMSRotationRequestInternalService emsRotationRequestInternalService, IGSTCService gstcService, IFireForgetRepositoryHandler fireForgetRepositoryHandler, IEMSRotationRequestRepository emsRotationRequestRepository
+            , IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository)
             
         {
             _uow = unitOfWork;
@@ -172,6 +176,7 @@ namespace SelfService.Services.Services.RequestServices
             _gstcService = gstcService;
             _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
             _emsRotationRequestRepository = emsRotationRequestRepository;
+            _emsRotationCandidateDestinationRepository = emsRotationCandidateDestinationRepository;
         }
 
         #region private fields
@@ -219,6 +224,7 @@ namespace SelfService.Services.Services.RequestServices
         private readonly IGSTCService _gstcService;
         private readonly IFireForgetRepositoryHandler _fireForgetRepositoryHandler;
         private readonly IEMSRotationRequestRepository _emsRotationRequestRepository;
+        private readonly IEMSRotationCandidateDestinationRepository _emsRotationCandidateDestinationRepository ;
         #endregion
 
 
@@ -6963,8 +6969,6 @@ namespace SelfService.Services.Services.RequestServices
                     DateTime outMovingDate = DateTime.Now;
                     string movingDate = payload[1].value[0]["expectedMovingDate"];
 
-
-
                     var d1 = DateTime.TryParse(employeeInfo.HiringDate, out outEnrolldate);
                     var d2 = DateTime.TryParseExact(movingDate, "dd/mm/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out outMovingDate);
 
@@ -7425,5 +7429,203 @@ namespace SelfService.Services.Services.RequestServices
             return dto;
         }
 
+
+        /// <summary>
+        ///     Initiate Request
+        /// </summary>
+        /// <param name="serviceId"></param>
+        /// <param name="userEmail"></param>
+        /// <param name="payload"></param>
+        /// <param name="languageCode"></param>
+        /// <param name="leaveRequestId"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> InitiateHandOverRequest(Guid serviceId, string userEmail,
+            InitiateRequestDtoRoot payload, Language languageCode, string platform, string leaveRequestId = null)
+        {
+            try
+            {
+                var service = await _serviceRepository.GetAsync(a => a.Id == serviceId, x => x.VisibilityManagements);
+                var validate = await _serviceValidator.Validate(service);
+                string requestedBy = string.Empty;
+                if (!validate.Item1)
+                {
+                    throw new Exception(validate.Item2);
+                }
+                
+                
+                var p = new InitiateRequestPayload
+                {
+                    Payload = payload.Payload
+                };
+
+                var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+
+                _logger.LogError("requester data At initiating Request" + JsonConvert.SerializeObject(createdUserDetails));
+
+                if (createdUserDetails == null)
+                {
+                    throw new Exception("Requester user is not found");
+                }
+                string rotationRequestOrder = p.Payload[1].value[0]["parentRequestId"];
+                var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == rotationRequestOrder && (c.EmployeeId == createdUserDetails.EmployeeId || c.EmployeeId==createdUserDetails.PersonId));
+                if (rotationCandidates.Count() > 0)
+                {
+                    var futureManagerId = rotationCandidates?.AsList()[0].HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId;
+
+                    //bpmPayload.Add("employeesData", employees);
+                    p.Payload[1].value[0]["futureManager"] = futureManagerId;
+                }
+
+                //payload.Payload.AsList().Add(new InitiateRequestDto
+                //{
+                //    id = "futureManager",
+                //    name = "futureManager",
+                //    value = {
+                //        Name="",
+                //        emailAddress=""
+                //    }
+                //    //value =   rotationCandidates[0].HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId
+                //});
+
+                var createdForUserDetails =
+                    ((payload.OnBehalf != null && payload.OnBehalf == true) || payload.OnBehalfType != null) && payload.CreatedForUsername != null
+                        ? await _userCacheService.RestoreUserFromCache(payload.CreatedForUsername, languageCode)
+                        : null;
+                //Sent request on behalf with selected user details as a creator
+                if ((payload.OnBehalfReplace != null && payload.OnBehalfReplace == true) && ((payload.OnBehalf != null && payload.OnBehalf == true) || payload.OnBehalfType != null))
+                {
+                    createdUserDetails = createdForUserDetails;
+                    requestedBy = userEmail;
+
+                    if (payload.OnBehalfType == OnBehalfType.GSTC)
+                    {
+                        if (!_gstcService.IsBusinessServiceHasGSTC(service.BusinessServiceName))
+                            throw new BusinessException("ERR_INV_INT_01");
+                        var gstcSupervisorRoot = new
+                        {
+                            UserEmail = userEmail,
+                            RoleId = _configuration["GstcSuperVisorsRoleId"]
+                        };
+                        var IsUserInSupervisorRole = await _restSharpContainer.SendRequest<bool>(_microServicesUrls.IsUserInRole, Method.POST, gstcSupervisorRoot);
+                        if (!IsUserInSupervisorRole)
+                            throw new BusinessException("ERR_INV_INT_02");
+                        var gstcRoot = new
+                        {
+                            UserEmail = createdUserDetails.Mail,
+                            RoleId = _configuration["GstcUsersRoleId"]
+                        };
+                        var IsUserInGSTCRole = await _restSharpContainer.SendRequest<bool>(_microServicesUrls.IsUserInRole, Method.POST, gstcRoot);
+                        if (!IsUserInGSTCRole)
+                            throw new BusinessException("ERR_INV_INT_03");
+                    }
+                }
+                var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
+
+                var employeeData = GetEmployeeData(createdUserDetails);
+
+                var requestDto = new AddRequestDto
+                {
+                    OnBehalf = payload.OnBehalf,
+                    Employee = createdUserDetails,
+                    CreatedByEmployee = createdForUserDetails,
+                    SubmittedRowDataJson = JsonConvert.SerializeObject(payload.Payload),
+                    ServiceId = serviceId,
+                    OnBehalfType = payload.OnBehalfType
+                };
+                var request = _mapper.Map<Request>(requestDto);
+                request.FormCode = payload.FormCode;
+                request.RequestOrder = service.ServiceRequestPrefix + "-" +
+                                       _requestRepository.GetNextSequenceValue("RequestSequence");
+                request.FormVersion = payload.FormVersion;
+                request.LeaveRequestId = leaveRequestId;
+                request.ServiceVersionNumber = service.VersionNumber;
+                OnBehalf onGstcBehalf = null;
+                if (request.OnBehalfType != null && request.OnBehalfType == Entities.Enum.OnBehalfType.GSTC)
+                {
+                    onGstcBehalf = new OnBehalf
+                    {
+                        RequestBy = requestedBy,
+                        OnBehalfType = request.OnBehalfType.Value,
+                        PendingOn = null,
+                        RequestDate = request.CreatedDate,
+                        RequesterName = createdForUserDetails.NameEn,
+                        RequestId = request.RequestOrder,
+                        RequestStatusAr = null,
+                        RequestStatusEn = null,
+                        ServiceName = service.NameEn,
+                        SupportRepesentative = requestedBy
+                    };
+                }
+                var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, service, userProfileDetails, languageCode, request.RequestOrder, false, requestedBy, onGstcBehalf);
+                request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
+                request.Platform = platform;
+                request.RequestedBy = requestedBy;
+                request.IsWithdrawal = payload.isWithdrawal == "TRUE";
+                var entity = await _requestRepository.AddAsync(request);
+
+                var affectedRows = await _uow.CommitAsync();
+
+                if (affectedRows <= 0) throw new YouxelException("Error Adding Request");
+
+                if (entity == null) throw new Exception("Request Not Added To Database");
+
+                var fileIds = await AddRequestSubmittedAttachment(entity.Id, payload, employeeData);
+
+
+                if (service.IsBpmAttachmentRequired)
+                    if (fileIds.Count > 0)
+                    {
+                        var attachments = await GetAttachmentsBase64(fileIds);
+                        var bpmAttachments = new List<BpmInitiateAttachmentDto>();
+                        attachments.ForEach(e =>
+                        {
+                            var att = new BpmInitiateAttachmentDto
+                            {
+                                FileName = e.AttachmentName,
+                                FileContent = e.AttachmentContent
+                            };
+                            bpmAttachments.Add(att);
+                        });
+                        var at = p.Payload.FirstOrDefault(x => x.name == "attachments");
+                        if (at != null)
+                            at.value = JsonConvert.DeserializeObject<List<dynamic>>(
+                                JsonConvert.SerializeObject(bpmAttachments));
+                    }
+
+                var bpmResult = await _bpmRepository.InitiateEmsBpmRequest(service, userProfileDetails, languageCode, p,
+                    entity.RequestOrder, false, requestedBy);
+
+                if (!bpmResult)
+                {
+                    await _requestMonitorRepository.AddAsync(new RequestsMonitor()
+                    {
+                        RequestId = entity.Id,
+                        RequestOrder = entity.RequestOrder,
+                        NumberOfRetry = 0,
+                        Status = "1"
+                    });
+
+
+                    await _uow.CommitAsync();
+
+                    LogWriter.LogWrite(" initiating Request Response" + JsonConvert.SerializeObject(p), "InitiateRequest uow", "Email:{" + userEmail + "}");
+                    _logger.LogError(" initiating Request Response" + JsonConvert.SerializeObject(p));
+                    var message = SystemMessages.GetErrorMessage("ERR_INT_06");
+                    throw new YouxelException(message);
+                }
+
+                return GetResponse(request.RequestOrder);
+            }
+            catch (YouxelException message)
+            {
+                throw new YouxelException(message.Message);
+            }
+            catch (Exception e)
+            {
+                _logger.LogError("Error At initiating Request" + JsonConvert.SerializeObject(e.Message));
+                var message = SystemMessages.GetErrorMessage("ERR_INT_05");
+                throw new YouxelException(message);
+            }
+        }
     }
 }

@@ -9,7 +9,7 @@ namespace SelfService.Domain.Abstraction
     public interface IEMSRotationRequestRepository : IRepository<EMSRotationRequest>
     {
         Task<IEnumerable<EMSRotationRequest>> GetRequestsOfFRotationProcessForLog(EMSReportRotationRequest dto);
-        Task<(int, List<EMSRotationRequest>)> GetRequestsOfFGridRotationProcessForLog(EMSReportGridRotationRequest dto);
+        Task<(int, IEnumerable<EMSRotationRequest>)> GetRequestsOfFGridRotationProcessForLog(EMSReportGridRotationRequest dto);
         System.Threading.Tasks.Task UpdateRequestFromBPM(Request request);
 
     }

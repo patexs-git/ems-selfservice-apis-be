@@ -545,5 +545,14 @@ namespace SelfService.Api.Controllers
             var ex = await _tasksService.ExecuteActionOnRotation(dto, userEmail, Language);
             return Ok(new ApiResponse(ex));
         }
+
+        [HttpPost("ExecuteAction-HandOver")]
+        public async Task<IActionResult> ExecuteActionHandOver([FromBody] ExecuteActionDto dto)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            var ex = await _tasksService.ExecuteActionHandOver(dto, userEmail, Language);
+            return Ok(new ApiResponse(ex));
+        }
     }
 }

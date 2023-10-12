@@ -113,6 +113,7 @@ using SelfService.Services.Services.EMSRotationSpecialDashboard;
 using SelfService.Services.Services.EMSRotationSpecialDashboardService;
 using SelfService.Services.Services.EMSRotationRequestService;
 using SelfService.Services.InternalServices.CompensationInternalService;
+using SelfService.Services.Services.EMSExpireEmpWorkingPeriodService;
 
 namespace SelfService.Api.Extensions
 {
@@ -349,7 +350,7 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IEMSRotationCandidateDestinationRepository,EMSRotationCandidateDestinationRepository>();
             services.AddScoped<IEMSScoreCriteriaConfigurationRepository, EMSScoreCriteriaConfigurationRepository>();
             services.AddScoped<IEMSScoreCriteriaEmployeeConfigurationRepository, EMSScoreCriteriaEmployeeConfigurationRepository>();
-
+            services.AddScoped<IEMSRotationProcessGridRepository, EMSRotationProcessGridRepository>();
         }
 
         /// <summary>
@@ -447,7 +448,7 @@ namespace SelfService.Api.Extensions
                     _ => throw new NotImplementedException()
                 };
             });
-
+            services.AddScoped<IEMSCandidateRotationDurationExtensionService, EMSCandidateRotationDurationExtensionService>();
         }
 
         /// <summary>

@@ -685,25 +685,27 @@ namespace SelfService.Services.Services.EMSReport
                 RequesterLastUpdateDate = R.RequesterLastUpdateDate,
 
                 SecondManagerActionAr = R.Requests.Tasks
-                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.ManagerOfFutureManager && t.IsCompleted)
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSSecondManagerN3 && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
                 SecondManagerActionEn = R.Requests.Tasks
-                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.ManagerOfFutureManager && t.IsCompleted)
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSSecondManagerN3 && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
-                SecondManagerActionDate = R.Requests.Tasks.FirstOrDefault()?.CreatedDate,
-                SecondManagerNote = R.Requests.Tasks.FirstOrDefault()?.Comment,
+                SecondManagerActionDate = R.Requests.Tasks.Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSSecondManagerN3 && t.IsCompleted)
+                                .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate,
+                SecondManagerNote = R.Requests.Tasks.Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSSecondManagerN3 && t.IsCompleted)
+                                .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment,
 
                 GMOfBUActionAr = R.Requests.Tasks
-                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSFutureManagerGMBU && t.IsCompleted)
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSSecondManagerN2 && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
                 GMOfBUActionEn = R.Requests.Tasks
-                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSFutureManagerGMBU && t.IsCompleted)
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSSecondManagerN2 && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
                 GMOfBUActionDate = R.Requests.Tasks
-                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSFutureManagerGMBU && t.IsCompleted)
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSSecondManagerN2 && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate,
                 GMOfBUActionNote = R.Requests.Tasks
-                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSFutureManagerGMBU && t.IsCompleted)
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSSecondManagerN2 && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment,
 
                 OdTeamActionAr = R.Requests.Tasks
@@ -785,16 +787,16 @@ namespace SelfService.Services.Services.EMSReport
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment,
 
                 CurrentDeputyGovernorOfBUActionAr = R.Requests.Tasks
-                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyViceGovernorBusiness && t.IsCompleted)
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernerCurrentSector && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
                 CurrentDeputyGovernorOfBUActionEn = R.Requests.Tasks
-                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyViceGovernorBusiness && t.IsCompleted)
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernerCurrentSector && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
                 CurrentDeputyGovernorOfBUActionDate = R.Requests.Tasks
-                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyViceGovernorBusiness && t.IsCompleted)
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernerCurrentSector && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate,
                 CurrentDeputyGovernorOfBUActionNote = R.Requests.Tasks
-                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyViceGovernorBusiness && t.IsCompleted)
+                                .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernerCurrentSector && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment,
 
                 DeputyGovernorOfHCActionAr = R.Requests.Tasks
@@ -1138,15 +1140,15 @@ namespace SelfService.Services.Services.EMSReport
             if (Requests.Count() == 0)
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 
-            var result = Requests.Select(x => new EMSReporGridtRotationResponse
+            var result = Requests. Select(x => new EMSReporGridtRotationResponse
             {
                 RequestNo = x.RequestOrder,
-                EmployeeCode = x.EMSRotationCandidates.FirstOrDefault().EmployeeId,
+                EmployeeCode = x.EMSRotationCandidates.FirstOrDefault()?.EmployeeId ?? null,
                 RotationPeriod = x.RotationPeriodType,
-                SectorAr = x.EMSRotationCandidates.FirstOrDefault().SectorAr,
-                SectorEn = x.EMSRotationCandidates.FirstOrDefault().SectorEn,
-                CurrentPort = x.EMSRotationCandidates.FirstOrDefault().LocationEn,
-                NewPort = x.EMSRotationCandidates.FirstOrDefault().EMSRotationCandidateDestination.LocationEn,
+                SectorAr = x.EMSRotationCandidates.FirstOrDefault()?.SectorAr ?? null,
+                SectorEn = x.EMSRotationCandidates.FirstOrDefault()?.SectorEn ?? null,
+                CurrentPort = x.EMSRotationCandidates.FirstOrDefault()?.LocationEn ?? null,
+                NewPort = x.EMSRotationCandidates.FirstOrDefault()?.EMSRotationCandidateDestination?.LocationEn ?? null,
                 EffectiveDate = x.EffectiveDate,
                 RequestDate = x.Request.CreatedDate,
                 StatusEn = x.Request.Status.NameEn,

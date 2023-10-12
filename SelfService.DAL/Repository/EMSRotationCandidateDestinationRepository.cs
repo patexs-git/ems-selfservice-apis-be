@@ -40,7 +40,7 @@ namespace SelfService.DAL.Repository
             var requests = await FindAllAsync(x =>
               (FromDate == null || (FromDate.HasValue && x.EMSRotationCandidate.EMSRotationRequest.CreatedDate.Date >= FromDate.Value.Date))
               && (ToDate == null || (ToDate.HasValue && x.EMSRotationCandidate.EMSRotationRequest.CreatedDate.Date <= ToDate.Value.Date))
-              && x.HasFinancialImpact != null
+              && x.HasFinancialImpact != null && x.LocationId != null
               && ServicesTypes.FilteringStatus.Contains(x.EMSRotationCandidate.EMSRotationRequest.RequestStatus.StatusCode),
 
               include: src => src.Include(x => x.EMSRotationCandidate).ThenInclude(x => x.EMSRotationRequest).ThenInclude(x => x.RequestStatus));

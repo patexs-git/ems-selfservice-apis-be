@@ -992,7 +992,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                 .Select(g => new FlowsBasedFinanicalImapctResponse
                 {
                     FurturePortEn = g.FirstOrDefault().LocationEn,
-                    FurturePortAr = g.FirstOrDefault().LocationAr,
+                    FurturePortAr = g.FirstOrDefault().LocationAr == null ? g.FirstOrDefault().LocationEn : null,
                     CountOfReuqestsWithFinanicalImapct = g.Where(x => x.HasFinancialImpact == true).Count(),
                     CountOfReuqestsWithoutFinanicalImapct = g.Where(x => x.HasFinancialImpact != true).Count()
                 });
@@ -1142,6 +1142,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
                     CountOfDes = a.FirstOrDefault(c => c.CountOfDes > 0)?.CountOfDes ?? 0,
                     CountOfSrc = a.FirstOrDefault(c => c.CountOfSrc > 0)?.CountOfSrc ?? 0,
                 });
+
             return result.ToList();
         }
         #endregion
