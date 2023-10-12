@@ -55,12 +55,12 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
 
         public async Task<ServiceOutput> GetAllCardsLiveDashboardCounts(string role, string userEmail)
         {
-            switch (role)
+            switch (role) //PendingOnVacancyLiveDashboard IT'S like pending on enum
             {
                 case PendingOnVacancyLiveDashboard.HiringManager:
                     InternalJobLiveDashboardListCounts countHiringManager = await GetAllCardsLiveDashboardCountsForHiringManager(userEmail);
                     return GetResponse(countHiringManager);
-                case PendingOnVacancyLiveDashboard.HRBP:
+                case PendingOnVacancyLiveDashboard.HRBPTeam:
                     InternalJobLiveDashboardListCounts countHRBP = await GetAllCardsLiveDashboardCountsForHRBP(userEmail);
                     return GetResponse(countHRBP);
                 case PendingOnVacancyLiveDashboard.Recruiter:
@@ -91,6 +91,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                     InternalJobLiveDashboardListCounts countDeputyGovernorHR = await GetAllCardsLiveDashboardCountsForDeputyGovernorHR(userEmail);
                     return GetResponse(countDeputyGovernorHR);
                 case PendingOnVacancyLiveDashboard.Governor:
+                case PendingOnVacancyLiveDashboard.EMSGoverner:
                     InternalJobLiveDashboardListCounts countGovernor = await GetAllCardsLiveDashboardCountsForGovernor(userEmail);
                     return GetResponse(countGovernor);
             }

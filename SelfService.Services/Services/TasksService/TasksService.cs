@@ -4296,10 +4296,12 @@ namespace SelfService.Services.Services.TasksService
 
                     if (!oldSalaParsed || !futureSalaParsed)
                         return GetResponse(null, "EMS_TRANS_PROC_COMP_INV_INT_01", false);
-
-                    transferProcessRequest.FinanicalImpact = oldSalary != futureSalary;
-                    await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
-                    await _uow.CommitAsync();
+                    if (transferProcessRequest != null)
+                    {
+                        transferProcessRequest.FinanicalImpact = oldSalary != futureSalary;
+                        await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
+                        await _uow.CommitAsync();
+                    }
                 }
                 if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
                 {
@@ -4731,9 +4733,12 @@ namespace SelfService.Services.Services.TasksService
                     if (!oldSalaParsed || !futureSalaParsed)
                         return GetResponse(null, "EMS_TRANS_PROC_COMP_INV_INT_01", false);
 
-                    exceptionaltransferRequest.FinanicalImpact = oldSalary != futureSalary;
-                    await _emsExceptionalTransferRequestsDashboardsRepository.UpdateAsync(exceptionaltransferRequest);
-                    await _uow.CommitAsync();
+                    if (exceptionaltransferRequest != null)
+                    {
+                        exceptionaltransferRequest.FinanicalImpact = oldSalary != futureSalary;
+                        await _emsExceptionalTransferRequestsDashboardsRepository.UpdateAsync(exceptionaltransferRequest);
+                        await _uow.CommitAsync();
+                    }
                 }
             }
             dto.Payload.Payload = temp.ToArray();

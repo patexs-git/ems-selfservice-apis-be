@@ -179,8 +179,8 @@ namespace SelfService.Domain.DTO.JobVacancy
         public string LocationEN { get; set; }
         [JsonProperty("jobStatusId")]
         public int? JobStatusId { get; set; }
-        [JsonProperty("modifiedDate")]
-        public DateTime? ModifiedDate { get; set; }
+        //[JsonProperty("modifiedDate")]
+        //public DateTime? ModifiedDate { get; set; }
         [JsonProperty("modifiedByCode")]
         public string ModifiedById { get; set; }
         [JsonProperty("createdByCode")]
@@ -193,8 +193,8 @@ namespace SelfService.Domain.DTO.JobVacancy
         public string EmploymentTypDescriptionAr { get; set; }
         [JsonProperty("jobTitleClassification")]
         public string JobTitleClassification { get; set; }
-        [JsonProperty("dateOfRelease")]
-        public DateTime? DateOfRelease_More { get; set; }
+        //[JsonProperty("dateOfRelease")]
+        //public DateTime? DateOfRelease_More { get; set; }
 
         /*https://arabdt.atlassian.net/browse/ZTCE-13088*/
         //[JsonProperty("jobFamily3")]
@@ -204,8 +204,8 @@ namespace SelfService.Domain.DTO.JobVacancy
 
         [JsonProperty("remarkComment")]
         public string RemarkComment_More { get; set; }
-        [JsonProperty("lastUpdate")]
-        public DateTime? LastUpdate_More { get; set; }
+        //[JsonProperty("lastUpdate")]
+        //public DateTime? LastUpdate_More { get; set; }
         public decimal TotalYearsOfExperience
         {
             get

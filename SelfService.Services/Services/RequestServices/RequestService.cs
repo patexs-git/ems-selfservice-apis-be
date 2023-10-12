@@ -6964,6 +6964,14 @@ namespace SelfService.Services.Services.RequestServices
                 {
                     string empId = payload[1].value[0]["employeeId"];
                     var employeeInfo = await _emsRepository.GetEmployeeInfoById(empId);
+
+                    DateTime outEnrolldate = DateTime.Now;
+                    DateTime outMovingDate = DateTime.Now;
+                    string movingDate = payload[1].value[0]["expectedMovingDate"];
+
+                    var d1 = DateTime.TryParse(employeeInfo.HiringDate, out outEnrolldate);
+                    var d2 = DateTime.TryParseExact(movingDate, "dd/mm/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out outMovingDate);
+
                     if (employeeInfo != null)
                     {
 
@@ -6975,7 +6983,7 @@ namespace SelfService.Services.Services.RequestServices
                             statusId = request.StatusId,
                             EmployeeId = payload[1].value[0]["employeeId"],
                             EmployeeName = payload[1].value[0]["employeeName"],
-                            EnrollDate = Convert.ToDateTime(employeeInfo.HiringDate),
+                            EnrollDate = outEnrolldate,
                             GradeAr = employeeInfo.GradeEn,
                             GradeEn = employeeInfo.GradeEn,
                             CurrentJobTitle = employeeInfo.JobTitleEn,
@@ -6999,7 +7007,7 @@ namespace SelfService.Services.Services.RequestServices
                             FutureJobTitleAr = payload[1].value[0]["jobTitle"] != null ? payload[1].value[0]["jobTitle"]: employeeInfo.JobTitleEn,
                             FutureJobCode = payload[1].value[0]["jobCode"] != null ? payload[1].value[0]["jobCode"] : payload[1].value[0]["cjobCode"],
                             Justification = payload[1].value[0]["justification"],
-                            MovingDate = payload[1].value[0]["expectedMovingDate"]
+                            MovingDate = outMovingDate
                         };
                         await _eMSExceptionalTransferRequestsDashboardsRepository.AddAsync(entity);
                     }

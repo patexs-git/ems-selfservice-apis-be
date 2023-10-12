@@ -188,7 +188,9 @@ namespace SelfService.Domain.Enum
         public const string DeputyGovernorOfHiringManager = "DeputyGovernorOfHiringManager";
         public const string EMSCompensationTeamManager = "EMSCompensationTeamManager";
         public const string Governor = "GOVERNOR";
-        public const string HRBP = "HRBP";       
+        public const string HRBP = "HRBP";
+        public const string HRBPTeam = "HRBPTeam";
+        public const string EMSGoverner = "EMSGoverner";
     }
     public enum FillingCandidateStatus
     {
