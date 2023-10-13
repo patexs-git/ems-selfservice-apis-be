@@ -26,11 +26,11 @@ namespace SelfService.Api.Controllers
             return Ok(Result);
         }
 
-        [HttpGet("rotation-tenure-ending-grid-view")]
+        [HttpPost("rotation-tenure-ending-grid-view")]
         [ProducesResponseType(typeof(EMSCandidateRotationDurationExtensionResponse), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> RotationTenureEndingGridView()
+        public async Task<IActionResult> RotationTenureEndingGridView(EMSCandidateRotationDurationExtensionGridRequest model)
         {
-            var Result = await _expireEmpWorkingPeriodService.RotationTenureEndingGridView();
+            var Result = await _expireEmpWorkingPeriodService.RotationTenureEndingGridView(model);
             return Ok(Result);
         }
     }
