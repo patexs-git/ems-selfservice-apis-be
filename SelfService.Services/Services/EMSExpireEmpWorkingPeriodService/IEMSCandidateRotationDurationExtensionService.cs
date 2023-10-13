@@ -9,7 +9,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
 {
     public interface IEMSCandidateRotationDurationExtensionService
     {
-        Task<ServiceOutput> GetExpirationEmployeeWorkingPeriod();
-        Task<ServiceOutput> GetExpirationEmployeeWorkingPeriodGrid(EMSCandidateRotationDurationExtensionGridRequest dto);
+        Task<ServiceOutput> RotationTenureEndingNotificationList();
+        Task<ServiceOutput> RotationTenureEndingGridView(EMSCandidateRotationDurationExtensionGridRequest dto);
     }
 }

@@ -61,6 +61,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                     InternalJobLiveDashboardListCounts countHiringManager = await GetAllCardsLiveDashboardCountsForHiringManager(userEmail);
                     return GetResponse(countHiringManager);
                 case PendingOnVacancyLiveDashboard.HRBPTeam:
+                case PendingOnVacancyLiveDashboard.EMSHRBusinessPartner:
                     InternalJobLiveDashboardListCounts countHRBP = await GetAllCardsLiveDashboardCountsForHRBP(userEmail);
                     return GetResponse(countHRBP);
                 case PendingOnVacancyLiveDashboard.Recruiter:

@@ -191,6 +191,7 @@ namespace SelfService.Domain.Enum
         public const string HRBP = "HRBP";
         public const string HRBPTeam = "HRBPTeam";
         public const string EMSGoverner = "EMSGoverner";
+        public const string EMSHRBusinessPartner = "EMSHRBusinessPartner";
     }
     public enum FillingCandidateStatus
     {
