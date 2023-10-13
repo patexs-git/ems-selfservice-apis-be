@@ -11,10 +11,10 @@ namespace SelfService.Api.Controllers
 
     [Route("api/[controller]")]
     [ApiController]
-    public class EMSExpireEmpWorkingPeriodController : ControllerBase
+    public class EMSRotationTenureExtensionController : ControllerBase
     {
         private readonly IEMSCandidateRotationDurationExtensionService _expireEmpWorkingPeriodService;
-        public EMSExpireEmpWorkingPeriodController(IEMSCandidateRotationDurationExtensionService expireEmpWorkingPeriodService)
+        public EMSRotationTenureExtensionController(IEMSCandidateRotationDurationExtensionService expireEmpWorkingPeriodService)
         {
             _expireEmpWorkingPeriodService = expireEmpWorkingPeriodService;
         }
