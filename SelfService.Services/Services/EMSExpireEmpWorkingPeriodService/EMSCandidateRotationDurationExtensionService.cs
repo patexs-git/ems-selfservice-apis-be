@@ -46,7 +46,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
             try
             {//need to add manager filter
                 var employees = await _processGridRepository.FindPagedAsync(c => c.ExtensionNotificationDate != null && c.TenureEndDate != null &&
-                    c.TenureEndDate.Value.Date > DateTime.Now.Date && c.ExtensionNotificationDate.Value.Date < DateTime.Now.Date,
+                    c.TenureEndDate.Value.Date >= DateTime.Now.Date && c.ExtensionNotificationDate.Value.Date <= DateTime.Now.Date,
                     skip: (int)dto.Skip,
                     take: (int)dto.Take == 0 ? 10 : (int)dto.Take);
 
@@ -66,7 +66,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
                     LocationEn = x.LocationEn,
                     TenureEndDate = x.TenureEndDate
                 });
-                return GetResponse(new { count = employees.Item1, jobData = employees.Item2.ToList() });
+                return GetResponse(new { count = employees.Item1, tenureList = employees.Item2.ToList() });
             }
             catch (Exception ex)
             {
