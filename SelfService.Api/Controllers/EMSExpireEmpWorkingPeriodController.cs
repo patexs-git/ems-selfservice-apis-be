@@ -18,19 +18,19 @@ namespace SelfService.Api.Controllers
         {
             _expireEmpWorkingPeriodService = expireEmpWorkingPeriodService;
         }
-        [HttpGet("get-expire-employee-working-period")]
+        [HttpGet("rotation-tenure-ending-notifcation-list")]
         [ProducesResponseType(typeof(EMSCandidateRotationDurationExtensionResponse), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetExpireEmployeeWorkingperiod()
+        public async Task<IActionResult> RotationTenureEndingNotificationList()
         {
-            var Result = await _expireEmpWorkingPeriodService.GetExpirationEmployeeWorkingPeriod();
+            var Result = await _expireEmpWorkingPeriodService.RotationTenureEndingNotificationList();
             return Ok(Result);
         }
 
-        [HttpGet("get-expire-employee-working-period-grid")]
+        [HttpGet("rotation-tenure-ending-grid-view")]
         [ProducesResponseType(typeof(EMSCandidateRotationDurationExtensionResponse), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetExpireEmployeeWorkingperiodGrid()
+        public async Task<IActionResult> RotationTenureEndingGridView()
         {
-            var Result = await _expireEmpWorkingPeriodService.GetExpirationEmployeeWorkingPeriod();
+            var Result = await _expireEmpWorkingPeriodService.RotationTenureEndingGridView();
             return Ok(Result);
         }
     }

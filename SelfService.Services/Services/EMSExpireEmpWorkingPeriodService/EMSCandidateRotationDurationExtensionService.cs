@@ -20,7 +20,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
             _processGridRepository = processGridRepository;
         }
 
-        public async Task<ServiceOutput> GetExpirationEmployeeWorkingPeriod()
+        public async Task<ServiceOutput> RotationTenureEndingNotificationList()
         {
             // Get all employees that the tenureEndDate equals the dateTime.Now (today)
             var employees = await _processGridRepository.FindAllAsync(c => c.TenureEndDate == DateTime.Now);
@@ -41,7 +41,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
             return GetResponse(managers);
         }
 
-        public async Task<ServiceOutput> GetExpirationEmployeeWorkingPeriodGrid(EMSCandidateRotationDurationExtensionGridRequest dto)
+        public async Task<ServiceOutput> RotationTenureEndingGridView(EMSCandidateRotationDurationExtensionGridRequest dto)
         {
             try
             {
