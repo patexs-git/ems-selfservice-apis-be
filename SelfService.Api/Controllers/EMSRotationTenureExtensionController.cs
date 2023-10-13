@@ -11,10 +11,10 @@ namespace SelfService.Api.Controllers
 
     [Route("api/[controller]")]
     [ApiController]
-    public class EMSExpireEmpWorkingPeriodController : ControllerBase
+    public class EMSRotationTenureExtensionController : ControllerBase
     {
         private readonly IEMSCandidateRotationDurationExtensionService _expireEmpWorkingPeriodService;
-        public EMSExpireEmpWorkingPeriodController(IEMSCandidateRotationDurationExtensionService expireEmpWorkingPeriodService)
+        public EMSRotationTenureExtensionController(IEMSCandidateRotationDurationExtensionService expireEmpWorkingPeriodService)
         {
             _expireEmpWorkingPeriodService = expireEmpWorkingPeriodService;
         }
@@ -26,11 +26,11 @@ namespace SelfService.Api.Controllers
             return Ok(Result);
         }
 
-        [HttpGet("rotation-tenure-ending-grid-view")]
+        [HttpPost("rotation-tenure-ending-grid-view")]
         [ProducesResponseType(typeof(EMSCandidateRotationDurationExtensionResponse), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> RotationTenureEndingGridView()
+        public async Task<IActionResult> RotationTenureEndingGridView(EMSCandidateRotationDurationExtensionGridRequest model)
         {
-            var Result = await _expireEmpWorkingPeriodService.RotationTenureEndingGridView();
+            var Result = await _expireEmpWorkingPeriodService.RotationTenureEndingGridView(model);
             return Ok(Result);
         }
     }
