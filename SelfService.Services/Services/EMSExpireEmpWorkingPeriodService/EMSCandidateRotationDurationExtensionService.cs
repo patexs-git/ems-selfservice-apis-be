@@ -23,7 +23,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
         public async Task<ServiceOutput> RotationTenureEndingNotificationList()
         {
             // Get all employees that the tenureEndDate equals the dateTime.Now (today)
-            var employees = await _processGridRepository.FindAllAsync(c => c.TenureEndDate == DateTime.Now);
+            var employees = await _processGridRepository.FindAllAsync(c => c.TenureEndDate != null && c.TenureEndDate.Value.Date == DateTime.Now.Date);
 
             if (employees == null)
                 return GetResponse(null);
@@ -44,9 +44,9 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
         public async Task<ServiceOutput> RotationTenureEndingGridView(EMSCandidateRotationDurationExtensionGridRequest dto)
         {
             try
-            {
-                var employees = await _processGridRepository.FindPagedAsync(c =>
-                    c.TenureEndDate > DateTime.Now && c.ExtensionNotificationDate < DateTime.Now, 
+            {//need to add manager filter
+                var employees = await _processGridRepository.FindPagedAsync(c => c.ExtensionNotificationDate != null && c.TenureEndDate != null &&
+                    c.TenureEndDate.Value.Date > DateTime.Now.Date && c.ExtensionNotificationDate.Value.Date < DateTime.Now.Date,
                     skip: (int)dto.Skip,
                     take: (int)dto.Take == 0 ? 10 : (int)dto.Take);
 

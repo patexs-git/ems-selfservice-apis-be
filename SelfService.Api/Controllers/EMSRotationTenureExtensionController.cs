@@ -4,6 +4,7 @@ using SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO;
 using SelfService.Services.Services.EMSFlowsDashboardService.DTO;
 using System.Net;
 using System.Threading.Tasks;
+using Youxel;
 
 namespace SelfService.Api.Controllers
 {
@@ -11,7 +12,7 @@ namespace SelfService.Api.Controllers
 
     [Route("api/[controller]")]
     [ApiController]
-    public class EMSRotationTenureExtensionController : ControllerBase
+    public class EMSRotationTenureExtensionController : IJusoorController
     {
         private readonly IEMSCandidateRotationDurationExtensionService _expireEmpWorkingPeriodService;
         public EMSRotationTenureExtensionController(IEMSCandidateRotationDurationExtensionService expireEmpWorkingPeriodService)
@@ -30,6 +31,8 @@ namespace SelfService.Api.Controllers
         [ProducesResponseType(typeof(EMSCandidateRotationDurationExtensionResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> RotationTenureEndingGridView(EMSCandidateRotationDurationExtensionGridRequest model)
         {
+            var userId = GetUserClaimByValue("user");
+            model.UserId = userId;
             var Result = await _expireEmpWorkingPeriodService.RotationTenureEndingGridView(model);
             return Ok(Result);
         }
