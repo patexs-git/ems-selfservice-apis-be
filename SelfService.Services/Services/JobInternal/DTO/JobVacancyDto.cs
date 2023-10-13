@@ -16,7 +16,7 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public string Competency { get; set; }
         public int? JobfamilyId { get; set; }
         public string jobfamily { get; set; }
-        public int Yearsofexperience { get; set; }
+        public decimal TotalYearsOfExperience { get; set; }
         public int EducationLevelId { get; set; }
         public string education { get; set; }
         public string Incumbent { get; set; }

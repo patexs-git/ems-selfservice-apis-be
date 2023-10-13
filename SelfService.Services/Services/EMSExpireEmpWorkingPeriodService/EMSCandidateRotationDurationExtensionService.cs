@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
+using Youxel.EntityFramework;
 using Youxel.Exceptions;
 
 namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
@@ -15,9 +16,11 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
     public class EMSCandidateRotationDurationExtensionService : ServiceResponse, IEMSCandidateRotationDurationExtensionService
     {
         private readonly IEMSRotationProcessGridRepository _processGridRepository;
-        public EMSCandidateRotationDurationExtensionService(IEMSRotationProcessGridRepository processGridRepository)
+        private readonly IUnitOfWork _uow;
+        public EMSCandidateRotationDurationExtensionService(IEMSRotationProcessGridRepository processGridRepository, IUnitOfWork uow)
         {
             _processGridRepository = processGridRepository;
+            _uow = uow;
         }
 
         public async Task<ServiceOutput> RotationTenureEndingNotificationList()
@@ -73,6 +76,28 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
                 throw new YouxelException(ex.Message);
             }
 
+        }
+        public async Task<ServiceOutput> ExtendRotationRequest(EMSExtendRotationRequest dto)
+        {
+            try
+            {
+                var Employee = await _processGridRepository.GetAsync(x => x.EMSRotationRequestId == dto.EMSRotationRequestId && x.EmployeeId == dto.EmployeeId);
+                
+                if (Employee is null)
+                    GetResponse(false, "ERR_EMS_56");
+                
+                Employee.IsExtended = true;
+                await _processGridRepository.UpdateAsync(Employee);
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+            var affectedRows = await _uow.CommitAsync();
+            if (affectedRows > 0)
+                return GetResponse(true, "Success");
+            
+            return GetResponse(false, "ERR_EMS_56");
         }
     }
 }

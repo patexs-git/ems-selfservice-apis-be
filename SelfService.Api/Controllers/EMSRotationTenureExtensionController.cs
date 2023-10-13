@@ -36,6 +36,13 @@ namespace SelfService.Api.Controllers
             var Result = await _expireEmpWorkingPeriodService.RotationTenureEndingGridView(model);
             return Ok(Result);
         }
+
+        [HttpPost("extend-rotation-request")]
+        public async Task<IActionResult> ExtendRotationRequest(EMSExtendRotationRequest dto)
+        {
+            var Result = await _expireEmpWorkingPeriodService.ExtendRotationRequest(dto);
+            return Ok(Result);
+        }
     }
     
 }
