@@ -7,25 +7,25 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO
 {
     public class EMSCandidateRotationDurationExtensionGridResponse
     {
-        [JsonProperty("empId")]
+        //[JsonProperty("empId")]
         public string EmployeeId { get; set; }
-        [JsonProperty("empNameEn")]
+        //[JsonProperty("empNameEn")]
         public string EmployeeNameAr { get; set; }
-        [JsonProperty("empNameAr")]
+        //[JsonProperty("empNameAr")]
         public string EmployeeNameEn { get; set; }
-        [JsonProperty("jobCode")]
+        //[JsonProperty("jobCode")]
         public string JobCode { get; set; }
-        [JsonProperty("jobTitleAr")]
+        //[JsonProperty("jobTitleAr")]
         public string JobTitleAr { get; set; }
-        [JsonProperty("jobTitleEn")]
+        //[JsonProperty("jobTitleEn")]
         public string JobTitleEn { get; set; }
-        [JsonProperty("locCode")]
+        //[JsonProperty("locCode")]
         public string LocationId { get; set; }
-        [JsonProperty("locAr")]
+        //[JsonProperty("locAr")]
         public string LocationAr { get; set; }
-        [JsonProperty("locEn")]
+        //[JsonProperty("locEn")]
         public string LocationEn { get; set; }
-        [JsonProperty("tenEndDt")]
+        //[JsonProperty("tenEndDt")]
         public DateTime? TenureEndDate { get; set; }
 
     }
