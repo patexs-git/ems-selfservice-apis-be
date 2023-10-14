@@ -11,6 +11,6 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
     {
         Task<ServiceOutput> RotationTenureEndingNotificationList();
         Task<ServiceOutput> RotationTenureEndingGridView(EMSCandidateRotationDurationExtensionGridRequest dto);
-        Task<ServiceOutput> ExtendRotationRequest(EMSExtendRotationRequest dto);
+        Task<ServiceOutput> UpdateTenureRotationExtensionStauts(Guid Id);
     }
 }

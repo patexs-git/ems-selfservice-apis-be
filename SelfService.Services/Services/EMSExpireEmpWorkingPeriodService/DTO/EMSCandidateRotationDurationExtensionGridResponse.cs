@@ -7,6 +7,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO
 {
     public class EMSCandidateRotationDurationExtensionGridResponse
     {
+        public Guid Id { get; set; }
         //[JsonProperty("empId")]
         public string EmployeeId { get; set; }
         //[JsonProperty("empNameEn")]

@@ -40,6 +40,10 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
                 ManagerId = x.ManagerId,
                 ManagerNameAr = x.ManagerNameAr,
                 ManagerNameEn = x.ManagerNameEn,
+                JobCode = x.JobCode,
+                JobTitleAr = x.JobTitleAr,
+                JobTitleEn = x.JobTitleEn,
+                TenureEndDate = x.TenureEndDate
             });
             return GetResponse(managers);
         }
@@ -58,6 +62,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
 
                 var result = employees.Item2.Select(x => new EMSCandidateRotationDurationExtensionGridResponse
                 {
+                    Id = x.Id,
                     EmployeeId = x.EmployeeId,
                     EmployeeNameAr = x.EmployeeNameAr,
                     EmployeeNameEn = x.EmployeeNameEn,
@@ -77,16 +82,16 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
             }
 
         }
-        public async Task<ServiceOutput> ExtendRotationRequest(EMSExtendRotationRequest dto)
+        public async Task<ServiceOutput> UpdateTenureRotationExtensionStauts(Guid Id)
         {
             try
             {
-                var Employee = await _processGridRepository.GetAsync(x => x.EMSRotationRequestId == dto.EMSRotationRequestId && x.EmployeeId == dto.EmployeeId);
+                var Employee = await _processGridRepository.GetAsync(x => x.Id == Id);
                 
                 if (Employee is null)
                     GetResponse(false, "ERR_EMS_56");
                 
-                Employee.IsExtended = true;
+                Employee.IsExtended = false;
                 await _processGridRepository.UpdateAsync(Employee);
             }
             catch (Exception ex)

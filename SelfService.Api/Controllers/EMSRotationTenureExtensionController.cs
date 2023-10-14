@@ -2,6 +2,7 @@
 using SelfService.Services.Services.EMSExpireEmpWorkingPeriodService;
 using SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO;
 using SelfService.Services.Services.EMSFlowsDashboardService.DTO;
+using System;
 using System.Net;
 using System.Threading.Tasks;
 using Youxel;
@@ -37,10 +38,10 @@ namespace SelfService.Api.Controllers
             return Ok(Result);
         }
 
-        [HttpPost("extend-rotation-request")]
-        public async Task<IActionResult> ExtendRotationRequest(EMSExtendRotationRequest dto)
+        [HttpPut("update-tenure-rotation-extension-status/{Id}")]
+        public async Task<IActionResult> UpdateTenureRotationExtensionStauts(Guid Id)
         {
-            var Result = await _expireEmpWorkingPeriodService.ExtendRotationRequest(dto);
+            var Result = await _expireEmpWorkingPeriodService.UpdateTenureRotationExtensionStauts(Id);
             return Ok(Result);
         }
     }
