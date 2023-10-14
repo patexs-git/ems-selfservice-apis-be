@@ -23,7 +23,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
         public async Task<ServiceOutput> RotationTenureEndingNotificationList()
         {
             // Get all employees that the tenureEndDate equals the dateTime.Now (today)
-            var employees = await _processGridRepository.FindAllAsync(c => c.TenureEndDate != null && c.TenureEndDate.Value.Date == DateTime.Now.Date);
+            var employees = await _processGridRepository.FindAllAsync(c => c.ExtensionNotificationDate != null && c.ExtensionNotificationDate.Value.Date == DateTime.Now.Date);
 
             if (employees == null)
                 return GetResponse(null);
