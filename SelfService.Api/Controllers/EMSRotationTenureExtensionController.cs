@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using SelfService.Services.Services.EMSExpireEmpWorkingPeriodService;
 using SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO;
 using SelfService.Services.Services.EMSFlowsDashboardService.DTO;
+using System;
 using System.Net;
 using System.Threading.Tasks;
 using Youxel;
@@ -15,10 +17,15 @@ namespace SelfService.Api.Controllers
     public class EMSRotationTenureExtensionController : IJusoorController
     {
         private readonly IEMSCandidateRotationDurationExtensionService _expireEmpWorkingPeriodService;
-        public EMSRotationTenureExtensionController(IEMSCandidateRotationDurationExtensionService expireEmpWorkingPeriodService)
+        private readonly IConfiguration _configuration;
+
+        public EMSRotationTenureExtensionController(IEMSCandidateRotationDurationExtensionService expireEmpWorkingPeriodService,
+            IConfiguration configuration)
         {
             _expireEmpWorkingPeriodService = expireEmpWorkingPeriodService;
+            _configuration = configuration;
         }
+
         [HttpGet("rotation-tenure-ending-notifcation-list")]
         [ProducesResponseType(typeof(EMSCandidateRotationDurationExtensionResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> RotationTenureEndingNotificationList()
@@ -32,8 +39,20 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> RotationTenureEndingGridView(EMSCandidateRotationDurationExtensionGridRequest model)
         {
             var userId = GetUserClaimByValue("user");
+            var domain = _configuration["MailDomainName"];
+
             model.UserId = userId;
+            model.Domain = domain;
+            model.Language = Language;
+
             var Result = await _expireEmpWorkingPeriodService.RotationTenureEndingGridView(model);
+            return Ok(Result);
+        }
+
+        [HttpPost("update-tenure-rotation-extension-status")]
+        public async Task<IActionResult> UpdateTenureRotationExtensionStauts(EMSExtendRotationRequest model)
+        {
+            var Result = await _expireEmpWorkingPeriodService.UpdateTenureRotationExtensionStauts(model);
             return Ok(Result);
         }
     }
