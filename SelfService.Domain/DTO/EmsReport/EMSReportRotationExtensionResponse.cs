@@ -7,8 +7,6 @@ namespace SelfService.Domain.DTO.EmsReport
 {
     public class EMSReportRotationExtensionResponse
     {
-        [JsonProperty("requestId")]
-        public Guid? RequestId { get; set; }
         [JsonProperty("requestNo")]
         public string RequestNo { get; set; }
         [JsonProperty("requestDate")]
@@ -17,20 +15,16 @@ namespace SelfService.Domain.DTO.EmsReport
         public string PendingOnRoleEn { get; set; }
         [JsonProperty("pendingOnRoleAr")]
         public string PendingOnRoleAr { get; set; }
-        [JsonProperty("requestStatusId")]
-        public int? statusId { get; set; }
         [JsonProperty("requestStatusEn")]
         public string statusEn { get; set; }
         [JsonProperty("requestStatusAr")]
         public string statusAr { get; set; }
         [JsonProperty("employeeId")]
-        public string EmployeeId { get; set; }
+        public int? EmployeeId { get; set; }
         [JsonProperty("employeeName")]
         public string EmployeeName { get; set; }
         [JsonProperty("enrollDate")]
         public DateTime? EnrollDate { get; set; }
-        [JsonProperty("currSectorId")]
-        public string CurrentSectorId { get; set; }
         [JsonProperty("currSectorEn")]
         public string CurrentSectorEn { get; set; }
         [JsonProperty("currSectorAr")]
@@ -39,8 +33,6 @@ namespace SelfService.Domain.DTO.EmsReport
         public string CurrentGeneralDepartmentEn { get; set; }
         [JsonProperty("currGeneralDeptAr")]
         public string CurrentGeneralDepartmentAr { get; set; }
-        [JsonProperty("currLocId")]
-        public string CurrentLocationId { get; set; }
         [JsonProperty("currLocEn")]
         public string CurrentLocationEn { get; set; }
         [JsonProperty("currLocAr")]

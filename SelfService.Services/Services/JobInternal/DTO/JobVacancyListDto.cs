@@ -14,7 +14,7 @@ namespace SelfService.Services.Services.JobInternal.DTO
         [JsonProperty("codVac")]
         public string Code { get; set; }
         [JsonProperty("experience")]
-        public int Yearsofexperience { get; set; }
+        public decimal TotalYearsOfExperience { get; set; }
         [JsonProperty("educationAr")]
         public string EducationNameAr { get; set; }
 

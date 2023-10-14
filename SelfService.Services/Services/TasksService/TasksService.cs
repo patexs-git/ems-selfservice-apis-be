@@ -2607,31 +2607,32 @@ namespace SelfService.Services.Services.TasksService
                 rotationRequest.IsGovernorApprove = true;
                 await _emsRotationRequestRepository.UpdateAsync(rotationRequest);
 
-                var candidates = await _emsRotationCandidateDestinationRepository.GetAsync(c =>
+                var candidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c =>
                     c.RequestOrder.Equals(rotationRequest.RequestOrder));
 
-                var EMSRotationEntity = new EMSCandidateRotationExtension()
+                var EMSRotationEntities = candidates.Select(x => new EMSCandidateRotationExtension
                 {
-                    EmployeeId = candidates.EmployeeId,
-                    EmployeeNameAr = candidates.EmployeeNameAr,
-                    EmployeeNameEn = candidates.EmployeeNameEn,
-                    ManagerId = candidates.ManagerId,
-                    ManagerNameAr = candidates.ManagerNameAr,
-                    ManagerNameEn = candidates.ManagerNameEn,
-                    JobCode = candidates.JobCode,
-                    JobTitleAr = candidates.JobTitleAr,
-                    JobTitleEn = candidates.JobTitleEn,
-                    LocationId = candidates.LocationId,
-                    LocationAr = candidates.LocationAr,
-                    LocationEn = candidates.LocationEn,
+                    EmployeeId = x.EmployeeId,
+                    EmployeeNameAr = x.EmployeeNameAr,
+                    EmployeeNameEn = x.EmployeeNameEn,
+                    ManagerId = x.ManagerId,
+                    ManagerNameAr = x.ManagerNameAr,
+                    ManagerNameEn = x.ManagerNameEn,
+                    JobCode = x.JobCode,
+                    JobTitleAr = x.JobTitleAr,
+                    JobTitleEn = x.JobTitleEn,
+                    LocationId = x.LocationId,
+                    LocationAr = x.LocationAr,
+                    LocationEn = x.LocationEn,
                     GovernorApprovalDate = DateTime.Now,
                     EffectiveDate = rotationRequest.EffectiveDate,
                     ExtensionNotificationDate = rotationRequest.RotationPeriodType == "Long" ? DateTime.Now.AddMonths(47) : DateTime.Now.AddMonths(5),
                     TenureEndDate = rotationRequest.RotationPeriodType == "Long" ? DateTime.Now.AddMonths(48) : DateTime.Now.AddMonths(6),
                     RotationPeriodType = rotationRequest.RotationPeriodType,
                     EMSRotationRequestId = rotationRequest.Id
-                };
-                _emsRotationProcessGridRepository.Add(EMSRotationEntity);
+                });
+                
+                _emsRotationProcessGridRepository.AddRange(EMSRotationEntities);
             }
             await _uow.CommitAsync();
 
