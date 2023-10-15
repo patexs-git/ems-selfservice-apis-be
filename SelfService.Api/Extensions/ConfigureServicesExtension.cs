@@ -114,6 +114,7 @@ using SelfService.Services.Services.EMSRotationSpecialDashboardService;
 using SelfService.Services.Services.EMSRotationRequestService;
 using SelfService.Services.InternalServices.CompensationInternalService;
 using SelfService.Services.Services.EMSExpireEmpWorkingPeriodService;
+using SelfService.Integration.Repositories.ExchangeServerRepository;
 
 namespace SelfService.Api.Extensions
 {
@@ -483,6 +484,7 @@ namespace SelfService.Api.Extensions
                 .Where(c => c.Name.EndsWith("Repository"))
                 .AsPublicImplementedInterfaces();
             services.RegisterGenericRepositories();
+            services.AddScoped<IExchangeServerRepository, ExchangeServerRepository>();
         }
 
 

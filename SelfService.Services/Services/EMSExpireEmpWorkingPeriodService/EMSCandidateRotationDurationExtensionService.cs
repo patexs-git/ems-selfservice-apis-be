@@ -101,7 +101,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
                 if (Employee is null)
                     GetResponse(false, "ERR_EMS_56");
                 
-                Employee.IsExtended = false;
+                Employee.IsExtended = model.IsExtend;
                 await _processGridRepository.UpdateAsync(Employee);
             }
             catch (Exception ex)

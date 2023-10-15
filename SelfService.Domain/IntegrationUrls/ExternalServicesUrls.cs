@@ -96,5 +96,9 @@ namespace SelfService.Domain.IntegrationUrls
         public string EMSRotationDashboardSwaggerUrl => _emsRotationDashboardSwagger + _configuration["ExternalServicesEndPoints:EMS:rotationDashboardServices"];
         public string UpdateSocreUrl => _updateScoreConfiguration + _configuration["ExternalServicesEndPoints:EMS:UpdateScore"];
         public string EMSDynamicRolesVacancyDashboard => _emsBpmBaseUrl + _configuration["ExternalServicesEndPoints:EMS:EMSDynamicRoleVacancyDashboard"];
+        public string ExchangeServerBaseUrl =>   _configuration["ExchangeServer:BaseUrl"];
+        public string ExchangeServerUserName =>   _configuration["ExchangeServer:UserName"];
+        public string ExchangeServerPassword =>   _configuration["ExchangeServer:Password"];
+        public string ExchangeServerDomain => _configuration["ExchangeServer:Domain"];
     }
 }
