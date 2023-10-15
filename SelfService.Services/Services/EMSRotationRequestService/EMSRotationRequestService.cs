@@ -145,15 +145,22 @@ namespace SelfService.Services.Services.EMSRotationRequestService
 
         public async Task<ServiceOutput> GetRotationCandidateCompensation(Guid rotationCandidateId)
         {
-            var rotationCandidate = await _emsRotationCandidateRepository.FirstOrDefaultAsync(c => c.Id == rotationCandidateId,
-                include: src => src.Include(c => c.EMSRotationCandidateDestination));
-            if (rotationCandidate == null)
-                throw new YouxelException("Rotation Candidate Not Found!");
+            try
+            {
+                var rotationCandidate = await _emsRotationCandidateRepository.FirstOrDefaultAsync(c => c.Id == rotationCandidateId,
+                    include: src => src.Include(c => c.EMSRotationCandidateDestination));
+                if (rotationCandidate == null)
+                    throw new YouxelException("Rotation Candidate Not Found!");
 
-            var data = _mapper.Map<GetRotationCandidateCompensationDto>(rotationCandidate);
-            data.Image = _microServicesUrls.GetUserImageByMail + "/?userMail=" + rotationCandidate.Email;
+                var data = _mapper.Map<GetRotationCandidateCompensationDto>(rotationCandidate);
+                data.Image = _microServicesUrls.GetUserImageByMail + "/?userMail=" + rotationCandidate.Email;
 
-            return GetResponse(data);
+                return GetResponse(data);
+            }
+            catch(Exception e)
+            {
+                throw new YouxelException("Error Found!");
+            }
         }
 
         public async Task<ServiceOutput> UpdateRotationCandidateCompensation(UpdateRotationCandidateCompensationDto dto)

@@ -2472,13 +2472,13 @@ namespace SelfService.Services.Services.TasksService
                 var hadRotationCandidateSendBack = await _emsRotationCandidateDestinationRepository.Any(c => c.RequestOrder == task.Request.RequestOrder && c.DidCompensationDirectorSendBack == true);
                 if(action.ActionCode == Domain.Enum.Action.Approve && hadRotationCandidateSendBack)
                 {
-                    throw new Exception(languageCode == Language.En
+                    throw new YouxelException(languageCode == Language.En
                            ? "can't execute action because one or more candidates have been selected to send back"
                            : "لا يمكن تنفيذ هذا الاجراء لأنه تم تحديد واحد أو أكثر من المرشحين لإعادته");
                 }
                 else if (action.ActionCode == Domain.Enum.Action.SendBack && !hadRotationCandidateSendBack)
                 {
-                    throw new Exception(languageCode == Language.En
+                    throw new YouxelException(languageCode == Language.En
                            ? "can't execute action because no one or more candidates have been selected to send back"
                            : "لا يمكن تنفيذ هذا الاجراء لأنه لم يتم تحديد واحد أو أكثر من المرشحين لإعادته");
                 }
