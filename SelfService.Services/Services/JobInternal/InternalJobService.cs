@@ -29,6 +29,8 @@ using SelfService.Services.Helpers.EMS.CompetencyPreaparing;
 using Microsoft.Extensions.Logging;
 using System.Dynamic;
 using SelfService.Domain.Lookup.EMS;
+using SelfService.Services.InternalServices.SpecialCircuTransferRequestInternalServices;
+using SelfService.Services.Services.SpecialCircuTransferRequestService.Dto;
 
 namespace SelfService.Services.Services.JobInternal
 {
@@ -52,6 +54,7 @@ namespace SelfService.Services.Services.JobInternal
         private readonly IJobApplicationCompensationDataRepository _jobApplicationCompensationDataRepository;
         private readonly IEmployeeProfileRepository _empProfileRepository;
         private readonly ILogger _logger;
+        private readonly ISpecialCircuTransferRequestInternalServices _specialCircuTransferRequestInternalServices;
 
         public InternalJobService(IMapper mapper, IUnitOfWork uow, IConfiguration configuration,
             IDelegationsRepository delegationsRepository, IJobApplicationRepository jobApplicationRepository,
@@ -60,7 +63,8 @@ namespace SelfService.Services.Services.JobInternal
         ITransportationConfigurationsRepository transportationConfigurationsRepository, IHousingConfigurationsRepository housingConfigurationsRepository,
         IFieldPortAllowanceConfigurationsRepository fieldPortAllowanceConfigurationsRepository, IJobApplicationCompensationDataRepository jobApplicationCompensationDataRepository,
         IEmployeeProfileRepository empProfileRepository,
-        ILogger<InternalJobService> logger)
+        ILogger<InternalJobService> logger,
+        ISpecialCircuTransferRequestInternalServices specialCircuTransferRequestInternalServices)
         {
             _uow = uow;
             _configuration = configuration;
@@ -78,6 +82,7 @@ namespace SelfService.Services.Services.JobInternal
             _jobApplicationCompensationDataRepository = jobApplicationCompensationDataRepository;
             _empProfileRepository = empProfileRepository;
             _logger = logger;
+            _specialCircuTransferRequestInternalServices = specialCircuTransferRequestInternalServices;
 
         }
 
@@ -346,6 +351,23 @@ namespace SelfService.Services.Services.JobInternal
                 jobVacancAddOrUpdateDto.Competency = CompetencyPreaparing.PreparingCompetency(jobVacancAddOrUpdateDto.CompetencyReq);
                 var jobVacancData = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.Code == jobVacancAddOrUpdateDto.Code);
                 var jobVacancAddOrUpdateEntity = _mapper.Map<JobVacancy>(jobVacancAddOrUpdateDto);
+
+                var hrbpFocalPoint = await _specialCircuTransferRequestInternalServices.GetByCriteria(new MachMapReqDto
+                {
+                    SectorId = jobVacancAddOrUpdateEntity.SectionCode,
+                    GeneralDepId = jobVacancAddOrUpdateEntity.GeneralDepartmentCode,
+                    DepartmentId = jobVacancAddOrUpdateEntity.DepartmentCode,
+                    DivisionId = jobVacancAddOrUpdateEntity.DevisionCode,
+                    JobTitelId = PendingOn.EMSHRBusinessPartner
+                });
+
+                if (hrbpFocalPoint == null)
+                    return GetResponse(null, "EMS_ERR_INT_JOB_01", false);
+
+                jobVacancAddOrUpdateEntity.HRBCode = hrbpFocalPoint?.FocalPoint?.Id;
+                jobVacancAddOrUpdateEntity.HRBPEmail = hrbpFocalPoint?.FocalPoint?.Id;
+                jobVacancAddOrUpdateEntity.HRBFullNameAr = hrbpFocalPoint?.FocalPoint?.NameAr;
+                jobVacancAddOrUpdateEntity.HRBFullNameEn = hrbpFocalPoint?.FocalPoint?.NameEn;
 
                 if (jobVacancData == null)
                 {

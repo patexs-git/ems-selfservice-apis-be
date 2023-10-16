@@ -51,7 +51,7 @@ namespace SelfService.Services.Services.EMSRotationRequestService
         {
             var rotationRequest = await _emsRotationRequestRepository.FirstOrDefaultAsync(x => x.RequestId == requestId);
             if (rotationRequest == null)
-                throw new YouxelException("Rotation Request Not Found!");
+                throw new YouxelException("Error gathering rotation candidates information, please contact administrator!");
 
             var errors = rotationRequest.Errors.FromJson<List<string>>();
             if (errors != null && errors.Any())

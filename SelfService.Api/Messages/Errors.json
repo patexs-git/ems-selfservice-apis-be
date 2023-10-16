@@ -380,6 +380,11 @@
     "Message_ID": "EMS_DSH_DEL_01",
     "Message_Description_EN": "Deleted Successfully",
     "Message_Description_AR": "تم الحذف بنجاح"
+  },
+  {
+    "Message_ID": "EMS_ERR_INT_JOB_01",
+    "Message_Description_EN": "focal point configuration failure",
+    "Message_Description_AR": "فشل تحديد نقطة الاتصال"
   }
 
 ]

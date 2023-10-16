@@ -2389,12 +2389,12 @@ namespace SelfService.Services.Services.RequestServices
                 .GetAsync(a => a.RequestId == entity.Id);
 
             var res = JsonConvert.DeserializeObject<InitiateRequestDto[]>(addForm?.SubmittedRowDataJson);
-            if (res[1].name == "newGovernorOvertimeApprovalAdditional")
+            if (res[1]?.name == "newGovernorOvertimeApprovalAdditional")
             {
                 requestDto.ViewAdditionalForm = res[1].value[0];
                 return GetResponse(requestDto);
             }
-            requestDto.ViewAdditionalForm = PrepareForm(JsonConvert.DeserializeObject<InitiateRequestDto[]>(JsonConvert.SerializeObject(res[1].value)));
+            requestDto.ViewAdditionalForm = PrepareForm(JsonConvert.DeserializeObject<InitiateRequestDto[]>(JsonConvert.SerializeObject(res[1]?.value)));
             return GetResponse(requestDto);
         }
 
