@@ -81,11 +81,11 @@ namespace SelfService.Api.Controllers
         /// <param name="isAssignUser"></param>
         /// <returns></returns>
         [HttpGet("task-assignee/{bpmTaskId}")]
-        public async Task<IActionResult> GetTaskAssigneePortalAsync(string bpmTaskId,bool isAssignUser)
+        public async Task<IActionResult> GetTaskAssigneePortalAsync(string bpmTaskId, bool isAssignUser)
         {
             var useName = GetUserClaimByValue("user");
             var userEmail = useName + _configuration["MailDomainName"];
-            var result = await _tasksService.GetTaskAssigneePortal(bpmTaskId,isAssignUser, userEmail);
+            var result = await _tasksService.GetTaskAssigneePortal(bpmTaskId, isAssignUser, userEmail);
             return Ok(new ApiResponse(result));
         }
         [Authorize(AuthenticationSchemes = "BasicAuthentication")]
@@ -93,7 +93,7 @@ namespace SelfService.Api.Controllers
         [HttpGet("GetTaskOwner/{bpmTaskId}")]
         public async Task<IActionResult> GetTaskOwnerAsync(string bpmTaskId, bool isAssignUser)
         {
-            var result = await _tasksService.GetTaskAssigneePortal(bpmTaskId, isAssignUser,string.Empty);
+            var result = await _tasksService.GetTaskAssigneePortal(bpmTaskId, isAssignUser, string.Empty);
             return Ok(new ApiResponse(result));
         }
         /// <summary>
@@ -131,7 +131,7 @@ namespace SelfService.Api.Controllers
         {
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"]; ;
-            var result = await _tasksService.GetUserTasksAsync( userEmail);
+            var result = await _tasksService.GetUserTasksAsync(userEmail);
             return Ok(new ApiResponse(result));
         }
 
@@ -168,7 +168,7 @@ namespace SelfService.Api.Controllers
         [HttpGet("GetPreviousActionsForDeviceRequest")]
         [Authorize(AuthenticationSchemes = "BasicAuthentication")]
         [ProducesResponseType(typeof(GenericGlobalResponse<object>), 200)]
-        public async Task<IActionResult> GetPreviousActionsForDeviceRequest(string From, string To,string Lang)
+        public async Task<IActionResult> GetPreviousActionsForDeviceRequest(string From, string To, string Lang)
         {
             return Success(await _tasksService.GetPreviousActionsForDeviceRequest(From, To, Lang));
         }
@@ -180,9 +180,9 @@ namespace SelfService.Api.Controllers
         [HttpGet("GetPreviousActionsForEndOfServiceRequest")]
         [Authorize(AuthenticationSchemes = "BasicAuthentication")]
         [ProducesResponseType(typeof(GenericGlobalResponse<object>), 200)]
-        public async Task<IActionResult> GetPreviousActionsForEndOfServiceRequest(string FromCode, string From, string To,string Lang)
+        public async Task<IActionResult> GetPreviousActionsForEndOfServiceRequest(string FromCode, string From, string To, string Lang)
         {
-            return Success(await _tasksService.GetPreviousActionsForEndServiceRequest(FromCode,From, To, Lang));
+            return Success(await _tasksService.GetPreviousActionsForEndServiceRequest(FromCode, From, To, Lang));
         }
         [HttpGet("GetPreviuosActionForJobOffer")]
         [Authorize(AuthenticationSchemes = "BasicAuthentication")]
@@ -227,11 +227,11 @@ namespace SelfService.Api.Controllers
         /// <returns></returns>
         //[Authorize]
         [HttpPost("ExecuteAction")]
-        public async Task<IActionResult> ExecuteAction([FromBody]ExecuteActionDto dto)
+        public async Task<IActionResult> ExecuteAction([FromBody] ExecuteActionDto dto)
         {
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"];
-            var ex = await _tasksService.ExecuteAction(dto, userEmail,  Language);
+            var ex = await _tasksService.ExecuteAction(dto, userEmail, Language);
             return Ok(new ApiResponse(ex));
         }
 
@@ -264,8 +264,8 @@ namespace SelfService.Api.Controllers
                     response.Add(ex);
                 }
             }
-            
-            
+
+
             return Ok(response);
         }
 
@@ -508,12 +508,12 @@ namespace SelfService.Api.Controllers
             var ex = await _tasksService.ExecuteActionRotationExtentionProcess(dto, userEmail, Language);
             return Ok(new ApiResponse(ex));
         }
-        
+
         [HttpPost("execute-action-fill-vacancy")]
         public async Task<IActionResult> ExecuteActionFillVacancy([FromBody] ExecuteActionDto dto)
         {
             var userEmail = GetUserClaimByValue("user");
-            userEmail = userEmail + _configuration["MailDomainName"]; 
+            userEmail = userEmail + _configuration["MailDomainName"];
             var ex = await _tasksService.ExecuteActionFillVacancy(dto, userEmail, Language);
             return Ok(new ApiResponse(ex));
         }
@@ -552,6 +552,20 @@ namespace SelfService.Api.Controllers
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"];
             var ex = await _tasksService.ExecuteActionHandOver(dto, userEmail, Language);
+            return Ok(new ApiResponse(ex));
+        }
+
+        /// <summary>
+        /// Get Bpm Tasks BasedOn Requester Order (Portal JWT)
+        /// </summary>
+        /// <param name="RequesterOrders"></param>
+        /// <returns></returns>
+        [HttpPost("GetBpmTasksBasedOnRequesterOrder")]
+        public async Task<IActionResult> GetBpmTasksBasedOnRequesterOrder([FromBody] List<string> RequesterOrders)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            var ex = await _tasksService.GetBpmTasksBasedOnRequesterOrder(RequesterOrders);
             return Ok(new ApiResponse(ex));
         }
     }

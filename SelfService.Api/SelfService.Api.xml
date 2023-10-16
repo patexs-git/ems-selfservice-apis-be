@@ -2058,6 +2058,13 @@
             <param name="dto"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetBpmTasksBasedOnRequesterOrder(System.Collections.Generic.List{System.String})">
+            <summary>
+            Get Bpm Tasks BasedOn Requester Order (Portal JWT)
+            </summary>
+            <param name="RequesterOrders"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.TieBreakCriteriaConfigController.#ctor(SelfService.Services.Services.TieBreakCriteriaConfig.ITieBreakCriteriaConfigService)">
             <summary>
             Constructor

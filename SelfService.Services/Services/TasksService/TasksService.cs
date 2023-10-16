@@ -90,6 +90,7 @@ using SelfService.Services.Services.EMSRotationRequestService.Dto;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
 using SelfService.Services.Services.EMS.DomainEvents.SAPUpdateFillVacancy;
 using SelfService.Services.Services.FireForgetRepositoryHandlerService;
+using Microsoft.AspNetCore.Mvc;
 
 namespace SelfService.Services.Services.TasksService
 {
@@ -5296,6 +5297,25 @@ namespace SelfService.Services.Services.TasksService
                 return GetResponse(taskDtos.OrderBy(x => x.CompletionDate).ToList());
 
             }
+        }
+
+        public async Task<ServiceOutput> GetBpmTasksBasedOnRequesterOrder(List<string> RequesterOrders)
+        {
+            var BPMTasksId = new List<string>();
+            foreach (var ReqOrder in RequesterOrders)
+            {
+                var request = await _requestRepository.FirstOrDefaultAsync(x => x.RequestOrder == ReqOrder);
+                if(request != null)
+                {
+                    var Task = await _taskRepository.FirstOrDefaultAsync(x => x.RequestId == request.Id && x.IsCompleted == false);
+                    if (Task != null)
+                    {
+                        BPMTasksId.Add(Task.BpmTaskId);
+                    }
+                }
+            }
+
+            return GetResponse(BPMTasksId);
         }
         #endregion
 

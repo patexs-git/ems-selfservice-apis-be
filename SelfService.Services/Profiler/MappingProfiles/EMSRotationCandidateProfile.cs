@@ -10,7 +10,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
     {
         public void MapEMSRotationCandidate()
         {
-            CreateMap<EMSRotationCandidate, GetRotationCandidateDetatilsDto>().ReverseMap();
+            //CreateMap<EMSRotationCandidate, GetRotationCandidateDetatilsDto>().ReverseMap();
         }
     }
 }
