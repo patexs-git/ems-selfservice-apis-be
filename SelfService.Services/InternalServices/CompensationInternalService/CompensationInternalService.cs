@@ -112,6 +112,7 @@ namespace SelfService.Services.InternalServices.CompensationInternalService
         {
             futureEmployeeCompansation.HousingAllowance = currentEmployeeCompensation.HousingAllowance;
             futureEmployeeCompansation.TransportationAllowance = currentEmployeeCompensation.TransportationAllowance;
+            futureEmployeeCompansation.BasicSalary = currentEmployeeCompensation.BasicSalary;
         }
         private void SetRemainingFutureAllowances(AutoFutureEmployeeCompensationDto futureEmployeeCompansation, string futureLocationId, string futurePositionCode)
         {
