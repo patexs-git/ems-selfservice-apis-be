@@ -14,7 +14,7 @@ namespace SelfService.Services.Services.JobInternal
         Task<ServiceOutput> GetJobVacancyInterviewPanel(string requestOrder);
         Task<ServiceOutput> GetJobVacancyInterviewQuestions(string requestOrder, string userEmail);
         Task<ServiceOutput> GetJobVacancyByRequestOrder(string requestOrder);
-        Task<ServiceOutput> AddOrEditJobVacancy(JobVacancyAddOrUpdateDto jobVacancAddOrUpdateDto);
+        Task<ServiceOutput> AddOrEditJobVacancy(JobVacacnyDataBPMModel jobVacancAddOrUpdateDto);
         Task<ServiceOutput> DeleteJobVacancy(string jobCode);
         Task<ServiceOutput> GetJobVacancyById(Guid id);
         Task<ServiceOutput> GetJobVacancyApplicationsForCompansation(string jobVacancyRequestOrder);

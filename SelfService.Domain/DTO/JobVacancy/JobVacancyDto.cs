@@ -7,7 +7,13 @@ using System.Text;
 
 namespace SelfService.Domain.DTO.JobVacancy
 {
-  public  class JobVacancyAddOrUpdateDto
+    //model added based on BPM request
+    public class JobVacacnyDataBPMModel
+    {
+        [JsonProperty("data")]
+        public JobVacancyAddOrUpdateDto Data { get; set; }
+    }
+    public  class JobVacancyAddOrUpdateDto
     {
         [JsonIgnore]
         public string Id { get; set; }

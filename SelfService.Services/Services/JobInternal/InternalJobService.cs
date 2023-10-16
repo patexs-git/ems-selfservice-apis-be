@@ -339,7 +339,7 @@ namespace SelfService.Services.Services.JobInternal
         //    return GetResponse(jobApplicationCompensationData);
         //}
 
-        public async Task<ServiceOutput> AddOrEditJobVacancy(JobVacancyAddOrUpdateDto jobVacancAddOrUpdateDto)
+        public async Task<ServiceOutput> AddOrEditJobVacancy(JobVacacnyDataBPMModel jobVacancAddOrUpdateDto)
         {
 
             try
@@ -348,8 +348,8 @@ namespace SelfService.Services.Services.JobInternal
                 {
                     return GetResponse(null, "ERR_EMS_53", false);
                 }
-                jobVacancAddOrUpdateDto.Competency = CompetencyPreaparing.PreparingCompetency(jobVacancAddOrUpdateDto.CompetencyReq);
-                var jobVacancData = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.Code == jobVacancAddOrUpdateDto.Code);
+                jobVacancAddOrUpdateDto.Data.Competency = CompetencyPreaparing.PreparingCompetency(jobVacancAddOrUpdateDto.Data.CompetencyReq);
+                var jobVacancData = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.Code == jobVacancAddOrUpdateDto.Data.Code);
                 var jobVacancAddOrUpdateEntity = _mapper.Map<JobVacancy>(jobVacancAddOrUpdateDto);
 
                 var hrbpFocalPoint = await _specialCircuTransferRequestInternalServices.GetByCriteria(new MachMapReqDto

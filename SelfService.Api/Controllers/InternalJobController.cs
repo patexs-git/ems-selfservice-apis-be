@@ -144,7 +144,7 @@ namespace SelfService.Api.Controllers
 
         [AllowAnonymous]
         [HttpPost("add-or-edit-job-vacancy")]
-        public async Task<IActionResult> AddOrEditJobVacancy(JobVacancyAddOrUpdateDto jobVacancAddOrUpdateDto)
+        public async Task<IActionResult> AddOrEditJobVacancy(JobVacacnyDataBPMModel jobVacancAddOrUpdateDto)
         {
             var result = await _internalJobService.AddOrEditJobVacancy(jobVacancAddOrUpdateDto);
             return Ok(new ApiResponse(result));
