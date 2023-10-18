@@ -350,11 +350,11 @@ namespace SelfService.Services.Services.JobInternal
                 }
                 jobVacancAddOrUpdateDto.Data.Competency = CompetencyPreaparing.PreparingCompetency(jobVacancAddOrUpdateDto.Data.CompetencyReq);
                 var jobVacancData = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.Code == jobVacancAddOrUpdateDto.Data.Code);
-                var jobVacancAddOrUpdateEntity = _mapper.Map<JobVacancy>(jobVacancAddOrUpdateDto);
+                var jobVacancAddOrUpdateEntity = _mapper.Map<JobVacancy>(jobVacancAddOrUpdateDto.Data);
 
                 var hrbpFocalPoint = await _specialCircuTransferRequestInternalServices.GetByCriteria(new MachMapReqDto
                 {
-                    SectorId = jobVacancAddOrUpdateEntity.SectionCode,
+                    SectorId = jobVacancAddOrUpdateEntity.SectorCode,
                     GeneralDepId = jobVacancAddOrUpdateEntity.GeneralDepartmentCode,
                     DepartmentId = jobVacancAddOrUpdateEntity.DepartmentCode,
                     DivisionId = jobVacancAddOrUpdateEntity.DevisionCode,
