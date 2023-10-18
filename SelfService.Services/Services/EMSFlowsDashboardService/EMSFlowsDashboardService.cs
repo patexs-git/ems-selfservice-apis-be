@@ -1075,7 +1075,7 @@ namespace SelfService.Services.Services.EMSFlowsDashboardService
         }
         private async Task<List<FlowsBasedSourceDestinationResponse>> GetSourceDestResponseFillingVacancy(DateTime? startDate, DateTime? endDate)
         {
-            var requests = await _emsMobilityFillVacancyRepository.GetRequestsOfFillVacancy(startDate, endDate);
+            var requests = await _emsMobilityFillVacancyRepository.GetRequestsOfFillVacancyBySourceDestination(startDate, endDate);
 
             if (requests.Count() <= 0)
                 return null;

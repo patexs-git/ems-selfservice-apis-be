@@ -93,7 +93,7 @@ namespace SelfService.DAL.Repository
             if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation))
                 query = query.Where(c => c.CompensationFocalPoint == userId && c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack != false);
 
-            return (query.Count(), await query.Take(filter.Take).Skip(filter.Skip).ToListAsync());
+            return (query.Count(), await query.Skip(filter.Skip).Take(filter.Take).ToListAsync());
         }
     }
 }

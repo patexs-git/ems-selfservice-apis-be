@@ -12,6 +12,8 @@ using SelfService.Domain.IntegrationUrls;
 using SelfService.Entities.Entities;
 using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
+using SelfService.Integration.Repositories.ExchangeServerRepository;
+using SelfService.Integration.Repositories.ExchangeServerRepository.Dtos;
 using SelfService.Integration.Repositories.FileRepository;
 using SelfService.Services.Common.Dtos;
 using SelfService.Services.InternalServices.TasksInternalService;
@@ -58,12 +60,16 @@ namespace SelfService.Services.Services.JobApplication
         private readonly IEmployeesJobVacanciesRepository _employeesJobVacanciesRepository;
         private readonly IFileRepository _fileRepository;
         private readonly IRepository<TaskAction> _taskActionRepository;
+        private readonly IExchangeServerRepository _exchangeServerRepository;
+        private readonly IIRequestRepository _requestRepository;
 
 
         public JobApplicationService(IUserCacheService userCacheService, IEMSRepository emsRepository, MicroServicesUrls microServicesUrls, ITaskRepository taskRepository, IJobApplicationAssessmentResultRepository jobApplicationAssessmentResultRepository,
             IJobApplicationRepository jobApplicationRepository, ITasksInternalService tasksInternalService, IJobApplicationInterviewQuestionsResultRepository jobApplicationInterviewQuestionsResultRepository,
             IGeneralSettingsConfigRepository generalSettingsConfigRepository, IUnitOfWork unitOfWork, IMapper mapper, IEmployeesJobVacanciesRepository employeesJobVacanciesRepository, IFileRepository fileRepository,
-            IEmployeeProfileRepository employeeProfileRepository, IJobApplicationInterviewRepository jobApplicationInterviewRepository, IJobVacancyRepository jobVacancyRepository, IPendingOnRepository pendingOnRepository)
+            IEmployeeProfileRepository employeeProfileRepository, IJobApplicationInterviewRepository jobApplicationInterviewRepository, IJobVacancyRepository jobVacancyRepository, IPendingOnRepository pendingOnRepository, 
+            IExchangeServerRepository exchangeServerRepository,
+            IIRequestRepository requestRepository)
         {
             _userCacheService = userCacheService;
             _emsRepository = emsRepository;
@@ -86,6 +92,8 @@ namespace SelfService.Services.Services.JobApplication
             _employeesJobVacanciesRepository = employeesJobVacanciesRepository;
             _fileRepository = fileRepository;
             _taskActionRepository = unitOfWork.GetRepository<IRepository<TaskAction>>();
+            _exchangeServerRepository = exchangeServerRepository;
+            _requestRepository = requestRepository;
         }
 
         /// <summary>
@@ -546,10 +554,39 @@ namespace SelfService.Services.Services.JobApplication
 
             var data = _mapper.Map<JobApplicationInterview>(dto);
             await _jobApplicationInterviewRepository.AddAsync(data);
+
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)
                 return GetResponse(null, "ERR_Internal_23", false);
 
+            var JobApplicationRequestId = _jobApplicationRepository.Get(x => x.Id == dto.JobApplicationId).RequestId;
+            var JobApplicationJobVacancyId = _jobApplicationRepository.Get(x => x.Id == dto.JobApplicationId).JobVacancyId;
+
+            var InterviewPanels = _jobVacancyRepository.Get(x => x.Id == JobApplicationJobVacancyId).InterviewPanel;
+            var ApplicantEmail = _requestRepository.Get(x => x.Id == JobApplicationRequestId).CreatedByEmail;
+
+            var emails = InterviewPanels.Split(",").ToList();
+
+            emails.Add(ApplicantEmail);
+
+            var subtract = dto.ToTime.Subtract(dto.FromTime);
+            var lis = new List<string>();
+            
+            var EmailSettings = new SendMailDto
+            {
+                RequiredAttendees = emails,
+                Period = Convert.ToInt16(subtract.TotalHours),
+                StartDate = dto.Date.Add(dto.FromTime),
+                Subject = "Scheduled Job Vacancy Interview",
+                Location = "Egypt",
+                OptionalAttendees = lis
+            };
+            
+            var sendingEmails = await _exchangeServerRepository.SendMailAsync(EmailSettings);
+            
+            if (sendingEmails is false)
+                return GetResponse(null, "ERR_Internal_23", false);
+            
             return GetResponse(true, "SUCCESS_15", true);
         }
         public async Task<ServiceOutput> EditJobApplicationInterview(EditJobApplicationInterviewDto dto)

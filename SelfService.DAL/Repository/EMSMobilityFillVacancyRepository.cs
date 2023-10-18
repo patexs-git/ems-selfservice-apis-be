@@ -41,7 +41,7 @@ namespace SelfService.DAL.Repository
 
             return requests;
         }
-         public async Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancyByFinanicalImpact(DateTime? FromDate, DateTime? ToDate)
+        public async Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancyByFinanicalImpact(DateTime? FromDate, DateTime? ToDate)
          {
              var requests = await FindAllAsync(x =>
                 (FromDate == null || (FromDate.HasValue && x.CreatedDate.Value.Date >= FromDate.Value.Date))
@@ -52,7 +52,7 @@ namespace SelfService.DAL.Repository
 
             return requests;
         }
-
+        
         public async Task<List<DateTime?>> GetRequestsOfFillVacancyByYear(int FromDate, int ToDate)
         {
             var requests = await Query().Where(x => ServicesTypes.FilteringStatus.Contains(x.Requests.Status.StatusCode))
@@ -196,5 +196,15 @@ namespace SelfService.DAL.Repository
 
         }
 
+        public async Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancyBySourceDestination(DateTime? FromDate, DateTime? ToDate)
+        {
+            var requests = await FindAllAsync(x =>
+            (FromDate == null || (FromDate.HasValue && x.CreatedDate.Value.Date >= FromDate.Value.Date))
+              && (ToDate == null || (ToDate.HasValue && x.CreatedDate.Value.Date <= ToDate.Value.Date))
+             && ServicesTypes.FilteringStatus.Contains(x.Requests.Status.StatusCode) && x.EmployeeLocationCode != null,
+             include: src => src.Include(x => x.Requests).ThenInclude(x => x.Status));
+
+            return requests;
+        }
     }
 }

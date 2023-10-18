@@ -2501,8 +2501,8 @@ namespace SelfService.Services.Services.TasksService
                 bpmPayload.Add("compensationTeamList", compensationFocalPoints);
             }
 
-            else if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
-                action.ActionCode == Domain.Enum.Action.Approve)
+            else if ((task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
+                action.ActionCode == Domain.Enum.Action.Approve)|| task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.Employee)
             {
                 var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder);
                 var employees = new List<BpmHandoverEmployee>();
@@ -2601,8 +2601,8 @@ namespace SelfService.Services.Services.TasksService
                 }
             }
 
-            else if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
-               action.ActionCode == Domain.Enum.Action.Approve)
+            else if ((task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
+               action.ActionCode == Domain.Enum.Action.Approve)|| task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.Employee)
             {
                 var rotationRequest = await _emsRotationRequestRepository.GetAsync(c => c.RequestId == task.Request.Id);
                 rotationRequest.IsGovernorApprove = true;
@@ -3693,6 +3693,15 @@ namespace SelfService.Services.Services.TasksService
 
             var result = await UpdateTask(task, action, dto.Payload, employeeData);
             var job = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
+
+            var descr = dto.Payload?.Payload.FirstOrDefault(x => x.name == "description").value[0];
+
+            if (!string.IsNullOrWhiteSpace(descr) && dto.Payload.AdditionalDataEditableLevel == "1" 
+                && dto.Payload.AddtionalFormCode.Equals("PUBLISH"))
+            {
+                job.Discription = descr;
+                _jobVacancyRepository.Update(job);
+            }
 
             // Add Configration on Payload 
             if (action.ActionCode != "CLOSE" && dto.Payload.AdditionalDataEditableLevel == "1")

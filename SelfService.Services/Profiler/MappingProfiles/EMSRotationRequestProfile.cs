@@ -44,6 +44,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForMember(dest => dest.FutureManagerNameAr, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerAr))
                 .ForMember(dest => dest.FutureManagerNameEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn))
                 .ForMember(dest => dest.FutureTotalSalary, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.FutureTotalSalary))
+                .ForMember(dest => dest.DidCompensationDirectorSendBack, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.DidCompensationDirectorSendBack))
                 .ReverseMap();
 
             CreateMap<EMSRotationCandidate, GetHRFutureInfoDto>()

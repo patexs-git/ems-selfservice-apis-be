@@ -26,7 +26,6 @@ namespace SelfService.Integration.Repositories.ExchangeServerRepository
         {
             try
             {
-
                 // Create a BasicHttpBinding
                 BasicHttpBinding binding = new BasicHttpBinding();
                 binding.Security.Mode = BasicHttpSecurityMode.TransportCredentialOnly;
@@ -55,11 +54,14 @@ namespace SelfService.Integration.Repositories.ExchangeServerRepository
                     DateTimeSent = DateTime.Now,
                 };
 
+                int indexOfRequireAttendees = 0;
+
                 // Add attendees
                 meeting.RequiredAttendees = new AttendeeType[mailDto.RequiredAttendees.Count];
                 foreach (var item in mailDto.RequiredAttendees)
                 {
-                    meeting.RequiredAttendees.Append(new AttendeeType { Mailbox = new EmailAddressType { EmailAddress = item } });
+                    meeting.RequiredAttendees[indexOfRequireAttendees] = (new AttendeeType { Mailbox = new EmailAddressType { EmailAddress = item } });
+                    indexOfRequireAttendees++;
                 }
 
                 meeting.OptionalAttendees = new AttendeeType[mailDto.OptionalAttendees.Count];
