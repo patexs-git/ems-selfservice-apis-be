@@ -4342,10 +4342,10 @@ namespace SelfService.Services.Services.TasksService
                 await _taskRepository.UpdateAsync(task);
 
                 await _uow.CommitAsync();
-                return GetResponse(true);
+                return GetResponse(null, "SUCCESS_15", true);
             }
 
-            return GetResponse(false);
+            return GetResponse(null, "ERR_Internal_23", false);
         }
 
 
@@ -4780,10 +4780,10 @@ namespace SelfService.Services.Services.TasksService
                 await _taskRepository.UpdateAsync(task);
 
                 await _uow.CommitAsync();
-                return GetResponse(true);
+                return GetResponse(null, "SUCCESS_15", true);
             }
 
-            return GetResponse(false);
+            return GetResponse(null, "ERR_EMS_Internal_31", false);
         }
 
         public async Task<ServiceOutput> ExecuteActionFillVacancy(ExecuteActionDto dto, string userEmail, Language languageCode)

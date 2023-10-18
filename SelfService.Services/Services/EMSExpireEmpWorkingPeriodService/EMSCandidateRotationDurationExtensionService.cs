@@ -82,7 +82,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
                     LocationAr = x.LocationAr,
                     LocationEn = x.LocationEn,
                     TenureEndDate = x.TenureEndDate,
-                    IsExtended = x.IsExtended != null ? x.IsExtended.Value ? "Yes" : "No" : ""
+                    IsExtended = x.IsExtended ?? null
                 });
                 return GetResponse(new { count = employees.Item1, tenureList = employees.Item2.ToList() });
             }
