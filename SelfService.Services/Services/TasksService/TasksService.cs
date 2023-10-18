@@ -3694,15 +3694,6 @@ namespace SelfService.Services.Services.TasksService
             var result = await UpdateTask(task, action, dto.Payload, employeeData);
             var job = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
 
-            var descr = dto.Payload?.Payload.FirstOrDefault(x => x.name == "description").value[0];
-
-            if (!string.IsNullOrWhiteSpace(descr) && dto.Payload.AdditionalDataEditableLevel == "1" 
-                && dto.Payload.AddtionalFormCode.Equals("PUBLISH"))
-            {
-                job.Discription = descr;
-                _jobVacancyRepository.Update(job);
-            }
-
             // Add Configration on Payload 
             if (action.ActionCode != "CLOSE" && dto.Payload.AdditionalDataEditableLevel == "1")
             {
@@ -3739,6 +3730,13 @@ namespace SelfService.Services.Services.TasksService
 
                 };
                 dto.Payload.Payload = DataPayloadtemp;
+
+                var descr = dto.Payload?.Payload.FirstOrDefault(x => x.name == "description").value[0];
+                if (!string.IsNullOrWhiteSpace(descr))
+                {
+                    job.Discription = descr;
+                    _jobVacancyRepository.Update(job);
+                }
             }
 
             /////////////////////////////////////////////
