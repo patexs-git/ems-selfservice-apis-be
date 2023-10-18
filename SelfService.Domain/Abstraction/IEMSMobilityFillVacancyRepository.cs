@@ -18,5 +18,6 @@ namespace SelfService.Domain.Abstraction
         Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancyByFinanicalImpact(DateTime? FromDate, DateTime? ToDate);
         void DeattacheEntity(EMSMobilityFillVacancy enti);
         List<FillVacancyListDto> GetFillVacancies(FillVacancyListFilterDto filter);
+        Task<IEnumerable<EMSMobilityFillVacancy>> GetRequestsOfFillVacancyBySourceDestination(DateTime? FromDate, DateTime? ToDate);
     }
 }
