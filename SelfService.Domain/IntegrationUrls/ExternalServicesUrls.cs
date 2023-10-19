@@ -100,5 +100,6 @@ namespace SelfService.Domain.IntegrationUrls
         public string ExchangeServerUserName =>   _configuration["ExchangeServer:UserName"];
         public string ExchangeServerPassword =>   _configuration["ExchangeServer:Password"];
         public string ExchangeServerDomain => _configuration["ExchangeServer:Domain"];
+        public string ConfigurationSLAForProcess => "http://10.55.72.82:5555" + _configuration["ExternalServicesEndPoints:EMS:configureSLAForProcess"];
     }
 }

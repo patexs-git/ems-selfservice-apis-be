@@ -80,7 +80,7 @@ namespace SelfService.DAL.Repository
                 }
             }
 
-            return (query.Count(), await query.Take(filter.Take).Skip(filter.Skip).ToListAsync());
+            return (query.Count(), await query.Skip(filter.Skip).Take(filter.Take).ToListAsync());
         }
 
         public async Task<List<EmployeeExemption>> GetAllEmployeeExemptions(ExportEmployeeExemptionsFilter filter)

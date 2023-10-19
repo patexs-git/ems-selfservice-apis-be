@@ -373,5 +373,14 @@ namespace SelfService.Integration.Repositories.EMSRepository
             var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSDynamicRolesVacancyDashboardResponse>(url, Method.POST, _userName, _password);
             return result;
         }
+
+        public async Task<ConfigureSLAForProcessResponse> ConfigurationSLAForProcess(ConfigureSLAForProcessBody req)
+        {
+            var result = await _restSharpContainer.SendBasicRequestWithCredentials<ConfigureSLAForProcessResponse>
+                (_externalServicesUrls.ConfigurationSLAForProcess, Method.POST, "Administrator", "manage", req);
+            if (result == null)
+                return null;
+            return result;
+        }
     }
 }

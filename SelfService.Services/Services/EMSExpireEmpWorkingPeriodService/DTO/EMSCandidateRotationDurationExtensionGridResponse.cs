@@ -29,7 +29,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO
         //[JsonProperty("tenEndDt")]
         public DateTime? TenureEndDate { get; set; }
         public bool MyProperty { get; set; }
-        public string IsExtended { get; set; }
+        public bool? IsExtended { get; set; }
 
     }
 }

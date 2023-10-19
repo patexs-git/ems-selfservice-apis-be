@@ -48,7 +48,7 @@ namespace SelfService.Api.Controllers
         /// Get Job Vaccancy By Code
         /// </summary>
         /// <returns></returns>
-        [HttpGet("get-job-by-code/{jobcode}")]
+        [HttpGet("get-job-by-code/{jobCode}")]
         public async Task<ActionResult> GetJobByCode(string jobCode)
         {
             var result = await _internalJobService.GetJobVacancyByCode(jobCode);
