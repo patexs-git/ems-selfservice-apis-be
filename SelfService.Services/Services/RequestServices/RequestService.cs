@@ -7613,7 +7613,10 @@ namespace SelfService.Services.Services.RequestServices
                     var message = SystemMessages.GetErrorMessage("ERR_INT_06");
                     throw new YouxelException(message);
                 }
-
+                var candidate = rotationCandidates.ToList()[0];
+                candidate.HandoverRequestOrder = request.RequestOrder;
+                await _emsRotationCandidateDestinationRepository.UpdateAsync(candidate);
+                await _uow.CommitAsync();
                 return GetResponse(request.RequestOrder);
             }
             catch (YouxelException message)

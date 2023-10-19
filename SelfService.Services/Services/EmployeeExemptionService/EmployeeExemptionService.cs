@@ -13,6 +13,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
+using Youxel.Dtos;
 using Youxel.EntityFramework;
 using Youxel.Exceptions;
 
@@ -97,7 +98,7 @@ namespace SelfService.Services.Services.EmployeeExemptionService
             if (affectedRows <= 0)
                 return GetResponse(false, "ERR_EMS_54");
 
-            return GetResponse(true, "EMS_DSH_DEL_01");
+            return GetResponse(true, "SUCCESS_15", true);
         }
 
         public async Task<ServiceOutput> AddEmployeeExemptions(List<string> employeeIds)
@@ -134,7 +135,8 @@ namespace SelfService.Services.Services.EmployeeExemptionService
                         invalidEmployeeIds.Add(employeeId);
                         continue;
                     }
-
+                    var jobOriginalData = await emsRepositiry.GetJobInfoByPositionId(employeeInfo.PositionId);
+                    
                     if (employeeExemptionIds.Contains(employeeId))//update
                     {
                         var employeeExemption = employeeExemptions.FirstOrDefault(e => e.EmployeeId == employeeId);
@@ -143,7 +145,7 @@ namespace SelfService.Services.Services.EmployeeExemptionService
 
                         employeeExemption.EmployeeNameAr = employeeInfo.NameAr;
                         employeeExemption.EmployeeNameEn = employeeInfo.NameEn;
-                        employeeExemption.JobCode = employeeInfo.JobCode;
+                        employeeExemption.JobCode = jobOriginalData?.JobCode;
                         employeeExemption.JobTitleAr = employeeInfo.JobTitleAr;
                         employeeExemption.JobTitleEn = employeeInfo.JobTitleEn;
                         employeeExemption.LocationId = employeeInfo.LocationId;
@@ -174,10 +176,11 @@ namespace SelfService.Services.Services.EmployeeExemptionService
                     {
                         newEmployeeExemptions.Add(new EmployeeExemption
                         {
+                            EmployeeId = employeeId,
                             ExemptionEndDate = DateTime.Now.AddYears(1),
                             EmployeeNameAr = employeeInfo.NameAr,
                             EmployeeNameEn = employeeInfo.NameEn,
-                            JobCode = employeeInfo.JobCode,
+                            JobCode = jobOriginalData?.JobCode,
                             JobTitleAr = employeeInfo.JobTitleAr,
                             JobTitleEn = employeeInfo.JobTitleEn,
                             LocationId = employeeInfo.LocationId,

@@ -129,7 +129,7 @@ namespace SelfService.Services.Services.JobInternal
                 ) ,
            include:
                 src => src.Include(ta => ta.Request)
-                    .Include(ta => ta.RequestStatus),
+                    .Include(ta => ta.JobStatus),
            skip: (int)filter.Skip, take: (int)filter.Take == 0 ? 10 : (int)filter.Take);
 
             MyJobdata = _mapper.Map<List<JobVacancy>, List<JobVacancyListDto>>(MyJob.Item2.ToList());

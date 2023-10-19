@@ -53,6 +53,7 @@ namespace SelfService.Entities.Entities
 
         public Guid EMSRotationCandidateId { get; set; }
         public virtual EMSRotationCandidate EMSRotationCandidate { get; set; }
+        public string HandoverRequestOrder { get; set; }
     }
 }
 

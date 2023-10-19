@@ -3540,6 +3540,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("HRBPData")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("HandoverRequestOrder")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool?>("HasFinancialImpact")
                         .HasColumnType("bit");
 
