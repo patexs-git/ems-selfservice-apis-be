@@ -17,11 +17,26 @@ namespace SelfService.Services.Helpers.EMS.CompetencyPreaparing
                 {
                     CompetencyDto Competency = new CompetencyDto();
                     Competency.Code = item.Code;
-                    Competency.NameAr = item.NameAr;
-                    String[] result = item.NameEn.Split("-");
-                    Competency.NameEn = string.Join(" ", result);
-                    Competency.MaturityName = item.NameEn != null && result.Length > 1 ? result[result.Length-1].ToUpper() : "DEVELOPING";
+
+                    if (!string.IsNullOrWhiteSpace(item.NameEn))
+                    {
+                        string[] result = item.NameEn.Split("-");
+                        Competency.MaturityName = item.NameEn != null && result.Length > 1 ? result[result.Length - 1].ToUpper() : "DEVELOPING";
+                        Competency.NameAr = item.NameAr;
+                    }
+                    else if (!string.IsNullOrWhiteSpace(item.NameAr))
+                    {
+                        string[] result = item.NameAr.Split("-");
+                        Competency.MaturityName = item.NameAr != null && result.Length > 1 ? result[result.Length - 1].ToUpper() : "DEVELOPING";
+                        Competency.NameEn = item.NameEn;
+                    }
+
+                    //Competency.NameAr = item.NameAr;
+                    //String[] result = item.NameEn.Split("-");
+                    //Competency.NameEn = string.Join(" ", result);
+                    //Competency.MaturityName = item.NameEn != null && result.Length > 1 ? result[result.Length-1].ToUpper() : "DEVELOPING";
                     // Competency.MaturityName = Competency.MaturityName == null ? "DEVELOPING" : Competency.MaturityName;
+
                     switch (Competency.MaturityName)
                     {
                         case "DEVELOPING":
@@ -32,6 +47,9 @@ namespace SelfService.Services.Helpers.EMS.CompetencyPreaparing
                             break;
                         case "ADVANCED":
                             Competency.Maturity = (float)99.9;
+                            break;
+                        default:
+                            Competency.Maturity = (float)33.3;
                             break;
                     }
                 }
