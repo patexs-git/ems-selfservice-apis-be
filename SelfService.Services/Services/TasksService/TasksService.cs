@@ -2511,7 +2511,11 @@ namespace SelfService.Services.Services.TasksService
                     employees.Add(new BpmHandoverEmployee
                     {
                         EmployeeId = employee.EmployeeId,
-                        FutureManagerId = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId
+                        FutureManagerId = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
+                        FutureManager = new BpmHandoverManager {
+                            Id = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
+                            ManagerName = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn 
+                        }
                     });
                 }
 
@@ -5345,7 +5349,19 @@ namespace SelfService.Services.Services.TasksService
 
             var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
 
+            var additionalItem = new InitiateRequestDto();
+            additionalItem.id = "additionalDataEditableLevel";
+            additionalItem.name = "additionalDataEditableLevel";
+            additionalItem.value = new List<dynamic>();
+            additionalItem.value.Add(task.AdditionalDataEditableLevel);
 
+            var temp = dto.Payload.Payload.ToList();
+            temp.Add(additionalItem);
+
+            dto.Payload.Payload = temp.ToArray();
+
+            var prepareForm = PrepareForm(dto.Payload);
+            var prepareFormToJson = JsonConvert.SerializeObject(prepareForm);
             await AddTaskAttachment(dto.Attachments, task.Id);
 
             var completeTaskBody = new CompleteTaskBody
@@ -5357,7 +5373,8 @@ namespace SelfService.Services.Services.TasksService
                 AssignTo = "",
                 CompletedBy = String.IsNullOrEmpty(employeeData.CreatedByEmail) ? "" : Regex.GetUserId(employeeData.CreatedByEmail),
                 NextApproval = dto.NextApproval,
-                UserComment = dto.Payload?.Comment
+                UserComment = dto.Payload?.Comment,
+                payload = prepareFormToJson
             };
 
             var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
