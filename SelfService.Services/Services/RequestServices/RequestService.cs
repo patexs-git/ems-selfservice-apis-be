@@ -7473,7 +7473,13 @@ namespace SelfService.Services.Services.RequestServices
                     var futureManagerId = rotationCandidates?.AsList()[0].HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId;
 
                     //bpmPayload.Add("employeesData", employees);
-                    p.Payload[1].value[0]["futureManager"] = futureManagerId;
+                    p.Payload[1].value[0]["futureManagerId"] = futureManagerId;
+                    p.Payload[1].value[0]["futureManager"] = JsonConvert.SerializeObject(new BpmHandoverManager
+                    {
+                        Id = futureManagerId,
+                        ManagerName = rotationCandidates?.AsList()[0].HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn
+                    });
+                    
                 }
 
                 //payload.Payload.AsList().Add(new InitiateRequestDto
