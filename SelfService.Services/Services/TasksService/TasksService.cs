@@ -4389,11 +4389,21 @@ namespace SelfService.Services.Services.TasksService
                         string futureBasicSalary = salaryCompensationPayload.FirstOrDefault(c => c.name == "futureBasicSalary")?.value?.Count > 0 ?
                                     salaryCompensationPayload.FirstOrDefault(c => c.name == "futureBasicSalary")?.value[0] : oldBasicSalary;
 
+                        var oldTotalSalaryPayload = salaryCompensationPayload.FirstOrDefault(c => c.name == "oldTotalSalary")?.value?.Count > 0 ?
+                                    salaryCompensationPayload.FirstOrDefault(c => c.name == "oldTotalSalary")?.value[0] : "0";
 
+                        var futureTotalSalaryPayload = salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTotalSalary")?.value?.Count > 0 ?
+                                    salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTotalSalary")?.value[0] : "0";
 
-                        bool hasFinancialImpact = salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value?.Count > 0 ?
-                                       Boolean.Parse(salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value[0]) :
-                                       (Convert.ToInt64(oldBasicSalary?.Trim()) != Convert.ToInt64(futureBasicSalary?.Trim()));
+                        decimal oldTotalSalary = 0;
+                        decimal futureTotalSalary = 0;
+                        Decimal.TryParse(oldTotalSalaryPayload, out oldTotalSalary);
+                        Decimal.TryParse(futureTotalSalaryPayload, out futureTotalSalary);
+
+                        bool hasFinancialImpact = futureTotalSalary != oldTotalSalary;
+                            //salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value?.Count > 0 ?
+                            //           Boolean.Parse(salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value[0]) :
+                            //           (Convert.ToInt64(oldBasicSalary?.Trim()) != Convert.ToInt64(futureBasicSalary?.Trim()));
 
 
                         transferProcessRequest.FinanicalImpact = hasFinancialImpact;
@@ -4964,6 +4974,22 @@ namespace SelfService.Services.Services.TasksService
                 var salaryCompensation = JsonConvert.DeserializeObject<AddtionalFormDataFromTaskDto>(newSalaryCompensation.ToString());
                 var salaryCompensationPayload = salaryCompensation.Payload;
 
+                var oldTotalSalaryPayload = salaryCompensationPayload.FirstOrDefault(c => c.name == "oldTotalSalary")?.value?.Count > 0 ?
+                                    salaryCompensationPayload.FirstOrDefault(c => c.name == "oldTotalSalary")?.value[0] : "0";
+
+                var futureTotalSalaryPayload = salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTotalSalary")?.value?.Count > 0 ?
+                            salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTotalSalary")?.value[0] : "0";
+
+                decimal oldTotalSalary = 0;
+                decimal futureTotalSalary = 0;
+                Decimal.TryParse(oldTotalSalaryPayload, out oldTotalSalary);
+                Decimal.TryParse(futureTotalSalaryPayload, out futureTotalSalary);
+
+                bool hasFinancialImpact = futureTotalSalary != oldTotalSalary;
+                //salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value?.Count > 0 ?
+                //           Boolean.Parse(salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value[0]) :
+                //           (Convert.ToInt64(oldBasicSalary?.Trim()) != Convert.ToInt64(futureBasicSalary?.Trim()));
+
 
                 if (additionalDataEditableLevel >= (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
                 {
@@ -4973,7 +4999,7 @@ namespace SelfService.Services.Services.TasksService
                         {
                             id = "hasFinancialImpact",
                             name = "hasFinancialImpact",
-                            value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value[0] }
+                            value = new List<dynamic>() { hasFinancialImpact }
                         });
                     }
 

@@ -23,7 +23,7 @@ namespace SelfService.Services.Services.EMS.DomainEvents.SAPUpdateExceptionalTra
             var requestPendingOn = await _pendingOnRepository.GetAsync(r => r.Id == notification.Task.Request.RequestPendingOnId);
             if (requestPendingOn == null) return;
 
-            if (requestPendingOn.PendingOnCode == PendingOn.EMSGoverner && notification.Action.ActionCode == Action.Approve)
+            if ((requestPendingOn.PendingOnCode == PendingOn.EMSGoverner || requestPendingOn.PendingOnCode == PendingOn.Governor) && notification.Action.ActionCode == Action.Approve)
             {
                 var command01 = new UpdateCompensationWhenGovernorApproveCommand();
                 command01.Request = notification.Task?.Request;
