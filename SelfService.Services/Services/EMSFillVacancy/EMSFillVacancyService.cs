@@ -41,12 +41,15 @@ namespace SelfService.Services.Services.EMSFillVacancy
         private readonly IEMSRepository _emsRepository;
         private readonly IRequestStatusRepository _requestStatusRepository;
         private readonly IFireForgetRepositoryHandler _fireForgetRepositoryHandler;
+        private readonly IEMSScoreCriteriaEmployeeConfigurationRepository _emsScoreCriteriaEmployeeConfigurationRepository;
+
 
         public EMSFillVacancyService(IUnitOfWork uow,IMapper mapper, IJobVacancyRepository jobVacancyRepository,
             IBpmRepository bpmRepository, IEMSRepository emsRepository, IEMSMobilityFillVacancyCandidateRepository fillVacancyCandidateRepo,
             IFireForgetRepositoryHandler fireForgetRepositoryHandler,
             IRequestStatusRepository requestStatusRepository
-            ,IEMSMobilityFillVacancyRepository fillVacancyRepo
+            ,IEMSMobilityFillVacancyRepository fillVacancyRepo,
+            IEMSScoreCriteriaEmployeeConfigurationRepository emsScoreCriteriaEmployeeConfigurationRepository
             )
         {
             _uow = uow;
@@ -59,6 +62,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
             _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
             _requestStatusRepository = requestStatusRepository;
             _emsRepository = emsRepository;
+            _emsScoreCriteriaEmployeeConfigurationRepository = emsScoreCriteriaEmployeeConfigurationRepository;
         }
         public async Task<ServiceOutput> GetVacancyDetails(string code)
         {
@@ -829,7 +833,13 @@ namespace SelfService.Services.Services.EMSFillVacancy
                     return GetResponse(null);
 
                 var data = _mapper.Map<List<EMSMobilityFillVacancyCandidate>, List<FillVacancyCandidateExportDto>>(cand.ToList());
-
+                foreach(var can in data)
+                {
+                    var employeeSeizureScores = (await _emsScoreCriteriaEmployeeConfigurationRepository.FindAllAsync(s => s.EmployeeCode == can.EmployeeId && s.ValidDate >= DateTime.Now,
+                            include: src => src.Include(s => s.EMSScoreCriteriaConfiguration)))
+                            ?.Select(s => s.EMSScoreCriteriaConfiguration.Score);
+                    can.SeizureScore = employeeSeizureScores.Any() ? (decimal)employeeSeizureScores.Sum() : 0;
+                }
                 return GetResponse(data);
             }
             catch (Exception)

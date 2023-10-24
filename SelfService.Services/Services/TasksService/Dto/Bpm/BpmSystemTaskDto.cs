@@ -21,6 +21,7 @@ namespace SelfService.Services.Services.TasksService.Dto.Bpm
         public Guid? MessageId { get; set; } // will be used in logs
         public string IsReopenAllowed { get; set; }
         public string System { get; set; }
+        public string CurrentApprover { get; set; }
         public List<AddBpmTaskAttachmentDto> Attachments { get; set; } = new List<AddBpmTaskAttachmentDto>();
     }
 }
