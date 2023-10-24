@@ -7396,7 +7396,7 @@ namespace SelfService.Services.Services.RequestServices
                 {
                     throw new Exception("Requester user is not found");
                 }
-                string rotationRequestOrder = p.Payload[1].value[0]["parentRequestId"];
+                string rotationRequestOrder = payload.RequestId;
                 var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == rotationRequestOrder && (c.EmployeeId == createdUserDetails.EmployeeId || c.EmployeeId == createdUserDetails.PersonId));
                 if (rotationCandidates.Count() > 0)
                 {
