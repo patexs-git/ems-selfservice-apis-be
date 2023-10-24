@@ -169,7 +169,7 @@ namespace SelfService.Services.Services.EMSRotationRequestService
             if (rotationCandidate == null)
                 throw new YouxelException("Rotation Candidate Not Found!");
 
-            rotationCandidate.OldCompensationData = rotationCandidate.LastCompensationData;
+            rotationCandidate.OldCompensationData = rotationCandidate.LastCompensationData ?? rotationCandidate.AutoCompensationData;
             rotationCandidate.LastCompensationData = dto.FutureEmployeeCompensation.ToJson();
             rotationCandidate.FutureTotalSalary = dto.FutureEmployeeCompensation.TotalSalary;
             rotationCandidate.HasFinancialImpact = rotationCandidate.EMSRotationCandidate.CurrentTotalSalary != dto.FutureEmployeeCompensation.TotalSalary;
