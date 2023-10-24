@@ -1,4 +1,5 @@
-﻿using SelfService.Entities.Enum;
+﻿using Newtonsoft.Json.Linq;
+using SelfService.Entities.Enum;
 using System.Collections.Generic;
 
 namespace SelfService.Domain.DTO
@@ -28,6 +29,8 @@ namespace SelfService.Domain.DTO
         public List<string> ControllersNamesAr { get; set; }
         public List<string> ControllersNamesEn { get; set; }
         public OnBehalfType? OnBehalfType { get; set; }
+
+        public Dictionary<string,string> AdditionalInfo { get; set; }
 
     }
 }

@@ -30,24 +30,39 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
         public string SectorCode { get; set; }
         [JsonProperty("level1")]
         public string Sector { get; set; }
+        [JsonProperty("level1Type")]
+        public string SectorType { get; set; }
         public string GeneralDepartmentCode { get; set; }
         [JsonProperty("level2")]
         public string GeneralDepartment { get; set; }
-
+        [JsonProperty("level2Type")]
+        public string GeneralDepartmentType { get; set; }
+        [JsonProperty("level3Type")]
+        public string DepartmentType { get; set; }
         public string DepartmentCode { get; set; }
         [JsonProperty("level3")]
         public string Department { get; set; }
         public string DevisionCode { get; set; }
         [JsonProperty("level4")]
         public string Devision { get; set; }
+        [JsonProperty("level4Type")]
+
+        public string DevisionType { get; set; }
 
         public string SectionCode { get; set; }
         [JsonProperty("level5")]
         public string Section { get; set; }
+        [JsonProperty("level5Type")]
+
+        public string SectionType { get; set; }
 
         public string UnitCode { get; set; }
         [JsonProperty("level6")]
         public string Unit { get; set; }
+        [JsonProperty("level6Type")]
+
+        public string UnitType { get; set; }
+
         public string Costcentre { get; set; }
         public bool MultipleIncumbentAllowed { get; set; }
         public bool BudgetedPosition { get; set; }
@@ -61,7 +76,8 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
         public string Minsalary { get; set; }
         public string Maxsalary { get; set; }
         public JobType RegularOrTemporary { get; set; }
-        public string Comment { get; set; }
+        [JsonProperty("comment")]
+        public string RemarkComment_More { get; set; }
 
         public string Discription { get; set; }
 
@@ -93,5 +109,7 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
         public string CreatedById { get; set; }
         public DateTime? ModifiedDate { get; set; }
         public string ModifiedById { get; set; }
+        public string JobTitleClassification { get; set; }
+
     }
 }

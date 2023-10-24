@@ -68,8 +68,9 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 userProfile.UserERP.LineManagerFullName = employeeInfo?.UserProfileInfoErp?.data?.genericProfile?.managerInfo?.name;
                 userProfile.UserERP.LineManagerEmployeeId = employeeInfo?.UserProfileInfoErp?.data?.genericProfile?.managerInfo?.userId;
                 userProfile.UserERP.EmployeeClass = employeeInfo?.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.employeeClass;
+                userProfile.UserERP.ERPEmployeeId = employeeInfo?.ERPEmployeeId;
 
-               // return userProfile;
+                // return userProfile;
             }
             //if (employeeInfo?.EmployeeId != null && domain.ToLower() == Ga)
             //{

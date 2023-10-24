@@ -22,4 +22,12 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         [JsonProperty("emailAddress")]
         public string Email { get; set; }
     }
+
+    internal class BPMHandoverGen
+    {
+        [JsonProperty("parentRequestId")]
+        public string parentRequestId { get; set; }
+        [JsonProperty("futureManager")]
+        public BpmHandoverManager? futureManager { get; set; }
+    }
 }

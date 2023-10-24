@@ -608,7 +608,7 @@ namespace SelfService.Services.Services.EMSFillVacancy
         {
             try
             {
-                var vac = await _jobVacancyRepository.GetAllAsync(x => (x.ToBeRecruited.Value && x.JobStatusId == 1 && x.RequestStatusId != (int)FillVacancyStatusEnum.Rejected));
+                var vac = await _jobVacancyRepository.GetAllAsync(x => (x.ToBeRecruited.Value && x.JobStatusId == 1 && x.RequestStatusId != (int)FillVacancyStatusEnum.Closed));
                 if (!vac.Any())
                     return GetResponse(null);
 
@@ -804,6 +804,8 @@ namespace SelfService.Services.Services.EMSFillVacancy
                     {
                         job.RequestOrder = existEntity.RequestOrder;
                         job.RequestDate = existEntity.RequestDate;
+                        job.StatusAr = existEntity.Status.NameAr;
+                        job.StatusEn = existEntity.Status.NameEn;
                     }
                     else
                     {

@@ -111,7 +111,7 @@ namespace SelfService.Services.Services.TasksService
             IEMSMobilityFillVacancyRepository fillVacancyRepo,
             IEMSFillVacancyService fillVacancyService, IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository,
             IEMSRotationRequestRepository emsRotationRequestRepository, IEMSRotationCandidateRepository emsRotationCandidateRepository, IFireForgetRepositoryHandler fireForgetRepositoryHandler,
-            IEMSRotationProcessGridRepository emsRotationProcessGridRepository)
+            IEMSRotationProcessGridRepository emsRotationProcessGridRepository, IEMSMobilityFillVacancyCandidateRepository mobilityFillVacancyCandidateRepository)
         {
             _uow = uow;
             _domainEventManager = domainEventManager;
@@ -164,6 +164,7 @@ namespace SelfService.Services.Services.TasksService
             _emsRotationCandidateRepository = emsRotationCandidateRepository;
             _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
             _emsRotationProcessGridRepository = emsRotationProcessGridRepository;
+            _fillVacancyCandidateRepo = mobilityFillVacancyCandidateRepository;
         }
 
         #region Private Fields
@@ -218,6 +219,8 @@ namespace SelfService.Services.Services.TasksService
         private readonly IEMSRotationCandidateRepository _emsRotationCandidateRepository;
         private readonly IFireForgetRepositoryHandler _fireForgetRepositoryHandler;
         private readonly IEMSRotationProcessGridRepository _emsRotationProcessGridRepository;
+        private readonly IEMSMobilityFillVacancyCandidateRepository _fillVacancyCandidateRepo;
+
         #endregion
 
         #region Public Methods
@@ -1199,6 +1202,18 @@ namespace SelfService.Services.Services.TasksService
                     var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
                 }
 
+                if (task?.Request?.FormCode == "OvertimeRequestForm" && action.ActionCode == "REJECT" && _configuration["EnvironmentSS:Environment"] == "NonProduction")
+                {
+                    var root = new UpdateRequestStatusDto
+                    {
+                        Comment = employeeData.CreatedByEmail,
+                    };
+
+                    var url = _microServicesUrls.UpdateRequest + "?reportType=OvertimeRequest";
+
+                    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+                }
+
 
                 //save approval date for education allowane in report
                 if (task?.Request?.ServiceId == new Guid("5bb23530-e291-4206-a3e7-72541f343451") && action.ActionCode == "APPROVE")
@@ -1388,6 +1403,12 @@ namespace SelfService.Services.Services.TasksService
                                     NextApproval = dto.NextApproval,
                                     UserComment = dto.UserComment
                                 };
+
+                                if (task?.Request?.FormCode == "OvertimeRequestForm" && action.ActionCode == "REJECT" && _configuration["EnvironmentSS:Environment"] == "NonProduction")
+                                {
+                                    completeTaskBody.CompletedBy = "HR – Employee";
+                                }
+
                                 var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
                                 if (!bpmResult)
                                     throw new Exception(languageCode == Language.En
@@ -1426,6 +1447,19 @@ namespace SelfService.Services.Services.TasksService
                                     };
 
                                     var url = _microServicesUrls.UpdateRequest + "?reportType=" + "TransferRequestForSpecialCircumstances";
+
+                                    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+                                }
+
+                                if (task?.Request?.FormCode == "OvertimeRequestForm" && action.ActionCode == "REJECT" && _configuration["EnvironmentSS:Environment"] == "NonProduction")
+                                {
+                                    var root = new UpdateRequestStatusDto
+                                    {
+                                        RequestOrder = task.Request.RequestOrder,
+                                        Comment = employeeData.CreatedByEmail
+                                    };
+
+                                    var url = _microServicesUrls.UpdateRequest + "?reportType=OvertimeRequest";
 
                                     var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
                                 }
@@ -2078,6 +2112,7 @@ namespace SelfService.Services.Services.TasksService
                                             requestDto.Employee.Domain;
                 requestDto.ActionsMobileVisibility = task.ActionsMobileVisibility;
                 await GetPreviousActions(requestDto, userEmail);
+                requestDto.ManipulatePreviousActions();
                 return GetResponse(requestDto);
             }
         }
@@ -4819,9 +4854,25 @@ namespace SelfService.Services.Services.TasksService
 
             int additionalDataEditableLevel;
             var compensationFocalPoint = new InitiateRequestDto(); ;
+            var selectedCand = new InitiateRequestDto(); ;
 
             if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel))
             {
+                //if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.MobilityDirector)
+                //{
+                //    var candidateEntity = _fillVacancyCandidateRepo.GetAll(x => x.RequestOrder == task.Request.RequestOrder && x.IsSelected == true).FirstNonDefault();
+                //    if (candidateEntity != null)
+                //    {
+                //        selectedCand.id = "SelectedEmployeeId";
+                //        selectedCand.name = "SelectedEmployeeId";
+                //        selectedCand.value = new List<dynamic>();
+                //        selectedCand.value.Add(candidateEntity.EmployeeId);
+                //        temp[1].value.Add(selectedCand);
+
+                //        dto.Payload?.Payload[1]?.value[0]["sectorCode"]. = candidateEntity.EmployeeId;
+                //    }
+                //}
+
                 if ((action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.MobilityDirector)
                     || (action.ActionCode.Trim() == ActionEnum.SendBack && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.CompensationTeam))
                 {
@@ -4832,11 +4883,11 @@ namespace SelfService.Services.Services.TasksService
                             SectorId = dto.Payload?.Payload[1]?.value[0]["sectorCode"]
                         });
                     dto.NextApproval = data?.FocalPoint?.Id;
-                    compensationFocalPoint.id = "compensationFocalPoint";
-                    compensationFocalPoint.name = "compensationFocalPoint";
-                    compensationFocalPoint.value = new List<dynamic>();
-                    compensationFocalPoint.value.Add(data?.FocalPoint?.Id);
-                    temp[1].value.Add(compensationFocalPoint);
+                    //compensationFocalPoint.id = "compensationFocalPoint";
+                    //compensationFocalPoint.name = "compensationFocalPoint";
+                    //compensationFocalPoint.value = new List<dynamic>();
+                    //compensationFocalPoint.value.Add(data?.FocalPoint?.Id);
+                    //temp[1].value.Add(compensationFocalPoint);
                 }
                 if ((action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.HRBusinessPartner)
                     || (action.ActionCode.Trim() == ActionEnum.SendBack && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.CompensationDirector))
@@ -4848,12 +4899,12 @@ namespace SelfService.Services.Services.TasksService
                             SectorId = dto.Payload?.Payload[1]?.value[0]["sectorCode"]
                         });
                     dto.NextApproval = data?.FocalPoint?.Id;
-                    var HRBusinessPartnerFocalPoint = new InitiateRequestDto(); ;
-                    HRBusinessPartnerFocalPoint.id = "HRBusinessPartnerFocalPoint";
-                    HRBusinessPartnerFocalPoint.name = "HRBusinessPartnerFocalPoint";
-                    HRBusinessPartnerFocalPoint.value = new List<dynamic>();
-                    HRBusinessPartnerFocalPoint.value.Add(data?.FocalPoint?.Id);
-                    temp[1].value.Add(HRBusinessPartnerFocalPoint);
+                    //var HRBusinessPartnerFocalPoint = new InitiateRequestDto(); ;
+                    //HRBusinessPartnerFocalPoint.id = "HRBusinessPartnerFocalPoint";
+                    //HRBusinessPartnerFocalPoint.name = "HRBusinessPartnerFocalPoint";
+                    //HRBusinessPartnerFocalPoint.value = new List<dynamic>();
+                    //HRBusinessPartnerFocalPoint.value.Add(data?.FocalPoint?.Id);
+                    //temp[1].value.Add(HRBusinessPartnerFocalPoint);
                 }
 
                 var fillVacancyRequest = await _fillVacancyRepo.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
@@ -4922,6 +4973,10 @@ namespace SelfService.Services.Services.TasksService
                 StatusId=(int)FillVacancyStatusEnum.Rejected;
             }
             else if (Action == ActionEnum.Withdraw)
+            {
+                StatusId=(int)FillVacancyStatusEnum.Withdrawn;
+            }
+            else if (Action == ActionEnum.Close)
             {
                 StatusId=(int)FillVacancyStatusEnum.Closed;
             }
