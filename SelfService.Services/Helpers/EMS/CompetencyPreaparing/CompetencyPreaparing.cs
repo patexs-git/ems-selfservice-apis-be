@@ -52,6 +52,7 @@ namespace SelfService.Services.Helpers.EMS.CompetencyPreaparing
                             Competency.Maturity = (float)33.3;
                             break;
                     }
+                    CompetencyLst.Add(Competency);
                 }
                 return JsonConvert.SerializeObject(CompetencyLst);
             }
