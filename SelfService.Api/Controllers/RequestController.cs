@@ -413,7 +413,7 @@ namespace SelfService.Api.Controllers
         {
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"];
-            return Ok(new ApiResponse(await _requestService.ResubmitMultipleRequests(userEmail, payload)));
+            return Ok(new ApiResponse(await _requestService.SubmitMultipleActions(userEmail, payload)));
         }
 
         /// <summary>

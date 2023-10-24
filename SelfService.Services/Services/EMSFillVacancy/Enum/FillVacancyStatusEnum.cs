@@ -14,6 +14,7 @@ namespace SelfService.Services.Services.EMSFillVacancy.Enum
         UnderReview =3,
         Completed = 4,
         Rejected = 5,
-        Closed=9
+        Closed=9,
+        Withdrawn = 12,
     }
 }

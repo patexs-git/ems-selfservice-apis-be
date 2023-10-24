@@ -2970,8 +2970,8 @@ namespace SelfService.DAL.DataInitializer
                 new RequestPendingOn
                 {
                     Id=new Guid("45684ef4-9a4c-4798-a930-3b02772549ad"),
-                    NameAr = "موظف خدمات الموارد البشرية",
-                    NameEn = "Human Resources Services Employee",
+                    NameAr = "موظف الخدمات البشرية",
+                    NameEn = "HR – Employee",
                     PendingOnCode = "EmptyGroupHROvertime"
                 },
                 new RequestPendingOn

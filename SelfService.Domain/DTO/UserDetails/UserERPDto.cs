@@ -116,5 +116,7 @@ namespace SelfService.Domain.DTO.UserDetails
         public string LineManagerEmployeeId { get; set; }
         [JsonProperty("EmployeeClass")]
         public string EmployeeClass { get; set; }
+        [JsonProperty("ERPEmployeeId")]
+        public string ERPEmployeeId { get; set; }
     }
 }

@@ -111,7 +111,7 @@ namespace SelfService.DAL.Repository
                                _groupedRequests.Count() !=0
                                &&
                                 _groupedRequests.All(x =>
-                                x.StatusId != (int)FillVacancyStatusEnum.Rejected &&
+                                x.StatusId != (int)FillVacancyStatusEnum.Closed &&
                                 (
                                     (filter.From == null && filter.To == null) ||
                                     (filter.From != null && filter.To != null &&
@@ -124,20 +124,21 @@ namespace SelfService.DAL.Repository
                                 )
                                )
                             )
-                            && _jobVacancy.ToBeRecruited != null && _jobVacancy.ToBeRecruited.Value && _jobVacancy.RequestStatusId == 1
+                            && _jobVacancy.ToBeRecruited != null && _jobVacancy.ToBeRecruited.Value && (_jobVacancy.RequestStatusId == null || _jobVacancy.RequestStatusId == 1)
                             && (
                                 (filter.Location == null || (filter.Location.Count() > 0 && filter.Location == _jobVacancy.LocationCode))
                                 && (filter.Sector == null || (filter.Sector.Count() > 0 && filter.Sector == _jobVacancy.SectorCode))
                                 && (filter.VacancyList == null || (filter.VacancyList.Count() > 0 && filter.VacancyList.Contains(_jobVacancy.Code)))
                                )
-                            && (filter.SearchTxt == null || _jobVacancy.JobTitleEN.Contains(filter.SearchTxt) || _jobVacancy.JobTitleEN.Contains(filter.SearchTxt))
+                            && (filter.SearchTxt == null || _jobVacancy.JobTitleEN.ToLower().Contains(filter.SearchTxt.ToLower()) || _jobVacancy.JobTitleAR.Contains(filter.SearchTxt))
 
 
                             select new
                             {
                                 FillVacancy = (from req in _groupedRequests join _status in _selfServiceDbContext.RequestStatuses
-                                               on req.StatusId equals _status.Id select new {Req = req, Status = _status})
-                                               .OrderByDescending(x => x.Req.CreatedDate),
+                                               on req.StatusId equals _status.Id orderby req.CreatedDate descending 
+                                               select new {Req = req, Status = _status}).Take(1),
+                                               
                                 Vacancy = _jobVacancy
                             }).ToList();
                 List<FillVacancyListDto> requests = new List<FillVacancyListDto>();
@@ -187,7 +188,7 @@ namespace SelfService.DAL.Repository
                         });
                     }
                 }
-                return requests;
+                return requests.OrderByDescending(x=>x.RequestDate).ToList();
             }
             catch(Exception e)
             {

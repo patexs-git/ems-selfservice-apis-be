@@ -194,10 +194,8 @@ namespace SelfService.Services.Services.RequestServices
         /// </summary>
         /// <param name="userEmail"></param>
         /// <param name="payload"></param>
-        /// <param name="entity"></param>
         /// <returns></returns>
-        Task<ServiceOutput> ResubmitMultipleRequests(string userEmail,
-            List<InitiateRequestDtoRoot> payload, Request entity = null);
+        Task<ServiceOutput> SubmitMultipleActions(string userEmail,List<InitiateRequestDtoRoot> payload);
 
 
         /// <summary>
