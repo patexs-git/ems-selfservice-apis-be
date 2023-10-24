@@ -25,22 +25,22 @@ namespace SelfService.CronJob.HangFireService
         {
             //0 01 * * * the job will run every day at 01 am.
             //RecurringJob.AddOrUpdate<IJobVacancies>(x => x.AddOrUpdateJobVacancies(), _hangFireCron);
-            RecurringJob.AddOrUpdate<IJobVacancies>(x => x.AddOrUpdateJobVacancies(), _hangFireCron);
+            //RecurringJob.AddOrUpdate<IJobVacancies>(x => x.AddOrUpdateJobVacancies(), _hangFireCron);
         }
         public void AddOrUpdateEmployeeProfile()
         {
             //0 01 * * * the job will run every day at 01 am.
             //RecurringJob.AddOrUpdate<IEmployeeProfile>(x => x.AddOrUpdateEmployeeProfile(), _hangFireCron);
-            RecurringJob.AddOrUpdate<IEmployeeProfile>(x => x.AddOrUpdateEmployeeProfile(), _hangFireCron);
+            //RecurringJob.AddOrUpdate<IEmployeeProfile>(x => x.AddOrUpdateEmployeeProfile(), _hangFireCron);
         }
 
         public void CallSmartMatchingEmployee()
         {
-            var jobVacanciesId = BackgroundJob.Enqueue<IJobVacancies>(x => x.AddOrUpdateJobVacancies());
-            var employeeProfilejobId = BackgroundJob.ContinueJobWith<IEmployeeProfile>(jobVacanciesId, x => x.AddOrUpdateEmployeeProfile());
-            var matchEmployeeForJobId = BackgroundJob.ContinueJobWith<IEmployeeJobVacanciesMatching>(employeeProfilejobId, x => x.MatchEmployeeForJobVacancy());
-            var sendEmailForEmpIsMatchlId = BackgroundJob.ContinueJobWith<IEmployeeJobVacanciesMatching>(matchEmployeeForJobId, x => x.SendEmailForEmpIsMatch());
-            BackgroundJob.ContinueJobWith<IEmployeeJobVacanciesMatching>(sendEmailForEmpIsMatchlId, x => x.SendNotificatForEmpIsMatch()); // Third job will not be available until the second job completes.
+            //var jobVacanciesId = BackgroundJob.Enqueue<IJobVacancies>(x => x.AddOrUpdateJobVacancies());
+            //var employeeProfilejobId = BackgroundJob.ContinueJobWith<IEmployeeProfile>(jobVacanciesId, x => x.AddOrUpdateEmployeeProfile());
+            //var matchEmployeeForJobId = BackgroundJob.ContinueJobWith<IEmployeeJobVacanciesMatching>(employeeProfilejobId, x => x.MatchEmployeeForJobVacancy());
+            //var sendEmailForEmpIsMatchlId = BackgroundJob.ContinueJobWith<IEmployeeJobVacanciesMatching>(matchEmployeeForJobId, x => x.SendEmailForEmpIsMatch());
+            //BackgroundJob.ContinueJobWith<IEmployeeJobVacanciesMatching>(sendEmailForEmpIsMatchlId, x => x.SendNotificatForEmpIsMatch()); // Third job will not be available until the second job completes.
         }
 
 
@@ -55,7 +55,7 @@ namespace SelfService.CronJob.HangFireService
             //0 01 * * * the job will run every day at 01 am.  "35 17 * * *"
 
 
-            RecurringJob.AddOrUpdate("SmartMatchingEmployee", () => CallSmartMatchingEmployee(), _hangFireCron);
+            //RecurringJob.AddOrUpdate("SmartMatchingEmployee", () => CallSmartMatchingEmployee(), _hangFireCron);
 
 
             //  RecurringJob.AddOrUpdate<IJobVacancies>("fristjob",x => x.AddOrUpdateJobVacancies(), _hangFireCron) ;

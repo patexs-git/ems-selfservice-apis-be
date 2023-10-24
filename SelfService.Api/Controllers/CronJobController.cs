@@ -21,12 +21,12 @@ namespace SelfService.Api.Controllers
         {
             _empMatch = empMatch;
         }
-        [AllowAnonymous]
-        [HttpGet("job-cron")]
-        public void GetJobCron()
-        {
-            _empMatch.MatchEmployeeForJobVacancy();
-        }
+        //[AllowAnonymous]
+        //[HttpGet("job-cron")]
+        //public void GetJobCron()
+        //{
+        //    _empMatch.MatchEmployeeForJobVacancy();
+        //}
     }
     
 }
