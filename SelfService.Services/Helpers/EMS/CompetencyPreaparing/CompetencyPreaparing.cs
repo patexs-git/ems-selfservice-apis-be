@@ -11,7 +11,7 @@ namespace SelfService.Services.Helpers.EMS.CompetencyPreaparing
         public static string PreparingCompetency(List<CompetencyRequest> CompetencyReq)
         {
             List<CompetencyDto> CompetencyLst = new List<CompetencyDto>();
-            if (CompetencyReq.Count > 0)
+            if (CompetencyReq != null && CompetencyReq.Count > 0)
             {
                 foreach (var item in CompetencyReq)
                 {
