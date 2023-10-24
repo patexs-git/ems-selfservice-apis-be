@@ -36,6 +36,7 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
         public string Qualification { get; set; }
         public decimal MobilityIndex { get; set; }
         public decimal SpecialCaseScore { get; set; }
+        public decimal SeizureScore { get; set; }
         public decimal TotaleScore { get; set; }
         public string BirthDate { get; set; }
         public DateTime HiringDate { get; set; }

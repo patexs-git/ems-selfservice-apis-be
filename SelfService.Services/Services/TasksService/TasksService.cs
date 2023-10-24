@@ -844,7 +844,7 @@ namespace SelfService.Services.Services.TasksService
 
 
             //Save national id for device report
-            if (task.Request.ServiceId == new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b") || task.Request.ServiceId == new Guid("3dd921b5-ad72-4f9d-9075-72aca8f3f2d9") )
+            if (task.Request.ServiceId == new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b") || task.Request.ServiceId == new Guid("3dd921b5-ad72-4f9d-9075-72aca8f3f2d9"))
             {
                 task.TaskOnUserEmpId = dto.Payload.Payload[dto.Payload.Payload.Length - 1].value[0];
             }
@@ -907,7 +907,7 @@ namespace SelfService.Services.Services.TasksService
                     UserAction = action.ActionCode
                 };
 
-                if ( ( task.Request.ServiceId == new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b") || task.Request.ServiceId == new Guid("3dd921b5-ad72-4f9d-9075-72aca8f3f2d9") ) && action.ActionCode == "SUSPEND")
+                if ((task.Request.ServiceId == new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b") || task.Request.ServiceId == new Guid("3dd921b5-ad72-4f9d-9075-72aca8f3f2d9")) && action.ActionCode == "SUSPEND")
                 {
                     var requestSubmittedForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
               .GetAsync(x => x.RequestId == task.RequestId) ?? new RequestSubmittedForms();
@@ -1015,7 +1015,7 @@ namespace SelfService.Services.Services.TasksService
                     ActionType = "Complete",
                     UserAction = action.ActionCode,
                     AssignTo = "",
-                    CompletedBy = String.IsNullOrEmpty(employeeData.CreatedByEmail)?"": Regex.GetUserId(employeeData.CreatedByEmail),
+                    CompletedBy = String.IsNullOrEmpty(employeeData.CreatedByEmail) ? "" : Regex.GetUserId(employeeData.CreatedByEmail),
                     NextApproval = dto.NextApproval,
                     UserComment = dto.Payload?.Comment
                 };
@@ -1644,23 +1644,31 @@ namespace SelfService.Services.Services.TasksService
 
                     if (dto.CurrentApprover != null)
                     {
-                        var pendingOnDataUrl = _microServicesUrls.GetUserProfileByUsername + $"/{dto?.CurrentApprover}";
-
-                        var headers = new Dictionary<string, string>()
+                        if (dto.PendingOn == "EmptyGroupHROvertime" && requestEntity.FormCode == "OvertimeRequestForm")
                         {
-                            {"languageCode",_language.ToString()},
-                            {"platForm","Web"}
-                        };
-
-                        var pendingOn = await _restSharpContainer.SendBasicRequest<GenericGlobalResponse<EmployeeInfoDto>>(pendingOnDataUrl, Method.GET, null, headers);
-                        if (pendingOn.Result != null && pendingOn.Result.Data != null)
+                            root.PendingOn = "EmptyGroupHROvertime";
+                            root.PendingOnEmployeeEmail = "HRIS-GMA@zatca.gov.sa";
+                        }
+                        else
                         {
-                            if (pendingOn.Result.Data.GivenName != null)
+                            var pendingOnDataUrl = _microServicesUrls.GetUserProfileByUsername + $"/{dto?.CurrentApprover}";
+
+                            var headers = new Dictionary<string, string>()
                             {
-                                root.PendingOn = pendingOn.Result.Data.GivenName;
-                                root.PendingOnEmployeeEmail = pendingOn.Result.Data.Mail;
-                            }
+                                {"languageCode",_language.ToString()},
+                                {"platForm","Web"}
+                            };
 
+                            var pendingOn = await _restSharpContainer.SendBasicRequest<GenericGlobalResponse<EmployeeInfoDto>>(pendingOnDataUrl, Method.GET, null, headers);
+                            if (pendingOn.Result != null && pendingOn.Result.Data != null)
+                            {
+                                if (pendingOn.Result.Data.GivenName != null)
+                                {
+                                    root.PendingOn = pendingOn.Result.Data.GivenName;
+                                    root.PendingOnEmployeeEmail = pendingOn.Result.Data.Mail;
+                                }
+
+                            }
                         }
                     }
 
@@ -1914,6 +1922,36 @@ namespace SelfService.Services.Services.TasksService
                         RequesterRoleEn = requestEntity.CreatedByJobTitleEn,
                         RequesterRoleAr = requestEntity.CreatedByJobTitleAr,
                     };
+
+                    if (dto.CurrentApprover != null)
+                    {
+                        if (dto.PendingOn == "EmptyGroupHROvertime" && requestEntity.FormCode == "OvertimeRequestForm")
+                        {
+                            root.PendingOn = "EmptyGroupHROvertime";
+                            root.PendingOnEmployeeEmail = "HRIS-GMA@zatca.gov.sa";
+                        }
+                        else
+                        {
+                            var pendingOnDataUrl = _microServicesUrls.GetUserProfileByUsername + $"/{dto?.CurrentApprover}";
+
+                            var headers = new Dictionary<string, string>()
+                            {
+                                {"languageCode",_language.ToString()},
+                                {"platForm","Web"}
+                            };
+
+                            var pendingOn = await _restSharpContainer.SendBasicRequest<GenericGlobalResponse<EmployeeInfoDto>>(pendingOnDataUrl, Method.GET, null, headers);
+                            if (pendingOn.Result != null && pendingOn.Result.Data != null)
+                            {
+                                if (pendingOn.Result.Data.GivenName != null)
+                                {
+                                    root.PendingOn = pendingOn.Result.Data.GivenName;
+                                    root.PendingOnEmployeeEmail = pendingOn.Result.Data.Mail;
+                                }
+
+                            }
+                        }
+                    }
 
                     if (_gstcService.IsBusinessServiceHasGSTC(requestEntity.Service.BusinessServiceName))
                     {
@@ -2481,7 +2519,7 @@ namespace SelfService.Services.Services.TasksService
 
                 employeeTask.IsOwner = taskList.Where(r => r.TaskId == employeeTask.Id).Select(r => r.IsOwner).FirstOrDefault() == "true";
             }
-   
+
             return GetPaginatedResponse(employeesTasks, count, count / filter.PageSize);
         }
 
@@ -2506,7 +2544,7 @@ namespace SelfService.Services.Services.TasksService
             if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensationDirector)
             {
                 var hadRotationCandidateSendBack = await _emsRotationCandidateDestinationRepository.Any(c => c.RequestOrder == task.Request.RequestOrder && c.DidCompensationDirectorSendBack == true);
-                if(action.ActionCode == Domain.Enum.Action.Approve && hadRotationCandidateSendBack)
+                if (action.ActionCode == Domain.Enum.Action.Approve && hadRotationCandidateSendBack)
                 {
                     throw new YouxelException(languageCode == Language.En
                            ? "can't execute action because one or more candidates have been selected to send back"
@@ -2537,7 +2575,7 @@ namespace SelfService.Services.Services.TasksService
             }
 
             else if ((task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
-                action.ActionCode == Domain.Enum.Action.Approve)|| task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.Employee)
+                action.ActionCode == Domain.Enum.Action.Approve) || task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.Employee)
             {
                 var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder);
                 var employees = new List<BpmHandoverEmployee>();
@@ -2547,9 +2585,10 @@ namespace SelfService.Services.Services.TasksService
                     {
                         EmployeeId = employee.EmployeeId,
                         FutureManagerId = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
-                        FutureManager = new BpmHandoverManager {
+                        FutureManager = new BpmHandoverManager
+                        {
                             Id = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
-                            ManagerName = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn 
+                            ManagerName = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn
                         }
                     });
                 }
@@ -2633,7 +2672,7 @@ namespace SelfService.Services.Services.TasksService
                     c.EMSRotationCandidate.CompensationFocalPoint == Regex.GetUserId(userEmail) && c.DidCompensationDirectorSendBack == true,
                     include: src => src.Include(c => c.EMSRotationCandidate), disableTracking: false);
 
-                if(rotationCandidates.Any())
+                if (rotationCandidates.Any())
                 {
                     rotationCandidates.ForEach(c => c.DidCompensationDirectorSendBack = false);
                     _emsRotationCandidateDestinationRepository.UpdateRange(rotationCandidates);
@@ -2641,7 +2680,7 @@ namespace SelfService.Services.Services.TasksService
             }
 
             else if ((task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
-               action.ActionCode == Domain.Enum.Action.Approve)|| task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.Employee)
+               action.ActionCode == Domain.Enum.Action.Approve) || task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.Employee)
             {
                 var rotationRequest = await _emsRotationRequestRepository.GetAsync(c => c.RequestId == task.Request.Id);
                 rotationRequest.IsGovernorApprove = true;
@@ -2671,7 +2710,7 @@ namespace SelfService.Services.Services.TasksService
                     RotationPeriodType = rotationRequest.RotationPeriodType,
                     EMSRotationRequestId = rotationRequest.Id
                 });
-                
+
                 _emsRotationProcessGridRepository.AddRange(EMSRotationEntities);
             }
             await _uow.CommitAsync();
@@ -2894,7 +2933,7 @@ namespace SelfService.Services.Services.TasksService
                 predicate = predicate.And(e =>
                     e.Request.RequestOrder.ToLower().Trim().Contains(filter.RequestId.ToLower().Trim()));
 
-            if(filter.FromDate.HasValue)
+            if (filter.FromDate.HasValue)
                 predicate = predicate.And(e => e.Request.CreatedDate.Date >= filter.FromDate.Value.Date);
 
             if (filter.ToDate.HasValue)
@@ -3074,7 +3113,7 @@ namespace SelfService.Services.Services.TasksService
                     fullProfile?.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.department?.name,
                 CreatedByDepartmentNameEn =
                     fullProfile?.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.department?.name,
-                CreatedByEmail =String.IsNullOrEmpty(fullProfile?.Mail)?userEmail:fullProfile.Mail,
+                CreatedByEmail = String.IsNullOrEmpty(fullProfile?.Mail) ? userEmail : fullProfile.Mail,
                 CreatedByEmpId = fullProfile?.UserProfileInfoAd?.MailNickname,
                 CreatedByEmployeeNumber = fullProfile?.EmployeeId,
                 CreatedByJobTitleAr =
@@ -3316,8 +3355,8 @@ namespace SelfService.Services.Services.TasksService
         //get log actions for device report
         public async System.Threading.Tasks.Task<ServiceOutput> GetPreviousActionsForDeviceRequest(string From, string To, string Language)
         {
-            var completedTasks = await _taskRepository.FindAllAsync(x => ( x.Request.ServiceId == new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b")
-          || x.Request.ServiceId == new Guid("3dd921b5-ad72-4f9d-9075-72aca8f3f2d9") )
+            var completedTasks = await _taskRepository.FindAllAsync(x => (x.Request.ServiceId == new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b")
+          || x.Request.ServiceId == new Guid("3dd921b5-ad72-4f9d-9075-72aca8f3f2d9"))
           && (!string.IsNullOrWhiteSpace(From) ? x.Request.CreatedDate.Date >= Convert.ToDateTime(From).Date : true)
           && (!string.IsNullOrWhiteSpace(To) ? x.Request.CreatedDate.Date <= Convert.ToDateTime(To).Date : true)
           ,
@@ -4135,7 +4174,7 @@ namespace SelfService.Services.Services.TasksService
         {
             try
             {
-                if(Enum.TryParse<ServiceRequestPrefix>(service?.ServiceRequestPrefix, true, out ServiceRequestPrefix serviceRequestPrefix))
+                if (Enum.TryParse<ServiceRequestPrefix>(service?.ServiceRequestPrefix, true, out ServiceRequestPrefix serviceRequestPrefix))
                 {
                     switch (serviceRequestPrefix)
                     {
@@ -4297,29 +4336,29 @@ namespace SelfService.Services.Services.TasksService
                     transferType = dto.Payload?.Payload[1]?.value[2]["transferType"];
                 }
 
-                if( additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.FutureManager_GMFutureBU)
+                if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.FutureManager_GMFutureBU)
                 {
                     transferProcessRequest.FutureManagerActionAr = action.ActionTakenLabelAr;
                     transferProcessRequest.FutureManagerActionEn = action.ActionTakenLabelEn;
                     transferProcessRequest.FutureManagerNote = dto.UserComment;
-                    transferProcessRequest.FutureManagerActionDate =DateTime.Now;
+                    transferProcessRequest.FutureManagerActionDate = DateTime.Now;
                     await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
                     await _uow.CommitAsync();
                 }
-                if( additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.SecondManager)
+                if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.SecondManager)
                 {
                     transferProcessRequest.SecondManagerActionAr = action.ActionTakenLabelAr;
                     transferProcessRequest.SecondManagerActionEn = action.ActionTakenLabelEn;
                     transferProcessRequest.SecondManagerNote = dto.UserComment;
-                    transferProcessRequest.SecondManagerActionDate =DateTime.Now;
+                    transferProcessRequest.SecondManagerActionDate = DateTime.Now;
                     await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
                     await _uow.CommitAsync();
                 }
                 // this need to be confirmed by Marwa and update || change from current to future
-                if(action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.HRBusinessPartner)
+                if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.HRBusinessPartner)
                 {
-                  transferProcessRequest.FutureManagerId = dto.Payload.Payload[0].value.FirstOrDefault();
-                   transferProcessRequest.FutureJobCode = dto.Payload?.Payload[2]?.value.FirstOrDefault();
+                    transferProcessRequest.FutureManagerId = dto.Payload.Payload[0].value.FirstOrDefault();
+                    transferProcessRequest.FutureJobCode = dto.Payload?.Payload[2]?.value.FirstOrDefault();
                     await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
                     await _uow.CommitAsync();
                 }
@@ -4436,9 +4475,9 @@ namespace SelfService.Services.Services.TasksService
                         Decimal.TryParse(futureTotalSalaryPayload, out futureTotalSalary);
 
                         bool hasFinancialImpact = futureTotalSalary != oldTotalSalary;
-                            //salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value?.Count > 0 ?
-                            //           Boolean.Parse(salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value[0]) :
-                            //           (Convert.ToInt64(oldBasicSalary?.Trim()) != Convert.ToInt64(futureBasicSalary?.Trim()));
+                        //salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value?.Count > 0 ?
+                        //           Boolean.Parse(salaryCompensationPayload.FirstOrDefault(c => c.name == "isTotalSaleryChange")?.value[0]) :
+                        //           (Convert.ToInt64(oldBasicSalary?.Trim()) != Convert.ToInt64(futureBasicSalary?.Trim()));
 
 
                         transferProcessRequest.FinanicalImpact = hasFinancialImpact;
@@ -4451,7 +4490,7 @@ namespace SelfService.Services.Services.TasksService
                             {
                                 id = "hasFinancialImpact",
                                 name = "hasFinancialImpact",
-                                value = new List<dynamic>() {hasFinancialImpact}
+                                value = new List<dynamic>() { hasFinancialImpact }
                             });
                         }
 
@@ -4735,7 +4774,7 @@ namespace SelfService.Services.Services.TasksService
                             value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTotalSalary")?.value[0] }
                         });
 
-                        
+
                     }
                 }
                 return temp;
@@ -4746,7 +4785,7 @@ namespace SelfService.Services.Services.TasksService
                 throw;
             }
         }
-         public async Task<ServiceOutput> ExecuteActionExceptionalTransfer(ExecuteActionDto dto, string userEmail, Language languageCode)
+        public async Task<ServiceOutput> ExecuteActionExceptionalTransfer(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
             var employeeData = await GetEmployeeData(userEmail, languageCode);
 
@@ -4975,32 +5014,32 @@ namespace SelfService.Services.Services.TasksService
 
         }
 
-        private async Task<bool> UpdateFillVacancyStatus(String ReqOrder, string Action,int Level)
+        private async Task<bool> UpdateFillVacancyStatus(String ReqOrder, string Action, int Level)
         {
-            int StatusId=0;
+            int StatusId = 0;
             if (Action == ActionEnum.Reject)
             {
-                StatusId=(int)FillVacancyStatusEnum.Rejected;
+                StatusId = (int)FillVacancyStatusEnum.Rejected;
             }
             else if (Action == ActionEnum.Withdraw)
             {
-                StatusId=(int)FillVacancyStatusEnum.Withdrawn;
+                StatusId = (int)FillVacancyStatusEnum.Withdrawn;
             }
             else if (Action == ActionEnum.Close)
             {
-                StatusId=(int)FillVacancyStatusEnum.Closed;
+                StatusId = (int)FillVacancyStatusEnum.Closed;
             }
             else if (Action == ActionEnum.Approve && Level == (int)FillVacancyRoleLevelEnum.MobilityTeam)
             {
-                StatusId=(int)FillVacancyStatusEnum.UnderReview;
+                StatusId = (int)FillVacancyStatusEnum.UnderReview;
             }
             else if (Action == ActionEnum.Approve && Level == (int)FillVacancyRoleLevelEnum.Governor)
             {
-                StatusId=(int)FillVacancyStatusEnum.Completed;
+                StatusId = (int)FillVacancyStatusEnum.Completed;
             }
-            else if (Action == ActionEnum.Approve && Level == (int)FillVacancyRoleLevelEnum.MobilityDirector )
+            else if (Action == ActionEnum.Approve && Level == (int)FillVacancyRoleLevelEnum.MobilityDirector)
             {
-                StatusId=(int)FillVacancyStatusEnum.InProgress ;
+                StatusId = (int)FillVacancyStatusEnum.InProgress;
             }
             await _fillVacancyService.UpdateEMSFillVacancyStatus(StatusId, ReqOrder);
             //var existEntity = await _fillVacancyRepo.FirstOrDefaultAsync(x => x.RequestOrder == ReqOrder);
@@ -5224,7 +5263,7 @@ namespace SelfService.Services.Services.TasksService
                 CreatedByPersonId = "diwansystem",
                 CreatedByEmployeeNumber = "diwansystem",
                 //IsOwner = false
-           };
+            };
         }
 
         private bool CheckTaskUpdatedFromBpm(string personId, string employeeId)
@@ -5397,7 +5436,7 @@ namespace SelfService.Services.Services.TasksService
             foreach (var ReqOrder in RequesterOrders)
             {
                 var request = await _requestRepository.FirstOrDefaultAsync(x => x.RequestOrder == ReqOrder);
-                if(request != null)
+                if (request != null)
                 {
                     var Task = await _taskRepository.FirstOrDefaultAsync(x => x.RequestId == request.Id && x.IsCompleted == false);
                     if (Task != null)
