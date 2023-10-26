@@ -25,15 +25,15 @@ namespace SelfService.Domain.DTO.EmployeeProfile
         public List<CompetencyRequest> CompetencyReq { get; set; }
         [JsonIgnore]
         public string Competency { get; set; }
-        [JsonProperty("educationAndExperience")]
-        public List<EducationAndExperience> EducationAndExperience { get; set; }
+        [JsonProperty("education")]
+        public Educations Education { get; set; }
 
         [JsonIgnore]
         public string Educations
         {
             get
             {
-                return JsonConvert.SerializeObject(EducationAndExperience);
+                return JsonConvert.SerializeObject(Education);
             }
         }
 
