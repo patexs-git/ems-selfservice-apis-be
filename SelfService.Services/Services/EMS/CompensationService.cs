@@ -55,6 +55,8 @@ namespace SelfService.Services.Services.EMS
                 var compensationInfo = await _emsRepository.GetCompensationInfoByEmployeeId(employeeId);
                 var compensationInfoData = _mapper.Map<CompensationInfo, GetCompensationInfoDto>(compensationInfo);
 
+                var empInfo = await _emsRepository.GetEmployeeInfoById(employeeId);
+
                 var vacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(jobCode);
                 if (vacancyJobInfo == null)
                     return GetResponse(null, null, false);
@@ -63,7 +65,7 @@ namespace SelfService.Services.Services.EMS
 
 
                 CompensationJobDto compansationData = CalculteCompansation(compensationInfoData,
-                    jobdata.Grade, jobdata.LocationId, jobCode);
+                    jobdata.Grade, jobdata.LocationId, jobCode, empInfo.LocationId);
                 compansationData.IsTotalSaleryChange = (compansationData.OldTotalSalary != compansationData.AutoTotalSalary);
                 return GetResponse(compansationData);
             }
@@ -81,6 +83,8 @@ namespace SelfService.Services.Services.EMS
                 var compensationInfo = await _emsRepository.GetCompensationInfoByEmployeeId(employeeId);
                 var compensationInfoData = _mapper.Map<CompensationInfo, GetCompensationInfoDto>(compensationInfo);
 
+                var empInfo = await _emsRepository.GetEmployeeInfoById(employeeId);
+
                 //var vacancyJobInfo = await _emsRepository.GetJobInfoByPositionId(jobCode);
                 var vacancyJobInfo = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.Code == jobCode);
                 if (vacancyJobInfo == null)
@@ -90,7 +94,7 @@ namespace SelfService.Services.Services.EMS
 
 
                 CompensationJobDto compansationData = CalculteCompansation(compensationInfoData,
-                    vacancyJobInfo.PayGradCode, vacancyJobInfo.LocationCode, jobCode.ToString());
+                    vacancyJobInfo.PayGradCode, vacancyJobInfo.LocationCode, jobCode.ToString(), empInfo.LocationId);
                 compansationData.IsTotalSaleryChange = (compansationData.OldTotalSalary != compansationData.AutoTotalSalary);
                 return GetResponse(compansationData);
             }
@@ -105,7 +109,7 @@ namespace SelfService.Services.Services.EMS
 
         #region private Mehod
         private CompensationJobDto CalculteCompansation(GetCompensationInfoDto compensationEmpInfoData, 
-            string futureGrade, string locationId, string jobTitleId)
+            string futureGrade, string locationId, string jobTitleId, string empLocation)
         {
             CompensationJobDto compansationData = new CompensationJobDto();
             compansationData.FutureGrade = futureGrade;
@@ -126,7 +130,7 @@ namespace SelfService.Services.Services.EMS
             }
 
             GetOldCompensationForJobVacancyApp(compensationEmpInfoData, compansationData);
-            GetNewCompensationAlowanceChangingForJobVacancyApp(compansationData, locationId, jobTitleId);
+            GetNewCompensationAlowanceChangingForJobVacancyApp(compansationData, locationId, jobTitleId, empLocation);
 
             return compansationData;
         }
@@ -237,12 +241,12 @@ namespace SelfService.Services.Services.EMS
 
             return distantLocationAllowanc;
         }
-        private void GeRelocationAllowance(CompensationJobDto compansationData, string locationId)
+        private void GeRelocationAllowance(CompensationJobDto compansationData, string locationId, string empLocation)
         {
             float relocationAllowanc = 0;
             var relocationAllowanceRepo = _relocationConfigurationsRepository.Get(x => x.LocationCode == locationId);
 
-            var relocationEmp = _relocationConfigurationsRepository.Get(x => x.LocationCode == locationId);
+            var relocationEmp = _relocationConfigurationsRepository.Get(x => x.LocationCode == empLocation);
 
             if (relocationAllowanceRepo != null && relocationEmp != null)
             {
@@ -281,12 +285,12 @@ namespace SelfService.Services.Services.EMS
             //return compansationData;
 
         }
-        private void GetNewCompensationAlowanceChangingForJobVacancyApp( CompensationJobDto compansationData,string locationId,string jobTitleId)
+        private void GetNewCompensationAlowanceChangingForJobVacancyApp( CompensationJobDto compansationData,string locationId,string jobTitleId, string empLocation)
         {
             compansationData.FutureK9 = GetK9(compansationData.FutureBasicSalary, locationId, jobTitleId);
             compansationData.FutureFieldPortAllowance = GetFieldPortAllowance(compansationData.FutureBasicSalary, locationId, jobTitleId);
             compansationData.FutureDistantLocationAllowance = GetDistantLocationAllowance(compansationData.FutureBasicSalary, locationId);
-            GeRelocationAllowance(compansationData, locationId);
+            GeRelocationAllowance(compansationData, locationId, empLocation);
             compansationData.FutureTotalSalary = (compansationData.FutureBasicSalary + compansationData.FutureHousingAllowance + compansationData.FutureTransportationAllowance + compansationData.FutureK9 + compansationData.FutureFieldPortAllowance + compansationData.FutureDistantLocationAllowance + compansationData.FutureReaLocationAllowance);
             //  compansationData.KilosNumber = 0;
             compansationData.AutoK9 = compansationData.FutureK9;
