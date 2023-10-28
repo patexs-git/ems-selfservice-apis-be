@@ -74,11 +74,15 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
         public string JobVacEndingPostingDate { get; set; }
 
 
-        [JsonProperty("appSts")]
-        public int? RequestStatus { get; set; }
+        [JsonProperty("statusId")]
+        public int? StatusId { get; set; }
 
-        [JsonProperty("stsCode")]
+        [JsonProperty("statusCode")]
         public string StatusCode { get; set; }
+        [JsonProperty("statusEn")]
+        public string StatusEn { get; set; }
+        [JsonProperty("statusAr")]
+        public string StatusAr { get; set; }
 
     }
 }

@@ -23,7 +23,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
             .ForMember(dest => dest.Section, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.SectionEN : src.SectionAR))
             .ForMember(dest => dest.Unit, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.UnitEN : src.UnitAR))
             .ForMember(dest => dest.Status, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.RequestStatus.NameEn : src.RequestStatus.NameAr))
-            .ForMember(dest => dest.yearsofexperience, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString() ? src.TotalYearsOfExperience : src.TotalYearsOfExperience))
+            //.ForMember(dest => dest.yearsofexperience, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString() ? src.TotalYearsOfExperience : src.TotalYearsOfExperience))
             .ReverseMap();
 
             CreateMap<JobVacancy, JobVacancyListDto>()

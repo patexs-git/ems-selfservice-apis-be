@@ -216,7 +216,7 @@ namespace SelfService.DAL.DataInitializer
                     NameAr = "On hold",
                     NameEn = "On hold",
                     StatusColor = "GRAY",
-                    StatusCode = "On hold"
+                    StatusCode = "On_Hold"
                 },
                      new JobStatus
                 {

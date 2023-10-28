@@ -1829,6 +1829,9 @@ namespace SelfService.Services.Services.RequestServices
 
                     var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, service, userProfileDetails, languageCode, request.RequestOrder, false, requestedBy);
                     request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
+
+                    job.JobStatusId = 2;
+                    
                     var entity = await _requestRepository.AddAsync(request);
 
 
