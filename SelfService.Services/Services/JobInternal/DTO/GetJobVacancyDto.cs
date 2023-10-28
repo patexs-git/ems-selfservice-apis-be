@@ -1,4 +1,5 @@
-﻿using SelfService.Entities.Enum;
+﻿using Newtonsoft.Json;
+using SelfService.Entities.Enum;
 using System;
 
 namespace SelfService.Services.Services.JobInternal.DTO
@@ -10,7 +11,8 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public bool? Assessment { get; set; }
         public bool? Interview { get; set; }
         public string Code { get; set; }
-        public string Title { get; set; }
+        [JsonProperty("Title")]
+        public string JobTitleClassification { get; set; }
         public DateTime StartDate { get; set; }
         public string Company { get; set; }
         public string Competency { get; set; }

@@ -93,8 +93,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                     CurrentLocationEn = x.LocationEn,
                     JobVacEndingPostingDate = x.JobVacancy.EndDatePosting.Value.ToString("dd MMM yyyy"),
                     JobAppCreatedDate = x.JobVacancy.CreatedDate.Value.ToString("dd MMM yyyy"),
+                    StatusId = x.JobVacancy.RequestStatusId,
                     StatusCode = x.JobVacancy.RequestStatus.StatusCode,
-                    RequestStatus = x.JobVacancy.RequestStatusId
+                    StatusAr = x.JobVacancy.RequestStatus.NameAr,
+                    StatusEn = x.JobVacancy.RequestStatus.NameEn,
+                    
                 }).ToList();
 
                 //MyJobdata = _mapper.Map<List<SelfService.Entities.Entities.JobApplication>, List<GetFilterNumberOfApplicationsResponse>>(MyJob.Item2.ToList());

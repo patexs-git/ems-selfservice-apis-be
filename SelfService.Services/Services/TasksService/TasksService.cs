@@ -5283,7 +5283,7 @@ namespace SelfService.Services.Services.TasksService
             var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
                src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
             var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
-            var result = await UpdateTask(task, action, dto.Payload, employeeData);
+            
             var additionalItem = new InitiateRequestDto();
             additionalItem.id = "additionalDataEditableLevel";
             additionalItem.name = "additionalDataEditableLevel";
@@ -5321,6 +5321,8 @@ namespace SelfService.Services.Services.TasksService
             }
 
             dto.Payload.Payload = temp.ToArray();
+
+            var result = await UpdateTask(task, action, dto.Payload, employeeData);
 
             var prepareForm = PrepareForm(dto.Payload);
             var prepareFormToJson = JsonConvert.SerializeObject(prepareForm);

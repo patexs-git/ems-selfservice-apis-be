@@ -6134,7 +6134,7 @@ namespace SelfService.DAL.Migrations
                             Id = 4,
                             NameAr = "On hold",
                             NameEn = "On hold",
-                            StatusCode = "On hold",
+                            StatusCode = "On_Hold",
                             StatusColor = "GRAY"
                         },
                         new

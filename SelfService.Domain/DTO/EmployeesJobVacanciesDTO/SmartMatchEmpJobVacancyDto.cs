@@ -27,14 +27,14 @@ namespace SelfService.Domain.DTO.EmployeesJobVacanciesDTO
         public string JobfamilyId { get; set; }
         public decimal Yearsofexperience { get; set; }
         public List<CompetencyDto> Competency { get; set; }
-        public List<Educations> EducationLevels { get; set; }
+        public Educations EducationLevels { get; set; }
     }
 
     public class JobInfoForSmatMatchDto
     {
         public string JobfamilyId { get; set; }
         public decimal Yearsofexperience { get; set; }
-        public Educations EducationLevel { get; set; }
+        public List<EducationAndExperience> EducationLevel { get; set; }
         public List<CompetencyDto> Competency { get; set; }
     }
 }
