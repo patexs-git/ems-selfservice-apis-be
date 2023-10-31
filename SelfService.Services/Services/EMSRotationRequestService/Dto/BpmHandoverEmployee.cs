@@ -1,5 +1,6 @@
 ﻿
 using Newtonsoft.Json;
+using SelfService.Services.InternalServices.CompensationInternalService.Dto;
 
 namespace SelfService.Services.Services.EMSRotationRequestService.Dto
 {
@@ -10,7 +11,8 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         [JsonProperty("futureManagerId")]
         public string FutureManagerId { get; set; }
         [JsonProperty("futureManager")]
-        public BpmHandoverManager? FutureManager { get; set; }
+        public BpmHandoverManager FutureManager { get; set; }
+        public AutoFutureEmployeeCompensationDto FutureCompensation { get; set; }
     }
 
     internal class BpmHandoverManager
@@ -28,6 +30,6 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         [JsonProperty("parentRequestId")]
         public string parentRequestId { get; set; }
         [JsonProperty("futureManager")]
-        public BpmHandoverManager? futureManager { get; set; }
+        public BpmHandoverManager FutureManager { get; set; }
     }
 }

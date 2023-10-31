@@ -91,6 +91,10 @@ using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dt
 using SelfService.Services.Services.EMS.DomainEvents.SAPUpdateFillVacancy;
 using SelfService.Services.Services.FireForgetRepositoryHandlerService;
 using Microsoft.AspNetCore.Mvc;
+using SelfService.Integration.Repositories.NotificationRepository.Dto.EMSDTO;
+using SelfService.Integration.Repositories.NotificationRepository;
+using SelfService.Integration.Repositories.NotificationRepository.Dto;
+using SelfService.Services.InternalServices.CompensationInternalService.Dto;
 
 namespace SelfService.Services.Services.TasksService
 {
@@ -111,7 +115,8 @@ namespace SelfService.Services.Services.TasksService
             IEMSMobilityFillVacancyRepository fillVacancyRepo,
             IEMSFillVacancyService fillVacancyService, IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository,
             IEMSRotationRequestRepository emsRotationRequestRepository, IEMSRotationCandidateRepository emsRotationCandidateRepository, IFireForgetRepositoryHandler fireForgetRepositoryHandler,
-            IEMSRotationProcessGridRepository emsRotationProcessGridRepository, IEMSMobilityFillVacancyCandidateRepository mobilityFillVacancyCandidateRepository)
+            IEMSRotationProcessGridRepository emsRotationProcessGridRepository, IEMSMobilityFillVacancyCandidateRepository mobilityFillVacancyCandidateRepository,
+            INotificationRepository notificationRepository)
         {
             _uow = uow;
             _domainEventManager = domainEventManager;
@@ -165,6 +170,7 @@ namespace SelfService.Services.Services.TasksService
             _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
             _emsRotationProcessGridRepository = emsRotationProcessGridRepository;
             _fillVacancyCandidateRepo = mobilityFillVacancyCandidateRepository;
+            _notificationRepository = notificationRepository;
         }
 
         #region Private Fields
@@ -220,6 +226,8 @@ namespace SelfService.Services.Services.TasksService
         private readonly IFireForgetRepositoryHandler _fireForgetRepositoryHandler;
         private readonly IEMSRotationProcessGridRepository _emsRotationProcessGridRepository;
         private readonly IEMSMobilityFillVacancyCandidateRepository _fillVacancyCandidateRepo;
+
+        private readonly INotificationRepository _notificationRepository;
 
         #endregion
 
@@ -1466,6 +1474,26 @@ namespace SelfService.Services.Services.TasksService
                             }
 
                             taskActionStatisticsDto.ActionDone.Add(task.Request.RequestOrder);
+                            if (task?.Request?.FormCode == "OvertimeRequestForm")
+                            {
+                                var requestActionHistory = (await _taskRepository.FindAllAsync(a => a.RequestId == task.Request.Id, include: src => src.Include(s => s.RequestPendingOn)));
+
+                                var isHR_Updated = requestActionHistory.Where(x => x.TakenActionId == Guid.Parse("a585c16d-5d98-4da0-a57d-842958ffb7d3")
+                                && x.RequestPendingOn.PendingOnCode == "EmptyGroupHROvertime").OrderByDescending(x => x.CreatedDate).Take(1).FirstNonDefault();
+                                if (isHR_Updated != null)
+                                {
+                                    SendDelegateMailRequest sendEmailTemplate = new SendDelegateMailRequest();
+                                    sendEmailTemplate.PayLoad = new PayLoad
+                                    {
+                                        Subject = "تعديل عدد الساعات الإضافي الخاص بطلبك"
+                                    };
+                                    List<string> emialLst = new List<string>();
+                                    emialLst.Add(task.Request.CreatedByEmail);
+                                    sendEmailTemplate.Emails = emialLst;
+                                    sendEmailTemplate.TemplateCode = "Email_OvertimeUpdated";
+                                    var _res = _notificationRepository.SendEmailWithTemplate(sendEmailTemplate);
+                                }
+                            }
                             //return GetResponse(true);
                         }
 
@@ -2574,8 +2602,7 @@ namespace SelfService.Services.Services.TasksService
                 bpmPayload.Add("compensationTeamList", compensationFocalPoints);
             }
 
-            else if ((task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
-                action.ActionCode == Domain.Enum.Action.Approve) || task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.Employee)
+            else if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner && action.ActionCode == Domain.Enum.Action.Approve)
             {
                 var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder);
                 var employees = new List<BpmHandoverEmployee>();
@@ -2589,7 +2616,8 @@ namespace SelfService.Services.Services.TasksService
                         {
                             Id = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
                             ManagerName = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn
-                        }
+                        },
+                        FutureCompensation = employee.LastCompensationData != null ? employee.LastCompensationData.FromJson<AutoFutureEmployeeCompensationDto>() : employee.AutoCompensationData.FromJson<AutoFutureEmployeeCompensationDto>(),
                     });
                 }
 
@@ -2664,7 +2692,7 @@ namespace SelfService.Services.Services.TasksService
                     });
                 }
             }
-
+          
             if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensation &&
                 action.ActionCode == Domain.Enum.Action.Approve)
             {
@@ -2679,40 +2707,51 @@ namespace SelfService.Services.Services.TasksService
                 }
             }
 
-            else if ((task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
-               action.ActionCode == Domain.Enum.Action.Approve) || task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.Employee)
+            if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensationDirector)
             {
-                var rotationRequest = await _emsRotationRequestRepository.GetAsync(c => c.RequestId == task.Request.Id);
-                rotationRequest.IsGovernorApprove = true;
-                await _emsRotationRequestRepository.UpdateAsync(rotationRequest);
+                var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
+                    c.DidCompensationDirectorSendBack == null, disableTracking: false);
 
-                var candidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c =>
-                    c.RequestOrder.Equals(rotationRequest.RequestOrder));
-
-                var EMSRotationEntities = candidates.Select(x => new EMSCandidateRotationExtension
+                if (rotationCandidates.Any())
                 {
-                    EmployeeId = x.EmployeeId,
-                    EmployeeNameAr = x.EmployeeNameAr,
-                    EmployeeNameEn = x.EmployeeNameEn,
-                    ManagerId = x.ManagerId,
-                    ManagerNameAr = x.ManagerNameAr,
-                    ManagerNameEn = x.ManagerNameEn,
-                    JobCode = x.JobCode,
-                    JobTitleAr = x.JobTitleAr,
-                    JobTitleEn = x.JobTitleEn,
-                    LocationId = x.LocationId,
-                    LocationAr = x.LocationAr,
-                    LocationEn = x.LocationEn,
+                    rotationCandidates.ForEach(c => c.DidCompensationDirectorSendBack = false);
+                    _emsRotationCandidateDestinationRepository.UpdateRange(rotationCandidates);
+                }
+            }
+
+            else if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
+               action.ActionCode == Domain.Enum.Action.Approve)
+            {
+                var rotationRequest = await _emsRotationRequestRepository.FirstOrDefaultAsync(c => c.RequestId == task.Request.Id,
+                        include: src => src.Include(c => c.EMSRotationCandidates).ThenInclude(c => c.EMSRotationCandidateDestination), disableTracking: false);
+                rotationRequest.IsGovernorApprove = true;
+
+                var rotationExtensionCandidates = rotationRequest.EMSRotationCandidates.Select(c => new EMSCandidateRotationExtension
+                {
+                    EmployeeId = c.EmployeeId,
+                    EmployeeNameAr = c.EmployeeNameAr,
+                    EmployeeNameEn = c.EmployeeNameEn,
+                    ManagerId = c.EMSRotationCandidateDestination.ManagerId,
+                    ManagerNameAr = c.EMSRotationCandidateDestination.ManagerNameAr,
+                    ManagerNameEn = c.EMSRotationCandidateDestination.ManagerNameEn,
+                    JobCode = c.EMSRotationCandidateDestination.JobCode,
+                    JobTitleAr = c.EMSRotationCandidateDestination.JobTitleAr,
+                    JobTitleEn = c.EMSRotationCandidateDestination.JobTitleEn,
+                    LocationId = c.EMSRotationCandidateDestination.LocationId,
+                    LocationAr = c.EMSRotationCandidateDestination.LocationAr,
+                    LocationEn = c.EMSRotationCandidateDestination.LocationEn,
                     GovernorApprovalDate = DateTime.Now,
                     EffectiveDate = rotationRequest.EffectiveDate,
-                    ExtensionNotificationDate = rotationRequest.RotationPeriodType == "Long" ? DateTime.Now.AddMonths(47) : DateTime.Now.AddMonths(5),
-                    TenureEndDate = rotationRequest.RotationPeriodType == "Long" ? DateTime.Now.AddMonths(48) : DateTime.Now.AddMonths(6),
+                    ExtensionNotificationDate = rotationRequest.RequestType == PlanType.Rotation.ToString() ? (rotationRequest.RotationPeriodType == RotationPeriodType.Long.ToString() ? DateTime.Now.AddMonths(47) : DateTime.Now.AddMonths(5)) : (DateTime?)null,
+                    TenureEndDate = rotationRequest.RequestType == PlanType.Rotation.ToString() ? (rotationRequest.RotationPeriodType == RotationPeriodType.Long.ToString() ? DateTime.Now.AddMonths(48) : DateTime.Now.AddMonths(6)) : (DateTime?)null,
                     RotationPeriodType = rotationRequest.RotationPeriodType,
                     EMSRotationRequestId = rotationRequest.Id
                 });
 
-                _emsRotationProcessGridRepository.AddRange(EMSRotationEntities);
+                await _emsRotationRequestRepository.UpdateAsync(rotationRequest);
+                _emsRotationProcessGridRepository.AddRange(rotationExtensionCandidates);
             }
+
             await _uow.CommitAsync();
 
             return GetResponse(true);

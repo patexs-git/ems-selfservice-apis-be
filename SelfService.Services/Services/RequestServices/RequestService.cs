@@ -5036,7 +5036,9 @@ namespace SelfService.Services.Services.RequestServices
 
                 request.Platform = platform;
                 request.RequestedBy = requestedBy;
-                request.IsWithdrawal = payload.isWithdrawal == "TRUE";
+                request.IsEditable = true;
+                request.IsWithdrawal = true;
+                //request.IsWithdrawal = payload.isWithdrawal == "TRUE";
                 var entity = await _requestRepository.AddAsync(request);
 
                 var affectedRows = await _uow.CommitAsync();
@@ -7420,7 +7422,7 @@ namespace SelfService.Services.Services.RequestServices
                     additionalItem.value.Add(new BPMHandoverGen
                     {
                         parentRequestId = rotationRequestOrder,
-                        futureManager = new BpmHandoverManager { Id = futureManagerId }
+                        FutureManager = new BpmHandoverManager { Id = futureManagerId }
                         //ManagerName = rotationCandidates?.AsList()[0].HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn
                     });
 

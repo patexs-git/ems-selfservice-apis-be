@@ -1249,6 +1249,22 @@ namespace SelfService.DAL.Migrations
                             LabelEn = "Re-Publish",
                             Name = "Re-Publish",
                             StyleCode = "GREEN"
+                        },
+                        new
+                        {
+                            Id = new Guid("9a7ed802-39bb-4753-a060-f3d0b4d66124"),
+                            ActionCode = "EXEMPTION",
+                            ActionTakenLabelAr = "تم اعفاؤه",
+                            ActionTakenLabelEn = "Exempted",
+                            ButtonStyleCode = "PRIMARY",
+                            IsAttachmentRequired = false,
+                            IsCommentRequired = true,
+                            IsFormValidateBeforeExecuteActionRequired = false,
+                            IsLocalAction = false,
+                            LabelAr = "إعفاء",
+                            LabelEn = "Exemption",
+                            Name = "Exemption",
+                            StyleCode = "GREEN"
                         });
                 });
 
@@ -3989,6 +4005,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("RotationPeriodType")
                         .HasColumnType("nvarchar(255)")
                         .HasMaxLength(255);
+
+                    b.Property<int>("RotationStatusId")
+                        .HasColumnType("int");
 
                     b.Property<string>("SectorAr")
                         .HasColumnType("nvarchar(255)")

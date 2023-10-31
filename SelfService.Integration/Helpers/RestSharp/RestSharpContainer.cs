@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Dynamic;
 using System.IO;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using Audit.Core;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
@@ -28,7 +30,7 @@ namespace SelfService.Integration.Helpers.RestSharp
             _logger = logger;
             _client = new RestClient();
         }
-        public async Task<T> SendRequest<T>(string url, Method method, object obj = null, string urlEncoded = null , Dictionary<string, string> headers = null)
+        public async Task<T> SendRequest<T>(string url, Method method, object obj = null, string urlEncoded = null, Dictionary<string, string> headers = null)
         {
             _client.CookieContainer = new CookieContainer();
             var request = new RestRequest(url, method);
@@ -58,20 +60,26 @@ namespace SelfService.Integration.Helpers.RestSharp
                 var accessToken = await _httpContextAccessor?.HttpContext?.GetTokenAsync("access_token");
                 if (accessToken != null) request.AddHeader("Authorization", "Bearer " + accessToken);
             }
-            
+            var timer = DateTime.Now;
             var response = await _client.ExecuteAsync<T>(request);
+            var duration = DateTime.Now - timer;
             T data;
             try
             {
+                await AuditScope.LogAsync(url, new { Duration = duration.TotalMilliseconds.ToString(), Request = obj, Response = JsonConvert.DeserializeObject(response.Content), ControllerName = "RestCall", ActionName = method.ToString(), Headers = headers, ResponseStatusCode = response.StatusCode });
                 data = JsonConvert.DeserializeObject<T>(response.Content);
             }
-            catch (Exception) { data = default(T); }
+            catch (Exception e)
+            {
+                await AuditScope.LogAsync(url, new { Duration = duration.TotalMilliseconds.ToString(), Request = obj, Response = e.Message, Headers = headers,  ResponseStatusCode = response.StatusCode, ControllerName = "RestCall", ActionName = method.ToString() } );
+                data = default(T);
+            }
             //_logger.LogInformation($"Rest-Sharp: Url  {url}, {method.ToString()} , {JsonConvert.SerializeObject(obj)},{JsonConvert.SerializeObject(data)}");
 
             return data == null ? response.Data : data;
         }
 
-        public async Task<T>  SendBasicRequest<T>(string url, Method method, object obj = null, Dictionary<string,string> headers = null, bool logResponse = false)
+        public async Task<T> SendBasicRequest<T>(string url, Method method, object obj = null, Dictionary<string, string> headers = null, bool logResponse = false)
         {
             try
             {
@@ -91,31 +99,32 @@ namespace SelfService.Integration.Helpers.RestSharp
                         request.AddHeader(header.Key, header.Value);
                     }
                 }
-                
+
                 if (method == Method.POST || method == Method.PUT)
                 {
                     SetJsonContent(request, obj);
                 }
                 //_logger.LogInformation($"Rest-Sharp: URL {url}");
+                var timer = DateTime.Now;
                 var response = await _client.ExecuteAsync<T>(request);
+                var duration = DateTime.Now - timer;
                 T data;
                 try
                 {
-                    //this bool was added to monitor the bpm calls throw the BE with flag in app setting  to control it 
-                    if(logResponse)
-                        _logger.LogInformation($"Bpm-INFO: Initiate Request response for request {JsonConvert.SerializeObject(response.Content)}");
+                    await AuditScope.LogAsync(url, new { Duration = duration.TotalMilliseconds.ToString(), Request = obj, Response = JsonConvert.DeserializeObject(response.Content), ControllerName = "RestCall", ActionName = method.ToString(), Headers = headers, ResponseStatusCode = response.StatusCode });
                     data = JsonConvert.DeserializeObject<T>(response.Content);
+
                 }
                 catch (Exception e)
                 {
                     data = default(T);
-                    _logger.LogError($"Rest-Sharp: Error At Exception Data At BPM {JsonConvert.SerializeObject(response.StatusCode)}");
+                    await AuditScope.LogAsync(url,  new { Duration = duration.TotalMilliseconds.ToString(), Request = obj, Response = e.Message, Headers = headers, ResponseStatusCode = response.StatusCode, ControllerName = "RestCall", ActionName = method.ToString()  });
                 }
                 return data == null ? response.Data : data;
             }
             catch (Exception e)
             {
-                _logger.LogError("Error At Rest Sharp Container" + JsonConvert.SerializeObject(e.Message));
+                await AuditScope.LogAsync(url, new { Duration = 0,Request = obj, Response = e.Message, ControllerName = "RestCall", ActionName = method.ToString() , Headers = headers });
                 throw;
             }
 
@@ -147,33 +156,34 @@ namespace SelfService.Integration.Helpers.RestSharp
                     SetJsonContent(request, obj);
                 }
                 //_logger.LogInformation($"Rest-Sharp: URL {url}");
+                var timer = DateTime.Now;
                 var response = await _client.ExecuteAsync<T>(request);
-                T data;
+                var duration = DateTime.Now - timer; T data;
                 try
                 {
+                    await AuditScope.LogAsync(url, new { Duration = duration.TotalMilliseconds.ToString(), Request = obj, Response = JsonConvert.DeserializeObject(response.Content), ControllerName = "RestCall", ActionName = method.ToString(), Headers = headers, ResponseStatusCode = response.StatusCode });
                     data = JsonConvert.DeserializeObject<T>(response.Content);
 
                 }
                 catch (Exception e)
                 {
                     data = default(T);
-                    _logger.LogError($"Rest-Sharp: Error At Exception Data At BPM {JsonConvert.SerializeObject(response.StatusCode)}");
+                    await AuditScope.LogAsync(url, new { Duration = duration.TotalMilliseconds.ToString(), Request = obj, Response = e.Message, Headers = headers, ResponseStatusCode = response.StatusCode, ControllerName = "RestCall", ActionName = method.ToString() });
                 }
                 return data == null ? response.Data : data;
             }
             catch (Exception e)
             {
-                _logger.LogError("Error At Rest Sharp Container" + JsonConvert.SerializeObject(e.Message));
+                await AuditScope.LogAsync(url, new { Duration = 0, Request = obj, Response = e.Message, ControllerName = "RestCall", ActionName = method.ToString(), Headers = headers });
                 throw;
             }
-
         }
 
         public async Task<T> SendBasicRequestWithoutCredentials<T>(string url, Method method, object obj = null, Dictionary<string, string> headers = null)
         {
             try
             {
-               
+
                 var request = new RestRequest(url, method);
                 _client.Timeout = -1;
                 _client.ClearHandlers();
@@ -192,23 +202,25 @@ namespace SelfService.Integration.Helpers.RestSharp
                     SetJsonContent(request, obj);
                 }
                 //_logger.LogInformation($"Rest-Sharp: URL {url}");
+                var timer = DateTime.Now;
                 var response = await _client.ExecuteAsync<T>(request);
-                T data;
+                var duration = DateTime.Now - timer; T data;
                 try
                 {
+                    await AuditScope.LogAsync(url, new { Duration = duration.TotalMilliseconds.ToString(), Request = obj, Response = JsonConvert.DeserializeObject(response.Content), ControllerName = "RestCall", ActionName = method.ToString(), Headers = headers, ResponseStatusCode = response.StatusCode });
                     data = JsonConvert.DeserializeObject<T>(response.Content);
 
                 }
                 catch (Exception e)
                 {
                     data = default(T);
-                    _logger.LogError($"Rest-Sharp: Error At Exception Data At BPM {JsonConvert.SerializeObject(response.StatusCode)}");
+                    await AuditScope.LogAsync(url, new { Duration = duration.TotalMilliseconds.ToString(), Request = obj, Response = e.Message, Headers = headers, ResponseStatusCode = response.StatusCode, ControllerName = "RestCall", ActionName = method.ToString() });
                 }
                 return data == null ? response.Data : data;
             }
             catch (Exception e)
             {
-                _logger.LogError("Error At Rest Sharp Container" + JsonConvert.SerializeObject(e.Message));
+                await AuditScope.LogAsync(url, new { Duration = 0, Request = obj, Response = e.Message, ControllerName = "RestCall", ActionName = method.ToString(), Headers = headers });
                 throw;
             }
 
@@ -233,7 +245,7 @@ namespace SelfService.Integration.Helpers.RestSharp
                     request.AddHeader(header.Key, header.Value);
                 }
             }
-          
+
             if (_httpContextAccessor.HttpContext != null)
             {
                 var accessToken = await _httpContextAccessor?.HttpContext?.GetTokenAsync("access_token");
@@ -251,13 +263,16 @@ namespace SelfService.Integration.Helpers.RestSharp
                     request.AddFileBytes("files", fileBytes, item.FileName, item.ContentType);
                 }
             }
+            var timer = DateTime.Now;
             var response = await _client.ExecuteAsync(request) as IRestResponse;
-           
-             var  data = JsonConvert.DeserializeObject<UploadFileInFileManagerResponse>(response.Content);
-          
+            var duration = DateTime.Now - timer;
+            await AuditScope.LogAsync(url, new { Duration = duration.TotalMilliseconds.ToString(), Request = obj, Response = JsonConvert.DeserializeObject(response.Content), ControllerName = "RestCall", ActionName = method.ToString(), Headers = headers, ResponseStatusCode = response.StatusCode });
+
+            var data = JsonConvert.DeserializeObject<UploadFileInFileManagerResponse>(response.Content);
+
             return data;
         }
-    
+
 
     }
 }

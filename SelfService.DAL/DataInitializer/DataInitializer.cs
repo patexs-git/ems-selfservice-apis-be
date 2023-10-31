@@ -1345,6 +1345,22 @@ namespace SelfService.DAL.DataInitializer
                     ButtonStyleCode = "PRIMARY",
                     IsLocalAction = false
                 },
+                new Action
+                {
+                    Id = new Guid("9a7ed802-39bb-4753-a060-f3d0b4d66124"),
+                    Name = "Exemption",
+                    LabelEn = "Exemption",
+                    LabelAr = "إعفاء",
+                    ActionTakenLabelAr = "تم اعفاؤه",
+                    ActionTakenLabelEn = "Exempted",
+                    IsCommentRequired = true,
+                    IsAttachmentRequired = false,
+                    IsFormValidateBeforeExecuteActionRequired = false,
+                    ActionCode = "EXEMPTION",
+                    StyleCode = "GREEN",
+                    ButtonStyleCode = "PRIMARY",
+                    IsLocalAction = false
+                },
             };
         }
 

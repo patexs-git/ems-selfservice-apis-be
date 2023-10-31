@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Audit.NET.SqlServer" Version="21.1.0" />
     <PackageReference Include="RestSharp" Version="106.11.7" />
     <PackageReference Include="System.ServiceModel.Duplex" Version="4.7.*" />
     <PackageReference Include="System.ServiceModel.Http" Version="4.7.*" />

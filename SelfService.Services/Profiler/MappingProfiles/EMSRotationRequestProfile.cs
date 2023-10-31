@@ -6,6 +6,7 @@ using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dt
 using SelfService.Services.Services.EMSRotationRequestService.Dto;
 using ServiceStack;
 using System;
+using System.Collections.Generic;
 
 namespace SelfService.Services.Profiler.MappingProfiles
 {
@@ -22,6 +23,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                  RotationPeriodType.Short.ToString() : RotationPeriodType.Long.ToString()))
                 .ForMember(dest => dest.RotationPeriodAr, opt => opt.MapFrom(src => Enum.Parse<RotationPeriodType>(src.RotationPeriodType) == RotationPeriodType.Short ?
                  "قصيرة" : "طويلة"))
+                .ForMember(dest => dest.Errors, opt => opt.MapFrom(src => src.Errors.FromJson<List<string>>()))
                 .ReverseMap();
 
             CreateMap<EMSRotationCandidate, GetRotationRequestCandidateDto>()

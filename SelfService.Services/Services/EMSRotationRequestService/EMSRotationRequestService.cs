@@ -53,9 +53,8 @@ namespace SelfService.Services.Services.EMSRotationRequestService
             if (rotationRequest == null)
                 throw new YouxelException("Error gathering rotation candidates information, please contact administrator!");
 
-            var errors = rotationRequest.Errors.FromJson<List<string>>();
-            if (errors != null && errors.Any())
-                throw new YouxelException(string.Join(", ", errors));
+            if (rotationRequest.RotationStatusId == Entities.Enum.RotationStatus.UnderProcessing)
+                throw new YouxelException(Language == Youxel.Dtos.Language.En ? "the request under processing" : "الطلب قيد المعالجة");
 
             var data = _mapper.Map<GetRotationRequestDetailsDto>(rotationRequest);
             return GetResponse(data);

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace SelfService.Services.Services.EMSRotationRequestService.Dto
 {
@@ -13,5 +14,6 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         public string RotationPeriodEn { get; set; }
         public string RotationPeriodAr { get; set; }
         public ulong NumberOfEmployees { get; set; }
+        public List<string> Errors { get; set; }
     }
 }

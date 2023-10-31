@@ -76,28 +76,31 @@ namespace SelfService.Services.Services.LeaveRequestService
             {
                 var sapDto = await MapToAddSapObject(dto);
 
-                if (sapDto.leaveType == "7001" ) // Study Exam Leave type
-                {
-                    var isValidStudyExamLeaveResponse = await _leaveIntegrationRepository.IsValidStudyExamLeave(employee.PersonId, sapDto.startDate, sapDto.endDate);
-                    if (isValidStudyExamLeaveResponse?.Result?.IsValid != true)
-                        return GetResponse(new MoreInformation
-                        {
-                            ProviderErrorDetails = new ProviderErrorDetails
-                            {
-                                Message = isValidStudyExamLeaveResponse?.Result?.ErrorMessage,
-                                Status = "ERROR"
-                            }
-                        }, GetGeneralInitErrorCode(null), false);
-                }
+                //if (sapDto.leaveType == "7001" ) // Study Exam Leave type
+                //{
+                //    var isValidStudyExamLeaveResponse = await _leaveIntegrationRepository.IsValidStudyExamLeave(employee.PersonId, sapDto.startDate, sapDto.endDate);
+                //    if (isValidStudyExamLeaveResponse?.Result?.IsValid != true)
+                //        return GetResponse(new MoreInformation
+                //        {
+                //            ProviderErrorDetails = new ProviderErrorDetails
+                //            {
+                //                Message = isValidStudyExamLeaveResponse?.Result?.ErrorMessage,
+                //                Status = "ERROR"
+                //            }
+                //        }, GetGeneralInitErrorCode(null), false);
+                //}
 
                 employeeLeave =
                     await _leaveIntegrationRepository.AddEmployeeLeave(sapDto, employee.PersonId);
             }
-
-            if (employeeLeave.Header.Status.Code != GaztStatusCode.Success)
+            if (employeeLeave == null)
+                return GetResponse(false, "ERR_INT_61", false);
+            if (employeeLeave?.Header?.Status?.Code != GaztStatusCode.Success)
             {
-                if ((dto.LeaveType.Key == "0650" || dto.LeaveType.Key == "SickLeave_V3") && employeeLeave.Header.MoreInformation.ProviderErrorDetails == null)
+                if ((dto.LeaveType.Key == "0650" || dto.LeaveType.Key == "SickLeave_V3") && employeeLeave.Header?.MoreInformation?.ProviderErrorDetails == null)
                 {
+                    if (employeeLeave.Header?.MoreInformation == null)
+                        employeeLeave.Header.MoreInformation = new MoreInformation();
                     employeeLeave.Header.MoreInformation.ProviderErrorDetails = new ProviderErrorDetails { Status = "ERROR", Message = employeeLeave.Header.MoreInformation.ProviderErrorMessage, Key = "ERROR" };
                     return GetResponse(employeeLeave.Header.MoreInformation, GetGeneralInitErrorCode(employeeLeave.Header.MoreInformation), false);
                 }
