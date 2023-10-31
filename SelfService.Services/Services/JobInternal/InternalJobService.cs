@@ -257,7 +257,12 @@ namespace SelfService.Services.Services.JobInternal
 
             var usersDelegate = (await _delegationsRepository.GetDelegatesUser(userEmail))
                 .Select(d => Regex.GetUserId(d.DelegateFrom)).ToList();
-            if (jobVacancy.HRBPEmail == userEmail || usersDelegate.Contains(jobVacancy.HRBPEmail))
+
+            var hrbpEmail = jobVacancy.HRBPEmail;
+            if (!hrbpEmail.Contains("@"))
+                hrbpEmail = jobVacancy.HRBPEmail + _configuration["MailDomainName"];
+
+            if (hrbpEmail == userEmail || usersDelegate.Contains(hrbpEmail))
                 data.InterviewQuestions.RemoveAll(q => q.IsTechnical);
 
             return GetResponse(data.InterviewQuestions);

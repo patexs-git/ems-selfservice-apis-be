@@ -90,4 +90,11 @@
         IT = 1,
         GSTC
     }
+
+    public enum RotationStatus
+    {
+        UnderProcessing = 0,
+        Failed = 1,
+        Compeleted = 2
+    }
 }

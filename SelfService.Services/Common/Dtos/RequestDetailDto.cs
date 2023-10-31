@@ -81,7 +81,7 @@ namespace SelfService.Services.Common.Dtos
             if (this.ServiceId == Guid.Parse("a9abe0a6-a019-4802-a68a-f16babc97a81"))
             {
                 this.PreviousActions.Where(x => x?.TakenAction?.Id == Guid.Parse("77737bda-6f80-4b06-94fe-303963e6655e")
-                && x?.TaskOnUserDepartmentName == "HR – Employee").ForEach(x =>
+                && (x?.TaskOnUserDepartmentName == "HR – Employee" || x?.TaskOnUserDepartmentName == "موظف الخدمات البشرية")).ForEach(x =>
                 {
                     x.TaskOnUserName = String.Empty;
                     x.TaskOnUserJobTitle = String.Empty;
@@ -93,13 +93,13 @@ namespace SelfService.Services.Common.Dtos
                 if (StatusId != 4)
                 {
                     var updatedHR_Employee = this.PreviousActions.Where(x => x?.TakenAction?.Id == Guid.Parse("a585c16d-5d98-4da0-a57d-842958ffb7d3")
-                    && x?.TaskOnUserDepartmentName == "HR – Employee").Select(x => x.Id).ToList();
+                    && (x?.TaskOnUserDepartmentName == "HR – Employee" || x?.TaskOnUserDepartmentName == "موظف الخدمات البشرية")).Select(x => x.Id).ToList();
                     this.PreviousActions = this.PreviousActions.Where(x => !updatedHR_Employee.Contains(x.Id)).ToList();
                 }
                 else
                 {
                     var updatedHR_Employee = this.PreviousActions.Where(x => x?.TakenAction?.Id == Guid.Parse("a585c16d-5d98-4da0-a57d-842958ffb7d3")
-                    && x?.TaskOnUserDepartmentName == "HR – Employee").OrderByDescending(x => x.CreatedDate).Skip(1)
+                    && (x?.TaskOnUserDepartmentName == "HR – Employee" || x?.TaskOnUserDepartmentName == "موظف الخدمات البشرية")).OrderByDescending(x => x.CreatedDate).Skip(1)
                     .Select(x => x.Id).ToList();
                     this.PreviousActions = this.PreviousActions.Where(x => !updatedHR_Employee.Contains(x.Id)).ToList();
                 }

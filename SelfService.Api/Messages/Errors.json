@@ -357,6 +357,11 @@
     "Message_Description_AR": "لا يوجد مرشحين بنظام ال BPM"
   },
   {
+    "Message_ID": "ERR_INT_61",
+    "Message_Description_EN": "Error Initiating Request At SAP",
+    "Message_Description_AR": "خطأ فى إنشاء الطلب بنظام ال SAP"
+  },
+  {
     "Message_ID": "ERR_INV_INT_01",
     "Message_Description_EN": "The feature of submitting on behalf of GSTC users is not allowed for this service",
     "Message_Description_AR": "ميزة تقديم نيابة عن مستخدمين GSTC غير مسموحة لهذه الخدمة"

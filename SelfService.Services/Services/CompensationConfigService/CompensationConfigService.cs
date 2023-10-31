@@ -271,7 +271,7 @@ namespace SelfService.Services.Services.CompensationConfigService
                         FieldPortConfigObj.PositionEN = worksheetFieldPort.Cells[row, (int)CompensationConfigs.PositionName].Value.ToString().Trim();
                         FieldPortConfigObj.Percentage = float.Parse(worksheetFieldPort.Cells[row, (int)CompensationConfigs.Percentage].Value.ToString().Trim());
                         FieldPortConfigObj.MinSalary = float.Parse(worksheetFieldPort.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
-                        FieldPortConfigObj.MaxsSlary = float.Parse(worksheetFieldPort.Cells[row, (int)CompensationConfigs.MinSalary].Value.ToString().Trim());
+                        FieldPortConfigObj.MaxsSlary = float.Parse(worksheetFieldPort.Cells[row, (int)CompensationConfigs.MaxsSlary].Value.ToString().Trim());
                         fieldPortAllownsConfigLst.Add(FieldPortConfigObj);
                     }
                     _fieldPortAllowanceConfigurationsRepository.AddRange(fieldPortAllownsConfigLst);

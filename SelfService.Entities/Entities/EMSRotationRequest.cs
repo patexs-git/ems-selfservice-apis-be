@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SelfService.Entities.Enum;
+using System;
 using System.Collections.Generic;
 using Youxel.Entities;
 
@@ -31,6 +32,7 @@ namespace SelfService.Entities.Entities
         public DateTime ModifiedDate { get; set; }
 
         public string Errors { get; set; }
+        public RotationStatus RotationStatusId { get; set; }
 
         public int? RequestStatusId { get; set; }
         public virtual RequestStatus RequestStatus { get; set; }
