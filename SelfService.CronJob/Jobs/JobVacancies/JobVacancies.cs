@@ -53,7 +53,7 @@ namespace SelfService.CronJob.Jobs.JobVacancies
                             var taskRepository = serviceScope.ServiceProvider.GetService<ITaskRepository>();
                             var jobVacancyRepository = serviceScope.ServiceProvider.GetService<IJobVacancyRepository>();
                             //RequestPendingOnId=EMSSystem
-                            var AllEndPostingJob = await jobVacancyRepository.GetAllAsync(x => x.EndDatePosting.Value <= DateTime.Now&& x.RequestPendingOnId == new Guid("DD728325-6045-4D8C-A5D9-F4DED45028F2"));
+                            var AllEndPostingJob = await jobVacancyRepository.GetAllAsync(x => x.EndDatePosting.Value.Date < DateTime.Now.Date && x.RequestPendingOnId == new Guid("DD728325-6045-4D8C-A5D9-F4DED45028F2"));
                             foreach (var item in AllEndPostingJob)
                             {
                                     var task = await taskRepository.FirstOrDefaultAsync(a => a.RequestId == item.RequestId && !a.IsCompleted);
