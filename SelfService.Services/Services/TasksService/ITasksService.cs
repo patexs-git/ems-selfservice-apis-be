@@ -48,6 +48,6 @@ namespace SelfService.Services.Services.TasksService
         Task<ServiceOutput> ExecuteActionOnRotation(ExecuteActionDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> ExecuteActionHandOver(ExecuteActionDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> GetBpmTasksBasedOnRequesterOrder(List<string> RequesterOrders);
-
+        Task<ServiceOutput> GetAdditionalDataEditableLevel(Guid requestId, string userId);
     }
 }

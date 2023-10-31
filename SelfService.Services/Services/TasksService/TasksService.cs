@@ -2757,6 +2757,21 @@ namespace SelfService.Services.Services.TasksService
             return GetResponse(true);
         }
 
+        /// <summary>
+        /// Get AdditionalDataEditableLevel For The Last User Compeleted Task
+        /// </summary>
+        /// <param name="requestId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> GetAdditionalDataEditableLevel(Guid requestId, string userId)
+        {
+            var userTasks = await _taskRepository.FindAllAsync(t => t.RequestId == requestId && t.IsCompleted && t.TaskOnUserId == userId);
+            if (!userTasks.Any())
+                return null;
+            var userTask = userTasks.OrderByDescending(t => t.CreatedDate).FirstOrDefault();
+            return GetResponse(userTask.AdditionalDataEditableLevel);
+        }
+
         #endregion
 
         #region Private Methods
