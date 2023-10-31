@@ -383,9 +383,6 @@
             <param name="requestId"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.CronJobController.#ctor(SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching.IEmployeeJobVacanciesMatching)">
-            <inheritdoc />
-        </member>
         <member name="T:SelfService.Api.Controllers.DelegationsController">
             <summary>
                 Delegation Service

@@ -32,12 +32,12 @@ namespace SelfService.CronJob.Jobs.JobVacancies
 
 
 
-        public async void AddOrUpdateJobVacancies()
-        {
-            System.Threading.Thread.Sleep(10000);
-            List<JobVacanciesResponse> JobVacanciesLst = await _eMSRepository.getJobVacancies();
+        //public async void AddOrUpdateJobVacancies()
+        //{
+        //    System.Threading.Thread.Sleep(10000);
+        //    List<JobVacanciesResponse> JobVacanciesLst = await _eMSRepository.getJobVacancies();
 
-        }
+        //}
 
         public void ExecuteActionJobVacancies()
         {

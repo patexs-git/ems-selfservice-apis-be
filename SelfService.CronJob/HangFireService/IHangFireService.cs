@@ -6,8 +6,9 @@ namespace SelfService.CronJob.HangFireService
 {
    public interface IHangFireService
     {
-        void AddOrUpdateJobVacancies();
-        void AddOrUpdateEmployeeProfile();
-        void AddOrUpdateMatchEmployeeForJobVacanct();
+        //void AddOrUpdateJobVacancies();
+        //void AddOrUpdateEmployeeProfile();
+        //void AddOrUpdateMatchEmployeeForJobVacanct();
+        void ExecuteActionJobVacancies();
     }
 }

@@ -29,8 +29,8 @@ using Newtonsoft.Json.Converters;
 using SelfService.Api.Authorization.Handlers;
 using SelfService.Api.Authorization.Requirements;
 using SelfService.Api.Helpers;
-using SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching;
-using SelfService.CronJob.Jobs.EmployeeProfile;
+//using SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching;
+//using SelfService.CronJob.Jobs.EmployeeProfile;
 using SelfService.CronJob.Jobs.JobVacancies;
 using SelfService.DAL.DataContext;
 using SelfService.DAL.DataInitializer;
@@ -301,9 +301,9 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IDelegationsRepository, DelegationsRepository>();
             services.AddScoped<IEducationExpectionsRepository, EducationExpectionsRepository>();
 
-            services.AddScoped<IEmployeeJobVacanciesMatching, EmployeeJobVacanciesMatching>();
+            //services.AddScoped<IEmployeeJobVacanciesMatching, EmployeeJobVacanciesMatching>();
             services.AddScoped<IJobVacancies, JobVacancies>();
-            services.AddScoped<IEmployeeProfile, EmployeeProfile>();
+            //services.AddScoped<IEmployeeProfile, EmployeeProfile>();
 
             services.AddScoped<IParamAppliedDuringSmartMatchJobConfigRepository, ParamAppliedDuringSmartMatchJobConfigRepository>();
             // HangFireService
