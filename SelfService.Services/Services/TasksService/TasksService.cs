@@ -3913,6 +3913,10 @@ namespace SelfService.Services.Services.TasksService
                     }
                     await _jobVacancyRepository.UpdateAsync(job);
                 }
+                if (action.ActionCode == Domain.Enum.Action.Close && task.RequestPendingOn?.PendingOnCode == PendingOn.EMSHRBusinessPartner)
+                {
+                    job.ClosingDate = DateTime.Now;
+                }
                 if (action.ActionCode == Domain.Enum.Action.SendBack && task.RequestPendingOn?.PendingOnCode == PendingOn.HiringManager)
                 {
                     job.RecruiterMode = Entities.Enum.RecruiterMode.Screening;
@@ -3941,6 +3945,7 @@ namespace SelfService.Services.Services.TasksService
                     await _jobVacancyRepository.UpdateAsync(job);
                     var firstApplication = await _jobApplicationRepository.GetFirstJobApplication(job.RequestOrder);
                     firstApplication.IsApplicationAccepted = true;
+                    firstApplication.HandoverDate = DateTime.Now;
                     await _jobApplicationRepository.UpdateAsync(firstApplication);
 
                     var employeeProfile = await _employeeProfileRepository.GetAsync(e => e.Id == firstApplication.EmployeeProfileId);

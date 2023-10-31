@@ -77,16 +77,16 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
                 {1,new CustomExportColumDBDictionary {ColumName="Code",QueryName="Code"}},
-                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
-                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
-                {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
-                {5,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="SectorAr"}},
-                {6,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEn",QueryName="GeneralDepartmentEn"}},
-                {7,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="GeneralDepartmentAr"}},
-                {8,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="LocationEn"}},
-                {9,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="LocationAr"}},
-                {10,new CustomExportColumDBDictionary {ColumName="DepartmentEn",QueryName="DepartmentEn"}},
-                {11,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="DepartmentAr"}},
+                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEN",QueryName="JobTitleEn"}},
+                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAR",QueryName="JobTitleAr"}},
+                {4,new CustomExportColumDBDictionary {ColumName="SectorEN",QueryName="SectorEn"}},
+                {5,new CustomExportColumDBDictionary {ColumName="SectorAR",QueryName="SectorAr"}},
+                {6,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEN",QueryName="GeneralDepartmentEn"}},
+                {7,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAR",QueryName="GeneralDepartmentAr"}},
+                {8,new CustomExportColumDBDictionary {ColumName="LocationEN",QueryName="LocationEn"}},
+                {9,new CustomExportColumDBDictionary {ColumName="LocationAR",QueryName="LocationAr"}},
+                {10,new CustomExportColumDBDictionary {ColumName="DepartmentEN",QueryName="DepartmentEn"}},
+                {11,new CustomExportColumDBDictionary {ColumName="DepartmentAR",QueryName="DepartmentAr"}},
                 {12,new CustomExportColumDBDictionary {ColumName="StartDate",QueryName="StartDate"}},
             };
 
@@ -97,8 +97,8 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
         {
             return new Dictionary<string, CustomExportColum> {
              {"Code",new CustomExportColum{NameAr="كود الوظيفة ",NameEn="Job Cod"} },
-             {"JobTitleEn",new CustomExportColum{NameAr="المنصب الحالي انجليزى",NameEn="Position Title(En)"} },
-             {"JobTitleAr",new CustomExportColum{NameAr="المنصب الحالي عربي",NameEn="Position Title(Ar)"} },
+             {"JobTitleEN",new CustomExportColum{NameAr="المنصب الحالي انجليزى",NameEn="Position Title(En)"} },
+             {"JobTitleAR",new CustomExportColum{NameAr="المنصب الحالي عربي",NameEn="Position Title(Ar)"} },
              {"SectorEn",new CustomExportColum{NameAr="القطاع / الوكالة الحالية انجليزى",NameEn="Current Sector / Deputyship(En)"} },
              {"SectorAr",new CustomExportColum{NameAr="القطاع / الوكالة الحالية عربي",NameEn="Current Sector / Deputyship(Ar)"} },
              {"GeneralDepartmentEn",new CustomExportColum{NameAr="الإدارة العامة الحالية انجليزى",NameEn="Current General Department(En)"} },
@@ -118,14 +118,14 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
                 {1,new CustomExportColumDBDictionary {ColumName="Code",QueryName="Code"}},
-                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
-                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
-                {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
-                {5,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="SectorAr"}},
-                {6,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEn",QueryName="GeneralDepartmentEn"}},
-                {7,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="GeneralDepartmentAr"}},
-                {8,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="LocationEn"}},
-                {9,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="LocationAr"}},
+                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEN",QueryName="JobTitleEn"}},
+                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAR",QueryName="JobTitleAr"}},
+                {4,new CustomExportColumDBDictionary {ColumName="SectorEN",QueryName="SectorEn"}},
+                {5,new CustomExportColumDBDictionary {ColumName="SectorAR",QueryName="SectorAr"}},
+                {6,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEN",QueryName="GeneralDepartmentEn"}},
+                {7,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAR",QueryName="GeneralDepartmentAr"}},
+                {8,new CustomExportColumDBDictionary {ColumName="LocationEN",QueryName="LocationEn"}},
+                {9,new CustomExportColumDBDictionary {ColumName="LocationAR",QueryName="LocationAr"}},
                 {10,new CustomExportColumDBDictionary {ColumName="HiringMangerEmail",QueryName="HiringMangerEmail"}},
                 {11,new CustomExportColumDBDictionary {ColumName="HRBPEmail",QueryName="HRBPEmail"}},
             };
@@ -160,14 +160,14 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard
             Dictionary<int, CustomExportColumDBDictionary> CustomExportDBDictionary = new Dictionary<int, CustomExportColumDBDictionary>
             {
                 {1,new CustomExportColumDBDictionary {ColumName="Code",QueryName="Code"}},
-                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEn",QueryName="JobTitleEn"}},
-                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAr",QueryName="JobTitleAr"}},
-                {4,new CustomExportColumDBDictionary {ColumName="SectorEn",QueryName="SectorEn"}},
-                {5,new CustomExportColumDBDictionary {ColumName="SectorAr",QueryName="SectorAr"}},
-                {6,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEn",QueryName="GeneralDepartmentEn"}},
-                {7,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAr",QueryName="GeneralDepartmentAr"}},
-                {8,new CustomExportColumDBDictionary {ColumName="LocationEn",QueryName="LocationEn"}},
-                {9,new CustomExportColumDBDictionary {ColumName="LocationAr",QueryName="LocationAr"}},
+                {2,new CustomExportColumDBDictionary {ColumName="JobTitleEN",QueryName="JobTitleEn"}},
+                {3,new CustomExportColumDBDictionary {ColumName="JobTitleAR",QueryName="JobTitleAr"}},
+                {4,new CustomExportColumDBDictionary {ColumName="SectorEN",QueryName="SectorEn"}},
+                {5,new CustomExportColumDBDictionary {ColumName="SectorAR",QueryName="SectorAr"}},
+                {6,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentEN",QueryName="GeneralDepartmentEn"}},
+                {7,new CustomExportColumDBDictionary {ColumName="GeneralDepartmentAR",QueryName="GeneralDepartmentAr"}},
+                {8,new CustomExportColumDBDictionary {ColumName="LocationEN",QueryName="LocationEn"}},
+                {9,new CustomExportColumDBDictionary {ColumName="LocationAR",QueryName="LocationAr"}},
                 {10,new CustomExportColumDBDictionary {ColumName="HRBPEmail",QueryName="HRBPEmail"}},
 
                 {11,new CustomExportColumDBDictionary {ColumName="PostingStatusEN",QueryName="PostingStatusEN"}},

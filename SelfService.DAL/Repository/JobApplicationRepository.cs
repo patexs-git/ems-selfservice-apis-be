@@ -467,9 +467,10 @@ namespace SelfService.DAL.Repository
 
             && (!customExcelJobApplicationsRequest.DateOfApplicationFrom.HasValue || x.CreatedDate.Value.Date >= customExcelJobApplicationsRequest.DateOfApplicationFrom.Value.Date) &&
                    (!customExcelJobApplicationsRequest.DateOfApplicationTo.HasValue || x.CreatedDate.Value.Date <= customExcelJobApplicationsRequest.DateOfApplicationTo.Value.Date) &&
-
+                   
                    (customExcelJobApplicationsRequest.Position == null || (customExcelJobApplicationsRequest.Position == x.JobVacancy.Code)) &&
                    (customExcelJobApplicationsRequest.Location == null || (customExcelJobApplicationsRequest.Location == x.JobVacancy.LocationCode))
+
 
             ).Select(quertString).ToDynamicList();
 

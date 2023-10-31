@@ -39,9 +39,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService
                     src => src.Include(ta => ta.JobVacancy)
                 );
 
-            var sumTimeOClosePos = getClosePositions.Sum(x => x.JobVacancy.ClosingDate.Value.Subtract((System.DateTime)x.JobVacancy.CreatedDate).Days);
+            var closePositionHasValueList = getClosePositions.Where(i => i.JobVacancy.ClosingDate.HasValue);
+            
+            var sumTimeOClosePos = closePositionHasValueList.Sum(x => x.JobVacancy.ClosingDate.Value.Subtract((System.DateTime)x.JobVacancy.CreatedDate).Days);
 
-            var countPos = getClosePositions.Count();
+            var countPos = closePositionHasValueList.Count();
 
             var getAppInZatca = await _jobApplicationRepository.FindAllAsync(x =>
                 (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
