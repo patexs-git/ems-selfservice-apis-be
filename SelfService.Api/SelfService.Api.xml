@@ -2065,6 +2065,13 @@
             <param name="RequesterOrders"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetAdditionalDataEditableLevel(System.Guid)">
+            <summary>
+            Get AdditionalDataEditableLevel For The Last User Compeleted Task
+            </summary>
+            <param name="requestId"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.TieBreakCriteriaConfigController.#ctor(SelfService.Services.Services.TieBreakCriteriaConfig.ITieBreakCriteriaConfigService)">
             <summary>
             Constructor

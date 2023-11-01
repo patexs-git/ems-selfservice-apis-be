@@ -95,5 +95,14 @@ namespace SelfService.Domain.DTO.MobilityCandidatesFillingVacancyDto
         public string BirthDate { get; set; }
         [JsonProperty("hireDate")]
         public DateTime HiringDate { get; set; }
+
+        [JsonProperty("employeeCategoryEn")]
+        public string CategoryEn { get; set; }
+        [JsonProperty("employeeCategoryAr")]
+        public string CategoryAr { get; set; }
+        [JsonProperty("maritalStatusEn")]
+        public string MaritalStatusEn { get; set; }
+        [JsonProperty("maritalStatusAr")]
+        public string MaritalStatusAr { get; set; }
     }
 }

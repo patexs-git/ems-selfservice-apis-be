@@ -455,6 +455,10 @@ namespace SelfService.Services.Services.EMSFillVacancy
                         candidat.SpecialCaseScore = candidat.SpecialCaseScore;
                         candidat.TotaleScore = candidat.TotaleScore;
                         candidat.HiringDate = employeeInfo.HiringDate;
+                        candidat.MaritalStatusEn = employeeInfo.MaritalStatusEn;
+                        candidat.MaritalStatusAr = employeeInfo.MaritalStatusAr;
+                        candidat.CategoryEn = employeeInfo.CategoryEn;
+                        candidat.CategoryAr = employeeInfo.CategoryAr;
                         // cadidateSubmitList.Add(cadidateSubmit);
                     }
                     repository.UpdateListItmes(candidatesList);

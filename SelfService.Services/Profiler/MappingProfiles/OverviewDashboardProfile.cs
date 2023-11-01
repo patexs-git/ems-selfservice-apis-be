@@ -109,7 +109,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
                      .ForMember(dest => dest.GeneralDepartmentEn, opt => opt.MapFrom(src => src.GeneralDepartmentEN))
 
 
-                     .ForMember(dest => dest.HRBPName, opt => opt.MapFrom(src => src.HRBPEmail.Substring(0,src.HRBPEmail.IndexOf('@'))))
+                     //.ForMember(dest => dest.HRBPName, opt => opt.MapFrom(src => src.HRBPEmail.Substring(0,src.HRBPEmail.IndexOf('@'))))
+                     .ForMember(dest => dest.HRBPName, opt => opt.MapFrom(src => src.HRBPEmail))
 
                      .ForMember(dest => dest.PostingStatusAr, opt => opt.MapFrom(src => src.PostingStatusAR))
                      .ForMember(dest => dest.PostingStatusEn, opt => opt.MapFrom(src => src.PostingStatusEN))
@@ -311,6 +312,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
 
                      .ForMember(dest => dest.RequestStatus, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.JobVacancy.RequestStatus.NameEn : src.JobVacancy.RequestStatus.NameAr))
+                      
                      .ForMember(dest => dest.StatusCode, opt => opt.MapFrom(src => src.JobVacancy.RequestStatus.StatusCode))
                      
                      .ForMember(dest => dest.StatusId, opt => opt.MapFrom(src => src.JobVacancy.RequestStatus.Id))
@@ -371,7 +373,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
                      .ForMember(dest => dest.JobApplicationCreatedDate, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.CreatedDate.Value.ToString("dd MMM yyyy", null) : src.CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))))
 
-                     .ForMember(dest => dest.RequestStatus, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.RequestStatus.NameEn : src.RequestStatus.NameAr))
+                     .ForMember(dest => dest.RequestStatus, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.JobVacancy.RequestStatus.NameEn : src.JobVacancy.RequestStatus.NameAr))
                      
                      .ForMember(dest => dest.StatusCode, opt => opt.MapFrom(src => src.RequestStatus.StatusCode))
                     
@@ -436,10 +438,9 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
                      .ForMember(dest => dest.JobApplicationCreatedDate, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.CreatedDate.Value.ToString("dd MMM yyyy", null) : src.CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))))
 
-                     .ForMember(dest => dest.RequestStatus, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.RequestStatus.NameEn : src.RequestStatus.NameAr))
-                    
+                     .ForMember(dest => dest.RequestStatus, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.JobVacancy.RequestStatus.NameEn : src.JobVacancy.RequestStatus.NameAr))
+                      
                      .ForMember(dest => dest.StatusCode, opt => opt.MapFrom(src => src.RequestStatus.StatusCode))
-                   
                      .ForMember(dest => dest.StatusId, opt => opt.MapFrom(src => src.RequestStatus.Id))
                      .ForMember(dest => dest.StatusEn, opt => opt.MapFrom(src => src.RequestStatus.NameEn))
                      .ForMember(dest => dest.StatusAr, opt => opt.MapFrom(src => src.RequestStatus.NameAr));

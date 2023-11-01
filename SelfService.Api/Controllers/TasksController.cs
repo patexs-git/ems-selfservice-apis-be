@@ -568,5 +568,18 @@ namespace SelfService.Api.Controllers
             var ex = await _tasksService.GetBpmTasksBasedOnRequesterOrder(RequesterOrders);
             return Ok(new ApiResponse(ex));
         }
+
+        /// <summary>
+        /// Get AdditionalDataEditableLevel For The Last User Compeleted Task
+        /// </summary>
+        /// <param name="requestId"></param>
+        /// <returns></returns>
+        [HttpGet("get-additional-data-editable-level/{requestId}")]
+        public async Task<IActionResult> GetAdditionalDataEditableLevel(Guid requestId)
+        {
+            var userId = GetUserClaimByValue("user");
+            var result = await _tasksService.GetAdditionalDataEditableLevel(requestId, userId);
+            return Ok(new ApiResponse(result));
+        }
     }
 }

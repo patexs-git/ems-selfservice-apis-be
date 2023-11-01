@@ -5158,6 +5158,18 @@ namespace SelfService.DAL.DataInitializer
               NameAr = "مالك تطبيق تكنولوجيا المعلومات",
               NameEn = "IT Application Owner",
               PendingOnCode = "WEBEXITApplicationOwner"
+            }, new RequestPendingOn 
+            { 
+                Id=new Guid("f130ce50-9d3c-4478-a737-0084d88f22d9"),
+                NameAr = "مجموعة الشبكات",
+                NameEn = "Networks Pool",
+                PendingOnCode = "NetworksPool"
+            }, new RequestPendingOn 
+            { 
+                Id=new Guid("89ac8eca-28fb-468c-a7a1-6fb84ffc3578"),
+                NameAr = "مجموعة عمليات الأنظمة وقواعد البيانات",
+                NameEn = "Systems And Database Operations Pool",
+                PendingOnCode = "SystemsAndDatabaseOpsPool" 
             }
             };
 
