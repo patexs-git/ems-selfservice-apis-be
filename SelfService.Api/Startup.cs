@@ -22,6 +22,7 @@ using System.Data.SqlClient;
 using Audit.SqlServer.Providers;
 using Audit.SqlServer;
 using Audit.WebApi;
+using System.Linq;
 
 namespace SelfService.Api
 {
@@ -84,11 +85,11 @@ namespace SelfService.Api
                          CustomColumns = new List<CustomColumn>()
                         {
                         new CustomColumn("EventType", ev => ev.EventType),
-                        new CustomColumn("ResponseStatusCode", ev => ev.GetWebApiAuditAction() != null ? ev.GetWebApiAuditAction().ResponseStatusCode : ev.CustomFields["ResponseStatusCode"]),
-                        new CustomColumn("ActionName", ev => ev.GetWebApiAuditAction() != null ? ev.GetWebApiAuditAction().ActionName : ev.CustomFields["ActionName"]),
-                        new CustomColumn("ControllerName", ev => ev.GetWebApiAuditAction() != null ? ev.GetWebApiAuditAction().ControllerName : ev.CustomFields["ControllerName"]),
-                        new CustomColumn("Duration", ev => ev.Duration != 0 ? ev.Duration: ev.CustomFields["Duration"])
-                        }
+                        new CustomColumn("ResponseStatusCode", ev => !ev.CustomFields.Keys.Contains("ResponseStatusCode") ? ev.GetWebApiAuditAction().ResponseStatusCode : ev.CustomFields["ResponseStatusCode"]),
+                        new CustomColumn("ActionName", ev => !ev.CustomFields.Keys.Contains("ActionName") ? ev.GetWebApiAuditAction().ActionName : ev.CustomFields["ActionName"]),
+                        new CustomColumn("ControllerName", ev => !ev.CustomFields.Keys.Contains("ControllerName") ? ev.GetWebApiAuditAction().ControllerName : ev.CustomFields["ControllerName"]),
+                        new CustomColumn("Duration", ev => !ev.CustomFields.Keys.Contains("Duration") ? ev.Duration: ev.CustomFields["Duration"])
+                     }
                      });
             }
             else

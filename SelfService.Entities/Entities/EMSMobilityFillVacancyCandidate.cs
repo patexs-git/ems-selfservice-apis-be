@@ -38,6 +38,10 @@ namespace SelfService.Entities.Entities
         public string Qualification { get; set; }
         public string BirthDate { get; set; }
         public string HiringDate { get; set; }
+        public string CategoryEn { get; set; }
+        public string CategoryAr { get; set; }
+        public string MaritalStatusEn { get; set; }
+        public string MaritalStatusAr { get; set; }
         public int? Rank { get; set; }
         public bool? IsSelected { get; set; }
         public string UnSelectReason { get; set; }
@@ -47,5 +51,6 @@ namespace SelfService.Entities.Entities
         public decimal TotaleScore { get; set; }
         public Guid? EmsMobilityFillVacancyId { get; set; }    
         public virtual EMSMobilityFillVacancy EMSMobilityFillVacancies { get; set; }
+        
     }
 }

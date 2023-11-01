@@ -62,8 +62,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
                      || x.JobVacancy.GeneralDepartmentAR.Contains(filter.Search)
                      || x.JobVacancy.GeneralDepartmentEN.Contains(filter.Search)),
                 include:
-                src => src.Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus),           
-              
+                src => src.Include(ta => ta.JobVacancy).ThenInclude(v => v.RequestStatus) 
+                          .Include(o=>o.RequestStatus),  
                 orderBy: src => src.OrderByDescending(el => el.CreatedDate),
                 skip: (int)filter.Skip, take: (int)filter.Take);
 

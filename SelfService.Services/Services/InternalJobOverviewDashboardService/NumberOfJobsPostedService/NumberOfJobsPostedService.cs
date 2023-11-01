@@ -46,10 +46,10 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
             {
                 var MyJobdata = new List<GetFilterNumberOfJobsPostedResponse>();
 
-                var MyJob = await _jobVacancyRepository.FindPagedAsync(x => (filter.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                    (filter.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
-                    (filter.EndDatePostingFrom == null || (x.EndDatePosting.Value.Date >= filter.EndDatePostingFrom.Value.Date)) &&
-                    (filter.EndDatePostingTo == null || (x.EndDatePosting.Value.Date <= filter.EndDatePostingTo.Value.Date)) &&
+                var MyJob = await _jobVacancyRepository.FindPagedAsync(x => (filter.StartDatePostingFrom == null || (x.StartDatePosting.HasValue && x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                    (filter.StartDatePostingTo == null || (x.StartDatePosting.HasValue && x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
+                    (filter.EndDatePostingFrom == null || (x.EndDatePosting.HasValue && x.EndDatePosting.Value.Date >= filter.EndDatePostingFrom.Value.Date)) &&
+                    (filter.EndDatePostingTo == null || (x.EndDatePosting.HasValue && x.EndDatePosting.Value.Date <= filter.EndDatePostingTo.Value.Date)) &&
 
                     (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.Code)) &&
                     (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.SectorCode)) &&

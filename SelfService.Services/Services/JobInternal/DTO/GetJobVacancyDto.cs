@@ -11,7 +11,7 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public bool? Assessment { get; set; }
         public bool? Interview { get; set; }
         public string Code { get; set; }
-        [JsonProperty("Title")]
+        [JsonProperty("title")]
         public string JobTitleClassification { get; set; }
         public DateTime StartDate { get; set; }
         public string Company { get; set; }
@@ -57,5 +57,7 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public string Maxsalary { get; set; }
         public RecruiterMode RecruiterMode { get; set; }
         public DateTime? EffictiveDate { get; set; }
+        [JsonProperty("discription")]
+        public string Discription { get; set; }
     }
 }
