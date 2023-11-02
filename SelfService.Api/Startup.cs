@@ -58,7 +58,7 @@ namespace SelfService.Api
             JobStorage.Current = new SqlServerStorage(Configuration.GetConnectionString("SelfServiceDatabase"));
             //  Hangfire.GlobalConfiguration.Configuration.UseSqlServerStorage("appsettings");
             //new HangFireService(Configuration).AddOrUpdateJobVacancies();
-            new HangFireService(Configuration).JobStart();
+            //new HangFireService(Configuration).JobStart();
             new HangFireService(Configuration).ExecuteActionJobVacancies();
 
             if (TestProvider(Configuration["LoggingDbConnectionString"], Configuration["AuditTabelName"]) || CreateProvider(Configuration["LoggingDbConnectionString"], Configuration["AuditTabelName"]))

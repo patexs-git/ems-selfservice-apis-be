@@ -29,8 +29,8 @@ using Newtonsoft.Json.Converters;
 using SelfService.Api.Authorization.Handlers;
 using SelfService.Api.Authorization.Requirements;
 using SelfService.Api.Helpers;
-using SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching;
-using SelfService.CronJob.Jobs.EmployeeProfile;
+//using SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching;
+//using SelfService.CronJob.Jobs.EmployeeProfile;
 using SelfService.CronJob.Jobs.JobVacancies;
 using SelfService.DAL.DataContext;
 using SelfService.DAL.DataInitializer;
@@ -115,6 +115,7 @@ using SelfService.Services.Services.EMSRotationRequestService;
 using SelfService.Services.InternalServices.CompensationInternalService;
 using SelfService.Services.Services.EMSExpireEmpWorkingPeriodService;
 using SelfService.Integration.Repositories.ExchangeServerRepository;
+using SelfService.Services.Services.AuditService;
 
 namespace SelfService.Api.Extensions
 {
@@ -301,9 +302,9 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IDelegationsRepository, DelegationsRepository>();
             services.AddScoped<IEducationExpectionsRepository, EducationExpectionsRepository>();
 
-            services.AddScoped<IEmployeeJobVacanciesMatching, EmployeeJobVacanciesMatching>();
+            //services.AddScoped<IEmployeeJobVacanciesMatching, EmployeeJobVacanciesMatching>();
             services.AddScoped<IJobVacancies, JobVacancies>();
-            services.AddScoped<IEmployeeProfile, EmployeeProfile>();
+            //services.AddScoped<IEmployeeProfile, EmployeeProfile>();
 
             services.AddScoped<IParamAppliedDuringSmartMatchJobConfigRepository, ParamAppliedDuringSmartMatchJobConfigRepository>();
             // HangFireService
@@ -351,7 +352,8 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IEMSRotationCandidateDestinationRepository,EMSRotationCandidateDestinationRepository>();
             services.AddScoped<IEMSScoreCriteriaConfigurationRepository, EMSScoreCriteriaConfigurationRepository>();
             services.AddScoped<IEMSScoreCriteriaEmployeeConfigurationRepository, EMSScoreCriteriaEmployeeConfigurationRepository>();
-            services.AddScoped<IEMSRotationProcessGridRepository, EMSRotationProcessGridRepository>();
+            services.AddScoped<IEMSRotationProcessGridRepository, EMSRotationProcessGridRepository>(); 
+            services.AddScoped<IAuditReportService, AuditReportService>();
         }
 
         /// <summary>

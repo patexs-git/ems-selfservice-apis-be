@@ -3,19 +3,23 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.EmsHandover;
 using SelfService.Domain.DTO.RotationRequest;
 using SelfService.Domain.IntegrationUrls;
 using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
 using SelfService.Services.Services.EMSRotationRequestService.Dto;
+using SelfService.Services.Services.UserServices;
 using ServiceStack;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
+using System.Threading;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
+using Youxel.Dtos;
 using Youxel.EntityFramework;
 using Youxel.Exceptions;
 
@@ -31,10 +35,11 @@ namespace SelfService.Services.Services.EMSRotationRequestService
         private readonly IMapper _mapper;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly MicroServicesUrls _microServicesUrls;
+        private readonly IUserCacheService _userCacheService;
         private readonly string _userId;
 
         public EMSRotationRequestService(IUnitOfWork unitOfWork, IEMSRotationRequestRepository emsRotationRequestRepository, IEMSRotationCandidateRepository emsRotationCandidateRepository, IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository,
-            IEMSRepository emsRepository, IMapper mapper, IHttpContextAccessor httpContextAccessor, MicroServicesUrls microServicesUrls)
+            IEMSRepository emsRepository, IMapper mapper, IHttpContextAccessor httpContextAccessor, MicroServicesUrls microServicesUrls, IUserCacheService userCacheService)
         {
             _unitOfWork = unitOfWork;
             _emsRotationRequestRepository = emsRotationRequestRepository;
@@ -44,6 +49,7 @@ namespace SelfService.Services.Services.EMSRotationRequestService
             _mapper = mapper;
             _httpContextAccessor = httpContextAccessor;
             _microServicesUrls = microServicesUrls;
+            _userCacheService = userCacheService;
             _userId = _httpContextAccessor.HttpContext.User.FindFirstValue("user");
         }
 
@@ -54,7 +60,7 @@ namespace SelfService.Services.Services.EMSRotationRequestService
                 throw new YouxelException("Error gathering rotation candidates information, please contact administrator!");
 
             if (rotationRequest.RotationStatusId == Entities.Enum.RotationStatus.UnderProcessing)
-                throw new YouxelException(Language == Youxel.Dtos.Language.En ? "the request under processing" : "الطلب قيد المعالجة");
+                throw new YouxelException(Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName.ToLower() == Youxel.Dtos.Language.En.ToString().ToLower() ? "the request under processing" : "الطلب قيد المعالجة");
 
             var data = _mapper.Map<GetRotationRequestDetailsDto>(rotationRequest);
             return GetResponse(data);
@@ -156,7 +162,7 @@ namespace SelfService.Services.Services.EMSRotationRequestService
 
                 return GetResponse(data);
             }
-            catch(Exception e)
+            catch (Exception e)
             {
                 throw new YouxelException("Error Found!");
             }
@@ -179,5 +185,78 @@ namespace SelfService.Services.Services.EMSRotationRequestService
 
             return GetResponse(true);
         }
+
+        public async Task<ServiceOutput> GetRotationCandidateForHandover(string requestOrder, string userEmail, Language languageCode)
+        {
+            var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+            if (createdUserDetails == null)
+            {
+                throw new Exception("Requester user is not found");
+            }
+
+            var rotationCandidate = await _emsRotationCandidateRepository.FirstOrDefaultAsync(c => c.RequestOrder == requestOrder && (c.EmployeeId == createdUserDetails.EmployeeId || c.EmployeeId == createdUserDetails.PersonId),
+                include: src => src.Include(c => c.EMSRotationRequest).Include(c => c.EMSRotationCandidateDestination));
+            if (rotationCandidate == null)
+                throw new YouxelException("Rotation Candidate Not Found!");
+
+            var data = _mapper.Map<InitiateHandoverRequestDto>(rotationCandidate);
+            data.Employee = _mapper.Map<Domain.DTO.EmsHandover.Employee>(rotationCandidate);
+            data.FutureManager = _mapper.Map<Domain.DTO.EmsHandover.FutureManager>(rotationCandidate);
+
+            var employee = await _emsRepository.GetEmployeeInfoById(rotationCandidate.EmployeeId);
+            if (employee != null)
+            {
+                if (!string.IsNullOrWhiteSpace(employee.HiringDate))
+                {
+                    var isValidDate = DateTime.TryParse(employee.HiringDate, out DateTime hiringDate);
+                    if (isValidDate)
+                        data.Employee.HiringDate = hiringDate;
+                }
+
+                if (!string.IsNullOrWhiteSpace(employee.MaritalStatusEn))
+                {
+                    switch (employee.MaritalStatusEn.ToLower())
+                    {
+                        case "s":
+                            data.Employee.MaritalStatusEn = "Single";
+                            data.Employee.MaritalStatusAr = "أعزب";
+                            break;
+                        case "m":
+                            data.Employee.MaritalStatusEn = "Married";
+                            data.Employee.MaritalStatusAr = "متزوج";
+                            break;
+                        case "d":
+                            data.Employee.MaritalStatusEn = "Divorced";
+                            data.Employee.MaritalStatusAr = "مُطلّق";
+                            break;
+                        case "w":
+                            data.Employee.MaritalStatusEn = "Widow";
+                            data.Employee.MaritalStatusAr = "أرمل";
+                            break;
+                    }
+                }
+            }
+
+            data.JoiningDate = GetJoiningDateByEffectiveDate(data.EffectiveDate);
+            return GetResponse(data);
+        }
+
+        #region Helper
+        private DateTime? GetJoiningDateByEffectiveDate(DateTime? date)
+        {
+            if (!date.HasValue)
+                return null;
+
+            int daysToSubtract = 5;
+            while (daysToSubtract > 0)
+            {
+                date = date.Value.AddDays(-1);
+
+                if (date.Value.DayOfWeek != DayOfWeek.Friday && date.Value.DayOfWeek != DayOfWeek.Saturday)
+                    daysToSubtract -= 1;
+            }
+            return date;
+        }
+        #endregion
     }
 }

@@ -822,14 +822,21 @@ namespace SelfService.Api.Controllers
             userEmail = userEmail + _configuration["MailDomainName"];
             return Ok(new ApiResponse(await _requestService.ResubmitRotationRequest(userEmail, payload)));
         }
-        [HttpPost("InitiateHandOverRequest/{serviceId}")]
-        public async Task<IActionResult> InitiateHandOverRequest(Guid serviceId, [FromBody] InitiateRequestDtoRoot payload)
+
+        /// <summary>
+        /// Initiate EMS Handover Request (Portal JWT) (Calling BPM)
+        /// </summary>
+        /// <param name="serviceId"></param>
+        /// <param name="payload"></param>
+        /// <returns></returns> 
+        [HttpPost("initiate-handover-request/{serviceId}")]
+        public async Task<IActionResult> InitiateHandoverRequest(Guid serviceId, [FromBody] InitiateRequestDtoRoot payload)
         {
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"];
             payload.CreatedForUsername = string.IsNullOrEmpty(payload.CreatedForUsername) ? null : payload.CreatedForUsername + _configuration["MailDomainName"];
             var platform = Request.Headers["Platform"].ToString();
-            var result = await _requestService.InitiateHandOverRequest(serviceId, userEmail, payload, Language, platform);
+            var result = await _requestService.InitiateHandoverRequest(serviceId, userEmail, payload, Language, platform);
             return Ok(new ApiResponse(result));
         }
 

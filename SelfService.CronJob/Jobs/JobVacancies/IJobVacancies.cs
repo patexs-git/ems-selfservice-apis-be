@@ -7,7 +7,7 @@ namespace SelfService.CronJob.Jobs.JobVacancies
 {
    public interface IJobVacancies
     {
-        void AddOrUpdateJobVacancies();
+        //void AddOrUpdateJobVacancies();
 
         void ExecuteActionJobVacancies();
     }

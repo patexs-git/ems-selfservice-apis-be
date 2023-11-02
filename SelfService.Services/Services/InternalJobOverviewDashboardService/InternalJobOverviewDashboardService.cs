@@ -143,7 +143,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService
                 )).Count();
 
             var totalFilledPositionsCount = (await _jobApplicationRepository.FindAllAsync(x =>
-                x.RequestStatusId == (int?)Domain.Enum.Status.Completed &&
+                x.JobVacancy.RequestStatusId == (int?)Domain.Enum.Status.Completed &&
                 (filter.StartDatePostingFrom == null || (x.JobVacancy.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
                 (filter.StartDatePostingTo == null || (x.JobVacancy.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)),
                 include:

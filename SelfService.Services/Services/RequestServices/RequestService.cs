@@ -2298,70 +2298,204 @@ namespace SelfService.Services.Services.RequestServices
         /// <returns></returns>
         public async Task<ServiceOutput> GetAsync(string id, string platform, Language lang, string userEmail)
         {
-            var entity = await _requestRepository.FirstOrDefaultAsync(x => x.RequestOrder == id,
-                include: src => src.Include(s => s.Service)
-                    .Include(st => st.Status)
-                    .Include(st => st.SubmittedForm)
-                    .Include(st => st.RequestPendingOn)
-                    .Include(c => c.Comments));
-
-            if (entity == null) throw new BusinessException("ERR_Internal_031");
-            var requestDto = _mapper.Map<Request, RequestDetailDto>(entity);
-
-
-            var task = await _taskRepository.FirstOrDefaultAsync(t => t.RequestId == requestDto.RequestId && t.AdditionalDataEditableLevel != null);
-            if (task != null)
+            var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
+            bool isLanguageEn = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower();
+            using (var connection = new SqlConnection(connectionString))
             {
-                requestDto.AdditionalDataEditableLevel = task.AdditionalDataEditableLevel;
-            }
+                await connection.OpenAsync();
+
+                string commentsQuery = @"SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                                         select * from RequestComments WHERE RequestId=@requestId;
+                                         SET TRANSACTION ISOLATION LEVEL READ COMMITTED";
+                string taskQuery = @"SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                                         Select * from tasks WHERE RequestId=@requestId AND AdditionalDataEditableLevel IS NOT NULL ;
+                                         SET TRANSACTION ISOLATION LEVEL READ COMMITTED";
+                var basicResult = await connection.QueryAsync<RequestDetailDto>(BuildGetWithTaskAsyncQuery(), new { requesOrder = id });
+
+                var requestDto = basicResult.FirstOrDefault();
+                if (requestDto == null)
+                    throw new BusinessException("ERR_Internal_031");
+
+                var commentsResult = await connection.QueryAsync<RequestComment>(commentsQuery, new { requestId = requestDto.RequestId });
+                var taskResult = await connection.QueryAsync<Task>(taskQuery, new { requestId = requestDto.RequestId });
+                await connection.CloseAsync();
+                requestDto.Employee = new Employee();
+                requestDto.Employee.Id = requestDto.CreatedByEmpId;
+                requestDto.Employee.PersonId = requestDto.CreatedByEmpId;
+                requestDto.Employee.Email = requestDto.CreatedByEmail;
+                requestDto.Employee.Domain = requestDto.CreatedByEmpDomain;
+                requestDto.Employee.Name = isLanguageEn ? requestDto.CreatedByNameEn : requestDto.CreatedByNameAr;
+                requestDto.Employee.Department = isLanguageEn ? requestDto.CreatedByDepartmentNameEn : requestDto.CreatedByDepartmentNameAr;
+                requestDto.Employee.Position = isLanguageEn ? requestDto.CreatedByJobTitleEn : requestDto.CreatedByJobTitleAr;
+                requestDto.ServiceName = isLanguageEn ? requestDto.ServiceNameEn : requestDto.ServiceNameAr;
+                requestDto.DisplayServiceName = isLanguageEn ? requestDto.DisplayServiceNameEn : requestDto.DisplayServiceNameAr;
+                requestDto.HasComments = commentsResult.Any();
+                requestDto.Status = new StatusDto();
+                requestDto.Status.Id = requestDto.StatusId;
+                requestDto.Status.NameAr = requestDto.StatusNameAr;
+                requestDto.Status.NameEn = requestDto.StatusNameEn;
+                requestDto.Status.StatusCode = requestDto.StatusCode;
+                requestDto.Status.StatusColor = requestDto.StatusColor;
+                requestDto.Status.Name = isLanguageEn ? requestDto.StatusNameEn : requestDto.StatusNameAr;
 
 
-            var request = new ViewFormRequest
-            {
-                FormCode = entity.FormCode,
-                Version = entity.FormVersion,
-                Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewForm.ToString())
-            };
-
-
-            if (entity.SubmittedForm != null)
-            {
-                var requestSubmittedForm = new ViewFormRequest
+                var task = taskResult.FirstOrDefault();
+                if (task != null)
                 {
-                    FormCode = entity.AdditionalFormCode,
-                    Version = entity.AdditionalFormVersion,
-                    Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewAdditionalForm.ToString())
+                    requestDto.AdditionalDataEditableLevel = task.AdditionalDataEditableLevel;
+                    requestDto.ActionsMobileVisibility = task.ActionsMobileVisibility;
+
+                }
+
+
+                // View Default Form
+                var viewRequest = new ViewFormRequest
+                {
+                    FormCode = requestDto.FormCode,
+                    Version = requestDto.FormVersion,
+                    Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewForm.ToString())
                 };
-                //requestDto.ViewAdditionalForm = await _formRepository.GetViewForm(requestSubmittedForm);
-                var addForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
-                    .GetAsync(a => a.RequestId == entity.Id);
-                requestDto.ViewAdditionalForm = JsonConvert.DeserializeObject<object>(addForm?.SubmittedRowDataJson);
-                // requestDto.ViewAdditionalForm = await _formRepository.GetViewForm(requestSubmittedForm);
+
+                if (requestDto.ViewAdditionalForm != null)
+                {
+                    var requestSubmittedForm = new ViewFormRequest
+                    {
+                        FormCode = requestDto.AdditionalFormCode,
+                        Version = requestDto.AdditionalFormVersion,
+                        Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewAdditionalForm.ToString())
+                    };
+                    //requestDto.ViewAdditionalForm = await _formRepository.GetViewForm(requestSubmittedForm);
+                    var addForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
+                        .GetAsync(a => a.RequestId == requestDto.RequestId);
+                    requestDto.ViewAdditionalForm = JsonConvert.DeserializeObject<object>(addForm?.SubmittedRowDataJson);
+                }
+
+                // get view form data from form builder
+                requestDto.ViewForm = await _formRepository.GetViewForm(viewRequest);
+
+                requestDto.Employee.Photo = _microServicesUrls.GetUserImageByMail + "?userMail=" +
+                                            (requestDto.Employee.Email ?? requestDto.Employee.Name) + "&domain=" +
+                                            requestDto.Employee.Domain;
+
+                //condition to force mobile edit false "Devices CR"
+                if (platform.ToLower() != "web" && requestDto.IsEditable == true && requestDto.IsMobileEditable.HasValue)
+                    requestDto.IsEditable = requestDto.IsMobileEditable;
+
+                await GetPreviousActions(requestDto, userEmail);
+                return GetResponse(requestDto);
             }
-
-
-            // get view form data from form builder
-            requestDto.ViewForm = await _formRepository.GetViewForm(request);
-
-            requestDto.Employee.Photo = _microServicesUrls.GetUserImageByMail + "?userMail=" +
-                                        (requestDto.Employee.Email ?? requestDto.Employee.Name) + "&domain=" +
-                                        requestDto.Employee.Domain;
-            //requestDto.PreviousActions = _microServicesUrls.GetUserImageByMail + "?userMail=" +
-            //                         (requestDto.Employee.Email ?? requestDto.Employee.Name) + "&domain=" +
-            //                         requestDto.Employee.Domain; ;
-
-
-            //condition to force mobile edit false "Devices CR"
-            if (platform.ToLower() != "web" && requestDto.IsEditable == true && entity.IsMobileEditable.HasValue)
-                requestDto.IsEditable = entity.IsMobileEditable;
-
-            // get previous actions
-            await GetPreviousActions(requestDto, userEmail);
-
-            requestDto.ManipulatePreviousActions();
-
-            return GetResponse(requestDto);
         }
+        private string BuildGetWithTaskAsyncQuery()
+        {
+            string query = string.Empty;
+            query += $@"SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                        SELECT 
+                        T.*,
+                        R.*,
+                        SF.SubmittedRowDataJson ViewAdditionalForm,
+                        S.AdditionalFormCode AdditionalFormCode,
+                        S.ViewFromMobile ViewFromMobile,
+                        R.SubmittedRowDataJson ViewForm,
+                        R.CreatedByDepartmentNameAr CreatedByDepartmentNameAr,
+                        R.CreatedByDepartmentNameEn CreatedByDepartmentNameEn,
+                        R.CreatedByJobTitleAr CreatedByJobTitleAr,
+                        R.CreatedByJobTitleEn CreatedByJobTitleEn,
+                        S.NameAr ServiceNameAr,
+                        S.NameEn ServiceNameEn,
+                        S.IsRequestAgain IsRequestAgain,
+                        S.DisplayNameAr displayServiceNameAr,
+                        S.DisplayNameEn displayServiceNameEn,
+                        S.RequestSubmissionMobileVisibilityIos RequestSubmissionMobileVisibilityIos,
+                        S.RequestSubmissionMobileVisibilityAndroid RequestSubmissionMobileVisibilityAndroid,
+                        ST.Id StatusId,
+                        ST.NameAr StatusNameAr,
+                        ST.NameEn StatusNameEn,
+                        ST.StatusCode StatusCode,
+                        ST.StatusColor StatusColor,
+                        RP.NameAr RequestPendingOnNameAr,
+                        RP.NameEn RequestPendingOnNameEn
+                        FROM  
+                        Requests AS R LEFT JOIN Tasks AS T  ON T.RequestId = R.Id 
+                        LEFT JOIN RequestPendingOns AS RP ON R.RequestPendingOnId = RP.Id 
+                        LEFT JOIN Services AS S ON R.ServiceId = S.Id 
+                        LEFT JOIN RequestSubmittedForms AS SF ON R.Id = SF.RequestId 
+                        LEFT JOIN RequestStatuses AS ST ON R.StatusId = ST.Id 
+                        LEFT JOIN RequestComments AS C ON R.Id = C.RequestId 
+                        WHERE R.RequestOrder =@requesOrder;
+                        SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+
+            return query;
+        }
+
+
+
+
+        //public async Task<ServiceOutput> GetAsync(string id, string platform, Language lang, string userEmail)
+        //{
+        //    var entity = await _requestRepository.FirstOrDefaultAsync(x => x.RequestOrder == id,
+        //        include: src => src.Include(s => s.Service)
+        //            .Include(st => st.Status)
+        //            .Include(st => st.SubmittedForm)
+        //            .Include(st => st.RequestPendingOn)
+        //            .Include(c => c.Comments));
+
+        //    if (entity == null) throw new BusinessException("ERR_Internal_031");
+        //    var requestDto = _mapper.Map<Request, RequestDetailDto>(entity);
+
+
+        //    var task = await _taskRepository.FirstOrDefaultAsync(t => t.RequestId == requestDto.RequestId && t.AdditionalDataEditableLevel != null);
+        //    if (task != null)
+        //    {
+        //        requestDto.AdditionalDataEditableLevel = task.AdditionalDataEditableLevel;
+        //    }
+
+
+        //    var request = new ViewFormRequest
+        //    {
+        //        FormCode = entity.FormCode,
+        //        Version = entity.FormVersion,
+        //        Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewForm.ToString())
+        //    };
+
+
+        //    if (entity.SubmittedForm != null)
+        //    {
+        //        var requestSubmittedForm = new ViewFormRequest
+        //        {
+        //            FormCode = entity.AdditionalFormCode,
+        //            Version = entity.AdditionalFormVersion,
+        //            Values = JsonConvert.DeserializeObject<List<ViewValue>>(requestDto.ViewAdditionalForm.ToString())
+        //        };
+        //        //requestDto.ViewAdditionalForm = await _formRepository.GetViewForm(requestSubmittedForm);
+        //        var addForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
+        //            .GetAsync(a => a.RequestId == entity.Id);
+        //        requestDto.ViewAdditionalForm = JsonConvert.DeserializeObject<object>(addForm?.SubmittedRowDataJson);
+        //        // requestDto.ViewAdditionalForm = await _formRepository.GetViewForm(requestSubmittedForm);
+        //    }
+
+
+        //    // get view form data from form builder
+        //    requestDto.ViewForm = await _formRepository.GetViewForm(request);
+
+        //    requestDto.Employee.Photo = _microServicesUrls.GetUserImageByMail + "?userMail=" +
+        //                                (requestDto.Employee.Email ?? requestDto.Employee.Name) + "&domain=" +
+        //                                requestDto.Employee.Domain;
+        //    //requestDto.PreviousActions = _microServicesUrls.GetUserImageByMail + "?userMail=" +
+        //    //                         (requestDto.Employee.Email ?? requestDto.Employee.Name) + "&domain=" +
+        //    //                         requestDto.Employee.Domain; ;
+
+
+        //    //condition to force mobile edit false "Devices CR"
+        //    if (platform.ToLower() != "web" && requestDto.IsEditable == true && entity.IsMobileEditable.HasValue)
+        //        requestDto.IsEditable = entity.IsMobileEditable;
+
+        //    // get previous actions
+        //    await GetPreviousActions(requestDto, userEmail);
+
+        //    requestDto.ManipulatePreviousActions();
+
+        //    return GetResponse(requestDto);
+        //}
 
         public async Task<ServiceOutput> GetRequestDetailsAsync(string id)
         {
@@ -2460,7 +2594,9 @@ namespace SelfService.Services.Services.RequestServices
             {
                 await connection.OpenAsync();
 
-                string commentsquery = "Select * from RequestComments WHERE RequestId=@requestId;";
+                string commentsquery = @"SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                                        Select * from RequestComments WHERE RequestId=@requestId;
+                                        SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
                 var basicResult = await connection.QueryAsync<RequestDetailDto>(BuildGetAsyncQuery(), new { requestId = id });
                 var commentsResult = await connection.QueryAsync<RequestComment>(commentsquery, new { requestId = basicResult.FirstOrDefault().RequestId });
 
@@ -2521,7 +2657,8 @@ namespace SelfService.Services.Services.RequestServices
         private string BuildGetAsyncQuery()
         {
             string query = string.Empty;
-            query += $@"SELECT 
+            query += $@"SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                        SELECT 
                         R.*,
                         SF.SubmittedRowDataJson ViewAdditionalForm,
                         S.AdditionalFormCode AdditionalFormCode,
@@ -2552,7 +2689,9 @@ namespace SelfService.Services.Services.RequestServices
                         LEFT JOIN RequestStatuses AS ST ON R.StatusId = ST.Id 
                         LEFT JOIN RequestComments AS C ON R.Id = C.RequestId 
                       
-                        WHERE R.Id =@requestId;";
+                        WHERE R.Id =@requestId;
+                        SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+                        ";
 
             return query;
         }
@@ -2799,7 +2938,7 @@ namespace SelfService.Services.Services.RequestServices
                 var pendingOnEntity =
                     await _pendingOnRepository.GetAsync(pending => pending.PendingOnCode == dto.PendingOn);
                 if (pendingOnEntity == null) throw new YouxelException("Pending On Not Found In Db");
-                var requestEntity = await _requestRepository.GetAsync(request => request.RequestOrder == dto.RequestId, includes: c => c.Service);
+                var requestEntity = await _requestRepository.GetAsync(request => request.RequestOrder == dto.RequestId);
                 if (requestEntity == null) throw new YouxelException("Request Not Found In Db");
                 requestEntity.IsReceived = true;
                 requestEntity.BpmProcessId = dto.BpmProcessId;
@@ -2824,14 +2963,15 @@ namespace SelfService.Services.Services.RequestServices
                 if (dto.IsRequestCompleted == "TRUE") requestEntity.RequestCompletedDate = DateTime.UtcNow;
                 await _requestRepository.UpdateAsync(requestEntity);
                 var affectedRows = await _uow.CommitAsync();
+                
+                var item = await _requestRepository.GetAsync(request => request.RequestOrder == dto.RequestId, includes: c => c.Service);
                 // Update Request Status in Report Micro-Service
-
                 if (affectedRows > 0)
-                    UpdateRequestInReport(requestEntity, statusEntity, dto.PendingOn);
+                    UpdateRequestInReport(item, statusEntity, dto.PendingOn);
 
                 // UpdateRelatedRequestStatus
                 if (affectedRows > 0)
-                    await UpdateRelatedRequestStatus(requestEntity?.Service, requestEntity);
+                    await UpdateRelatedRequestStatus(item?.Service, item);
 
                 ////////////////////////
                 return affectedRows > 0;
@@ -7366,7 +7506,7 @@ namespace SelfService.Services.Services.RequestServices
 
 
         /// <summary>
-        ///     Initiate Request
+        ///     Initiate Handover Request
         /// </summary>
         /// <param name="serviceId"></param>
         /// <param name="userEmail"></param>
@@ -7374,7 +7514,7 @@ namespace SelfService.Services.Services.RequestServices
         /// <param name="languageCode"></param>
         /// <param name="leaveRequestId"></param>
         /// <returns></returns>
-        public async Task<ServiceOutput> InitiateHandOverRequest(Guid serviceId, string userEmail,
+        public async Task<ServiceOutput> InitiateHandoverRequest(Guid serviceId, string userEmail,
             InitiateRequestDtoRoot payload, Language languageCode, string platform, string leaveRequestId = null)
         {
             try
@@ -7387,6 +7527,12 @@ namespace SelfService.Services.Services.RequestServices
                     throw new Exception(validate.Item2);
                 }
 
+                payload.Payload[1].value[0]["futureManager"] = JObject.FromObject(new BpmHandoverManager
+                {
+                    Id = payload.Payload[1].value[0]["futureManager"].id,
+                    ManagerName = payload.Payload[1].value[0]["futureManager"].name,
+                    Email = payload.Payload[1].value[0]["futureManager"].email
+                });
 
                 var p = new InitiateRequestPayload
                 {
@@ -7401,80 +7547,12 @@ namespace SelfService.Services.Services.RequestServices
                 {
                     throw new Exception("Requester user is not found");
                 }
-                string rotationRequestOrder = payload.RequestId;
-                var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == rotationRequestOrder && (c.EmployeeId == createdUserDetails.EmployeeId || c.EmployeeId == createdUserDetails.PersonId));
-                if (rotationCandidates.Count() > 0)
-                {
-                    var futureManagerId = rotationCandidates?.AsList()[0].HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId;
-
-                    //bpmPayload.Add("employeesData", employees);
-                    //p.Payload[1].value[0]["futureManagerId"] = futureManagerId;
-                    //p.Payload[1].value[0]["futureManager"] = JsonConvert.SerializeObject(new BpmHandoverManager
-                    //{
-                    //    Id = futureManagerId,
-                    //    ManagerName = rotationCandidates?.AsList()[0].HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn
-                    //});
-
-                    var additionalItem = new InitiateRequestDto();
-                    additionalItem.id = "newHandoverRequest";
-                    additionalItem.name = "newHandoverRequest";
-                    additionalItem.value = new List<dynamic>();
-                    additionalItem.value.Add(new BPMHandoverGen
-                    {
-                        parentRequestId = rotationRequestOrder,
-                        FutureManager = new BpmHandoverManager { Id = futureManagerId }
-                        //ManagerName = rotationCandidates?.AsList()[0].HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn
-                    });
-
-                    var temp = p.Payload.ToList();
-                    temp.Add(additionalItem);
-
-                    p.Payload = temp.ToArray();
-                }
-
-                //payload.Payload.AsList().Add(new InitiateRequestDto
-                //{
-                //    id = "futureManager",
-                //    name = "futureManager",
-                //    value = {
-                //        Name="",
-                //        emailAddress=""
-                //    }
-                //    //value =   rotationCandidates[0].HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId
-                //});
 
                 var createdForUserDetails =
                     ((payload.OnBehalf != null && payload.OnBehalf == true) || payload.OnBehalfType != null) && payload.CreatedForUsername != null
                         ? await _userCacheService.RestoreUserFromCache(payload.CreatedForUsername, languageCode)
                         : null;
-                //Sent request on behalf with selected user details as a creator
-                if ((payload.OnBehalfReplace != null && payload.OnBehalfReplace == true) && ((payload.OnBehalf != null && payload.OnBehalf == true) || payload.OnBehalfType != null))
-                {
-                    createdUserDetails = createdForUserDetails;
-                    requestedBy = userEmail;
 
-                    if (payload.OnBehalfType == OnBehalfType.GSTC)
-                    {
-                        if (!_gstcService.IsBusinessServiceHasGSTC(service.BusinessServiceName))
-                            throw new BusinessException("ERR_INV_INT_01");
-                        var gstcSupervisorRoot = new
-                        {
-                            UserEmail = userEmail,
-                            RoleId = _configuration["GstcSuperVisorsRoleId"]
-                        };
-                        var IsUserInSupervisorRole = await _restSharpContainer.SendRequest<bool>(_microServicesUrls.IsUserInRole, Method.POST, gstcSupervisorRoot);
-                        if (!IsUserInSupervisorRole)
-                            throw new BusinessException("ERR_INV_INT_02");
-                        var gstcRoot = new
-                        {
-                            UserEmail = createdUserDetails.Mail,
-                            RoleId = _configuration["GstcUsersRoleId"]
-                        };
-                        var IsUserInGSTCRole = await _restSharpContainer.SendRequest<bool>(_microServicesUrls.IsUserInRole, Method.POST, gstcRoot);
-                        if (!IsUserInGSTCRole)
-                            throw new BusinessException("ERR_INV_INT_03");
-                    }
-                }
                 var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
 
                 var employeeData = GetEmployeeData(createdUserDetails);
@@ -7488,6 +7566,7 @@ namespace SelfService.Services.Services.RequestServices
                     ServiceId = serviceId,
                     OnBehalfType = payload.OnBehalfType
                 };
+
                 var request = _mapper.Map<Request>(requestDto);
                 request.FormCode = payload.FormCode;
                 request.RequestOrder = service.ServiceRequestPrefix + "-" +
@@ -7495,24 +7574,8 @@ namespace SelfService.Services.Services.RequestServices
                 request.FormVersion = payload.FormVersion;
                 request.LeaveRequestId = leaveRequestId;
                 request.ServiceVersionNumber = service.VersionNumber;
-                OnBehalf onGstcBehalf = null;
-                if (request.OnBehalfType != null && request.OnBehalfType == Entities.Enum.OnBehalfType.GSTC)
-                {
-                    onGstcBehalf = new OnBehalf
-                    {
-                        RequestBy = requestedBy,
-                        OnBehalfType = request.OnBehalfType.Value,
-                        PendingOn = null,
-                        RequestDate = request.CreatedDate,
-                        RequesterName = createdForUserDetails.NameEn,
-                        RequestId = request.RequestOrder,
-                        RequestStatusAr = null,
-                        RequestStatusEn = null,
-                        ServiceName = service.NameEn,
-                        SupportRepesentative = requestedBy
-                    };
-                }
-                var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, service, userProfileDetails, languageCode, request.RequestOrder, false, requestedBy, onGstcBehalf);
+
+                var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, service, userProfileDetails, languageCode, request.RequestOrder, false, requestedBy);
                 request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto) + "}";
                 request.Platform = platform;
                 request.RequestedBy = requestedBy;
@@ -7525,8 +7588,8 @@ namespace SelfService.Services.Services.RequestServices
 
                 if (entity == null) throw new Exception("Request Not Added To Database");
 
-                var fileIds = await AddRequestSubmittedAttachment(entity.Id, payload, employeeData);
 
+                var fileIds = await AddRequestSubmittedAttachment(entity.Id, payload, employeeData);
 
                 if (service.IsBpmAttachmentRequired)
                     if (fileIds.Count > 0)
@@ -7561,7 +7624,6 @@ namespace SelfService.Services.Services.RequestServices
                         Status = "1"
                     });
 
-
                     await _uow.CommitAsync();
 
                     LogWriter.LogWrite(" initiating Request Response" + JsonConvert.SerializeObject(p), "InitiateRequest uow", "Email:{" + userEmail + "}");
@@ -7569,10 +7631,7 @@ namespace SelfService.Services.Services.RequestServices
                     var message = SystemMessages.GetErrorMessage("ERR_INT_06");
                     throw new YouxelException(message);
                 }
-                var candidate = rotationCandidates.ToList()[0];
-                candidate.HandoverRequestOrder = request.RequestOrder;
-                await _emsRotationCandidateDestinationRepository.UpdateAsync(candidate);
-                await _uow.CommitAsync();
+
                 return GetResponse(request.RequestOrder);
             }
             catch (YouxelException message)
@@ -7586,5 +7645,6 @@ namespace SelfService.Services.Services.RequestServices
                 throw new YouxelException(message);
             }
         }
+
     }
 }

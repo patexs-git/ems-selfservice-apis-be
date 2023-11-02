@@ -6,10 +6,10 @@ using Youxel.BaseServices.Models;
 
 namespace SelfService.CronJob.Jobs.EmployeeJobVacanciesMatching
 {
-  public  interface IEmployeeJobVacanciesMatching
-    {
+  //public  interface IEmployeeJobVacanciesMatching
+  //  {
         //void MatchEmployeeForJobVacancy();
         //void SendEmailForEmpIsMatch();
         //void SendNotificatForEmpIsMatch();
-    }
+    //}
 }

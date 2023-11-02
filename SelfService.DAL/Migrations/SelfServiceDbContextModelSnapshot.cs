@@ -11028,6 +11028,62 @@ namespace SelfService.DAL.Migrations
                             NameAr = "مجموعة عمليات الأنظمة وقواعد البيانات",
                             NameEn = "Systems And Database Operations Pool",
                             PendingOnCode = "SystemsAndDatabaseOpsPool"
+                        },
+                        new
+                        {
+                            Id = new Guid("9b433dfd-2a78-4dec-bd63-4e9ee939b50b"),
+                            NameAr = "نائب المحافظ للعمليات",
+                            NameEn = "Deputy Of Operations",
+                            PendingOnCode = "DeputyOfOperations"
+                        },
+                        new
+                        {
+                            Id = new Guid("013a25ae-12b7-49b5-a5b4-fdb3fa36cb93"),
+                            NameAr = "وكيل المحافظ للتحليل والمخاطر",
+                            NameEn = "Deputy Of Analysis And Risk",
+                            PendingOnCode = "DeputyOfAnalysisAndRisk"
+                        },
+                        new
+                        {
+                            Id = new Guid("93a4e848-f495-4050-8dca-6585cffa6d73"),
+                            NameAr = "وكيل المحافظ التواصل المؤسسي والتوعية",
+                            NameEn = "Deputy Of Corporate Communications And Awareness",
+                            PendingOnCode = "DeputyOfCorporateCommunicationsAndAwareness"
+                        },
+                        new
+                        {
+                            Id = new Guid("865b1a8b-4229-451f-8beb-887462fdf8d8"),
+                            NameAr = "وكيل المحافظ للشؤون المالية والإدارية",
+                            NameEn = "Deputy Of Financial And Administrative Affairs",
+                            PendingOnCode = "DeputyOfFinancialAndAdministrativeAffairs"
+                        },
+                        new
+                        {
+                            Id = new Guid("2ca92119-bddf-4766-9f56-4dfeb2f25024"),
+                            NameAr = "نائب المحافظ للأنظمة التقنية والرقمنة",
+                            NameEn = "Deputy Of Technical Systems And Digitization",
+                            PendingOnCode = "DeputyOfTechnicalSystemsAndDigitization"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d07e4bd-0269-453b-b32a-4942ffa693d9"),
+                            NameAr = "وكيل المحافظ لرأس المال البشري",
+                            NameEn = "Deputy Of Human Capital",
+                            PendingOnCode = "DeputyOfHumanCapital"
+                        },
+                        new
+                        {
+                            Id = new Guid("b0aeb196-ec85-49ee-9111-95eea132919d"),
+                            NameAr = "نائب المحافظ الشؤون القانونية والالتزام",
+                            NameEn = "Deputy Of Legal Affairs And Compliance",
+                            PendingOnCode = "DeputyOfLegalAffairsAndCompliance"
+                        },
+                        new
+                        {
+                            Id = new Guid("0a1b74de-7921-4adb-acd6-0a7f92e587b4"),
+                            NameAr = "نائب المحافظ الاستراتيجية و التطوير",
+                            NameEn = "Deputy Of Strategy And Development",
+                            PendingOnCode = "DeputyOfStrategyAndDevelopment"
                         });
                 });
 

@@ -43,7 +43,8 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
             {
                 var MyJobdata = new List<GetFilterPositionsFilledUsingJobPostingResponse>();
 
-                var MyJob = await _jobApplicationRepository.FindPagedAsync(x => x.IsApplicationAccepted == true && (filter.EffectiveDateFrom == null || (x.CreatedDate.Value.Date >= filter.EffectiveDateFrom.Value.Date)) &&
+                var MyJob = await _jobApplicationRepository.FindPagedAsync(x => x.IsApplicationAccepted == true &&
+                    (filter.EffectiveDateFrom == null || (x.CreatedDate.Value.Date >= filter.EffectiveDateFrom.Value.Date)) &&
                     (filter.EffectiveDateTo == null || (x.CreatedDate.Value.Date <= filter.EffectiveDateTo.Value.Date)) &&//change effictive date to effctive date
                     (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.JobVacancy.Code)) &&
                     (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.JobVacancy.SectorCode)) &&

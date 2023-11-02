@@ -348,7 +348,7 @@ namespace SelfService.Services.Services.RequestServices
 
         Task<ServiceOutput> ResubmitRotationRequest(string userEmail,
             InitiateRequestDtoRoot payload, Request entity = null);
-        Task<ServiceOutput> InitiateHandOverRequest(Guid serviceId, string userEmail,
+        Task<ServiceOutput> InitiateHandoverRequest(Guid serviceId, string userEmail,
             InitiateRequestDtoRoot payload, Language languageCode, string platform, string leaveRequestId = null);
 
 
