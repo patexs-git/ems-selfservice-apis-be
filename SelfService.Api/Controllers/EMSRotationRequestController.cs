@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SelfService.Domain.DTO.RotationRequest;
 using SelfService.Services.Services.EMSRotationRequestService;
@@ -17,9 +18,12 @@ namespace SelfService.Api.Controllers
     public class EMSRotationRequestController : IJusoorController
     {
         private readonly IEMSRotationRequestService _emsRotationRequestService;
-        public EMSRotationRequestController(IEMSRotationRequestService emsRotationRequestService)
+        private readonly IConfiguration _configuration;
+
+        public EMSRotationRequestController(IEMSRotationRequestService emsRotationRequestService, IConfiguration configuration)
         {
             _emsRotationRequestService = emsRotationRequestService;
+            _configuration = configuration;
         }
 
         /// <summary>
@@ -115,6 +119,20 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> UpdateRotationCandidateCompensation([FromBody] UpdateRotationCandidateCompensationDto dto)
         {
             var result = await _emsRotationRequestService.UpdateRotationCandidateCompensation(dto);
+            return Ok(new ApiResponse(result));
+        }
+
+        /// <summary>
+        /// Get Rotation Candidate For Handover
+        /// </summary>
+        /// <param name="requestOrder"></param>
+        /// <returns></returns>
+        [HttpGet("get-rotation-candidate-for-handover/{requestOrder}")]
+        public async Task<IActionResult> GetRotationCandidateForHandover(string requestOrder)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            var result = await _emsRotationRequestService.GetRotationCandidateForHandover(requestOrder, userEmail, Language);
             return Ok(new ApiResponse(result));
         }
     }

@@ -791,7 +791,7 @@ namespace SelfService.Services.Services.SelfServicesService
                     foreach (var item in service.SubServices)
                     {
                         item.IsActive = model.IsActive;
-
+                        item.ModifiedDate = DateTime.Now;                       
                     }
                     await Repository.UpdateAsync(service);
                     var affectedRows = await _uow.CommitAsync();
@@ -800,6 +800,7 @@ namespace SelfService.Services.Services.SelfServicesService
             }
             else
             {
+                service.ModifiedDate = DateTime.Now;
                 service.IsActive = model.IsActive;
                 await Repository.UpdateAsync(service);
                 var affectedRows = await _uow.CommitAsync();

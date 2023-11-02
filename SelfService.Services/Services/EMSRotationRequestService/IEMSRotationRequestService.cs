@@ -3,6 +3,7 @@ using SelfService.Services.Services.EMSRotationRequestService.Dto;
 using System;
 using System.Threading.Tasks;
 using Youxel.BaseServices.Models;
+using Youxel.Dtos;
 
 namespace SelfService.Services.Services.EMSRotationRequestService
 {
@@ -16,5 +17,6 @@ namespace SelfService.Services.Services.EMSRotationRequestService
         Task<ServiceOutput> GetRotationCandidateDetatils(Guid rotationCandidateId);
         Task<ServiceOutput> GetRotationCandidateCompensation(Guid rotationCandidateId);
         Task<ServiceOutput> UpdateRotationCandidateCompensation(UpdateRotationCandidateCompensationDto dto);
+        Task<ServiceOutput> GetRotationCandidateForHandover(string requestOrder, string userEmail, Language languageCode);
     }
 }

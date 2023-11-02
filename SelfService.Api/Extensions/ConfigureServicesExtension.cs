@@ -115,6 +115,7 @@ using SelfService.Services.Services.EMSRotationRequestService;
 using SelfService.Services.InternalServices.CompensationInternalService;
 using SelfService.Services.Services.EMSExpireEmpWorkingPeriodService;
 using SelfService.Integration.Repositories.ExchangeServerRepository;
+using SelfService.Services.Services.AuditService;
 
 namespace SelfService.Api.Extensions
 {
@@ -351,7 +352,8 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IEMSRotationCandidateDestinationRepository,EMSRotationCandidateDestinationRepository>();
             services.AddScoped<IEMSScoreCriteriaConfigurationRepository, EMSScoreCriteriaConfigurationRepository>();
             services.AddScoped<IEMSScoreCriteriaEmployeeConfigurationRepository, EMSScoreCriteriaEmployeeConfigurationRepository>();
-            services.AddScoped<IEMSRotationProcessGridRepository, EMSRotationProcessGridRepository>();
+            services.AddScoped<IEMSRotationProcessGridRepository, EMSRotationProcessGridRepository>(); 
+            services.AddScoped<IAuditReportService, AuditReportService>();
         }
 
         /// <summary>

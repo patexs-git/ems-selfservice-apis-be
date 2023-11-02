@@ -50,8 +50,10 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Aver
 
 
 
-        [JsonProperty("jobAppStatusFilled")]
-        public string Status { get; set; }  //need to revisit and handlit if this job is filled of people or no and i think it will come from flag in job app
+        [JsonProperty("jobAppStatusFilledEn")]
+        public string JobAppStatusFilledEn { get; set; }  //need to revisit and handlit if this job is filled of people or no and i think it will come from flag in job app
+        [JsonProperty("jobAppStatusFilledAr")]
+        public string JobAppStatusFilledAr { get; set; }  //need to revisit and handlit if this job is filled of people or no and i think it will come from flag in job app
 
 
         [JsonProperty("totlNumOfDays")]

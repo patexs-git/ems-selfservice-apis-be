@@ -43,5 +43,7 @@ namespace SelfService.Services.Services.SelfServicesService.Dto
 
         [SwaggerSchema("update service to be parent service")]
         public bool HasSubService { get; set; }
+        public DateTime ModifiedDate { get; set; } = DateTime.Now;
+        
     }
 }

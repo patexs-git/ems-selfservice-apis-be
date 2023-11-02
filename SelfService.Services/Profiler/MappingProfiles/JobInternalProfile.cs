@@ -91,7 +91,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
              .ForMember(dest => dest.JobStatusAr, opt => opt.MapFrom(src => src.JobStatus == null ? null : src.JobStatus.NameAr))
              .ForMember(dest => dest.JobStatusEn, opt => opt.MapFrom(src => src.JobStatus == null ? null : src.JobStatus.NameEn))
              .ForMember(dest => dest.PendingOnCode, opt => opt.MapFrom(src => src.RequestPendingOn == null ? null : src.RequestPendingOn.PendingOnCode))
-             .ForMember(dest => dest.NumberOfDays, opt => opt.MapFrom(src => (src.ClosingDate.Value - src.StartDate.Value).TotalDays))
+             //.ForMember(dest => dest.NumberOfDays, opt => opt.MapFrom(src => (src.ClosingDate.Value - src.StartDate.Value).TotalDays))
+             .ForMember(dest => dest.NumberOfDays, opt => opt.MapFrom(src => src.ClosingDate.HasValue && src.StartDate.HasValue ? (src.ClosingDate.Value - src.StartDate.Value).TotalDays : 0 ))
              .ReverseMap();
 
         }

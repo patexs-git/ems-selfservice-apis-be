@@ -558,7 +558,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
                 {11,new CustomExportColumDBDictionary {ColumName="DepartmentAr",QueryName="  DepartmentAR as DepartmentAr"}},
 
-                {12,new CustomExportColumDBDictionary {ColumName="JobVacancyCloseDate",QueryName="ClosingDate"}},
+                {12,new CustomExportColumDBDictionary {ColumName="ClosingDate",QueryName="ClosingDate"}},
 
                 {13,new CustomExportColumDBDictionary {ColumName="RequestStatusEn",QueryName="RequestStatus.NameEn as RequestStatusEn"}},
 
@@ -601,7 +601,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
              {"DepartmentEn",new CustomExportColum{NameAr="الإدارة الحالية عربي",NameEn="Department(Ar)"} },
 
-             {"JobVacancyCloseDate",new CustomExportColum{NameAr="تاريخ الاغلاق",NameEn="Closing Date(En)"} },
+             {"ClosingDate",new CustomExportColum{NameAr="تاريخ الاغلاق",NameEn="Closing Date(En)"} },
 
              {"RequestStatusEn",new CustomExportColum{NameAr="حالةالطلب",NameEn="Request Status"} },
 

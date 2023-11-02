@@ -66,5 +66,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
         [JsonProperty("stsCode")]
         public string StatusCode { get; set; }
+
+        [JsonProperty("hiringManNameEn")]
+        public string HiringManNameEn { get; set; }
+        [JsonProperty("hiringManNameAr")]
+        public string HiringManNameAr { get; set; }
+
     }
 }

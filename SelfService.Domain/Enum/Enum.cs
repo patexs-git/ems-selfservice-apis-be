@@ -201,5 +201,13 @@ namespace SelfService.Domain.Enum
         CandidateReady = 4,
         CandidateSubmiteFiald = 5
     }
+    public enum AuditTabel
+    {
+        Event_SelfService = 1,
+        Event_UserManager = 2,
+        Event_CMS = 3,
+        Event_BussinesService = 4,
+        Event_FileManager = 5
+    }
 
 }

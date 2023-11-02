@@ -771,25 +771,31 @@ namespace SelfService.Services.Services.EMSFillVacancy
 
         public async Task<ServiceOutput> SaveVacancyCandidatesSelectionReasons(SaveCandidatesSelectionReasons candidatesList)
         {
-            List<EMSMobilityFillVacancyCandidate> candidates = new List<EMSMobilityFillVacancyCandidate>();
-            foreach (var candidat in candidatesList.Candidates)
+            try
             {
-                var Can = _fillVacancyCandidateRepo.Get(x => x.EmployeeId == candidat.EmployeeId && x.RequestOrder == candidatesList.RequestId);
-                Can.UnSelectReason = candidat.Reason;
-                candidates.Add(Can);
-            }
-            _fillVacancyCandidateRepo.UpdateRange(candidates);
-            var selected = _fillVacancyCandidateRepo.Get(x => x.EmployeeId == candidatesList.SelectedCandidate && x.RequestOrder == candidatesList.RequestId);
-            selected.IsSelected = true;
-            _fillVacancyCandidateRepo.Update(selected);
+                List<EMSMobilityFillVacancyCandidate> candidates = new List<EMSMobilityFillVacancyCandidate>();
+                foreach (var candidat in candidatesList.Candidates)
+                {
+                    var Can = _fillVacancyCandidateRepo.GetAll(x => x.EmployeeId == candidat.EmployeeId && x.RequestOrder == candidatesList.RequestId).FirstOrDefault(a=> candidates.All(c=>c.Id != a.Id));  // to avoid fetching same employee record if it is duplicated in db as we didn't validate duplicated candidates ids in uploaded sheet 
+                    Can.UnSelectReason = candidat.Reason;
+                    candidates.Add(Can);
+                }
+                _fillVacancyCandidateRepo.UpdateRange(candidates);
+                var selected = _fillVacancyCandidateRepo.Get(x => x.EmployeeId == candidatesList.SelectedCandidate && x.RequestOrder == candidatesList.RequestId);
+                selected.IsSelected = true;
+                _fillVacancyCandidateRepo.Update(selected);
 
-            var affectedRows = await _uow.CommitAsync();
-            if (affectedRows <= 0)
+                var affectedRows = await _uow.CommitAsync();
+                if (affectedRows <= 0)
+                {
+                    return GetResponse(null, "ERR_Internal_23", false);
+                }
+
+                return GetResponse(null, "SUCCESS_09");
+            }catch(Exception e)
             {
                 return GetResponse(null, "ERR_Internal_23", false);
             }
-
-            return GetResponse(null, "SUCCESS_09");
         }
 
         #endregion

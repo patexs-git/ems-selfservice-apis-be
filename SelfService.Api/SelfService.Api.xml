@@ -841,6 +841,13 @@
             <param name="dto"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.GetRotationCandidateForHandover(System.String)">
+            <summary>
+            Get Rotation Candidate For Handover
+            </summary>
+            <param name="requestOrder"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.GeneralSettingsConfigController.#ctor(SelfService.Services.Services.GeneralSettingsConfigService.IGeneralSettingsConfigService)">
             <summary>
             Constructor
@@ -1527,6 +1534,14 @@
             </summary>
             <param name="payload"></param>
             <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.RequestController.InitiateHandoverRequest(System.Guid,SelfService.Domain.DTO.InitiateRequestDtoRoot)">
+            <summary>
+            Initiate EMS Handover Request (Portal JWT) (Calling BPM)
+            </summary>
+            <param name="serviceId"></param>
+            <param name="payload"></param>
+            <returns></returns> 
         </member>
         <member name="T:SelfService.Api.Controllers.SavingDeductionController">
             <summary>
