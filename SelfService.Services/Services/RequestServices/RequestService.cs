@@ -3608,44 +3608,46 @@ namespace SelfService.Services.Services.RequestServices
             await _uow.CommitAsync();
 
             var firstApp = await _jobApplicationRepository.GetFirstJobApplication(application.JobVacancyRequestOrder);
-            //update rank if the application is not the first
-            if (firstApp != null && application.Id != firstApp.Id)
+            if (firstApp != null )
             {
-                var jobApps = await _jobApplicationRepository.GetAllAsync(a => a.JobVacancyRequestOrder == application.JobVacancyRequestOrder
-                        && a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Domain.Enum.Status.Rejected && a.IsClear != false
-                        && a.NewRank > application.NewRank);
-                if (jobApps.Any())
+                //update ranks if the application is not the first
+                if( application.Id != firstApp.Id)
                 {
-                    jobApps.ForEach(a => a.NewRank = --a.NewRank);
-                    _jobApplicationRepository.UpdateRange(jobApps);
-                    await _uow.CommitAsync();
-                }
-            }
-
-            //update task actions if the application is the first
-            var jobVacancy = await _jobVaccancyRepository.FirstOrDefaultAsync(x => x.RequestOrder == firstApp.JobVacancyRequestOrder);
-            if (jobVacancy != null && application.Id == firstApp.Id)
-            {
-                var task = await _taskRepository.FirstOrDefaultAsync(t => t.RequestId == jobVacancy.RequestId && !t.IsCompleted &&
-                    t.RequestPendingOn.PendingOnCode != PendingOn.EMSHRBusinessPartner && t.RequestPendingOn.PendingOnCode != PendingOn.Recruiter && t.RequestPendingOn.PendingOnCode != PendingOn.HiringManager,
-                    include: src => src.Include(t => t.RequestPendingOn));
-                if (task != null)
-                {
-                    var taskactions = await _taskActionRepository.FindAllAsync(a => a.TaskId == task.Id);
-                    if (taskactions.Any())
+                    var jobApps = await _jobApplicationRepository.GetAllAsync(a => a.JobVacancyRequestOrder == application.JobVacancyRequestOrder
+                            && a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Domain.Enum.Status.Rejected && a.IsClear != false
+                            && a.NewRank > application.NewRank);
+                    if (jobApps.Any())
                     {
-                        _taskActionRepository.DeleteRange(taskactions);
-                        var action = await _actionRepository.FirstOrDefaultAsync(a => a.ActionCode == Action.SendBackToRecruiter);
-                        if (action != null)
+                        jobApps.ForEach(a => a.NewRank = --a.NewRank);
+                        _jobApplicationRepository.UpdateRange(jobApps);
+                        await _uow.CommitAsync();
+                    }
+                }
+                //update task actions if the application is the first
+                var jobVacancy = await _jobVaccancyRepository.FirstOrDefaultAsync(x => x.RequestOrder == firstApp.JobVacancyRequestOrder);
+                if (jobVacancy != null && application.Id == firstApp.Id)
+                {
+                    var task = await _taskRepository.FirstOrDefaultAsync(t => t.RequestId == jobVacancy.RequestId && !t.IsCompleted &&
+                        t.RequestPendingOn.PendingOnCode != PendingOn.EMSHRBusinessPartner && t.RequestPendingOn.PendingOnCode != PendingOn.Recruiter && t.RequestPendingOn.PendingOnCode != PendingOn.HiringManager,
+                        include: src => src.Include(t => t.RequestPendingOn));
+                    if (task != null)
+                    {
+                        var taskactions = await _taskActionRepository.FindAllAsync(a => a.TaskId == task.Id);
+                        if (taskactions.Any())
                         {
-                            var taskAction = new TaskAction
+                            _taskActionRepository.DeleteRange(taskactions);
+                            var action = await _actionRepository.FirstOrDefaultAsync(a => a.ActionCode == Action.SendBackToRecruiter);
+                            if (action != null)
                             {
-                                Id = Guid.NewGuid(),
-                                TaskId = task.Id,
-                                ActionId = action.Id
-                            };
-                            await _taskActionRepository.AddAsync(taskAction);
-                            await _uow.CommitAsync();
+                                var taskAction = new TaskAction
+                                {
+                                    Id = Guid.NewGuid(),
+                                    TaskId = task.Id,
+                                    ActionId = action.Id
+                                };
+                                await _taskActionRepository.AddAsync(taskAction);
+                                await _uow.CommitAsync();
+                            }
                         }
                     }
                 }
