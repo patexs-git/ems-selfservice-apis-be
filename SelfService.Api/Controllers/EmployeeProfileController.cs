@@ -29,7 +29,7 @@ namespace SelfService.Api.Controllers
         }
         [AllowAnonymous]
         [HttpPost("add-or-edit-emp-profile")]
-        public async Task<IActionResult> AddEmployeeProfile(EmployeeProfileAddOrEditDto dto)
+        public async Task<IActionResult> AddEmployeeProfile(EmployeeProfileBPMModel dto)
         {
             var result = await _employeeProfileService.CreatEmployeeProfile(dto);
             return Ok(new ApiResponse(result));

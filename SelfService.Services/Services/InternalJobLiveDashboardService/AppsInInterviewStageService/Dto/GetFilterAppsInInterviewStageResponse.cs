@@ -40,9 +40,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
         [JsonProperty("dateOfInitaitingProcess")]
         public string DateOfInitaitingProcess { get; set; }
 
+        //[JsonProperty("interviewStatus")]
+        //public object JobApplicationInterviewDto { get; set; }
         [JsonProperty("interviewStatus")]
-        public object JobApplicationInterviewDto { get; set; }
-        //public string InterviewStatus { get; set; }
+        public string InterviewStatus { get; set; }
 
         [JsonProperty("slaStatus")]
         public string SLAStatus { get; set; }

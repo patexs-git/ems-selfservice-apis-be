@@ -9,7 +9,7 @@ namespace SelfService.Services.Services.EmployeeProfileService
     public interface IEmployeeProfileService
     {
         Task<ServiceOutput> GetEmployeeProfile(string userEmail);
-        Task<ServiceOutput> CreatEmployeeProfile(EmployeeProfileAddOrEditDto employeeProfileCreateRequest);
+        Task<ServiceOutput> CreatEmployeeProfile(EmployeeProfileBPMModel employeeProfileCreateRequest);
         Task<ServiceOutput> DeleteEmployeeProfile(string empCode);
     }
 }

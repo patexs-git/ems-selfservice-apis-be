@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using SelfService.Domain.DTO.JobVacancy;
 using SelfService.Domain.Lookup.EMS;
 using System;
 using System.Collections.Generic;
@@ -7,6 +8,11 @@ using System.Text;
 
 namespace SelfService.Domain.DTO.EmployeeProfile
 {
+    public class EmployeeProfileBPMModel
+    {
+        [JsonProperty("data")]
+        public EmployeeProfileAddOrEditDto Data { get; set; }
+    }
   public  class EmployeeProfileAddOrEditDto
     {
         [JsonIgnore]

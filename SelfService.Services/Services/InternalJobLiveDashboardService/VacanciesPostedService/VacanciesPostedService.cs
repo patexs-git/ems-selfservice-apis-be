@@ -363,7 +363,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                                                    SLAStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                            ? item.SlaStatusEN : item.SlaStatusAR,
 
-
+                                                   HiringManagerAr = item.HiringMangerFullNameAr,
+                                                   HiringManagerEn = item.HiringMangerFullNameEn
                                                    //item.SlaStatusId==,
                                                }).ToList();
 
@@ -420,6 +421,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                                                    SLAStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                            ? item.SlaStatusEN : item.SlaStatusAR,
 
+                                                   HiringManagerEn = item.HiringMangerFullNameEn,
+                                                   HiringManagerAr = item.HiringMangerFullNameAr
 
                                                    //item.SlaStatusId==,
                                                }).ToList();
@@ -478,6 +481,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                                                    SLAStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                            ? item.SlaStatusEN : item.SlaStatusAR,
 
+                                                   HiringManagerAr = item.HiringMangerFullNameAr,
+                                                   HiringManagerEn = item.HiringMangerFullNameEn,
 
                                                    //item.SlaStatusId==,
                                                }).ToList();
@@ -535,7 +540,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                                                    SLAStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                            ? item.SlaStatusEN : item.SlaStatusAR,
 
-
+                                                   HiringManagerEn = item.HiringMangerFullNameEn,
+                                                   HiringManagerAr = item.HiringMangerFullNameAr
                                                    //item.SlaStatusId==,
                                                }).ToList();
 
@@ -592,7 +598,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                                                    SLAStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                            ? item.SlaStatusEN : item.SlaStatusAR,
 
-
+                                                    HiringManagerAr = item.HiringMangerFullNameAr,
+                                                    HiringManagerEn = item.HiringMangerFullNameEn
                                                    //item.SlaStatusId==,
                                                }).ToList();
 

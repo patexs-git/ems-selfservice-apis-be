@@ -55,6 +55,8 @@ namespace SelfService.Services.Services.JobApplication.DomainEvents.JobApplicati
             jobApplication.JobVacancyId = notification.JobVacancy.Id;
             jobApplication.JobVacancyRequestOrder = notification.JobVacancy.RequestOrder;
             jobApplication.RelativesDeclarations.ToList().ForEach(c => c.JobApplicationId = jobApplication.Id);
+            jobApplication.LocationId = employeeProfile.LocationCode;
+            jobApplication.SectorId = employeeProfile.SectorCode;
 
             jobApplication.CreatedByUserId = notification.Request.UserId;
             jobApplication.CreatedByNameEn = notification.Request.CreatedByNameEn;

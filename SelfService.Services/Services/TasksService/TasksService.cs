@@ -1650,7 +1650,7 @@ namespace SelfService.Services.Services.TasksService
                     || requestEntity.FormCode == "TransferRequestHRForm" || requestEntity.FormCode == "ContinueEducationForm"
                     || requestEntity.FormCode == "ResignationForm" || requestEntity.FormCode == "WithdrawalFromCompetencyProgramForm"
                     || requestEntity.FormCode == "NonRenewalOfAContractForm" || requestEntity.FormCode == "DependentsForm" || requestEntity.FormCode == "DrugTestingForm"
-                    || requestEntity.FormCode == "AccessManagementForm" || requestEntity.FormCode == "CybersecurityIncidentForm"
+                    || requestEntity.FormCode == "AccessManagementForm" || requestEntity.FormCode == "CybersecurityIncidentForm" || requestEntity.FormCode == "ApprovalToUpdateEPListForm"
                     || _gstcService.IsBusinessServiceHasGSTC(requestEntity.Service.BusinessServiceName))
                 {
 
@@ -1836,6 +1836,9 @@ namespace SelfService.Services.Services.TasksService
                         else if (requestEntity.FormCode == "CybersecurityIncidentForm")
                             url = _microServicesUrls.UpdateRequest + "?reportType=CybersecurityIncident";
 
+                        else if (requestEntity.FormCode == "ApprovalToUpdateEPListForm")
+                            url = _microServicesUrls.UpdateRequest + "?reportType=ApprovalToUpdateEPListRequest";
+
                         if (!string.IsNullOrEmpty(url))
                             _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
                     }
@@ -1937,7 +1940,8 @@ namespace SelfService.Services.Services.TasksService
                     || requestEntity.FormCode == "RequestForApprovalToPostponeCustomDuties" || requestEntity.FormCode == "EmployeeAppreciationRequest"
                     || requestEntity.FormCode == "PenaltyExemptionRequest" || requestEntity.FormCode == "MoveEmployeesForm"
                     || requestEntity.FormCode == "FacilityMaintenanceRequestForm" || requestEntity.FormCode == "OfficersAndInformantsRewardsForm" || requestEntity.FormCode == "TravelRequestForm"
-                    || requestEntity.FormCode == "ClearanceRequestForm" || requestEntity.FormCode == "TrainingRequestForm" || _gstcService.IsBusinessServiceHasGSTC(requestEntity.Service.BusinessServiceName))
+                    || requestEntity.FormCode == "ClearanceRequestForm" || requestEntity.FormCode == "TrainingRequestForm" || requestEntity.FormCode == "ApprovalToUpdateEPListForm" ||
+                    _gstcService.IsBusinessServiceHasGSTC(requestEntity.Service.BusinessServiceName))
                 {
 
                     var root = new UpdateRequestStatusDto

@@ -8,6 +8,7 @@ using SelfService.Services.Helpers.EMS.CustomExport.LiveDashboard;
 using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSecurityClearanceStageService.Dto;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading;
@@ -275,7 +276,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
         {
             var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInSecurityClearanceStageRequest(model),
                     include: src => src.Include(j => j.JobVacancy).ThenInclude(j => j.RequestPendingOn).
-                    Include(j => j.Request).ThenInclude(t => t.Tasks),
+                    Include(j => j.Request).ThenInclude(t => t.Tasks).ThenInclude(o => o.RequestPendingOn),
                     //orderBy: src => src.OrderByDescending(el => el.Request.Tasks.CreatedDate),
                     skip: (int)model.Skip,
                     take: (int)model.Take);
@@ -333,12 +334,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInSe
                                                                   ? item.JobVacancy.Recruiter // item.RecruiterEn
                                                                   : item.JobVacancy.Recruiter,// item.RecruiterAr,
 
-                                                        //DateOfInitaitingProcess =
-                                                        //  item.CreatedDate.HasValue ?
-                                                        //  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                        //  ? item.Request.Tasks.CreatedDate.Value.ToString("dd MMM yyyy") :
-                                                        //  item.Request.Tasks.CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
-                                                        //  : null,
+                                                        DateOfInitaitingProcess =
+                                                        Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                        ? item.Request.Tasks.FirstOrDefault().CreatedDate.Value.ToString("dd MMM yyyy") :
+                                                        item.Request.Tasks.FirstOrDefault().CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE")),
 
                                                         SLAStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                           ? item.SlaStatusEn

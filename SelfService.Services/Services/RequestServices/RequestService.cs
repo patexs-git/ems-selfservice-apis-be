@@ -2930,57 +2930,154 @@ namespace SelfService.Services.Services.RequestServices
         /// <returns></returns>         
         public async Task<bool> UpdateRequest(BpmUpdateRequestDto dto, Language languageCode)
         {
-            //_logger.LogInformation($"-----Bpm Update Request Body -------- : {JsonConvert.SerializeObject(dto)}");
             try
             {
-                var statusEntity = await _statusRepository.GetAsync(status => status.StatusCode == dto.StatusCode);
-                if (statusEntity == null) throw new YouxelException("Status Not Found In Db");
-                var pendingOnEntity =
-                    await _pendingOnRepository.GetAsync(pending => pending.PendingOnCode == dto.PendingOn);
-                if (pendingOnEntity == null) throw new YouxelException("Pending On Not Found In Db");
-                var requestEntity = await _requestRepository.GetAsync(request => request.RequestOrder == dto.RequestId);
-                if (requestEntity == null) throw new YouxelException("Request Not Found In Db");
-                requestEntity.IsReceived = true;
-                requestEntity.BpmProcessId = dto.BpmProcessId;
-                requestEntity.ApproverLevelName = dto.ApproverLevelName;
-                requestEntity.StatusId = statusEntity.Id;
-                requestEntity.RequestPendingOnId = pendingOnEntity.Id;
-                requestEntity.IsCompleted = dto.IsRequestCompleted == "TRUE";
-                requestEntity.IsEditable = dto.IsEditable == "TRUE";
-                if (!string.IsNullOrEmpty(dto.IsMobileEditable))
-                    requestEntity.IsMobileEditable = dto.IsMobileEditable != "FALSE";
-                requestEntity.IsAssignUser = dto.IsAssignUser == null || dto.IsAssignUser == "TRUE";
-                requestEntity.IsWithdrawal = dto.IsWithdrawal == "TRUE";
-                requestEntity.IsAdditionalDataEditable =
-                    dto.IsAdditionalDataEditable == null || dto.IsAdditionalDataEditable == "TRUE";
-                requestEntity.IsAdditionalDataView = dto.IsAdditionalDataView == null || dto.IsAdditionalDataView == "TRUE";
-                requestEntity.IsReopenAllowed = dto.IsReopenAllowed == "TRUE";
-                requestEntity.ModifiedDate = DateTime.UtcNow;
-                requestEntity.ItRequestId =
-                    string.IsNullOrEmpty(dto.ItRequestId) ? requestEntity.ItRequestId : dto.ItRequestId;
-                requestEntity.IsPrintable = dto.IsPrintable;
-                requestEntity.AdditionalDataEditableLevel = dto.AdditionalDataEditableLevel;
-                if (dto.IsRequestCompleted == "TRUE") requestEntity.RequestCompletedDate = DateTime.UtcNow;
-                await _requestRepository.UpdateAsync(requestEntity);
-                var affectedRows = await _uow.CommitAsync();
-                
-                var item = await _requestRepository.GetAsync(request => request.RequestOrder == dto.RequestId, includes: c => c.Service);
-                // Update Request Status in Report Micro-Service
-                if (affectedRows > 0)
-                    UpdateRequestInReport(item, statusEntity, dto.PendingOn);
+                var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
+                var statusEntity = new RequestStatus();
+                var pendingOnEntity = new RequestPendingOn();
+                var requestEntity = new Request();
+                using (var connection = new SqlConnection(connectionString))
+                {
+                    var parameters = new DynamicParameters();
+                    parameters.Add("@statusCode", dto.StatusCode);
+                    await connection.OpenAsync();
+                    var sqlQuery = "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; " +
+                        "SELECT * from [RequestStatuses] where StatusCode=@statusCode " +
+                        "SET TRANSACTION ISOLATION LEVEL READ COMMITTED; ";
+                    statusEntity = await connection.QueryFirstOrDefaultAsync<RequestStatus>(
+                        sqlQuery, parameters,
+                        commandType: CommandType.Text);
+                    if (statusEntity == null) throw new YouxelException("Status Not Found In Db");
 
-                // UpdateRelatedRequestStatus
-                if (affectedRows > 0)
-                    await UpdateRelatedRequestStatus(item?.Service, item);
 
-                ////////////////////////
-                return affectedRows > 0;
+                    parameters.Add("@pendingOnCode", dto.PendingOn);
+                    sqlQuery = "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; " +
+                       "SELECT * from [RequestPendingOns] where [PendingOnCode]=@pendingOnCode " +
+                       "SET TRANSACTION ISOLATION LEVEL READ COMMITTED; ";
+                    pendingOnEntity = await connection.QueryFirstOrDefaultAsync<RequestPendingOn>(
+                        sqlQuery, parameters,
+                        commandType: CommandType.Text);
+                    if (pendingOnEntity == null) throw new YouxelException("Pending On Not Found In Db");
+
+
+                    parameters.Add("@requestOrder", dto.RequestId);
+                    sqlQuery = "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; " +
+                       "SELECT * FROM [PREDiwanSSDB1].[dbo].[Requests] where [RequestOrder]=@requestOrder " +
+                       "SET TRANSACTION ISOLATION LEVEL READ COMMITTED; ";
+                    requestEntity = await connection.QueryFirstOrDefaultAsync<Request>(
+                        sqlQuery, parameters,
+                        commandType: CommandType.Text);
+                    if (requestEntity.Id == null || requestEntity.Id == Guid.Empty) throw new YouxelException("Request Not Found In Db");
+
+
+                    var serviceSqlQuery = "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; " +
+                        "SELECT * FROM [PREDiwanSSDB1].[dbo].[Services] where [Id]=@serviceId " +
+                        "SET TRANSACTION ISOLATION LEVEL READ COMMITTED; ";
+                    parameters.Add("@serviceId", requestEntity.ServiceId);
+
+                    requestEntity.Service = await connection.QueryFirstOrDefaultAsync<Service>(
+                        serviceSqlQuery, parameters,
+                        commandType: CommandType.Text);
+
+                    //Update request
+                    parameters.Add("@IsReceived", true);
+                    parameters.Add("@bpmProcessId", dto.BpmProcessId);
+                    parameters.Add("@ApproverLevelName", dto.ApproverLevelName);
+                    parameters.Add("@StatusId", statusEntity.Id);
+                    parameters.Add("@RequestPendingOnId", pendingOnEntity.Id);
+                    parameters.Add("@IsCompleted", dto.IsRequestCompleted == "TRUE");
+                    parameters.Add("@IsEditable", dto.IsEditable == "TRUE");
+                    parameters.Add("@IsAssignUser", dto.IsAssignUser == null || dto.IsAssignUser == "TRUE");
+                    parameters.Add("@IsWithdrawal", dto.IsWithdrawal == "TRUE");
+                    parameters.Add("@IsAdditionalDataEditable", dto.IsAdditionalDataEditable == null || dto.IsAdditionalDataEditable == "TRUE");
+                    parameters.Add("@IsAdditionalDataView", dto.IsAdditionalDataView == null || dto.IsAdditionalDataView == "TRUE");
+                    parameters.Add("@IsReopenAllowed", dto.IsReopenAllowed == "TRUE");
+                    parameters.Add("@ModifiedDate", DateTime.UtcNow);
+                    parameters.Add("@ItRequestId", string.IsNullOrEmpty(dto.ItRequestId) ? requestEntity.ItRequestId : dto.ItRequestId);
+                    parameters.Add("@IsPrintable", dto.IsPrintable);
+                    parameters.Add("@AdditionalDataEditableLevel", dto.AdditionalDataEditableLevel);
+                    parameters.Add("@IsMobileEditable", dto.IsMobileEditable != "FALSE");
+                    parameters.Add("@RequestCompletedDate", DateTime.UtcNow);
+                    parameters.Add("@Id", requestEntity.Id);
+
+                    var updateQuery = @"UPDATE Requests SET IsReceived = @isReceived, BpmProcessId = @bpmProcessId,
+                       ApproverLevelName = @approverLevelName,StatusId = @statusId, IsAssignUser = @isAssignUser,IsWithdrawal = @isWithdrawal,
+                       IsAdditionalDataEditable = @isAdditionalDataEditable, IsAdditionalDataView = @isAdditionalDataView ,IsReopenAllowed = @isReopenAllowed
+                        ,ModifiedDate = @modifiedDate, RequestPendingOnId= @requestPendingOnId, IsCompleted = @isCompleted ,IsEditable = @isEditable,
+                       ItRequestId = @itRequestId, IsPrintable = @isPrintable,AdditionalDataEditableLevel = @additionalDataEditableLevel                       
+                    ";
+
+                    if (!string.IsNullOrEmpty(dto.IsMobileEditable))
+                        updateQuery += ",IsMobileEditable = @isMobileEditable ";
+
+                    if (dto.IsRequestCompleted == "TRUE")
+                        updateQuery += ",RequestCompletedDate = @requestCompletedDate ";
+
+                    updateQuery += " where Id = @id ";
+
+                    var affectedRows = connection.Execute(updateQuery, parameters, commandType: CommandType.Text);
+                    await connection.CloseAsync();
+
+                    if (affectedRows > 0)
+                        UpdateRequestInReport(requestEntity, statusEntity, dto.PendingOn);
+
+                    // UpdateRelatedRequestStatus
+                    if (affectedRows > 0)
+                        await UpdateRelatedRequestStatus(requestEntity?.Service, requestEntity);
+
+                    ////////////////////////
+                    return affectedRows > 0;
+
+                }
+                //_logger.LogInformation($"-----Bpm Update Request Body -------- : {JsonConvert.SerializeObject(dto)}");
+                //var statusEntity = await _statusRepository.GetAsync(status => status.StatusCode == dto.StatusCode);
+
+                //var pendingOnEntity =
+                //    await _pendingOnRepository.GetAsync(pending => pending.PendingOnCode == dto.PendingOn);
+                //var requestEntity = await _requestRepository.FirstOrDefaultAsync(request => request.RequestOrder == dto.RequestId, include: c => c.Include(e=>e.Service));
+
+                //if (requestEntity.Id == null || requestEntity.Id == Guid.Empty) throw new YouxelException("Request Not Found In Db");
+                //requestEntity.IsReceived = true;
+                //requestEntity.BpmProcessId = dto.BpmProcessId;
+                //requestEntity.ApproverLevelName = dto.ApproverLevelName;
+                //requestEntity.StatusId = statusEntity.Id;
+                //requestEntity.RequestPendingOnId = pendingOnEntity.Id;
+                //requestEntity.IsCompleted = dto.IsRequestCompleted == "TRUE";
+                //requestEntity.IsEditable = dto.IsEditable == "TRUE";
+                //if (!string.IsNullOrEmpty(dto.IsMobileEditable))
+                //    requestEntity.IsMobileEditable = dto.IsMobileEditable != "FALSE";
+                //requestEntity.IsAssignUser = dto.IsAssignUser == null || dto.IsAssignUser == "TRUE";
+                //requestEntity.IsWithdrawal = dto.IsWithdrawal == "TRUE";
+                //requestEntity.IsAdditionalDataEditable =
+                //    dto.IsAdditionalDataEditable == null || dto.IsAdditionalDataEditable == "TRUE";
+                //requestEntity.IsAdditionalDataView = dto.IsAdditionalDataView == null || dto.IsAdditionalDataView == "TRUE";
+                //requestEntity.IsReopenAllowed = dto.IsReopenAllowed == "TRUE";
+                //requestEntity.ModifiedDate = DateTime.UtcNow;
+                //requestEntity.ItRequestId =
+                //    string.IsNullOrEmpty(dto.ItRequestId) ? requestEntity.ItRequestId : dto.ItRequestId;
+                //requestEntity.IsPrintable = dto.IsPrintable;
+                //requestEntity.AdditionalDataEditableLevel = dto.AdditionalDataEditableLevel;
+                //if (dto.IsRequestCompleted == "TRUE") requestEntity.RequestCompletedDate = DateTime.UtcNow;
+                //await _requestRepository.UpdateAsync(requestEntity);
+                //var affectedRows = await _uow.CommitAsync();
+                //// Update Request Status in Report Micro-Service
+
+                //if (affectedRows > 0)
+                //    UpdateRequestInReport(requestEntity, statusEntity, dto.PendingOn);
+
+                //// UpdateRelatedRequestStatus
+                //if (affectedRows > 0)
+                //    await UpdateRelatedRequestStatus(requestEntity?.Service, requestEntity);
+
+                //////////////////////////
+                //return affectedRows > 0;
             }
             catch (Exception ex)
             {
                 return false;
             }
         }
+
 
         public async Task<ServiceOutput> UpdateRequestAction(BpmUpdateRequestActionDto dto)
         {

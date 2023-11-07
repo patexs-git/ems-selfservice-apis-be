@@ -11084,6 +11084,27 @@ namespace SelfService.DAL.Migrations
                             NameAr = "نائب المحافظ الاستراتيجية و التطوير",
                             NameEn = "Deputy Of Strategy And Development",
                             PendingOnCode = "DeputyOfStrategyAndDevelopment"
+                        },
+                        new
+                        {
+                            Id = new Guid("0a1b74de-7921-4adb-acd6-0a7f92e587b5"),
+                            NameAr = "مراجعة الالتزام",
+                            NameEn = "Compliance Review",
+                            PendingOnCode = "GSTCAPPRequests"
+                        },
+                        new
+                        {
+                            Id = new Guid("799aadc6-b227-45b6-bec7-1b6239604ec2"),
+                            NameAr = "منتجات و خدمات البيانات",
+                            NameEn = "Data Products And Services",
+                            PendingOnCode = "DataProductsAndServices"
+                        },
+                        new
+                        {
+                            Id = new Guid("035226e8-7f3d-4aa2-a5e5-a699d1fa6a98"),
+                            NameAr = "ذكاء الاعمال",
+                            NameEn = "Business Intelligence",
+                            PendingOnCode = "BusinessIntelligence"
                         });
                 });
 
