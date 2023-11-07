@@ -35,7 +35,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
             {
                 var (totalCount, data) = await _jobApplicationRepository.FindPagedAsync(PredicateAppsInHandoverRequest(model),
                     include: src => src.Include(j => j.JobVacancy).
-                    Include(j => j.Request).ThenInclude(t => t.Tasks),
+                    Include(j => j.Request).ThenInclude(t => t.Tasks).ThenInclude(o => o.RequestPendingOn),
                     skip: (int)model.Skip,
                     take: (int)model.Take);
 
@@ -85,9 +85,13 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                                               FutureLocation =
                                                 Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                 ? item.JobVacancy.LocationEN : item.JobVacancy.LocationAR,
-                                              CurrentWith =
-                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                ? item.CurrentTaskAssigneeNameEn : item.CurrentTaskAssigneeNameAr,
+
+                                              //CurrentWith =
+                                              //  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                              //  ? item.CurrentTaskAssigneeNameEn : item.CurrentTaskAssigneeNameAr,
+                                              CurrentWith = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                  ? item.Request.Tasks.OrderByDescending(x => x.CreatedDate).FirstOrDefault().RequestPendingOn.NameEn
+                                                   : item.Request.Tasks.OrderByDescending(x => x.CreatedDate).FirstOrDefault().RequestPendingOn.NameAr,
 
                                               HandoverDate =
                                                    item.HandoverDate.HasValue ?
@@ -95,7 +99,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
                                                    ? item.HandoverDate.Value.ToString("dd MMM yyyy") :
                                                    item.HandoverDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
                                                    : null,
-
+                                              
                                           }).ToList();
 
                 return GetPaginatedResponse(AppsInHandoverList, totalCount, Convert.ToInt32(Math.Ceiling((double)totalCount / model.Take)));
@@ -223,7 +227,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInHa
         {
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
 
-            predicate = predicate.And(item => item.IsApplicationAccepted == true);
+            predicate = predicate.And(item => item.IsApplicationAccepted == true && item.HandoverDate != null);
 
             if (filter == null)
                 return predicate;

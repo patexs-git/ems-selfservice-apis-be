@@ -49,7 +49,7 @@ namespace SelfService.Services.Services.EmployeeProfileService
             var data = _mapper.Map<GetEmployeeProfileDto>(employeeProfile);
             return GetResponse(data);
         }
-        public async Task<ServiceOutput> CreatEmployeeProfile(EmployeeProfileAddOrEditDto employeeProfileAddOrEditDto)
+        public async Task<ServiceOutput> CreatEmployeeProfile(EmployeeProfileBPMModel employeeProfileAddOrEditDto)
         {
             try {
                 if (employeeProfileAddOrEditDto == null)
@@ -57,9 +57,9 @@ namespace SelfService.Services.Services.EmployeeProfileService
                     return GetResponse(null, "ERR_EMS_53", false);
                 }
 
-                var empData = await _employeeProfileRepository.FirstOrDefaultAsync(x => x.EmployeeCode == employeeProfileAddOrEditDto.EmployeeCode);
+                var empData = await _employeeProfileRepository.FirstOrDefaultAsync(x => x.EmployeeCode == employeeProfileAddOrEditDto.Data.EmployeeCode);
                 PreparingDataEmpProfile(employeeProfileAddOrEditDto);
-                var employeeProfileEntity = _mapper.Map<EmployeeProfile>(employeeProfileAddOrEditDto);
+                var employeeProfileEntity = _mapper.Map<EmployeeProfile>(employeeProfileAddOrEditDto.Data);
 
                 if (empData == null)
                 {
@@ -112,21 +112,21 @@ namespace SelfService.Services.Services.EmployeeProfileService
 
 
         #region privatMetod
-        private void PreparingDataEmpProfile(EmployeeProfileAddOrEditDto employeeProfileAddOrEditDto) {
-            employeeProfileAddOrEditDto.Competency = CompetencyPreaparing.PreparingCompetency(employeeProfileAddOrEditDto.CompetencyReq);
+        private void PreparingDataEmpProfile(EmployeeProfileBPMModel employeeProfileAddOrEditDto) {
+            employeeProfileAddOrEditDto.Data.Competency = CompetencyPreaparing.PreparingCompetency(employeeProfileAddOrEditDto.Data.CompetencyReq);
             #region PreparinEmpInfoDeteals
-            var empInfoDeteals = _userRepository.ProfileDetails(Regex.GetUserId(employeeProfileAddOrEditDto.EmployeeEmail), Language.En).Result;
+            var empInfoDeteals = _userRepository.ProfileDetails(Regex.GetUserId(employeeProfileAddOrEditDto.Data.EmployeeEmail), Language.En).Result;
             if (empInfoDeteals != null)
             {
-                employeeProfileAddOrEditDto.Phone = empInfoDeteals.Phone;
-                employeeProfileAddOrEditDto.GenderCode = empInfoDeteals.UserProfileCustomInfoERP.data.genericProfile.employeePersonalInfo.gender;
-                employeeProfileAddOrEditDto.GenderEn = empInfoDeteals.UserProfileCustomInfoERP.data.genericProfile.employeePersonalInfo.genderName;
-                employeeProfileAddOrEditDto.GenderAr = empInfoDeteals.UserProfileCustomInfoERP.data.genericProfile.employeePersonalInfo.genderName;
-                employeeProfileAddOrEditDto.NationalityCode = empInfoDeteals.UserProfileInfoErp.data.genericProfile.personalInfo.nationality.code;
-                employeeProfileAddOrEditDto.NationalityAr = empInfoDeteals.UserProfileInfoErp.data.genericProfile.personalInfo.nationality.country;
-                employeeProfileAddOrEditDto.NationalityEn = empInfoDeteals.UserProfileInfoErp.data.genericProfile.personalInfo.nationality.country;
-                employeeProfileAddOrEditDto.ManagerCode = empInfoDeteals.UserProfileInfoErp.data.genericProfile.managerInfo.userId;
-                employeeProfileAddOrEditDto.ManagerEmail = empInfoDeteals.UserProfileInfoErp.data.genericProfile.managerInfo.email;
+                employeeProfileAddOrEditDto.Data.Phone = empInfoDeteals.Phone;
+                employeeProfileAddOrEditDto.Data.GenderCode = empInfoDeteals.UserProfileCustomInfoERP.data.genericProfile.employeePersonalInfo.gender;
+                employeeProfileAddOrEditDto.Data.GenderEn = empInfoDeteals.UserProfileCustomInfoERP.data.genericProfile.employeePersonalInfo.genderName;
+                employeeProfileAddOrEditDto.Data.GenderAr = empInfoDeteals.UserProfileCustomInfoERP.data.genericProfile.employeePersonalInfo.genderName;
+                employeeProfileAddOrEditDto.Data.NationalityCode = empInfoDeteals.UserProfileInfoErp.data.genericProfile.personalInfo.nationality.code;
+                employeeProfileAddOrEditDto.Data.NationalityAr = empInfoDeteals.UserProfileInfoErp.data.genericProfile.personalInfo.nationality.country;
+                employeeProfileAddOrEditDto.Data.NationalityEn = empInfoDeteals.UserProfileInfoErp.data.genericProfile.personalInfo.nationality.country;
+                employeeProfileAddOrEditDto.Data.ManagerCode = empInfoDeteals.UserProfileInfoErp.data.genericProfile.managerInfo.userId;
+                employeeProfileAddOrEditDto.Data.ManagerEmail = empInfoDeteals.UserProfileInfoErp.data.genericProfile.managerInfo.email;
             }
 
             #endregion

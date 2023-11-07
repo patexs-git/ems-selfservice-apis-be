@@ -26,6 +26,10 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
         public string Location { get; set; }
         [JsonProperty("hrbpName")]
         public string HRBPName { get; set; }
+        [JsonProperty("hirManagerEn")]
+        public string HiringManagerEn { get; set; }
+        [JsonProperty("hirManagerAr")]
+        public string HiringManagerAr { get; set; }
         [JsonProperty("postingStatus")]
         public string PostingStatus { get; set; }
         [JsonProperty("startPostingDate")]

@@ -12,6 +12,7 @@ using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInInterv
 using ServiceStack;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading;
@@ -143,7 +144,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
             var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
             var predicate = PredicateBuilder.New<Entities.Entities.JobApplication>(true);
             predicate = predicate.And(item =>
-            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && item.JobVacancy.Interview.HasValue && item.JobVacancy.Interview.Value && item.JobApplicationInterview != null);
+            item.JobVacancy.RequestPendingOn.PendingOnCode == PendingOn.Recruiter && item.JobVacancy.Interview.HasValue && item.JobVacancy.Interview.Value);
             predicate = predicate.And(x => (x.JobVacancy.SectorCode != null && emp.SectorCode != null && x.JobVacancy.SectorCode == emp.SectorCode) && // end sector condition 
 
                ((x.JobVacancy.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.JobVacancy.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
@@ -339,16 +340,14 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.AppsInIn
                                                           ? item.JobVacancy.Recruiter // item.RecruiterEn
                                                           : item.JobVacancy.Recruiter,// item.RecruiterAr,
 
-                                                //DateOfInitaitingProcess =
-                                                //  item.CreatedDate.HasValue ?
-                                                //  Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                //  ? item.Request.Tasks.CreatedDate.Value.ToString("dd MMM yyyy") :
-                                                //  item.Request.Tasks.CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))
-                                                //  : null,
+                                                DateOfInitaitingProcess =
+                                                Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? item.Request.Tasks.FirstOrDefault().CreatedDate.Value.ToString("dd MMM yyyy") :
+                                                item.Request.Tasks.FirstOrDefault().CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE")),
 
-                                                //InterviewStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
-                                                //? item.InterviewStatusEn
-                                                //: item.InterviewStatusAr,
+                                                InterviewStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
+                                                ? (item.JobApplicationInterview == null ? "Not Set" : "Set")
+                                                : (item.JobApplicationInterview == null ? "غير مضبوط" : "مضبوط"),
 
                                                 //need to be review with haddad
                                                 //JobApplicationInterviewDto =
