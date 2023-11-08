@@ -1499,29 +1499,30 @@ namespace SelfService.Services.Services.RequestServices
 
 
 
+
                     savingDeductionFromDto = _savingDeductionService.PrepareSavingDeductionDto(p.Payload);
 
-                    if (!await _savingDeductionService.IsValidLookups(savingDeductionFromDto, languageCode))
-                    {
-                        return new ServiceOutput()
-                        {
-                            Success = false,
-                        };
-                    }
-                    if (!await _savingDeductionService.CanSavingDeductionAsync(createdUserDetails.ERPEmployeeId, Enum.Parse<SavingDeductionRequestType>(savingDeductionFromDto.RequestType.key), savingDeductionFromDto.WithdrawTerminationDate))
-                    {
-                        return new ServiceOutput()
-                        {
-                            Success = false
-                        };
-                    }
-                    if (!await _savingDeductionService.ValidateFormDataAsync(savingDeductionFromDto))
-                    {
-                        return new ServiceOutput()
-                        {
-                            Success = false
-                        };
-                    }
+                    //if (!await _savingDeductionService.IsValidLookups(savingDeductionFromDto, languageCode))
+                    //{
+                    //    return new ServiceOutput()
+                    //    {
+                    //        Success = false,
+                    //    };
+                    //}
+                    //if (!await _savingDeductionService.CanSavingDeductionAsync(createdUserDetails.ERPEmployeeId, Enum.Parse<SavingDeductionRequestType>(savingDeductionFromDto.RequestType.key), savingDeductionFromDto.WithdrawTerminationDate))
+                    //{
+                    //    return new ServiceOutput()
+                    //    {
+                    //        Success = false
+                    //    };
+                    //}
+                    //if (!await _savingDeductionService.ValidateFormDataAsync(savingDeductionFromDto))
+                    //{
+                    //    return new ServiceOutput()
+                    //    {
+                    //        Success = false
+                    //    };
+                    //}
                 }
 
 
@@ -2962,7 +2963,7 @@ namespace SelfService.Services.Services.RequestServices
 
                     parameters.Add("@requestOrder", dto.RequestId);
                     sqlQuery = "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; " +
-                       "SELECT * FROM [PREDiwanSSDB1].[dbo].[Requests] where [RequestOrder]=@requestOrder " +
+                       "SELECT * FROM [Requests] where [RequestOrder]=@requestOrder " +
                        "SET TRANSACTION ISOLATION LEVEL READ COMMITTED; ";
                     requestEntity = await connection.QueryFirstOrDefaultAsync<Request>(
                         sqlQuery, parameters,
@@ -2971,7 +2972,7 @@ namespace SelfService.Services.Services.RequestServices
 
 
                     var serviceSqlQuery = "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; " +
-                        "SELECT * FROM [PREDiwanSSDB1].[dbo].[Services] where [Id]=@serviceId " +
+                        "SELECT * FROM [Services] where [Id]=@serviceId " +
                         "SET TRANSACTION ISOLATION LEVEL READ COMMITTED; ";
                     parameters.Add("@serviceId", requestEntity.ServiceId);
 

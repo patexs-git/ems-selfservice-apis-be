@@ -14,5 +14,7 @@ namespace SelfService.Services.Services.AuditService
         Task<ServiceOutput> SearchAsync(BaseParam<AuditFilter> filter);
         Task<ServiceOutput> GetDashboardCountsAsync(AuditTabel tabel);
         Task<ServiceOutput> GetDashboardTopEventTypesAsync(AuditTabel tabel);
+        Task<ServiceOutput> ExportAsync(BaseParam<AuditFilter> filter);
+
     }
 }

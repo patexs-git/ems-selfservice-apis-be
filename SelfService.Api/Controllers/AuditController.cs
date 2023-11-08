@@ -31,6 +31,14 @@ namespace SelfService.Api.Controllers
             return Ok(result);
         }
 
+        [HttpPost("ExportExcel")]
+        [ProducesResponseType(typeof(GenericGlobalResponse<ExportAuditDto>), 200)]
+        public async Task<IActionResult> Export(BaseParam<AuditFilter> filter)
+        {
+            var result = await _auditService.ExportAsync(filter);
+            return Ok(result);
+        }
+
         [HttpGet("GetActions")]
         [ProducesResponseType(typeof(GenericGlobalResponse<List<string>>), 200)]
         public async Task<IActionResult> GetActionsAsync(AuditTabel service, string Controller)

@@ -335,7 +335,7 @@ namespace SelfService.Api.Controllers
             }
             else
             {
-                return Error("Not Updated",500);
+                return Error("ERR_EMS_51", 500);
             }
         }
 
