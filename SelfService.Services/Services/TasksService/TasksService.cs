@@ -116,7 +116,7 @@ namespace SelfService.Services.Services.TasksService
             IEMSFillVacancyService fillVacancyService, IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository,
             IEMSRotationRequestRepository emsRotationRequestRepository, IEMSRotationCandidateRepository emsRotationCandidateRepository, IFireForgetRepositoryHandler fireForgetRepositoryHandler,
             IEMSRotationProcessGridRepository emsRotationProcessGridRepository, IEMSMobilityFillVacancyCandidateRepository mobilityFillVacancyCandidateRepository,
-            INotificationRepository notificationRepository)
+            INotificationRepository notificationRepository, IMobilityEngineConfigurationRepository mobilityEngineConfigurationRepository)
         {
             _uow = uow;
             _domainEventManager = domainEventManager;
@@ -171,6 +171,7 @@ namespace SelfService.Services.Services.TasksService
             _emsRotationProcessGridRepository = emsRotationProcessGridRepository;
             _fillVacancyCandidateRepo = mobilityFillVacancyCandidateRepository;
             _notificationRepository = notificationRepository;
+            _mobilityEngineConfigurationRepository = mobilityEngineConfigurationRepository;
         }
 
         #region Private Fields
@@ -228,6 +229,7 @@ namespace SelfService.Services.Services.TasksService
         private readonly IEMSMobilityFillVacancyCandidateRepository _fillVacancyCandidateRepo;
 
         private readonly INotificationRepository _notificationRepository;
+        private readonly IMobilityEngineConfigurationRepository _mobilityEngineConfigurationRepository;
 
         #endregion
 
@@ -2729,7 +2731,34 @@ namespace SelfService.Services.Services.TasksService
                 var rotationRequest = await _emsRotationRequestRepository.FirstOrDefaultAsync(c => c.RequestId == task.Request.Id,
                         include: src => src.Include(c => c.EMSRotationCandidates).ThenInclude(c => c.EMSRotationCandidateDestination), disableTracking: false);
                 rotationRequest.IsGovernorApprove = true;
+                await _emsRotationRequestRepository.UpdateAsync(rotationRequest);
 
+                // Add Rotation Extension Candidates
+                DateTime? tenureEndDate = null;
+                DateTime? extensionNotificationDate = null;
+                var isPlanType = Enum.TryParse<PlanType>(rotationRequest.RequestType, true, out PlanType planType);
+                if (isPlanType && planType == PlanType.Rotation)
+                {
+                    var isRotationPeriodType = Enum.TryParse<RotationPeriodType>(rotationRequest.RotationPeriodType, true, out RotationPeriodType rotationPeriodType);
+                    if(isRotationPeriodType)
+                    {
+                        var mobilityEngineConfig = await _mobilityEngineConfigurationRepository.FirstOrDefaultAsync(g => g.IsDeleted == false);
+                        if(mobilityEngineConfig != null && mobilityEngineConfig.DaysBeforeRotationEnd.HasValue)
+                        {
+                            double daysBeforeRotationEnd = (double)mobilityEngineConfig.DaysBeforeRotationEnd;
+                            switch (rotationPeriodType)
+                            {
+                                case RotationPeriodType.Short:
+                                    tenureEndDate = DateTime.Now.AddMonths(6);
+                                    break;
+                                case RotationPeriodType.Long:
+                                    tenureEndDate = DateTime.Now.AddYears(4);
+                                    break;
+                            }
+                            extensionNotificationDate = tenureEndDate.HasValue ? tenureEndDate.Value.AddDays(-daysBeforeRotationEnd) : (DateTime?)null;
+                        }
+                    }
+                }
                 var rotationExtensionCandidates = rotationRequest.EMSRotationCandidates.Select(c => new EMSCandidateRotationExtension
                 {
                     EmployeeId = c.EmployeeId,
@@ -2746,13 +2775,12 @@ namespace SelfService.Services.Services.TasksService
                     LocationEn = c.EMSRotationCandidateDestination.LocationEn,
                     GovernorApprovalDate = DateTime.Now,
                     EffectiveDate = rotationRequest.EffectiveDate,
-                    ExtensionNotificationDate = rotationRequest.RequestType == PlanType.Rotation.ToString() ? (rotationRequest.RotationPeriodType == RotationPeriodType.Long.ToString() ? DateTime.Now.AddMonths(47) : DateTime.Now.AddMonths(5)) : (DateTime?)null,
-                    TenureEndDate = rotationRequest.RequestType == PlanType.Rotation.ToString() ? (rotationRequest.RotationPeriodType == RotationPeriodType.Long.ToString() ? DateTime.Now.AddMonths(48) : DateTime.Now.AddMonths(6)) : (DateTime?)null,
+                    ExtensionNotificationDate = extensionNotificationDate,
+                    TenureEndDate = tenureEndDate,
                     RotationPeriodType = rotationRequest.RotationPeriodType,
                     EMSRotationRequestId = rotationRequest.Id
                 });
 
-                await _emsRotationRequestRepository.UpdateAsync(rotationRequest);
                 _emsRotationProcessGridRepository.AddRange(rotationExtensionCandidates);
             }
 
@@ -2774,6 +2802,187 @@ namespace SelfService.Services.Services.TasksService
                 return null;
             var userTask = userTasks.OrderByDescending(t => t.CreatedDate).FirstOrDefault();
             return GetResponse(userTask.AdditionalDataEditableLevel);
+        }
+
+        /// <summary>
+        /// Get EMS Previous Actions
+        /// </summary>
+        /// <param name="requestId"></param>
+        /// <param name="userEmail"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> GetEMSPreviousActions(Guid requestId, string userEmail = null)
+        {
+            var completedTasks = await _taskRepository.FindAllAsync(x => x.RequestId == requestId && x.IsCompleted && x.TakenAction != null && x.TaskOnUserEmail != null,
+                include:
+                src => src.Include(ta => ta.Attachments)
+                    .Include(ta => ta.TakenAction)
+                    .Include(p => p.RequestPendingOn));
+
+            var taskDtos = _mapper.Map<IEnumerable<Task>, IEnumerable<TaskDetailDto>>(completedTasks).ToList();
+            foreach (var task in taskDtos)
+            {
+                task.TaskOnUserPhoto = _microServicesUrls.GetUserImageByMail + "?userMail=" +
+                                       (task.TaskOnUserEmail ?? task.TaskOnUserName) + "&domain=" +
+                                       task.TaskOnUserDomain;
+
+                if (task?.BpmTaskId == null && string.IsNullOrEmpty(task?.TaskOnUserDepartmentName))
+                {
+                    var taskEntity = completedTasks.First(x => x.Id == task.Id);
+                    task.TaskOnUserDepartmentName = _language == Language.En
+                        ? taskEntity?.TaskOnUserDepartmentNameEn
+                        : taskEntity?.TaskOnUserDepartmentNameAr;
+                }
+                else
+                {
+                    var isValid = Guid.TryParse(task?.BpmTaskId, out var tempGuid);
+                    if (isValid) SetTaskOnDepartment(task);
+                }
+
+                if (task.TaskSubmittedRowDataJson != null)
+                    task.TaskSubmittedRowDataJsonValue = JsonConvert.DeserializeObject<TaskSubmittedRowDataJsonDto>(task.TaskSubmittedRowDataJson);
+
+                if (task.Attachments.Count > 0) await GetAttachmentTokens(task.Attachments);
+            }
+
+            taskDtos = taskDtos.OrderBy(x => x.CompletionDate).ToList();
+
+            var currentTask = (await _taskRepository.FindAllAsync(x => x.RequestId == requestId && !x.IsCompleted))?.OrderByDescending(x => x.CreatedDate).FirstOrDefault();
+
+            if (currentTask != null)
+            {
+                bool isParallel = currentTask.IsParallel;
+                RequestPendingOn taskPendingOnName = new RequestPendingOn();
+                if (!String.IsNullOrEmpty(currentTask.TaskPendingOnId.ToString()))
+                { taskPendingOnName = await _pendingOnRepository.GetAsync(x => x.Id == (Guid)currentTask.TaskPendingOnId); }
+
+                if (currentTask != null)
+                {
+                    if (currentTask.IsParallel)
+                    {
+                        var parallelTasks = (await _taskRepository.FindAllAsync(x => x.RequestId == currentTask.RequestId && x.IsParallel && !x.IsCompleted)).ToList();
+                        foreach (var item in parallelTasks)
+                        {
+                            if (!String.IsNullOrEmpty(item.TaskPendingOnId.ToString()))
+                            { taskPendingOnName = await _pendingOnRepository.GetAsync(x => x.Id == (Guid)item.TaskPendingOnId); }
+                            taskDtos.Add(await GetTaskAction(item));
+                        }
+                    }
+                    else
+                    {
+                        if (!String.IsNullOrEmpty(currentTask.TaskPendingOnId.ToString()))
+                        { taskPendingOnName = await _pendingOnRepository.GetAsync(x => x.Id == (Guid)currentTask.TaskPendingOnId); }
+                        taskDtos.Add(await GetTaskAction(currentTask));
+                    }
+
+                    async Task<TaskDetailDto> GetTaskAction(Task currentTask)
+                    {
+                        var usersAssignee = "";
+                        var employeeEmails = await _bpmRepository.GetTaskAssignee(currentTask.BpmTaskId, _language, userEmail);
+                        var email = "";
+                        var job = "";
+
+                        var emailcount = employeeEmails?.Emails?.Count();
+                        if (employeeEmails != null && employeeEmails?.Emails != null)
+                            foreach (var item in employeeEmails?.Emails)
+                            {
+                                var createdUserDetails = await _userCacheService.RestoreUserFromCache(item, _language);
+                                if (createdUserDetails != null)
+                                {
+                                    if (string.IsNullOrWhiteSpace(usersAssignee))
+                                    {
+                                        usersAssignee += createdUserDetails?.Name;
+                                        email = item;
+                                        //job = (_language == Language.En) ? !string.IsNullOrEmpty(createdUserDetails.UserProfileInfoErp.data.genericProfile.jobInfo.position.name) ?
+                                        //        createdUserDetails.UserProfileInfoErp.data.genericProfile.jobInfo.position.name :
+                                        //        createdUserDetails.UserProfileInfoErp.data.genericProfile.jobInfo.position.nameArabic
+                                        //        : string.IsNullOrEmpty(createdUserDetails.UserProfileInfoErp.data.genericProfile.jobInfo.position.nameArabic) ?
+                                        //        createdUserDetails.UserProfileInfoErp.data.genericProfile.jobInfo.position.name :
+                                        //        createdUserDetails.UserProfileInfoErp.data.genericProfile.jobInfo.position.nameArabic;
+
+                                        var JobTitleAD_Ar = createdUserDetails.UserProfileInfoAd?.JobTitleAr;
+                                        var JobTitleAD_En = createdUserDetails.UserProfileInfoAd?.JobTitle;
+                                        var JobTitleERP_Ar = createdUserDetails.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.position?.nameArabic;
+                                        var JobTitleERP_En = createdUserDetails.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.position?.name;
+
+                                        job = "";
+
+                                        if (_language == Language.En)
+                                        {
+                                            job =
+                                                !string.IsNullOrEmpty(JobTitleERP_En) ? JobTitleERP_En :
+                                                !string.IsNullOrEmpty(JobTitleERP_Ar) ? JobTitleERP_Ar :
+                                                !string.IsNullOrEmpty(JobTitleAD_En) ? JobTitleAD_En :
+                                                JobTitleAD_Ar;
+                                        }
+                                        else
+                                        {
+                                            job =
+                                                !string.IsNullOrEmpty(JobTitleERP_Ar) ? JobTitleERP_Ar :
+                                                !string.IsNullOrEmpty(JobTitleERP_En) ? JobTitleERP_En :
+                                                !string.IsNullOrEmpty(JobTitleAD_Ar) ? JobTitleAD_Ar :
+                                                JobTitleAD_En;
+                                        }
+                                    }
+                                    else
+                                        usersAssignee += ", " + createdUserDetails?.Name;
+                                }
+                            }
+                        if (employeeEmails != null && employeeEmails?.Emails != null && string.IsNullOrWhiteSpace(usersAssignee))
+                            foreach (var item in employeeEmails?.Emails)
+                                if (string.IsNullOrWhiteSpace(usersAssignee))
+                                {
+                                    usersAssignee += item.Split('@')[0]; email = item;
+                                }
+                                else
+                                    usersAssignee += ", " + item.Split('@')[0];
+
+                        if (emailcount == 1)
+                        {
+                            return new TaskDetailDto()
+                            {
+                                TaskOnUserEmail = email,
+                                TaskOnUserJobTitle = job,
+                                BpmTaskId = currentTask?.BpmTaskId,
+                                TakenAction = new ActionDto()
+                                {
+                                    ActionCode = "InProgress",
+                                    ActionTakenLabel = (_language == Language.En) ? "In Progress" : "قيد التنفيذ",
+                                    ButtonStyleCode = "PRIMARY",
+                                    Label = (_language == Language.En) ? "In Progress" : "قيد التنفيذ",
+                                    Name = "InProgress",
+                                    StyleCode = "ORANGE",
+                                },
+                                TaskOnUserPhoto = _microServicesUrls.GetUserImageByMail + "?userMail=" + email + "&domain=" + currentTask?.TaskOnUserDomain,
+                                CompletionDate = currentTask?.CreatedDate,
+                                TaskOnUserDepartmentName = _language == Language.En ? taskPendingOnName?.NameEn : taskPendingOnName?.NameAr,
+                                TaskOnUserName = usersAssignee
+                            };
+                        }
+                        else
+                        {
+                            return new TaskDetailDto()
+                            {
+                                BpmTaskId = currentTask?.BpmTaskId,
+                                TakenAction = new ActionDto()
+                                {
+                                    ActionCode = "InProgress",
+                                    ActionTakenLabel = (_language == Language.En) ? "In Progress" : "قيد التنفيذ",
+                                    ButtonStyleCode = "PRIMARY",
+                                    Label = (_language == Language.En) ? "In Progress" : "قيد التنفيذ",
+                                    Name = "InProgress",
+                                    StyleCode = "ORANGE",
+                                },
+                                TaskOnUserPhoto = _microServicesUrls.GetUserImageByMail + "?userMail=" + "diwandemoa@zatca.gov.sa" + "&domain=" + currentTask?.TaskOnUserDomain,
+                                CompletionDate = currentTask?.CreatedDate,
+                                TaskOnUserDepartmentName = _language == Language.En ? taskPendingOnName?.NameEn : taskPendingOnName?.NameAr,
+                                TaskOnUserName = usersAssignee
+                            };
+                        }
+                    }
+                }
+            }
+
+            return GetResponse(taskDtos);
         }
 
         #endregion

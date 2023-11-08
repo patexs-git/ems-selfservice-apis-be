@@ -633,7 +633,7 @@ namespace SelfService.Services.Services.JobInternal
             compansationData.FutureTransportationAllowance = float.Parse(compensationEmpInfoData.TransportationAllowance);
             compansationData.AutoHousingAllowance = compansationData.FutureHousingAllowance;
             compansationData.AutoTransportationAllowance = compansationData.FutureTransportationAllowance;
-            compansationData.FutureBasicSalary = float.Parse(compensationEmpInfoData.BasicSalary);
+            compansationData.FutureBasicSalary = compansationData.AutoBasicSalary = float.Parse(compensationEmpInfoData.BasicSalary);
         }
         private void GetONewCompensationHousingAndTransportationForJobVacancyApp(CompensationJobVacancyApplicationsDto compansationData)
         {

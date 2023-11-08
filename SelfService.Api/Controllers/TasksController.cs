@@ -581,5 +581,19 @@ namespace SelfService.Api.Controllers
             var result = await _tasksService.GetAdditionalDataEditableLevel(requestId, userId);
             return Ok(new ApiResponse(result));
         }
+
+        /// <summary>
+        /// Get EMS Previous Actions
+        /// </summary>
+        /// <param name="requestId"></param>
+        /// <returns></returns>
+        [HttpGet("get-ems-previous-actions/{requestId}")]
+        public async Task<IActionResult> GetEMSPreviousActions(Guid requestId)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            var result = await _tasksService.GetEMSPreviousActions(requestId, userEmail);
+            return Ok(new ApiResponse(result));
+        }
     }
 }
