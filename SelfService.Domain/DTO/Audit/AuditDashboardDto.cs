@@ -17,4 +17,9 @@ namespace SelfService.Domain.DTO.Audit
         public string EventType { get; set; }
         public int Count { get; set; }
     }
+    public class ExportAuditDto
+    {
+        public string Content { get; set; }
+        public string FileName { get; set; } 
+    }
 }
