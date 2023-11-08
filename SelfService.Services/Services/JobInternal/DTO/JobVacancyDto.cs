@@ -101,5 +101,14 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public string CreatedById { get; set; }
         public DateTime? ModifiedDate { get; set; }
         public string ModifiedById { get; set; }
+
+        [JsonProperty("employeeClassCode")]
+        public string EmployeeClassCode { get; set; }  
+        [JsonProperty("employeeClassEn")]
+        public string EmployeeclassDescEn { get; set; }  
+        [JsonProperty("employeeClassAr")]
+        public string EmployeeclassDescAr { get; set; }  
+        [JsonProperty("remarkComment")]
+        public string RemarkComment_More { get; set; }
     }
 }

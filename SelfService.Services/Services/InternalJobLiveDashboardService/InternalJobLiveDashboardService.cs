@@ -117,7 +117,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = 0,
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true && x.HandoverDate != null)).Count()
             };
             return result;
         }

@@ -59,5 +59,29 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public DateTime? EffictiveDate { get; set; }
         [JsonProperty("discription")]
         public string Discription { get; set; }
+       
+        [JsonProperty("statusEn")]
+        public string StatusEn { get; set; }
+        [JsonProperty("statusAr")]
+        public string StatusAr { get; set; }
+        [JsonProperty("statusCode")]
+        public string StatusCode { get; set; }
+
+        [JsonProperty("divisionCode")]
+        public string DevisionCode { get; set; }
+        [JsonProperty("divisionEn")]
+        public string DevisionEN { get; set; }
+        [JsonProperty("divisionAr")]
+        public string DevisionAR { get; set; }
+        [JsonProperty("educationLevelId")]
+        public string HireLevelPosition { get; set; }
+        [JsonProperty("employeeClassCode")]
+        public string EmployeeClassCode { get; set; }
+        [JsonProperty("employeeClassEn")]
+        public string EmployeeclassDescEn { get; set; }
+        [JsonProperty("employeeClassAr")]
+        public string EmployeeclassDescAr { get; set; }
+        [JsonProperty("remarkComment")]
+        public string RemarkComment_More { get; set; }
     }
 }

@@ -83,6 +83,9 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<JobVacancy, GetJobVacancyDto>()
               .ForMember(dest => dest.JobStatusAr, opt => opt.MapFrom(src => src.JobStatus.NameAr))
               .ForMember(dest => dest.JobStatusEn, opt => opt.MapFrom(src => src.JobStatus.NameEn))
+              .ForMember(dest => dest.StatusCode, opt => opt.MapFrom(src => src.Request.Status.StatusCode))
+              .ForMember(dest => dest.StatusEn, opt => opt.MapFrom(src => src  .Request.Status.NameEn))
+              .ForMember(dest => dest.StatusAr, opt => opt.MapFrom(src => src  .Request.Status.NameAr))
               .ReverseMap();
             CreateMap<JobVacancy, JobVacancyAddOrUpdateDto>()
             .ReverseMap();
