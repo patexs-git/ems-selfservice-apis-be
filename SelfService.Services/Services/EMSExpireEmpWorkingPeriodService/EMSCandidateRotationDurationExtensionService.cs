@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
+using Youxel.Dtos;
 using Youxel.EntityFramework;
 using Youxel.Exceptions;
 
@@ -57,12 +58,14 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
         {
             try
             {
-
-                var emp = await _userCacheService.RestoreUserFromCache(dto.UserWithDomain, dto.Language);
+                var loggedUser = await _userCacheService.RestoreUserFromCache(dto.UserWithDomain, dto.Language);
+                if (loggedUser == null)
+                {
+                    throw new Exception("user is not found");
+                }
 
                 var employees = await _processGridRepository.FindPagedAsync(c => c.ExtensionNotificationDate != null && c.TenureEndDate != null &&
-                    c.TenureEndDate.Value.Date >= DateTime.Now.Date && c.ExtensionNotificationDate.Value.Date <= DateTime.Now.Date, //&&
-                    //c.ManagerId = emp.EmployeeId, [[[manager filter]]]
+                    c.TenureEndDate.Value.Date >= DateTime.Now.Date && c.ExtensionNotificationDate.Value.Date <= DateTime.Now.Date && c.ManagerId == loggedUser.EmployeeId,
                     skip: (int)dto.Skip,
                     take: (int)dto.Take == 0 ? 10 : (int)dto.Take);
 
@@ -114,5 +117,21 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
             
             return GetResponse(false, "ERR_EMS_56");
         }
+
+        public async Task<ServiceOutput> IsRotationExtensionRequestValid(RotationExtensionRequestValidationDto dto, string userEmail, Language languageCode)
+        {
+            var loggedUser = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+            if (loggedUser == null)
+            {
+                throw new Exception("user is not found");
+            }
+
+            var rotationExtensionRequest = await _processGridRepository.FirstOrDefaultAsync(c => c.Id == dto.Id && c.EmployeeId == dto.EmployeeId &&
+                    c.ManagerId == loggedUser.EmployeeId && c.IsExtended == null && c.ExtensionNotificationDate != null && c.TenureEndDate != null &&
+                    c.TenureEndDate.Value.Date >= DateTime.Now.Date && c.ExtensionNotificationDate.Value.Date <= DateTime.Now.Date);
+
+            return GetResponse(rotationExtensionRequest);
+        }
+
     }
 }

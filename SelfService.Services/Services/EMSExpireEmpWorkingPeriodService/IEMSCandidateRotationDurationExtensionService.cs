@@ -1,9 +1,7 @@
 ﻿using SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Threading.Tasks;
 using Youxel.BaseServices.Models;
+using Youxel.Dtos;
 
 namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
 {
@@ -12,5 +10,6 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
         Task<ServiceOutput> RotationTenureEndingNotificationList();
         Task<ServiceOutput> RotationTenureEndingGridView(EMSCandidateRotationDurationExtensionGridRequest dto);
         Task<ServiceOutput> UpdateTenureRotationExtensionStauts(EMSExtendRotationRequest model);
+        Task<ServiceOutput> IsRotationExtensionRequestValid(RotationExtensionRequestValidationDto dto, string userEmail, Language languageCode);
     }
 }

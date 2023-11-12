@@ -7,6 +7,7 @@ using System;
 using System.Net;
 using System.Threading.Tasks;
 using Youxel;
+using Youxel.Responses;
 
 namespace SelfService.Api.Controllers
 {
@@ -54,6 +55,15 @@ namespace SelfService.Api.Controllers
         {
             var Result = await _expireEmpWorkingPeriodService.UpdateTenureRotationExtensionStauts(model);
             return Ok(Result);
+        }
+
+        [HttpPost("is-rotation-extension-request-valid")]
+        public async Task<IActionResult> IsRotationExtensionRequestValid(RotationExtensionRequestValidationDto dto)
+        {
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            var result = await _expireEmpWorkingPeriodService.IsRotationExtensionRequestValid(dto, userEmail, Language);
+            return Ok(new ApiResponse(result));
         }
     }
     
