@@ -90,11 +90,21 @@ namespace SelfService.DAL.Repository
             if (!string.IsNullOrWhiteSpace(filter.JobCode))
                 query = query.Where(c => c.JobCode == filter.JobCode || c.EMSRotationCandidateDestination.JobCode == filter.JobCode);
 
-            if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner) && usersDelegate.Any())
-                query = query.Where(c => c.HRBPFocalPoint == userId);
+            if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner))
+            {
+                if (query.Any(c => c.HRBPFocalPoint == userId))
+                    query = query.Where(c => c.HRBPFocalPoint == userId);
+                else
+                    query = query.Where(c => usersDelegate.Contains(c.HRBPFocalPoint));
+            }
 
             if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation) && usersDelegate.Any())
-                query = query.Where(c => c.CompensationFocalPoint == userId && c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack != false);
+            {
+                if (query.Any(c => c.HRBPFocalPoint == userId))
+                    query = query.Where(c => c.CompensationFocalPoint == userId && c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack != false);
+                else
+                    query = query.Where(c => usersDelegate.Contains(c.CompensationFocalPoint) && c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack != false);
+            }
 
             return (query.Count(), await query.Skip(filter.Skip).Take(filter.Take).ToListAsync());
         }
