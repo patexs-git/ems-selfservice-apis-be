@@ -21,7 +21,7 @@ namespace SelfService.DAL.Repository
             _selfServiceDbContext = selfServiceDbContext;
         }
 
-        public async Task<List<Delegations>> GetDelegatesUser(string userMail)
+        public async Task<IEnumerable<Delegations>> GetDelegatesUser(string userMail)
         {
             var query = _selfServiceDbContext.Delegations.Where(d => d.DelegateToUserName == Regex.GetUserId(userMail)
                 && d.EndDate >= DateTime.Now.Date && d.IsActive == true).AsQueryable().AsNoTracking();

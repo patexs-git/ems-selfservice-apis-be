@@ -69,7 +69,7 @@ namespace SelfService.DAL.Repository
             return requests;
         }
 
-        public async Task<(int, IEnumerable<EMSRotationCandidate>)> GetAllRotationRequestCandidatesPaged(RotationCandidateFilterDto filter, string userId)
+        public async Task<(int, IEnumerable<EMSRotationCandidate>)> GetAllRotationRequestCandidatesPaged(RotationCandidateFilterDto filter, string userId, List<string> usersDelegate)
         {
             var query = _selfServiceDbContext.EMSRotationCandidates.Where(c => c.EMSRotationRequest.RequestId == filter.RequestId).AsQueryable().AsNoTracking();
             query = query.Include(c => c.EMSRotationRequest).ThenInclude(c => c.RequestPendingOn)
@@ -77,6 +77,9 @@ namespace SelfService.DAL.Repository
 
             if (!string.IsNullOrWhiteSpace(filter.EmployeeId))
                 query = query.Where(c => c.EmployeeId == filter.EmployeeId);
+
+            if (!string.IsNullOrWhiteSpace(filter.SectorId))
+                query = query.Where(c => c.SectorId == filter.SectorId);
 
             if (!string.IsNullOrWhiteSpace(filter.CurrentLocationId))
                 query = query.Where(c => c.LocationId == filter.CurrentLocationId);
@@ -88,10 +91,20 @@ namespace SelfService.DAL.Repository
                 query = query.Where(c => c.JobCode == filter.JobCode || c.EMSRotationCandidateDestination.JobCode == filter.JobCode);
 
             if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner))
-                query = query.Where(c => c.HRBPFocalPoint == userId);
+            {
+                if (query.Any(c => c.HRBPFocalPoint == userId))
+                    query = query.Where(c => c.HRBPFocalPoint == userId);
+                else
+                    query = query.Where(c => usersDelegate.Contains(c.HRBPFocalPoint));
+            }
 
-            if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation))
-                query = query.Where(c => c.CompensationFocalPoint == userId && c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack != false);
+            if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation) && usersDelegate.Any())
+            {
+                if (query.Any(c => c.HRBPFocalPoint == userId))
+                    query = query.Where(c => c.CompensationFocalPoint == userId && c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack != false);
+                else
+                    query = query.Where(c => usersDelegate.Contains(c.CompensationFocalPoint) && c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack != false);
+            }
 
             return (query.Count(), await query.Skip(filter.Skip).Take(filter.Take).ToListAsync());
         }
