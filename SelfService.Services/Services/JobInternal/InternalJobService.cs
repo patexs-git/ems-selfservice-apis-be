@@ -271,7 +271,7 @@ namespace SelfService.Services.Services.JobInternal
         public async Task<ServiceOutput> GetJobVacancyByRequestOrder(string requestOrder)
         {
             var jobVacancy = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.RequestOrder == requestOrder, include:
-                src => src.Include(ta => ta.JobStatus));
+                src => src.Include(ta => ta.JobStatus).Include(x => x.Request).ThenInclude(s => s.Status));
             if (jobVacancy == null)
                 return GetResponse(null, "ERR_EMS_Internal_42", false);
 
@@ -633,7 +633,7 @@ namespace SelfService.Services.Services.JobInternal
             compansationData.FutureTransportationAllowance = float.Parse(compensationEmpInfoData.TransportationAllowance);
             compansationData.AutoHousingAllowance = compansationData.FutureHousingAllowance;
             compansationData.AutoTransportationAllowance = compansationData.FutureTransportationAllowance;
-            compansationData.FutureBasicSalary = float.Parse(compensationEmpInfoData.BasicSalary);
+            compansationData.FutureBasicSalary = compansationData.AutoBasicSalary = float.Parse(compensationEmpInfoData.BasicSalary);
         }
         private void GetONewCompensationHousingAndTransportationForJobVacancyApp(CompensationJobVacancyApplicationsDto compansationData)
         {

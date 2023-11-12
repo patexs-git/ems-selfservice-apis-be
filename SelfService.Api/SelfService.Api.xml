@@ -2084,6 +2084,13 @@
             <param name="requestId"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.GetEMSPreviousActions(System.Guid)">
+            <summary>
+            Get EMS Previous Actions
+            </summary>
+            <param name="requestId"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.TieBreakCriteriaConfigController.#ctor(SelfService.Services.Services.TieBreakCriteriaConfig.ITieBreakCriteriaConfigService)">
             <summary>
             Constructor

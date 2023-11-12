@@ -49,5 +49,6 @@ namespace SelfService.Services.Services.TasksService
         Task<ServiceOutput> ExecuteActionHandOver(ExecuteActionDto dto, string userEmail, Language languageCode);
         Task<ServiceOutput> GetBpmTasksBasedOnRequesterOrder(List<string> RequesterOrders);
         Task<ServiceOutput> GetAdditionalDataEditableLevel(Guid requestId, string userId);
+        Task<ServiceOutput> GetEMSPreviousActions(Guid requestId, string userEmail = null);
     }
 }
