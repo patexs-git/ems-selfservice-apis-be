@@ -11105,6 +11105,13 @@ namespace SelfService.DAL.Migrations
                             NameAr = "ذكاء الاعمال",
                             NameEn = "Business Intelligence",
                             PendingOnCode = "BusinessIntelligence"
+                        },
+                        new
+                        {
+                            Id = new Guid("90746570-8b15-4e42-ac72-c2b1563a6b93"),
+                            NameAr = "وكيل المحافظ لرأس المال البشري",
+                            NameEn = "Deputy Governor of Human Capital",
+                            PendingOnCode = "EMSDeputyGovernorHC"
                         });
                 });
 
