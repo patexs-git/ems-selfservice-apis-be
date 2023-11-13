@@ -98,9 +98,9 @@ namespace SelfService.DAL.Repository
                     query = query.Where(c => usersDelegate.Contains(c.HRBPFocalPoint));
             }
 
-            if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation) && usersDelegate.Any())
+            if (query.Any(c => c.EMSRotationRequest.RequestPendingOn.PendingOnCode == PendingOn.EMSCompensation))
             {
-                if (query.Any(c => c.HRBPFocalPoint == userId))
+                if (query.Any(c => c.CompensationFocalPoint == userId))
                     query = query.Where(c => c.CompensationFocalPoint == userId && c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack != false);
                 else
                     query = query.Where(c => usersDelegate.Contains(c.CompensationFocalPoint) && c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack != false);
