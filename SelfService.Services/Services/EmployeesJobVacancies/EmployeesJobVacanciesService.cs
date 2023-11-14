@@ -33,15 +33,15 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
         private readonly IMapper _mapper;
         private readonly INotificationRepository _notificationRepository;
         private readonly IEmployeeProfileRepository _employeeProfileRepository;
-        private readonly ILogger _logger;
+        //private readonly ILogger _logger;
         public EmployeesJobVacanciesService(
             IJobVacancyRepository jobVacancyRepository,
             IEmployeesJobVacanciesRepository empJobVacanciesRepository,
             IUnitOfWork unitOfWork, IConfiguration configuration,
             ISmartMatchDailyNotificationRepository smartMatchDailyNotificationRepository,
             ISmartMatchNotificationHistoryRepository smartMatchNotificationHistoryRepository, IMapper mapper,
-            INotificationRepository notificationRepository, IEmployeeProfileRepository employeeProfileRepository,
-            ILogger logger)
+            INotificationRepository notificationRepository, IEmployeeProfileRepository employeeProfileRepository
+            /*,ILogger logger*/)
         {
             _jobVacancyRepository = jobVacancyRepository;
             _empJobVacanciesRepository = empJobVacanciesRepository;
@@ -53,7 +53,7 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
             _mapper = mapper;
             _notificationRepository = notificationRepository;
             _employeeProfileRepository = employeeProfileRepository;
-            _logger = logger;
+            //_logger = logger;
         }
         public async System.Threading.Tasks.Task<ServiceOutput> MatchJobForeachEmp(string jobCode)
         {
@@ -133,10 +133,27 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
 
             var result =
                 (
-                    (smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false || (smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true && smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId))
-                    && (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false || (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true && IsMatchYearsOfExperience(smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience, smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel)))
-                    && (smartMatchEmpJobVacancy.SmartMatchSeting.Competency == false || (smartMatchEmpJobVacancy.SmartMatchSeting.Competency == true && IsMatchCompetency(smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Competency, smartMatchEmpJobVacancy.JobInfoForSmatMatch.Competency, smartMatchEmpJobVacancy.SmartMatchSeting.NumOfCompetencyForMatching)))
-                    && (smartMatchEmpJobVacancy.SmartMatchSeting.Education == false || (smartMatchEmpJobVacancy.SmartMatchSeting.Education == true && IsMatchEducation(smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels, smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel)))
+                    (smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == false ||
+                        (smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true &&
+                        smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId != null && 
+                        smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId != null && 
+                        smartMatchEmpJobVacancy.JobInfoForSmatMatch.JobfamilyId == smartMatchEmpJobVacancy.EmpInfoForSmatMatch.JobfamilyId)
+                    )
+                        
+                    && (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false ||
+                    (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true &&
+                    IsMatchYearsOfExperience(smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Yearsofexperience, smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel))
+                    )
+                    
+                    && (smartMatchEmpJobVacancy.SmartMatchSeting.Competency == false ||
+                    (smartMatchEmpJobVacancy.SmartMatchSeting.Competency == true &&
+                    IsMatchCompetency(smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Competency, smartMatchEmpJobVacancy.JobInfoForSmatMatch.Competency, smartMatchEmpJobVacancy.SmartMatchSeting.NumOfCompetencyForMatching))
+                    )
+                        
+                    && (smartMatchEmpJobVacancy.SmartMatchSeting.Education == false ||
+                    (smartMatchEmpJobVacancy.SmartMatchSeting.Education == true &&
+                    IsMatchEducation(smartMatchEmpJobVacancy.EmpInfoForSmatMatch.EducationLevels, smartMatchEmpJobVacancy.JobInfoForSmatMatch.EducationLevel))
+                    )
                 );
 
             //if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == true)
@@ -158,13 +175,6 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
             //{
             //    isCompatancy = IsMatchCompatncyMaturty(smartMatchEmpJobVacancy.EmpInfoForSmatMatch.Competency, smartMatchEmpJobVacancy.JobInfoForSmatMatch.Competency, smartMatchEmpJobVacancy.SmartMatchSeting.CompetencyMatchPercentage, smartMatchEmpJobVacancy.SmartMatchSeting.NumOfCompetencyForMatching);
             //}
-
-
-
-
-
-
-
 
             //if (smartMatchEmpJobVacancy.SmartMatchSeting.YearsOfExperience == false && smartMatchEmpJobVacancy.SmartMatchSeting.Education == false && smartMatchEmpJobVacancy.SmartMatchSeting.JobFamily == true)
             //{
@@ -204,17 +214,25 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
         }
         private bool IsMatchCompetency(List<CompetencyDto> empCompetency, List<CompetencyDto> vacancyCompetency, int NumOfCompetencyForMatching)
         {
+            if (empCompetency.Count() <= 0 || empCompetency == null || vacancyCompetency.Count() <= 0 || vacancyCompetency == null)
+            {
+                return false;
+            }
             return vacancyCompetency.Select(x => x.Code).Intersect(empCompetency.Select(b => b.Code)).ToList().Count() >= NumOfCompetencyForMatching;
         }
         private bool IsMatchEducation(Educations empEducations, List<EducationAndExperience> vacancyEducations)
         {
+            if (empEducations == null || vacancyEducations.Count() <= 0 || vacancyEducations == null)
+            {
+                return false;
+            }
             try
             {
                 var codes = vacancyEducations.Select(x => Convert.ToInt32(x.EducationInfo.EducationCode)).ToList();
             }
             catch (Exception ex)
             {
-                _logger.LogError("EMS Log Error Smart Match : Educations Code of Job Vacancy");
+                //_logger.LogError("EMS Log Error Smart Match : Educations Code of Job Vacancy");
                 return false;
             }
             return vacancyEducations.Any(x => Convert.ToInt16(x.EducationInfo.EducationCode) >= Convert.ToInt16(empEducations.Degree.Id));
@@ -512,17 +530,17 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                     },
                     EmpInfoForSmatMatch = new EmpInfoForSmatMatchDto
                     {
-                        EducationLevels = JsonConvert.DeserializeObject<Educations>(newEmpsForJob.Educations),
+                        EducationLevels = newEmpsForJob.Educations == null ? null : JsonConvert.DeserializeObject<Educations>(newEmpsForJob.Educations),
                         JobfamilyId = newEmpsForJob.JobfamilyCode,
                         Yearsofexperience = newEmpsForJob.TotalYearsOfExperience,
-                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(newEmpsForJob.Competency)
+                        Competency = newEmpsForJob.Competency == null ? null : JsonConvert.DeserializeObject<List<CompetencyDto>>(newEmpsForJob.Competency)
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                     {
-                        EducationLevel = JsonConvert.DeserializeObject<List<EducationAndExperience>>(jobVacancy.Educations),
+                        EducationLevel = jobVacancy.Educations == null ? null : JsonConvert.DeserializeObject<List<EducationAndExperience>>(jobVacancy.Educations),
                         JobfamilyId = jobVacancy.JobfamilyId,
                         Yearsofexperience = jobVacancy.Yearsofexperience,
-                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(jobVacancy.Competency)
+                        Competency = jobVacancy.Competency == null ? null : JsonConvert.DeserializeObject<List<CompetencyDto>>(jobVacancy.Competency)
                     }
                 };
                 SelfService.Entities.Entities.EmployeesJobVacancies addNewEmpsForJob = new SelfService.Entities.Entities.EmployeesJobVacancies();
@@ -553,10 +571,7 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
             {
                 SmartMatchDailyNotificationUpdate(smartMatchDailyNotificationLst);
             }
-
         }
-
-
         #endregion
     }
 }

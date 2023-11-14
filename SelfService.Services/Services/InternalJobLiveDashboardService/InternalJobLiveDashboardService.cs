@@ -139,7 +139,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = 0,
                 AppsInFinalApprovalStageCount = await GetAppsInFinalApprovalStageCount(PendingOnVacancyLiveDashboard.HRBP, emp),
-                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true && x.HandoverDate != null)).Count()
             };
             return result;
         }
@@ -161,7 +161,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInSecurityClearanceStageCount = await GetAppsInSecurityClearanceStageCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
                 AppsInCompensationStageCount = 0,
                 AppsInFinalApprovalStageCount = await GetAppsInFinalApprovalStageCount(PendingOnVacancyLiveDashboard.Recruiter, emp),
-                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true && x.HandoverDate != null)).Count()
             };
             return result;
         }
@@ -183,7 +183,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = 0,
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true && x.HandoverDate != null)).Count()
             };
             return result;
         }
@@ -205,7 +205,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = 0,
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true && x.HandoverDate != null)).Count()
             };
             return result;
         }
@@ -227,7 +227,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = 0,
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true && x.HandoverDate != null)).Count()
             };
             return result;
         }
@@ -249,7 +249,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInSecurityClearanceStageCount = await GetAppsInSecurityClearanceStageCount(PendingOnVacancyLiveDashboard.SecurityUnit, emp),
                 AppsInCompensationStageCount = 0,
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true && x.HandoverDate != null)).Count()
             };
             return result;
         }
@@ -271,7 +271,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = await GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.EMSCompensation, emp),
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true && x.HandoverDate != null)).Count()
             };
             return result;
         }
@@ -293,7 +293,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = await GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.EMSCompensationTeamManager, emp),
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true && x.HandoverDate != null)).Count()
             };
             return result;
         }
@@ -315,7 +315,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = await GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.EMSGMTalentManagementAndPerformance, emp),
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true && x.HandoverDate != null)).Count()
             };
             return result;
         }
@@ -337,7 +337,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = await GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.EMSDeputyGovernorHR, emp),
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true && x.HandoverDate != null)).Count()
             };
             return result;
         }
@@ -359,7 +359,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
                 AppsInSecurityClearanceStageCount = 0,
                 AppsInCompensationStageCount = await GetAppsInCompensationStageCount(PendingOnVacancyLiveDashboard.Governor, emp),
                 AppsInFinalApprovalStageCount = 0,
-                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true)).Count()
+                HandoverRequestCount = (await _jobApplicationRepository.FindAllAsync(x => x.IsApplicationAccepted == true && x.HandoverDate != null)).Count()
             };
             return result;
         }

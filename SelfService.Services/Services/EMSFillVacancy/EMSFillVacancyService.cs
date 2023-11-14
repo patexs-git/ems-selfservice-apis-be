@@ -800,34 +800,35 @@ namespace SelfService.Services.Services.EMSFillVacancy
 
         #endregion
 
-        public async Task<ServiceOutput> ExportJobVacancies()
+        public async Task<ServiceOutput> ExportJobVacancies(FillVacancyListFilterDto filter)
         {
             try
             {
-                var vac = await _jobVacancyRepository.GetAllAsync(x => (x.ToBeRecruited.Value && x.JobStatusId == 1));
-                if (!vac.Any())
-                    return GetResponse(null);
+                //var vac = await _jobVacancyRepository.GetAllAsync(x => (x.ToBeRecruited.Value && x.JobStatusId == 1));
+                //if (!vac.Any())
+                //    return GetResponse(null);
 
-                var data = _mapper.Map<List<JobVacancy>, List<FillVacancyExportDto>>(vac.ToList());
+                //var data = _mapper.Map<List<JobVacancy>, List<FillVacancyExportDto>>(vac.ToList());
                 
-                foreach (var job in data)
-                {
-                    var existEntity = await _fillVacancyRepo.FirstOrDefaultAsync(x => (x.VacancyCode == job.Code),
-                        include: src => src.Include(ta => ta.Status));
-                    if (existEntity != null)
-                    {
-                        job.RequestOrder = existEntity.RequestOrder;
-                        job.RequestDate = existEntity.RequestDate;
-                        job.StatusAr = existEntity.Status.NameAr;
-                        job.StatusEn = existEntity.Status.NameEn;
-                    }
-                    else
-                    {
-                        job.RequestOrder = null;
-                        job.RequestDate = null;
-                    }
-                };
-                return GetResponse(data);
+                //foreach (var job in data)
+                //{
+                //    var existEntity = await _fillVacancyRepo.FirstOrDefaultAsync(x => (x.VacancyCode == job.Code),
+                //        include: src => src.Include(ta => ta.Status));
+                //    if (existEntity != null)
+                //    {
+                //        job.RequestOrder = existEntity.RequestOrder;
+                //        job.RequestDate = existEntity.RequestDate;
+                //        job.StatusAr = existEntity.Status.NameAr;
+                //        job.StatusEn = existEntity.Status.NameEn;
+                //    }
+                //    else
+                //    {
+                //        job.RequestOrder = null;
+                //        job.RequestDate = null;
+                //    }
+                //};
+                List<FillVacancyExportDto> MyJobdata = _fillVacancyRepo.GetFillVacanciesForExport(filter);
+                return GetResponse(MyJobdata);
             }
             catch (Exception)
             {

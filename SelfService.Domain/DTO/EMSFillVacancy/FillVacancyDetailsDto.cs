@@ -1,5 +1,7 @@
 ﻿using Newtonsoft.Json;
+using SelfService.Domain.DTO.SmartMatchDailyNotificationsDto;
 using SelfService.Domain.Enum;
+using SelfService.Domain.Lookup.EMS;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -13,12 +15,12 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
         public string Title { get; set; }
         public DateTime StartDate { get; set; }
         public string Company { get; set; }
-        public string Competency { get; set; }
+        public List<CompetencyDto> Competency { get; set; }
         public int? JobfamilyId { get; set; }
         public string jobfamily { get; set; }
         public int Yearsofexperience { get; set; }
         public int EducationLevelId { get; set; }
-        public string Educations { get; set; }
+        public List<Educations> Educations { get; set; }
         public string Incumbent { get; set; }
         public int? JobTitleId { get; set; }
         public string JobTitle { get; set; }

@@ -95,6 +95,7 @@ using SelfService.Integration.Repositories.NotificationRepository.Dto.EMSDTO;
 using SelfService.Integration.Repositories.NotificationRepository;
 using SelfService.Integration.Repositories.NotificationRepository.Dto;
 using SelfService.Services.InternalServices.CompensationInternalService.Dto;
+using SelfService.Domain.Lookup.EMS;
 
 namespace SelfService.Services.Services.TasksService
 {
@@ -1146,13 +1147,7 @@ namespace SelfService.Services.Services.TasksService
                     var result = await UpdateTask(task, action, dto.Payload, employeeData);
                     if (!result)
                         return GetResponse(false);
-                }
-
-                task.IsCompleted = true;
-                task.CompletionDate = DateTime.UtcNow;
-                await _taskRepository.UpdateAsync(task);
-                //var TaskOnUserId_For_Report = Regex.GetUserId(employeeData.CreatedByEmail);
-                await _uow.CommitAsync();
+                } 
                 //requested by tamer
                 if (action.IsCommentRequired.HasValue && action.IsCommentRequired.Value)
                 {
@@ -1222,9 +1217,7 @@ namespace SelfService.Services.Services.TasksService
                     var url = _microServicesUrls.UpdateRequest + "?reportType=OvertimeRequest";
 
                     var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
-                }
-
-
+                } 
                 //save approval date for education allowane in report
                 if (task?.Request?.ServiceId == new Guid("5bb23530-e291-4206-a3e7-72541f343451") && action.ActionCode == "APPROVE")
                 {
@@ -1272,35 +1265,7 @@ namespace SelfService.Services.Services.TasksService
                     var url = _microServicesUrls.SetAdditionalFormData + "/" + "EducationalAllowance" + "/" + task.Request.RequestOrder;
 
                     var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, deserilized).Result;
-                }
-
-
-
-                //if (task.Request.FormCode == "ResignationForm" || task.Request.FormCode == "WithdrawalFromCompetencyProgramForm" || task.Request.FormCode == "NonRenewalOfAContractForm")
-                //{
-                //    var root = new UpdateRequestStatusDto
-                //    {
-                //        Comment = TaskOnUserId_For_Report + "eee"
-                //    };
-
-                //    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "EndOfService";
-
-                //    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
-                //}
-
-                //if (task.Request.ServiceId == new Guid("1df0f7dc-aa65-4e73-bfef-157fd97efbb5") && action.ActionCode == "APPROVE")
-                //{
-                //    var root = new UpdateRequestStatusDto
-                //    {
-                //        Comment = TaskOnUserId_For_Report + "eee"
-                //    };
-
-                //    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "ClearanceRequest";
-
-                //    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
-
-                //}
-
+                } 
             }
 
             return GetResponse(true);
@@ -3257,22 +3222,19 @@ namespace SelfService.Services.Services.TasksService
                 task.TaskOnUserPersonId = "0";
                 task.TaskOnUserEmployeeNumber = "0";
             }
-            //if (action.IsLocalAction)
-            //{
-            //    var pendingOn =
-            //        await _pendingOnRepository.FirstOrDefaultAsync(x => x.PendingOnCode == PendingOn.Requester);
-            //    task.Request.RequestPendingOnId = pendingOn.Id;
-            //    task.Request.StatusId = (int) Status.SentBack;
-            //    task.Request.IsEditable = true;
-            //}
+            task.IsCompleted = true;
+            task.CompletionDate = DateTime.UtcNow;
 
-
-
-            await _taskRepository.UpdateAsync(task);
-
+            //remove request from task entity so it wont be updated
+            var request = task.Request;
+            task.Request = null;
+            await _taskRepository.UpdateAsync(task); 
             var affectedRows = await _uow.CommitAsync();
             if (affectedRows > 0)
+            {
+                task.Request = request;
                 return true;
+            }
             throw new YouxelException("Error Executing User Task In Database");
         }
 
@@ -4127,7 +4089,7 @@ namespace SelfService.Services.Services.TasksService
 
 
                 var data = Newtonsoft.Json.JsonConvert.DeserializeObject<PublishJobInternalDto>(prepareFormToJson);
-                if (data != null && action.ActionCode != "CLOSE" && dto.Payload.AdditionalDataEditableLevel == "1")
+                if (data != null && action.ActionCode != "CLOSE" && dto.Payload.AdditionalDataEditableLevel == "1") // for publish the job vacancy
                 {
                     job.StartDatePosting = DateTime.ParseExact(data.StartDatePosting, "dd/MM/yyyy", CultureInfo.InvariantCulture);
                     job.EndDatePosting = DateTime.ParseExact(data.EndDatePosting, "dd/MM/yyyy", CultureInfo.InvariantCulture);
@@ -4138,6 +4100,20 @@ namespace SelfService.Services.Services.TasksService
                     {
                         job.InterviewPanel = string.Join(",", data.InterviewPanel.Select(x => x.mail));
 
+                    }
+                    if (action.ActionCode == Domain.Enum.Action.Publish)
+                    {
+                        var postingStatus = PostingStatus.FirstTime;
+                        job.PostingStatusId = postingStatus.Id;
+                        job.PostingStatusEN = postingStatus.PostingStatusEn;
+                        job.PostingStatusAR = postingStatus.PostingStatusAr;
+                    }
+                    else if (action.ActionCode == Domain.Enum.Action.RePublish)
+                    {
+                        var postingStatus = PostingStatus.Repeated;
+                        job.PostingStatusId = postingStatus.Id;
+                        job.PostingStatusEN = postingStatus.PostingStatusEn;
+                        job.PostingStatusAR = postingStatus.PostingStatusAr;
                     }
                     await _jobVacancyRepository.UpdateAsync(job);
                 }

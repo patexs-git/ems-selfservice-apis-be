@@ -516,7 +516,7 @@ namespace SelfService.Services.Services.RequestServices
                           [r1].[StatusCode], 
                           [r1].[StatusColor],
                           [t].[RequestPendingOnId], [t].[RequestedBy], [t].[ServiceId], 
-                          [t].[StatusId],[t].[UserId], 
+                          [t].[UserId], 
                            (
                               SELECT TOP(1) [t0].[BpmTaskId]
                               FROM [Tasks] AS [t0]
@@ -1497,32 +1497,29 @@ namespace SelfService.Services.Services.RequestServices
                     UserDataValidator userDataValidator = new UserDataValidator();
                     UserData userData = userDataValidator.Parse((p.Payload[1].value[0]).ToString());
 
-
-
-
                     savingDeductionFromDto = _savingDeductionService.PrepareSavingDeductionDto(p.Payload);
 
-                    //if (!await _savingDeductionService.IsValidLookups(savingDeductionFromDto, languageCode))
-                    //{
-                    //    return new ServiceOutput()
-                    //    {
-                    //        Success = false,
-                    //    };
-                    //}
-                    //if (!await _savingDeductionService.CanSavingDeductionAsync(createdUserDetails.ERPEmployeeId, Enum.Parse<SavingDeductionRequestType>(savingDeductionFromDto.RequestType.key), savingDeductionFromDto.WithdrawTerminationDate))
-                    //{
-                    //    return new ServiceOutput()
-                    //    {
-                    //        Success = false
-                    //    };
-                    //}
-                    //if (!await _savingDeductionService.ValidateFormDataAsync(savingDeductionFromDto))
-                    //{
-                    //    return new ServiceOutput()
-                    //    {
-                    //        Success = false
-                    //    };
-                    //}
+                    if (!await _savingDeductionService.IsValidLookups(savingDeductionFromDto, languageCode))
+                    {
+                        return new ServiceOutput()
+                        {
+                            Success = false,
+                        };
+                    }
+                    if (!await _savingDeductionService.CanSavingDeductionAsync(createdUserDetails.ERPEmployeeId, Enum.Parse<SavingDeductionRequestType>(savingDeductionFromDto.RequestType.key), savingDeductionFromDto.WithdrawTerminationDate))
+                    {
+                        return new ServiceOutput()
+                        {
+                            Success = false
+                        };
+                    }
+                    if (!await _savingDeductionService.ValidateFormDataAsync(savingDeductionFromDto))
+                    {
+                        return new ServiceOutput()
+                        {
+                            Success = false
+                        };
+                    }
                 }
 
 
@@ -3016,7 +3013,7 @@ namespace SelfService.Services.Services.RequestServices
 
                     updateQuery += " where Id = @id ";
 
-                    var affectedRows = connection.Execute(updateQuery, parameters, commandType: CommandType.Text);
+                    var affectedRows = await connection.ExecuteAsync(updateQuery, parameters, commandType: CommandType.Text);
                     await connection.CloseAsync();
 
                     if (affectedRows > 0)

@@ -139,10 +139,10 @@ namespace SelfService.Api.Controllers
             return Ok(result);
         }
 
-        [HttpGet("export-job-vacancies")]
-        public async Task<ActionResult> ExportJobVacancies()
+        [HttpPost("export-job-vacancies")]
+        public async Task<ActionResult> ExportJobVacancies(FillVacancyListFilterDto filter)
         {
-            var result = await _fillVacancyService.ExportJobVacancies();
+            var result = await _fillVacancyService.ExportJobVacancies(filter);
             return Ok(result);
         }
         [HttpGet("export-all-candidates/{RequestOrder}")]
