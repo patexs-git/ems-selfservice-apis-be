@@ -1254,14 +1254,14 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("9a7ed802-39bb-4753-a060-f3d0b4d66124"),
                             ActionCode = "EXEMPTION",
-                            ActionTakenLabelAr = "تم اعفاؤه",
-                            ActionTakenLabelEn = "Exempted",
+                            ActionTakenLabelAr = "استثناء",
+                            ActionTakenLabelEn = "Exemption",
                             ButtonStyleCode = "PRIMARY",
                             IsAttachmentRequired = false,
                             IsCommentRequired = true,
                             IsFormValidateBeforeExecuteActionRequired = false,
                             IsLocalAction = false,
-                            LabelAr = "إعفاء",
+                            LabelAr = "استثناء",
                             LabelEn = "Exemption",
                             Name = "Exemption",
                             StyleCode = "GREEN"
