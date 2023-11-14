@@ -30,52 +30,78 @@ namespace SelfService.Services.Services.SLARequirementsConfigService
         }
         public async Task<ServiceOutput> EditSLARequirementsConfig(EditSLARequirementsConfigDto model)
         {
+            #region New SLA 
+            //try
+            //{
+            //    // new
+            //    var rootObject = JsonConvert.DeserializeObject<RootObject>(model.SLARequirementDetails);
+
+            //    //the best practice is SingleOrDefault but it is limitation from Youxl
+            //    var oldEntity = await Repository.FirstOrDefaultAsync(x => x.IsDeleted == false);
+
+            //    // old
+            //    var oldEntityObjects = JsonConvert.DeserializeObject<RootObject>(oldEntity.SLARequirementDetails);
+
+            //    foreach (var req in rootObject.sLARequirementsTem)
+            //    {
+            //        var ConfigSLAForProcessRequest = new ConfigureSLAForProcessBody
+            //        {
+            //            ConfigureSLAForProcessRequest = new ConfigureSLAForProcessRequest
+            //            {
+            //                ConfigType = "INSERT",
+            //                Body = new body
+            //                {
+            //                    ModelID = "EMSInternalVacanciesProcess/EMSInternalVacancies",
+            //                    TaskTypeID = "9E95F1A4-A7E3-E5F0-2050-6ED733EEF77D",
+            //                    TaskTypeName = "ManagerIT",
+            //                    StepID = "S532",
+            //                    StepLabel = "HR Business Partner",
+            //                    SLAInHours = "1",
+            //                    SLAActions = "Email_Notification",
+            //                    SLAEscalationInHours = "2",
+            //                    SLAEscalationActions = "Email_Notification",
+            //                    MaxReminderCount = "1",
+            //                    MaxEscalationCount = "",
+            //                    IsEnabled = "true",
+            //                    BusinessService = "EMSInternalVacancyManagement",
+            //                    BusinessServiceAr = "EMSInternalVacancyManagement",
+            //                    FormCode = "IVM",
+            //                    PendingOn = "EMSHRBusinessPartner",
+            //                    PendingOnAr = "EMSHRBusinessPartner",
+            //                    SLAEscalationFocalPoint = "diwandemoc@zatca.gov.sa,diwandemob@zatca.gov.sa",
+            //                    System = "EMS"
+            //                }
+            //            }
+            //        };
+
+            //        var result = await _emsRepository.ConfigurationSLAForProcess(ConfigSLAForProcessRequest);
+            //    }
+
+            //    var entityDto = new EditSLARequirementsConfigDto
+            //    {
+            //        Id = oldEntity.Id,
+            //        ModifiedDate = DateTime.Now,
+            //        SLARequirementDetails = oldEntity.SLARequirementDetails,
+            //        IsDeleted = true
+            //    };
+
+            //    //await UpdateAsync(entityDto);
+
+            //    //var result = await AddAsync(model);
+            //    return GetResponse(null, "SUCCESS_15");
+
+            //}
+            //catch (Exception ex)
+            //{
+
+            //    return GetResponse(null, "ERR_INT_01", false);
+            //}
+            #endregion
+
             try
             {
-                // new
-                var rootObject = JsonConvert.DeserializeObject<RootObject>(model.SLARequirementDetails);
-
                 //the best practice is SingleOrDefault but it is limitation from Youxl
                 var oldEntity = await Repository.FirstOrDefaultAsync(x => x.IsDeleted == false);
-
-                // old
-                var oldEntityObjects = JsonConvert.DeserializeObject<RootObject>(oldEntity.SLARequirementDetails);
-
-                foreach (var req in rootObject.sLARequirementsTem)
-                {
-                    var ConfigSLAForProcessRequest = new ConfigureSLAForProcessBody
-                    {
-                        ConfigureSLAForProcessRequest = new ConfigureSLAForProcessRequest
-                        {
-                            ConfigType = "INSERT",
-                            Body = new body
-                            {
-                                ModelID = "EMSInternalVacanciesProcess/EMSInternalVacancies",
-                                TaskTypeID = "9E95F1A4-A7E3-E5F0-2050-6ED733EEF77D",
-                                TaskTypeName = "ManagerIT",
-                                StepID = "S532",
-                                StepLabel = "HR Business Partner",
-                                SLAInHours = "1",
-                                SLAActions = "Email_Notification",
-                                SLAEscalationInHours = "2",
-                                SLAEscalationActions = "Email_Notification",
-                                MaxReminderCount = "1",
-                                MaxEscalationCount = "",
-                                IsEnabled = "true",
-                                BusinessService = "EMSInternalVacancyManagement",
-                                BusinessServiceAr = "EMSInternalVacancyManagement",
-                                FormCode = "IVM",
-                                PendingOn = "EMSHRBusinessPartner",
-                                PendingOnAr = "EMSHRBusinessPartner",
-                                SLAEscalationFocalPoint = "diwandemoc@zatca.gov.sa,diwandemob@zatca.gov.sa",
-                                System = "EMS"
-                            }
-                        }
-                    };
-
-                    var result = await _emsRepository.ConfigurationSLAForProcess(ConfigSLAForProcessRequest);
-                }
-
                 var entityDto = new EditSLARequirementsConfigDto
                 {
                     Id = oldEntity.Id,
@@ -83,21 +109,16 @@ namespace SelfService.Services.Services.SLARequirementsConfigService
                     SLARequirementDetails = oldEntity.SLARequirementDetails,
                     IsDeleted = true
                 };
-
-                //await UpdateAsync(entityDto);
-
-                //var result = await AddAsync(model);
-                return GetResponse(null, "SUCCESS_15");
-
+                await UpdateAsync(entityDto);
+                var result = await AddAsync(model);
+                return GetResponse(result, "SUCCESS_15");
             }
             catch (Exception ex)
             {
 
                 return GetResponse(null, "ERR_INT_01", false);
             }
-
         }
-
 
         public async Task<ServiceOutput> GetAllSLARequirementsConfig()
         {
