@@ -48,6 +48,8 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         public float? TotalScore { get; set; }
         [JsonProperty("currentCompensation")]
         public CurrentEmployeeCompensationDto CurrentEmployeeCompensation { get; set; }
+        [JsonProperty("autoCompensation")]
+        public AutoFutureEmployeeCompensationDto AutoFutureEmployeeCompensation { get; set; }
         [JsonProperty("oldFutureCompensation")]
         public FutureEmployeeCompensationDto OldFutureEmployeeCompensation { get; set; }
         [JsonProperty("lastFutureCompensation")]
