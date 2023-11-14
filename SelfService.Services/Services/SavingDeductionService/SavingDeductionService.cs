@@ -19,6 +19,7 @@ using SelfService.Entities.Entities;
 using SelfService.Entities.Enum;
 using SelfService.Integration.Repositories.BpmRepository;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.InitiateRequest;
+using SelfService.Integration.Repositories.HousingRepository;
 using SelfService.Integration.Repositories.NotificationRepository;
 using SelfService.Integration.Repositories.SavingDeductionLookupRepository;
 using SelfService.Integration.Repositories.UserRepository.Dtos;
@@ -54,8 +55,10 @@ namespace SelfService.Services.Services.SavingDeductionService
 
 
         private readonly IEmployeeEvaluationRepository _employeeEvaluationRepository;
+        private readonly IHousingRepository _HousingIntegrationRepository;
 
-        public SavingDeductionService(IMapper mapper, ISavingDeductionRepository savingDeductionRepository, IIRequestRepository requestRepository, IUnitOfWork uow, IBpmRepository bpmRepository, IUserCacheService userCacheService, ISavingDeductionLookupRepository lookupRepository)
+        public SavingDeductionService(IMapper mapper, ISavingDeductionRepository savingDeductionRepository, IIRequestRepository requestRepository, IUnitOfWork uow,
+            IBpmRepository bpmRepository, IUserCacheService userCacheService, ISavingDeductionLookupRepository lookupRepository, IHousingRepository HousingIntegrationRepository)
         {
             _uow = uow;
             _savingDeductionRepository = _uow.GetRepository<ISavingDeductionRepository>();
@@ -68,6 +71,7 @@ namespace SelfService.Services.Services.SavingDeductionService
             _bpmRepository = bpmRepository;
             _userCacheService = userCacheService;
             _lookupRepository = lookupRepository;
+            _HousingIntegrationRepository = HousingIntegrationRepository;
         }
 
         public async Task<SavingDeductionResponseDto> AddSavingDeductionAsync(SavingDeductionsFormDto savingDeductionFormDto, EmployeeInfoDto employee)
@@ -188,19 +192,17 @@ namespace SelfService.Services.Services.SavingDeductionService
 
         private async Task<bool> IsLowRatingAsync(string employeeId)
         {
-            string rate = await _employeeEvaluationRepository.Query()
-                        .AsNoTracking()
-                        .Where(x => x.EmployeeId == employeeId)
-                        .OrderByDescending(x => x.EvaluationDate)
-                        .Select(x => x.Rating)
-                        .FirstOrDefaultAsync();
-
-            if (rate != null)
+            var result = await _HousingIntegrationRepository.GetEmployeePerformanceEvaluationInformation(employeeId);
+            if(result?.Data != null)
             {
-                return double.TryParse(rate, out double value) && value < 3;
+                var rating = result.Data.OrderByDescending(x => x.endDate).FirstOrDefault().rating;
+                if (rating != null)
+                {
+                    return double.TryParse(rating, out double value) && value < 3;
+                }
+                return true;
             }
             return true;
-
         }
 
         private async Task<bool> IsLockedAsync(string employeeId)

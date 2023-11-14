@@ -5233,9 +5233,75 @@ namespace SelfService.DAL.DataInitializer
             }, new RequestPendingOn
             {
                 Id=new Guid("035226e8-7f3d-4aa2-a5e5-a699d1fa6a98"),
-                NameAr = "ذكاء الاعمال",
+                NameAr = "ذكاء الأعمال",
                 NameEn = "Business Intelligence",
                 PendingOnCode = "BusinessIntelligence"
+            }, new RequestPendingOn
+            {
+                Id=new Guid("6feb4c44-3e2c-4157-b6d4-c27055ded984"),
+                NameAr = "مدير وحدة التسجيل لأهلية الاسترداد",
+                NameEn = "Refund Eligibility Registration Unit Manager",
+                PendingOnCode = "RegistrationUnitManager"
+            }, new RequestPendingOn
+            {
+                Id=new Guid("13d5e617-a5c1-44aa-9755-e18de56a0d96"),
+                NameAr = "مدير قسم خدمات التسجيل والوسطاء",
+                NameEn = "Registration and Brokers Services Section Manager",
+                PendingOnCode = "RegistrationSectionManager"
+            }, new RequestPendingOn
+            {
+                Id=new Guid("4e466a54-cdff-4a11-9043-27f1a4b376dd"),
+                NameAr = "مدير دعم الخدمات والعمليات",
+                NameEn = "Services and Operations Support Director",
+                PendingOnCode = "OperationsSupportDirector"
+            }, new RequestPendingOn
+            {
+                Id=new Guid("b6e42e08-f5fd-4bd1-b2c1-ba22c2719ad3"),
+                NameAr = "مدير عام العمليات المركزية",
+                NameEn = "Central Operations General Manager",
+                PendingOnCode = "OperationsGM"
+            }, new RequestPendingOn
+            {
+                Id=new Guid("2aafa6e9-8d2b-4949-a325-4ca65ad27f74"),
+                NameAr = "التحليلات المتقدمة",
+                NameEn = "Advanced analytics",
+                PendingOnCode = "AdvanceAnalytics"
+            }, new RequestPendingOn
+            {
+                Id=new Guid("51c68a85-6bba-4b21-87c5-33c1cea3dfe9"),
+                NameAr = "مالك البيانات",
+                NameEn = "Assignee User",
+                PendingOnCode = "AssigneeUserDataAnalytics"
+            }, new RequestPendingOn
+            {
+                Id=new Guid("dd82f9dc-73ac-4bb4-89bb-0a6ff59bc6fb"),
+                NameAr = "مكتب إدارة البيانات",
+                NameEn = "Data Management Office",
+                PendingOnCode = "DataManagementOffice"
+            }, new RequestPendingOn
+            {
+                Id=new Guid("909bd810-b80d-420e-9303-4d0a4e672a77"),
+                NameAr = "دعم إتخاذ القرار ورؤى البيانات",
+                NameEn = "Decision support and data insights",
+                PendingOnCode = "DecisionSupportAndDataInsights"
+            }, new RequestPendingOn
+            {
+                Id=new Guid("f113e4dc-b21e-4828-996a-e521beb5f917"),
+                NameAr = "التحليلات",
+                NameEn = "Analytics",
+                PendingOnCode = "Analytics"
+            }, new RequestPendingOn
+            {
+                Id=new Guid("009c5e38-9a26-4513-bc5f-9e65c5ac84ae"),
+              NameAr = "فريق تنفيذ المرسلات",
+              NameEn = "MURASALAT Execution Team",
+                PendingOnCode = "MurasalatV2ExecutionTeam"
+            }, new RequestPendingOn
+            {
+                Id = new Guid("90746570-8b15-4e42-ac72-c2b1563a6b93"),
+                NameAr = "وكيل المحافظ لرأس المال البشري",
+                NameEn = "Deputy Governor of Human Capital",
+                PendingOnCode = "EMSDeputyGovernorHC"
             }
 
             };

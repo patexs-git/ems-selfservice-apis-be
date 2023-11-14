@@ -32,7 +32,7 @@ namespace SelfService.Services.Services.EMSFillVacancyService
         Task<ServiceOutput> GetUnSelectedVacancyCandidates(GetUnSelectedCandidatesReq filter);
         Task<ServiceOutput> GetSelectedVacancyCandidate(string RequestId);
         Task<ServiceOutput> SaveVacancyCandidatesSelectionReasons(SaveCandidatesSelectionReasons candidatesList);
-        Task<ServiceOutput> ExportJobVacancies();
+        Task<ServiceOutput> ExportJobVacancies(FillVacancyListFilterDto filter);
         Task<ServiceOutput> ExportJobVacancyCandidates(string requestOrder);
         Task<ServiceOutput> UpdateEMSFillVacancyStatus(int StatusId, string requestOrder);
     }

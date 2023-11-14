@@ -207,5 +207,101 @@ namespace SelfService.DAL.Repository
 
             return requests;
         }
+
+
+
+        public List<FillVacancyExportDto> GetFillVacanciesForExport(FillVacancyListFilterDto filter)
+        {
+            try
+            {
+                var list = (from _jobVacancy in _selfServiceDbContext.JobVacancy.ToList()
+                            join _request in _selfServiceDbContext.EMSMobilityFillVacancies.ToList()
+                             on _jobVacancy.Code equals _request.VacancyCode into _groupedRequests
+                            where
+                            (
+                               (_groupedRequests.Count() == 0 && filter.From == null && filter.To == null && filter.Status == null) ||
+                               (
+                               _groupedRequests.Count() != 0
+                               &&
+                                _groupedRequests.All(x =>
+                                x.StatusId != (int)FillVacancyStatusEnum.Closed &&
+                                (
+                                    (filter.From == null && filter.To == null) ||
+                                    (filter.From != null && filter.To != null &&
+                                    filter.From.Value.Date <= x.RequestDate.Date && filter.To.Value.Date >= x.RequestDate.Date)
+                                )
+                                &&
+                                ((filter.Status == null || filter.Status?.Count() == 0) ||
+                                (filter.Status != null && filter.Status?.Count() > 0 &&
+                                    filter.Status.Contains(x.StatusId.ToString())))
+                                )
+                               )
+                            )
+                            && _jobVacancy.ToBeRecruited != null && _jobVacancy.ToBeRecruited.Value && (_jobVacancy.RequestStatusId == null || _jobVacancy.RequestStatusId == 1)
+                            && (
+                                (filter.Location == null || (filter.Location.Count() > 0 && filter.Location == _jobVacancy.LocationCode))
+                                && (filter.Sector == null || (filter.Sector.Count() > 0 && filter.Sector == _jobVacancy.SectorCode))
+                                && (filter.VacancyList == null || (filter.VacancyList.Count() > 0 && filter.VacancyList.Contains(_jobVacancy.Code)))
+                               )
+                            && (filter.SearchTxt == null || _jobVacancy.JobTitleEN.ToLower().Contains(filter.SearchTxt.ToLower()) || _jobVacancy.JobTitleAR.Contains(filter.SearchTxt))
+
+
+                            select new
+                            {
+                                FillVacancy = (from req in _groupedRequests
+                                               join _status in _selfServiceDbContext.RequestStatuses
+                                               on req.StatusId equals _status.Id
+                                               orderby req.CreatedDate descending
+                                               select new { Req = req, Status = _status }).Take(1),
+
+                                Vacancy = _jobVacancy
+                            }).ToList();
+                List<FillVacancyExportDto> requests = new List<FillVacancyExportDto>();
+                foreach (var req in list)
+                {
+                    if (req.FillVacancy.Count() > 0)
+                        foreach (var fill in req.FillVacancy)
+                        {
+                            requests.Add(new FillVacancyExportDto
+                            {
+                                Code = req.Vacancy.Code,
+                                TitleAr = req.Vacancy.JobTitleAR,
+                                TitleEn = req.Vacancy.JobTitleEN ,
+                                SectorEN = req.Vacancy.SectorEN,
+                                SectorAR = req.Vacancy.SectorAR,
+                                LocationAR = req.Vacancy.LocationAR,
+                                LocationEN = req.Vacancy.LocationEN,
+                                RequestOrder = fill.Req.RequestOrder,
+                                StatusEn = fill.Status?.NameEn,
+                                StatusAr = fill.Status?.NameAr,
+                                RequestDate = fill.Req.RequestDate
+                            });
+                        }
+                    else
+                    {
+                        requests.Add(new FillVacancyExportDto
+                        {
+                            Code = req.Vacancy.Code,
+                            TitleAr = req.Vacancy.JobTitleAR,
+                            TitleEn = req.Vacancy.JobTitleEN,
+                            SectorEN = req.Vacancy.SectorEN,
+                            SectorAR = req.Vacancy.SectorAR,
+                            LocationAR = req.Vacancy.LocationAR,
+                            LocationEN = req.Vacancy.LocationEN,
+                            RequestOrder = null,
+                            StatusEn = null,
+                            StatusAr = null,
+                            RequestDate = null
+                        });
+                    }
+                }
+                return requests.OrderByDescending(x => x.RequestDate).ToList();
+            }
+            catch (Exception e)
+            {
+                return null;
+            }
+
+        }
     }
 }

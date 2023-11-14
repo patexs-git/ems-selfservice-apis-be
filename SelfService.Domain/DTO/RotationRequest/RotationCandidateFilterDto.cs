@@ -6,6 +6,7 @@ namespace SelfService.Domain.DTO.RotationRequest
     {
         public Guid RequestId { get; set; }
         public string EmployeeId { get; set; }
+        public string SectorId { get; set; }
         public string CurrentLocationId { get; set; }
         public string NewLocationId { get; set; }
         public string JobCode { get; set; }

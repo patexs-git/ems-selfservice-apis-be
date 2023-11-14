@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
+using Microsoft.Extensions.Configuration;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.EmsHandover;
 using SelfService.Domain.DTO.RotationRequest;
@@ -22,6 +23,7 @@ using Youxel.BaseServices.Models;
 using Youxel.Dtos;
 using Youxel.EntityFramework;
 using Youxel.Exceptions;
+using Youxel.Helpers.Regex;
 
 namespace SelfService.Services.Services.EMSRotationRequestService
 {
@@ -36,10 +38,13 @@ namespace SelfService.Services.Services.EMSRotationRequestService
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly MicroServicesUrls _microServicesUrls;
         private readonly IUserCacheService _userCacheService;
+        private readonly IConfiguration _configuration;
+        private readonly IDelegationsRepository _delegationsRepository;
         private readonly string _userId;
+        private readonly string _userEmail;
 
         public EMSRotationRequestService(IUnitOfWork unitOfWork, IEMSRotationRequestRepository emsRotationRequestRepository, IEMSRotationCandidateRepository emsRotationCandidateRepository, IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository,
-            IEMSRepository emsRepository, IMapper mapper, IHttpContextAccessor httpContextAccessor, MicroServicesUrls microServicesUrls, IUserCacheService userCacheService)
+            IEMSRepository emsRepository, IMapper mapper, IHttpContextAccessor httpContextAccessor, MicroServicesUrls microServicesUrls, IUserCacheService userCacheService, IConfiguration configuration, IDelegationsRepository delegationsRepository)
         {
             _unitOfWork = unitOfWork;
             _emsRotationRequestRepository = emsRotationRequestRepository;
@@ -50,7 +55,10 @@ namespace SelfService.Services.Services.EMSRotationRequestService
             _httpContextAccessor = httpContextAccessor;
             _microServicesUrls = microServicesUrls;
             _userCacheService = userCacheService;
+            _configuration = configuration;
+            _delegationsRepository = delegationsRepository;
             _userId = _httpContextAccessor.HttpContext.User.FindFirstValue("user");
+            _userEmail = _userId + _configuration["MailDomainName"];
         }
 
         public async Task<ServiceOutput> GetRotationRequestDetails(Guid requestId)
@@ -68,7 +76,10 @@ namespace SelfService.Services.Services.EMSRotationRequestService
 
         public async Task<ServiceOutput> GetAllRotationRequestCandidates(RotationCandidateFilterDto filter)
         {
-            var (totalCount, rotationCandidates) = await _emsRotationCandidateRepository.GetAllRotationRequestCandidatesPaged(filter, _userId);
+            var usersDelegate = (await _delegationsRepository.GetDelegatesUser(_userEmail))
+                .Select(d => Regex.GetUserId(d.DelegateFrom)).ToList();
+
+            var (totalCount, rotationCandidates) = await _emsRotationCandidateRepository.GetAllRotationRequestCandidatesPaged(filter, _userId, usersDelegate);
 
             if (!rotationCandidates.ToList().Any() || rotationCandidates == null)
                 return GetResponse(null);
