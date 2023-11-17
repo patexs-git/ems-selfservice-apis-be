@@ -102,7 +102,7 @@ namespace SelfService.Services.Services.JobInternal
                  (filter.DateRelaseFrom == null || (x.Request != null && x.Request.CreatedDate >= filter.DateRelaseFrom)) &&
                 (filter.DateRelaseFrom == null || filter.DateRelaseTo == null || (x.Request != null && x.Request.CreatedDate <= filter.DateRelaseTo))
                 //&& (filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId))
-                && x.RequestStatusId != (int)Status.Closed && x.ToBeRecruited.Value
+                && x.JobStatusId != (int)Status.Closed && x.ToBeRecruited.Value
                 &&(
                 (x.SectorCode!=null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 

@@ -4103,6 +4103,7 @@ namespace SelfService.Services.Services.TasksService
                 if (action.ActionCode == Domain.Enum.Action.Close && task.RequestPendingOn?.PendingOnCode == PendingOn.EMSHRBusinessPartner)
                 {
                     job.ClosingDate = DateTime.Now;
+                    await _jobVacancyRepository.UpdateAsync(job);
                 }
                 if (action.ActionCode == Domain.Enum.Action.SendBack && task.RequestPendingOn?.PendingOnCode == PendingOn.HiringManager)
                 {

@@ -119,6 +119,7 @@ namespace SelfService.Services.Services.SLARequirementsConfigService
                 return GetResponse(null, "ERR_INT_01", false);
             }
         }
+
         public async Task<ServiceOutput> GetAllSLARequirementsConfig()
         {
             try
