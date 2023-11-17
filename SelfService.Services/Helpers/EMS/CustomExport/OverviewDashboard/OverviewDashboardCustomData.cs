@@ -68,7 +68,7 @@ namespace SelfService.Services.Helpers.EMS.CustomExport.OverviewDashboard
 
             return new Dictionary<string, CustomExportColum> {
 
-             {"EmployeeCode",new CustomExportColum{NameAr="كود الوظيفة",NameEn="Job Cod"} },
+             {"EmployeeCode",new CustomExportColum{NameAr="كود الموظف",NameEn="Employee Cod"} },
 
              {"EmployeeNameEn",new CustomExportColum{NameAr=" الموظف",NameEn="Employee(En)"} },
 

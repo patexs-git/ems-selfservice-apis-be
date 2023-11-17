@@ -367,7 +367,7 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService
         private async Task<int> GetOpenedVacanciesCount(string role, EmployeeProfile emp)
         {
             int openedVacanciesCount = (await _jobVacancyRepository.FindAllAsync(el =>
-            el.RequestStatusId == (int)Status.New &&
+            el.JobStatusId == (int)Status.New &&
                 (el.SectorCode != null && emp.SectorCode != null && el.SectorCode == emp.SectorCode) && // end sector condition 
                 ((el.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && el.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
                 (el.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
