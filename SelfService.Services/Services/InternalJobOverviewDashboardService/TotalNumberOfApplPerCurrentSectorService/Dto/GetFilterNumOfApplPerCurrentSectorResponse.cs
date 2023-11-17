@@ -64,12 +64,16 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Tota
 
         [JsonProperty("dateOfJobAppCrtion")]
         public string JobApplicationCreatedDate { get; set; }
- 
 
-        [JsonProperty("appSts")]
-        public string RequestStatus { get; set; }
 
-        [JsonProperty("stsCode")]
+        [JsonProperty("statusId")]
+        public int? StatusId { get; set; }
+
+        [JsonProperty("statusCode")]
         public string StatusCode { get; set; }
+        [JsonProperty("statusEn")]
+        public string StatusEn { get; set; }
+        [JsonProperty("statusAr")]
+        public string StatusAr { get; set; }
     }
 }
