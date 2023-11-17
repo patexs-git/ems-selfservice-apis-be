@@ -8,11 +8,19 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
     {
         [JsonProperty("employeeId")]
         public string EmployeeId { get; set; }
+        public string EmployeeNameEn { get; set; }
+        public string EmployeeNameAr { get; set; }
         [JsonProperty("futureManagerId")]
         public string FutureManagerId { get; set; }
         [JsonProperty("futureManager")]
         public BpmHandoverManager FutureManager { get; set; }
         public AutoFutureEmployeeCompensationDto FutureCompensation { get; set; }
+        public string JobId { get; set; }
+        public string CurrentPositionId { get; set; }
+        public string FuturePositionId { get; set; }
+        public InfoDetails Sector { get; set; }
+        public InfoDetails CurrentLocation { get; set; }
+        public InfoDetails FutureLocation { get; set; }
     }
 
     internal class BpmHandoverManager
@@ -32,4 +40,20 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         [JsonProperty("futureManager")]
         public BpmHandoverManager FutureManager { get; set; }
     }
+
+    internal class InfoDetails
+    {
+        public string Id { get; set; }
+        public string NameEn { get; set; }
+        public string NameAr { get; set; }
+
+        public InfoDetails(string id, string nameEn, string nameAr)
+        {
+            this.Id = id;
+            this.NameEn = nameEn;
+            this.NameAr = nameAr;
+            
+        }
+    }
+
 }

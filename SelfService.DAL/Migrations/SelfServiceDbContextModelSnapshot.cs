@@ -11182,6 +11182,55 @@ namespace SelfService.DAL.Migrations
                             NameAr = "وكيل المحافظ لرأس المال البشري",
                             NameEn = "Deputy Governor of Human Capital",
                             PendingOnCode = "EMSDeputyGovernorHC"
+                        },
+                        new
+                        {
+                            Id = new Guid("5f0b28ab-fd57-423c-96cc-c7fa982af3b4"),
+                            NameAr = "مدير المنافذ",
+                            NameEn = "Port Manager",
+                            PendingOnCode = "NEBRASPortManager"
+                        },
+                        new
+                        {
+                            Id = new Guid("d5c5e429-95c0-4f00-83dd-ed488c6901e4"),
+                            NameAr = "مدير إدارة التخطيط الأمني ",
+                            NameEn = "Security Director",
+                            PendingOnCode = "NEBRASSecurityDirector"
+                        },
+                        new
+                        {
+                            Id = new Guid("a4945e04-1259-4ff6-a817-1311d2a504d1"),
+                            NameAr = "المدير العام للمنافذ",
+                            NameEn = "Ports General Manager",
+                            PendingOnCode = "NEBRASPortsGM"
+                        },
+                        new
+                        {
+                            Id = new Guid("21ff60f9-2067-4d62-9b09-fd71758b2c17"),
+                            NameAr = "فريق التنفيذ",
+                            NameEn = "Execution Team",
+                            PendingOnCode = "NEBRASExecutionTeam"
+                        },
+                        new
+                        {
+                            Id = new Guid("3559ca00-412a-4342-8571-490bb404fb47"),
+                            NameAr = "فريق الأمن السيبرانى",
+                            NameEn = "Cyber Security",
+                            PendingOnCode = "NEBRASCyberSecurity"
+                        },
+                        new
+                        {
+                            Id = new Guid("ba6f8b8e-cb39-4140-bb87-1da4e4dbf0cc"),
+                            NameAr = "فريق إدارة الوصول",
+                            NameEn = "Access Management",
+                            PendingOnCode = "NEBRASAccessManagement"
+                        },
+                        new
+                        {
+                            Id = new Guid("31d659ee-6648-47ad-a12c-9bcf5e60cfb5"),
+                            NameAr = "المالك التقنى للتطبيق",
+                            NameEn = "IT Application Owner",
+                            PendingOnCode = "NEBRASITApplicationOwner"
                         });
                 });
 

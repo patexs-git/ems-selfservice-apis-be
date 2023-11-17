@@ -31,6 +31,14 @@ namespace SelfService.Api.Controllers
             return Ok(result);
         }
 
+        [HttpGet("View")]
+        [ProducesResponseType(typeof(GenericGlobalResponse<string>), 200)]
+        public async Task<IActionResult> View(AuditTable service, string eventId)
+        {
+            var result = await _auditService.View(service, eventId);
+            return Ok(result);
+        }
+
         [HttpPost("ExportExcel")]
         [ProducesResponseType(typeof(GenericGlobalResponse<ExportAuditDto>), 200)]
         public async Task<IActionResult> Export(BaseParam<AuditFilter> filter)
@@ -41,7 +49,7 @@ namespace SelfService.Api.Controllers
 
         [HttpGet("GetActions")]
         [ProducesResponseType(typeof(GenericGlobalResponse<List<string>>), 200)]
-        public async Task<IActionResult> GetActionsAsync(AuditTabel service, string Controller)
+        public async Task<IActionResult> GetActionsAsync(AuditTable service, string Controller)
         {
             var result = await _auditService.GetActionsAsync(service, Controller);
             return Ok(result);
@@ -49,7 +57,7 @@ namespace SelfService.Api.Controllers
 
         [HttpGet("GetControlls")]
         [ProducesResponseType(typeof(GenericGlobalResponse<List<string>>), 200)]
-        public async Task<IActionResult> GetControllsAsync(AuditTabel service)
+        public async Task<IActionResult> GetControllsAsync(AuditTable service)
         {
             var result = await _auditService.GetControllsAsync(service);
             return Ok(result);
@@ -57,7 +65,7 @@ namespace SelfService.Api.Controllers
 
         [HttpGet("GetEventTypes")]
         [ProducesResponseType(typeof(GenericGlobalResponse<List<string>>), 200)]
-        public async Task<IActionResult> GetEventTypesAsync(AuditTabel service, string Controller)
+        public async Task<IActionResult> GetEventTypesAsync(AuditTable service, string Controller)
         {
             var result = await _auditService.GetEventTypesAsync(service, Controller);
             return Ok(result);
@@ -66,7 +74,7 @@ namespace SelfService.Api.Controllers
 
         [HttpGet("GetDashboardCounts")]
         [ProducesResponseType(typeof(GenericGlobalResponse<DashboardCountDto>), 200)]
-        public async Task<IActionResult> GetDashboardCounts(AuditTabel service)
+        public async Task<IActionResult> GetDashboardCounts(AuditTable service)
         {
             var result = await _auditService.GetDashboardCountsAsync(service);
             return Ok(result);
@@ -74,7 +82,7 @@ namespace SelfService.Api.Controllers
 
         [HttpGet("GetDashboardTopEventTypes")]
         [ProducesResponseType(typeof(GenericGlobalResponse<TopEventDto>), 200)]
-        public async Task<IActionResult> GetDashboardTopEventTypes(AuditTabel service)
+        public async Task<IActionResult> GetDashboardTopEventTypes(AuditTable service)
         {
             var result = await _auditService.GetDashboardTopEventTypesAsync(service);
             return Ok(result);

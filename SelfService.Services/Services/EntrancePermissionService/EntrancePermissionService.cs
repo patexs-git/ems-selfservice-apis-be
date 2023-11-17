@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -7,16 +8,24 @@ using System.Linq.Expressions;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Dapper;
+using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.Math;
 using LinqKit;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using MoreLinq.Extensions;
+using Newtonsoft.Json;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
+using SelfService.Domain.DTO;
 using SelfService.Domain.Helpers;
 using SelfService.Domain.IntegrationUrls;
 using SelfService.Entities.Entities;
+using SelfService.Services.Helpers.DateHelper;
 using SelfService.Services.Services.EntrancePermissionService.Dto;
+using SelfService.Services.Services.RequestServices.Dto;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.Dtos;
@@ -31,7 +40,7 @@ namespace SelfService.Services.Services.EntrancePermissionService
         #region Constructors
 
         public EntrancePermissionService(IServiceBaseParameter<EntrancePermissionRequests, Guid?> businessBaseParameter,
-            MicroServicesUrls microServicesUrls , IConfiguration configuration)
+            MicroServicesUrls microServicesUrls, IConfiguration configuration)
             : base(businessBaseParameter)
         {
             _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
@@ -57,55 +66,268 @@ namespace SelfService.Services.Services.EntrancePermissionService
         {
             var limit = filter.PageSize;
             var offset = --filter.PageNumber * filter.PageSize;
-            var query = await Repository.FindPagedAsync(PredicateBuilderFunction(filter.Filter, false), offset, limit,
-                filter.OrderByValue, src => src.Include(r => r.RequestCheckingTimes));
-            var statuses = await UnitOfWork.GetRepository<IRepository<EntrancePermissionRequestStatus>>().GetAllAsync();
-            // used to update request status if it caused bad performance we will make aSQL job
-            query.Item2.ForEach(async x => { await CheckRequestStatus(x); });
-            Repository.UpdateRange(query.Item2);
-            await UnitOfWork.CommitAsync();
-            query.Item2.ForEach(x => { x.Status = statuses.FirstOrDefault(r => r.Id == x.StatusId); });
-            var data =
-                Mapper.Map<IEnumerable<EntrancePermissionRequests>, IEnumerable<PermissionRequestDto>>(query.Item2);
-            data.ForEach(x =>
+            try
             {
-                x.EmployeePhoto = _microServicesUrls.GetUserImageByMail + "/?userMail=" +
-                                  (x.EmployeeMail ?? x.EmployeeName);
-            });
-            return GetPaginatedResponse(data, query.Item1, Convert.ToInt32(Math.Ceiling((double)query.Item1 / limit)));
+                var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
+                using (var connection = new SqlConnection(connectionString))
+                {
+
+                    var lang = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName.ToLower();
+                    var parameters = new DynamicParameters();
+
+                    parameters.Add("@searchParameter", filter.Filter.SearchParameter);
+                    parameters.Add("@offset", offset);
+                    parameters.Add("@limit", limit);
+                    parameters.Add("@visitDateTimeFrom", filter.Filter.VisitDateTimeFrom);
+                    parameters.Add("@visitDateTimeTo", filter.Filter.VisitDateTimeTo);
+
+
+                    await connection.OpenAsync();
+
+                    string queryCount = @"
+                            SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;                       
+                            SELECT Id
+                            FROM [dbo].[EntrancePermissionsRequests] as e
+						    WHERE
+                            ((@searchParameter IS NULL OR @searchParameter='') 
+                             OR LOWER([e].[VisitorName]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[RequestOrder]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[NationalIdIqamaId]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[MobileNumber]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[EmployeeName]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[Id]) = @searchParameter
+                            ) 
+	                        AND ((@visitDateTimeTo IS NULL OR @visitDateTimeTo ='') OR ([e].[VisitDateTimeFrom] <= @visitDateTimeTo)) 
+	                        AND ((@visitDateTimeFrom IS NULL OR @visitDateTimeFrom ='') OR ([e].[VisitDateTimeTo] >= @visitDateTimeFrom))
+                            SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+
+                    string query = @"
+                            SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;                       
+                            SELECT * 
+                            FROM [dbo].[EntrancePermissionsRequests] as e                            
+						    WHERE
+                            ((@searchParameter IS NULL OR @searchParameter='') 
+                             OR LOWER([e].[VisitorName]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[RequestOrder]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[NationalIdIqamaId]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[MobileNumber]) LIKE '%'+LOWER(@searchParameter)+'%'  
+                             OR LOWER([e].[EmployeeName]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[Id]) = @searchParameter                             
+                            ) 
+	                        AND ((@visitDateTimeTo IS NULL OR @visitDateTimeTo ='') OR ([e].[VisitDateTimeFrom] <= @visitDateTimeTo)) 
+	                        AND ((@visitDateTimeFrom IS NULL OR @visitDateTimeFrom ='') OR ([e].[VisitDateTimeTo] >= @visitDateTimeFrom)) ";
+
+
+                    if (filter.OrderByValue != null && filter.OrderByValue.Any())
+                        query += @"ORDER BY " + filter.OrderByValue.FirstOrDefault().ColId + " " + filter.OrderByValue.FirstOrDefault().Sort;
+                    else
+                        query += @"order by [e].visitDateTimeFrom desc ";
+                    query += @"  OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY "
+                                    + "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+
+                    var results = await connection.QueryAsync<EntrancePermissionRequests>(
+                        query,
+                        param: parameters,
+                        commandType: CommandType.Text
+                    );
+
+                    var resultRequests = results.ToList();
+
+                    var results2 = await connection.QueryAsync<Guid>(
+                        queryCount,
+                        param: parameters,
+                        commandType: CommandType.Text
+                    );
+
+
+
+                    var Count = results2.Count();
+
+                    // Step 2: Fetch EntrancePermissionRequestStatus data
+                    var statuses = await connection.QueryAsync<EntrancePermissionRequestStatus>("SELECT * FROM EntrancePermissionsRequestStatus");
+
+                    // Step 3: Update request status
+                    if (resultRequests.Any())
+                    {
+                        string RequestsIdsCsv = string.Join(",", resultRequests.Select(a => a.Id.ToString()));
+                        parameters.Add("@requestsIdsCsv", RequestsIdsCsv);
+
+                        var requestsCheckingTimes = await connection.QueryAsync<EntrancePermissionRequestCheckTimes>(
+                           @" 
+                                SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; 
+                                SELECT * FROM [EntrancePermissionsRequestCheckingTimes] WHERE
+                                (@requestsIdsCsv IS NULL OR @requestsIdsCsv = '')
+                                OR [RequestId] IN (SELECT value FROM STRING_SPLIT(@requestsIdsCsv, ',')) 
+                                SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+                        ",
+                           param: parameters,
+                           commandType: CommandType.Text
+                       );
+                        foreach (var request in resultRequests)
+                        {
+                            request.RequestCheckingTimes = requestsCheckingTimes.Where(r => r.RequestId == request.Id).ToList();
+                            await CheckRequestStatus(request);
+                        }
+                        Repository.UpdateRange(resultRequests);
+                        await UnitOfWork.CommitAsync();
+
+                    }
+                    // Step 5: Update the 'Status' property in the 'query'
+                    foreach (var request in resultRequests)
+                    {
+                        request.Status = statuses.FirstOrDefault(status => status.Id == request.StatusId);
+                    }
+
+                    // Step 6: Map the data to DTO
+                    var data = Mapper.Map<List<EntrancePermissionRequests>, List<PermissionRequestDto>>(resultRequests);
+
+                    data.ForEach(x =>
+                    {
+                        x.EmployeePhoto = _microServicesUrls.GetUserImageByMail + "/?userMail=" +
+                                          (x.EmployeeMail ?? x.EmployeeName);
+                    });
+
+
+                    // Step 8: Return the paginated response
+                    return GetPaginatedResponse(data, Count, (int)Math.Ceiling((double)Count / limit));
+
+                }
+            }
+            catch (Exception ex)
+            {
+                // Handle the exception
+                throw;
+            }
         }
 
 
         public async Task<ServiceOutput> ExportToExcelAsync(PermissionRequestFilter filter)
         {
-            var requestPagedList = new List<List<PermissionRequestExportExcelDto>>();
-            var query = await Repository.FindAllAsync(PredicateBuilderFunction(filter, false),
-                include: src =>
-                    src.Include(p => p.RequestCheckingTimes));
-            var statuses = await UnitOfWork.GetRepository<IRepository<EntrancePermissionRequestStatus>>().GetAllAsync();
-            var permissionRequestsEnumerable = query.ToList();
-            permissionRequestsEnumerable.ForEach(async x => { await CheckRequestStatus(x); });
-            Repository.UpdateRange(permissionRequestsEnumerable);
-            await UnitOfWork.CommitAsync();
-            permissionRequestsEnumerable.ForEach(x => { x.Status = statuses.FirstOrDefault(r => r.Id == x.StatusId); });
-            var data =
-                Mapper.Map<IEnumerable<EntrancePermissionRequests>, IEnumerable<PermissionRequestExportExcelDto>>(
-                    permissionRequestsEnumerable);
-            requestPagedList.Add(data.ToList());
-          // var requestsExcelSheet = ExcelGeneratorEngine.CreateExcel(requestPagedList, _language);
+            try
+            {
+                var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
+                using (var connection = new SqlConnection(connectionString))
+                {
 
-          var requestsExcelSheet = CreateExcelForEntrancePermissionRequests(data.ToList(), _language,
-              filter.VisitDateTimeFrom  , filter.VisitDateTimeTo);
-            var sheet = requestsExcelSheet.ToArray();
-            var sheetBase64 = Convert.ToBase64String(sheet);
-            return GetResponse(sheetBase64);
+                    var lang = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName.ToLower();
+                    var parameters = new DynamicParameters();
+
+                    parameters.Add("@searchParameter", filter.SearchParameter);
+                    parameters.Add("@visitDateTimeFrom", filter.VisitDateTimeFrom);
+                    parameters.Add("@visitDateTimeTo", filter.VisitDateTimeTo);
+
+
+                    await connection.OpenAsync();
+
+                    string queryCount = @"
+                            SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;                       
+                            SELECT Id
+                            FROM [dbo].[EntrancePermissionsRequests] as e
+						    WHERE
+                            ((@searchParameter IS NULL OR @searchParameter='') 
+                             OR LOWER([e].[VisitorName]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[RequestOrder]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[NationalIdIqamaId]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[MobileNumber]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[Id]) = @searchParameter
+                            ) 
+	                        AND ((@visitDateTimeTo IS NULL OR @visitDateTimeTo ='') OR ([e].[VisitDateTimeFrom] <= @visitDateTimeTo)) 
+	                        AND ((@visitDateTimeFrom IS NULL OR @visitDateTimeFrom ='') OR ([e].[VisitDateTimeTo] >= @visitDateTimeFrom))
+                            SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+
+                    string query = @"
+                            SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;                       
+                            SELECT * 
+                            FROM [dbo].[EntrancePermissionsRequests] as e                            
+						    WHERE
+                            ((@searchParameter IS NULL OR @searchParameter='') 
+                             OR LOWER([e].[VisitorName]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[RequestOrder]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[NationalIdIqamaId]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[MobileNumber]) LIKE '%'+LOWER(@searchParameter)+'%' 
+                             OR LOWER([e].[Id]) = @searchParameter                             
+                            ) 
+	                        AND ((@visitDateTimeTo IS NULL OR @visitDateTimeTo ='') OR ([e].[VisitDateTimeFrom] <= @visitDateTimeTo)) 
+	                        AND ((@visitDateTimeFrom IS NULL OR @visitDateTimeFrom ='') OR ([e].[VisitDateTimeTo] >= @visitDateTimeFrom))  
+                            SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+
+                    var results = await connection.QueryAsync<EntrancePermissionRequests>(
+                        query,
+                        param: parameters,
+                        commandType: CommandType.Text
+                    );
+
+                    var resultRequests = results.ToList();
+
+                    var results2 = await connection.QueryAsync<Guid>(
+                        queryCount,
+                        param: parameters,
+                        commandType: CommandType.Text
+                    );
+                    if (resultRequests.Any())
+                    {
+                        string RequestsIdsCsv = string.Join(",", resultRequests.Select(a => a.Id.ToString()));
+                        parameters.Add("@requestsIdsCsv", RequestsIdsCsv);
+
+                        var requestsCheckingTimes = await connection.QueryAsync<EntrancePermissionRequestCheckTimes>(
+                           @" 
+                                SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; 
+                                SELECT * FROM [EntrancePermissionsRequestCheckingTimes] WHERE
+                                (@requestsIdsCsv IS NULL OR @requestsIdsCsv = '')
+                                OR [RequestId] IN (SELECT value FROM STRING_SPLIT(@requestsIdsCsv, ',')) 
+                                SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+                        ",
+                           param: parameters,
+                           commandType: CommandType.Text
+                       );
+
+                        var Count = results2.Count();
+
+
+                        var statuses = await connection.QueryAsync<EntrancePermissionRequestStatus>("SELECT * FROM EntrancePermissionsRequestStatus");
+
+
+                        foreach (var request in resultRequests)
+                        {
+                            request.RequestCheckingTimes = requestsCheckingTimes.Where(r => r.RequestId == request.Id).ToList();
+                            await CheckRequestStatus(request);
+                        }
+
+                        Repository.UpdateRange(resultRequests);
+                        await UnitOfWork.CommitAsync();
+
+
+                        foreach (var request in resultRequests)
+                        {
+                            request.Status = statuses.FirstOrDefault(status => status.Id == request.StatusId);
+                        }
+                    }
+
+                    var data =
+                                Mapper.Map<IEnumerable<EntrancePermissionRequests>, IEnumerable<PermissionRequestExportExcelDto>>(
+                                    resultRequests);
+
+                    var requestsExcelSheet = CreateExcelForEntrancePermissionRequests(data.ToList(), _language,
+                        filter.VisitDateTimeFrom, filter.VisitDateTimeTo);
+                    var sheet = requestsExcelSheet.ToArray();
+                    var sheetBase64 = Convert.ToBase64String(sheet);
+                    return GetResponse(sheetBase64);
+
+                }
+            }
+            catch (Exception ex)
+            {
+                // Handle the exception
+                throw;
+            }
+
         }
 
         private List<byte> CreateExcelForEntrancePermissionRequests(List<PermissionRequestExportExcelDto> checkTimes, Language language, DateTime? from, DateTime? to)
         {
             if (string.IsNullOrWhiteSpace(from.ToString()) || string.IsNullOrWhiteSpace(to.ToString()))
             {
-                from = checkTimes.Select(a => a.From).OrderBy(a=>a.Date).FirstOrDefault();
+                from = checkTimes.Select(a => a.From).OrderBy(a => a.Date).FirstOrDefault();
                 to = DateTime.UtcNow;
             }
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
@@ -192,13 +414,13 @@ namespace SelfService.Services.Services.EntrancePermissionService
                 workSheet.Cells[2, 15].Value = "بداية وقت الزيارة";
                 workSheet.Cells[2, 16].Value = "نهاية وقت الزيارة";
                 workSheet.Cells[2, 17].Value = "حالة التصريح";
-               
+
                 foreach (var sheet in excel.Workbook.Worksheets) sheet.View.RightToLeft = true;
             }
             else
             {
                 workSheet.Cells["A1:E1"].Value = "Statement of ZATCA Visitors";
-                workSheet.Cells["H1:K1"].Value = "From" + "  " + from?.ToString("dd/MM/yyyy") + "  " + "To" +"  "+ to?.ToString("dd/MM/yyyy");
+                workSheet.Cells["H1:K1"].Value = "From" + "  " + from?.ToString("dd/MM/yyyy") + "  " + "To" + "  " + to?.ToString("dd/MM/yyyy");
                 workSheet.Cells[2, 1].Value = "RequestId";
                 workSheet.Cells[2, 2].Value = "VisitorName";
                 workSheet.Cells[2, 3].Value = "NationalIdIqamaId";
@@ -216,7 +438,7 @@ namespace SelfService.Services.Services.EntrancePermissionService
                 workSheet.Cells[2, 15].Value = "From";
                 workSheet.Cells[2, 16].Value = "To";
                 workSheet.Cells[2, 17].Value = "Status";
-                
+
             }
 
             for (var i = 1; i < 18; i++)
@@ -250,7 +472,7 @@ namespace SelfService.Services.Services.EntrancePermissionService
                 workSheet.Cells[recordIndex, 15].Value = visit.From.ToString("dd/MM/yyyy");
                 workSheet.Cells[recordIndex, 16].Value = visit.To.ToString("dd/MM/yyyy");
                 workSheet.Cells[recordIndex, 17].Value = visit.Status;
-               
+
                 workSheet.Row(recordIndex).Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                 recordIndex++;
             }
@@ -296,14 +518,13 @@ namespace SelfService.Services.Services.EntrancePermissionService
                 predicate = predicate.Or(b => b.RequestOrder.ToLower().Contains(filter.SearchParameter.ToLower()));
                 predicate = predicate.Or(b => b.NationalIdIqamaId.ToLower().Contains(filter.SearchParameter.ToLower()));
                 predicate = predicate.Or(b => b.MobileNumber.ToLower().Contains(filter.SearchParameter.ToLower()));
-                predicate = predicate.Or(b => b.RequestCheckingTimes.Select(c=>c.CardNumber.ToLower()).Contains(filter.SearchParameter.ToLower()));
+                predicate = predicate.Or(b => b.RequestCheckingTimes.Select(c => c.CardNumber.ToLower()).Contains(filter.SearchParameter.ToLower()));
                 predicate = predicate.Or(b => b.Id.ToString().ToLower() == filter.SearchParameter.ToLower());
             }
             else
             {
                 if (filter.VisitDateTimeFrom != null && filter.VisitDateTimeTo != null)
                     predicate = predicate.And(e => e.VisitDateTimeTo >= filter.VisitDateTimeFrom && e.VisitDateTimeFrom <= filter.VisitDateTimeTo);
-
                 //if (filter.VisitDateTimeFrom != null)
                 //    predicate = predicate.Or(e => e.VisitDateTimeTo >= filter.VisitDateTimeFrom && e.VisitDateTimeTo <= filter.VisitDateTimeTo);
             }

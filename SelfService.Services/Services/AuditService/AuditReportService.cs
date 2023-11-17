@@ -27,11 +27,11 @@ namespace SelfService.Services.Services.AuditService
             connectionString = configuration["LoggingDbConnectionString"];
         }
 
-        public async Task<ServiceOutput> GetEventTypesAsync(AuditTabel tabel, string Controller)
+        public async Task<ServiceOutput> GetEventTypesAsync(AuditTable service, string Controller)
         {
             var query = @"
                     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                    SELECT DISTINCT  [EventType] FROM " + tabel.ToString() + @"
+                    SELECT DISTINCT  [EventType] FROM " + service.ToString() + @"
                         where  [ControllerName] = '" + Controller + @"' order by [EventType] asc;
                     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
                 ";
@@ -42,12 +42,12 @@ namespace SelfService.Services.Services.AuditService
 
             return GetResponse(events.Where(a=> !string.IsNullOrEmpty(a)).ToList());
         }
-        public async Task<ServiceOutput> GetControllsAsync(AuditTabel tabel)
+        public async Task<ServiceOutput> GetControllsAsync(AuditTable service)
         {
             var query =
                 @"
                     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                    SELECT DISTINCT  [ControllerName] FROM " + tabel.ToString() + @"  order by [ControllerName] asc;
+                    SELECT DISTINCT  [ControllerName] FROM " + service.ToString() + @"  order by [ControllerName] asc;
                     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
                 ";
             var connection = new SqlConnection(connectionString);
@@ -57,11 +57,11 @@ namespace SelfService.Services.Services.AuditService
 
             return GetResponse(controllers.Where(a => !string.IsNullOrEmpty(a)).ToList());
         }
-        public async Task<ServiceOutput> GetActionsAsync(AuditTabel tabel,string Controller)
+        public async Task<ServiceOutput> GetActionsAsync(AuditTable service, string Controller)
         {
             var query = @"
                     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                    SELECT DISTINCT  [ActionName] FROM " + tabel.ToString() + @"
+                    SELECT DISTINCT  [ActionName] FROM " + service.ToString() + @"
                         where [ControllerName] = '" + Controller + @"' order by [ActionName] asc ;
                     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
                 ";
@@ -71,6 +71,21 @@ namespace SelfService.Services.Services.AuditService
             await connection.CloseAsync();
 
             return GetResponse(actions.Where(a => !string.IsNullOrEmpty(a)).ToList());
+        }
+        public async Task<ServiceOutput> View(AuditTable service, string eventId)
+        {
+            var query = @"
+                    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                    SELECT [JsonData]  FROM " + service.ToString() + @"
+                        where [EventId] = '" + eventId + @"';
+                    SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+                ";
+            var connection = new SqlConnection(connectionString);
+            await connection.OpenAsync();
+            var jsonData = await connection.QueryFirstOrDefaultAsync<string>(query);
+            await connection.CloseAsync();
+
+            return GetResponse(jsonData);
         }
 
         public async Task<ServiceOutput> SearchAsync(BaseParam<AuditFilter> filter)
@@ -122,11 +137,11 @@ namespace SelfService.Services.Services.AuditService
             }
         }
 
-        private string generateSqlCountQuery(string tabel)
+        private string generateSqlCountQuery(string table)
         {
             var sqlQuery = $@"
                         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                        SELECT [EventId] From "+tabel+ @" 
+                        SELECT [EventId] From "+table+ @" 
                             WHERE
                              ((@idFrom IS NULL OR @idFrom ='') OR ([EventId] >= @idFrom))
 	                        AND ((@idTo IS NULL OR @idTo ='') OR ([EventId] <= @idTo))
@@ -144,7 +159,16 @@ namespace SelfService.Services.Services.AuditService
         {
             var sqlQuery = $@"
                         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                        SELECT * From "+filter.Filter.Service.ToString()+ @" 
+                        SELECT 
+                            [EventId]
+                           ,[InsertedDate]
+                           ,[LastUpdatedDate] 
+                           ,[EventType]
+                           ,[ActionName]
+                           ,[ControllerName]
+                           ,[ResponseStatusCode]
+                           ,[Duration]                            
+                            From " +filter.Filter.Service.ToString()+ @" 
                             WHERE   
                              ((@idFrom IS NULL OR @idFrom ='') OR ([EventId] >= @idFrom))
 	                        AND ((@idTo IS NULL OR @idTo ='') OR ([EventId] <= @idTo))
@@ -189,17 +213,17 @@ namespace SelfService.Services.Services.AuditService
         }
 
 
-        public async Task<ServiceOutput> GetDashboardCountsAsync(AuditTabel tabel)
+        public async Task<ServiceOutput> GetDashboardCountsAsync(AuditTable service)
         {
             var successQuery = @"
                     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                    SELECT COUNT(*) FROM " + tabel.ToString() + @"
+                    SELECT COUNT(*) FROM " + service.ToString() + @"
                         where InsertedDate >= DATEADD(HOUR, -24, GETDATE()) AND ResponseStatusCode=200 ;
                     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
                 ";
             var failedQuery = @"
                     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                    SELECT COUNT(*) FROM " + tabel.ToString() + @"
+                    SELECT COUNT(*) FROM " + service.ToString() + @"
                         where InsertedDate >= DATEADD(HOUR, -24, GETDATE()) AND ResponseStatusCode<>200 ;
                     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
                 ";
@@ -217,11 +241,11 @@ namespace SelfService.Services.Services.AuditService
             return GetResponse(output);
         }
 
-        public async Task<ServiceOutput> GetDashboardTopEventTypesAsync(AuditTabel tabel)
+        public async Task<ServiceOutput> GetDashboardTopEventTypesAsync(AuditTable service)
         {
             var topEventsQuery = @"
                     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                    SELECT TOP 10  [EventType],COUNT(*) as count  FROM " + tabel.ToString() + @"
+                    SELECT TOP 10  [EventType],COUNT(*) as count  FROM " + service.ToString() + @"
                         where InsertedDate >= DATEADD(HOUR, -24, GETDATE())
                     GROUP BY [EventType]
                     ORDER BY count DESC;

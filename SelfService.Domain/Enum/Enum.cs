@@ -203,7 +203,7 @@ namespace SelfService.Domain.Enum
         CandidateReady = 4,
         CandidateSubmiteFiald = 5
     }
-    public enum AuditTabel
+    public enum AuditTable
     {
         Event_SelfService = 1,
         Event_UserManager = 2,
