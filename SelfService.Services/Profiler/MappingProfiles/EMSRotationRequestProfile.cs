@@ -72,6 +72,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForMember(dest => dest.FurureLocationAr, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().LocationAr))
                 .ForMember(dest => dest.FutureLocationEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().LocationEn))
                 .ForMember(dest => dest.CurrentEmployeeCompensation, opt => opt.MapFrom(src => src.CurrentCompensationData.FromJson<CurrentEmployeeCompensationDto>()))
+                .ForMember(dest => dest.AutoFutureEmployeeCompensation, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.AutoCompensationData.FromJson<AutoFutureEmployeeCompensationDto>()))
                 .ForMember(dest => dest.OldFutureEmployeeCompensation, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.OldCompensationData == null ? null : src.EMSRotationCandidateDestination.OldCompensationData.FromJson<FutureEmployeeCompensationDto>()))
                 .ForMember(dest => dest.LastFutureEmployeeCompensation, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.LastCompensationData == null ? src.EMSRotationCandidateDestination.AutoCompensationData.FromJson<FutureEmployeeCompensationDto>() : src.EMSRotationCandidateDestination.LastCompensationData.FromJson<FutureEmployeeCompensationDto>()))
                 .ForMember(dest => dest.DidCompensationDirectorSendBack, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.DidCompensationDirectorSendBack))

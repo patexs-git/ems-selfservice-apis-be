@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Configuration.Internal;
+using System.Data;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
@@ -9,7 +10,9 @@ using System.Linq.Expressions;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Dapper;
 using LinqKit;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using OfficeOpenXml;
@@ -41,7 +44,7 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
         #region Constructors
 
         public EntrancePermissionRequestCheckTimesService(
-            IServiceBaseParameter<EntrancePermissionRequestCheckTimes, Guid?> businessBaseParameter, MicroServicesUrls microServicesUrls, IConfiguration configuration ) : base(
+            IServiceBaseParameter<EntrancePermissionRequestCheckTimes, Guid?> businessBaseParameter, MicroServicesUrls microServicesUrls, IConfiguration configuration) : base(
             businessBaseParameter)
         {
             _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
@@ -57,18 +60,63 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
         #region Public Methods
         public async Task<ServiceOutput> ExportToExcelCheckInTimesAsync(PermissionRequestFilter filter)
         {
-            var requestPagedList = new List<List<RequestCheckTimesExportExcelDto>>();
-            var query = await Repository.FindAllAsync(PredicateBuilderFunction(filter, false),
-                include: src =>
-                    src.Include(p => p.Request));
-            var data =
-                Mapper.Map<List<EntrancePermissionRequestCheckTimes>, List<RequestCheckTimesExportExcelDto>>(
-                    query.ToList());
-            //requestPagedList.Add(data.ToList());
-            var requestsExcelSheet = CreateExcelForEntrancePermissionRequestCheckTimes(data, _language,filter.CheckInOutDate);
-            var sheet = requestsExcelSheet.ToArray();
-            var sheetBase64 = Convert.ToBase64String(sheet);
-            return GetResponse(sheetBase64);
+            var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
+            using (var connection = new SqlConnection(connectionString))
+            {
+
+                var lang = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName.ToLower();
+                var parameters = new DynamicParameters();
+
+                parameters.Add("@searchParameter", filter.SearchParameter);
+                parameters.Add("@CheckInOutDate", filter.CheckInOutDate);
+
+                await connection.OpenAsync();
+
+                string sqlQuery = @"
+                            SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;                       
+                            SELECT * 
+                            FROM [dbo].[EntrancePermissionsRequestCheckingTimes] as e                            
+						    WHERE
+                            ((@CheckInOutDate IS NULL OR @CheckInOutDate ='') OR (CAST([e].[CheckInTime] AS DATE) = @CheckInOutDate OR CAST([e].[CheckOutTime] AS DATE) = @CheckInOutDate));
+                            SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+
+                var results = await connection.QueryAsync<EntrancePermissionRequestCheckTimes>(
+                         sqlQuery,
+                         param: parameters,
+                         commandType: CommandType.Text
+                     );
+                if (results.Any())
+                {
+                    string RequestsIdsCsv = string.Join(",", results.Select(a => a.RequestId.ToString()));
+                    parameters.Add("@requestsIdsCsv", RequestsIdsCsv);
+
+                    var requests = await connection.QueryAsync<EntrancePermissionRequests>(
+                       @" 
+                                SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; 
+                                SELECT * FROM [EntrancePermissionsRequests] WHERE 
+                                [Id] IN (SELECT value FROM STRING_SPLIT(@requestsIdsCsv, ',')) 
+                                SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+                   ",
+                       param: parameters,
+                       commandType: CommandType.Text
+                    );
+                    foreach (var requestCheckingTimes in results)
+                    {
+                        requestCheckingTimes.Request = requests.FirstOrDefault(r => r.Id == requestCheckingTimes.RequestId);
+
+                    }
+                }
+                var requestPagedList = new List<List<RequestCheckTimesExportExcelDto>>();
+
+                var data =
+                    Mapper.Map<List<EntrancePermissionRequestCheckTimes>, List<RequestCheckTimesExportExcelDto>>(
+                        results.ToList());
+                //requestPagedList.Add(data.ToList());
+                var requestsExcelSheet = CreateExcelForEntrancePermissionRequestCheckTimes(data, _language, filter.CheckInOutDate);
+                var sheet = requestsExcelSheet.ToArray();
+                var sheetBase64 = Convert.ToBase64String(sheet);
+                return GetResponse(sheetBase64);
+            }
         }
 
         #endregion Public Methods
@@ -80,13 +128,13 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
         {
             var predicate = PredicateBuilder.New<EntrancePermissionRequestCheckTimes>(true);
             if (filter == null) return predicate;
-           
-                if (filter.CheckInOutDate != null)
-                    predicate = predicate.And(e => e.CheckInTime.Value.Date == filter.CheckInOutDate.Value.Date || e.CheckOutTime.Value.Date == filter.CheckInOutDate.Value.Date);
-                return predicate;
+
+            if (filter.CheckInOutDate != null)
+                predicate = predicate.And(e => e.CheckInTime.Value.Date == filter.CheckInOutDate.Value.Date || e.CheckOutTime.Value.Date == filter.CheckInOutDate.Value.Date);
+            return predicate;
         }
 
-        private List<byte> CreateExcelForEntrancePermissionRequestCheckTimes(List<RequestCheckTimesExportExcelDto> checkTimes, Language language , DateTime? checkInOutDate)
+        private List<byte> CreateExcelForEntrancePermissionRequestCheckTimes(List<RequestCheckTimesExportExcelDto> checkTimes, Language language, DateTime? checkInOutDate)
         {
             var arabicDay = checkInOutDate?.ToString("ddd",
                 new CultureInfo("ar-AE"));
@@ -254,7 +302,7 @@ namespace SelfService.Services.Services.EntrancePermissionRequestCheckTimesServi
             return fileContent.Count == 0 ? null : fileContent;
         }
 
-      
+
 
 
         #endregion Private Methods

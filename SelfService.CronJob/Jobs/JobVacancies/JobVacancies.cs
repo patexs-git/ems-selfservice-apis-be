@@ -57,7 +57,7 @@ namespace SelfService.CronJob.Jobs.JobVacancies
                             foreach (var item in AllEndPostingJob)
                             {
                                     var task = await taskRepository.FirstOrDefaultAsync(a => a.RequestId == item.RequestId && !a.IsCompleted);
-                                    if (task == null) 
+                                    if (task == null)
                                         continue;
 
                                     var completeTaskBody = new CompleteTaskBody

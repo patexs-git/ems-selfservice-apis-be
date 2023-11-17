@@ -8,12 +8,13 @@ namespace SelfService.Services.Services.AuditService
 {
     public interface IAuditReportService
     {
-        Task<ServiceOutput> GetEventTypesAsync(AuditTabel tabel, string Controller);
-        Task<ServiceOutput> GetControllsAsync(AuditTabel tabel);
-        Task<ServiceOutput> GetActionsAsync(AuditTabel tabel,string Controller);
+        Task<ServiceOutput> GetEventTypesAsync(AuditTable service, string Controller);
+        Task<ServiceOutput> GetControllsAsync(AuditTable service);
+        Task<ServiceOutput> GetActionsAsync(AuditTable service, string Controller);
         Task<ServiceOutput> SearchAsync(BaseParam<AuditFilter> filter);
-        Task<ServiceOutput> GetDashboardCountsAsync(AuditTabel tabel);
-        Task<ServiceOutput> GetDashboardTopEventTypesAsync(AuditTabel tabel);
+        Task<ServiceOutput> View(AuditTable service, string eventId);
+        Task<ServiceOutput> GetDashboardCountsAsync(AuditTable service);
+        Task<ServiceOutput> GetDashboardTopEventTypesAsync(AuditTable service);
         Task<ServiceOutput> ExportAsync(BaseParam<AuditFilter> filter);
 
     }

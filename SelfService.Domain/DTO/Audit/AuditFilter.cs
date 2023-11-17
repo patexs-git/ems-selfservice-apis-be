@@ -13,7 +13,7 @@ namespace SelfService.Domain.Dto
         public DateTime? From { get; set; }
         public DateTime? To { get; set; }
         [Required]
-        public AuditTabel Service { get; set; }
+        public AuditTable Service { get; set; }
         public string Query { get; set; }
         public string EventType { get; set; }
         public string ActionName { get; set; }
