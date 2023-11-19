@@ -2620,6 +2620,8 @@ namespace SelfService.Services.Services.TasksService
             }
             else
             {
+                task.IsCompleted = true;
+                task.CompletionDate = DateTime.UtcNow;
                 var result = await UpdateTask(task, action, dto.Payload, employeeData);
                 if (!result)
                     return GetResponse(false);
