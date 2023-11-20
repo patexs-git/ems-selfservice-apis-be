@@ -452,7 +452,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                      .ForMember(dest => dest.CurrentEmployeeSectorAr, opt => opt.MapFrom(src => src.EmployeeProfile.SectorAR))
                      .ForMember(dest => dest.CurrentEmployeeSectorEn, opt => opt.MapFrom(src => src.EmployeeProfile.SectorEN))
 
-                     .ForMember(dest => dest.TimeOfServiceInZatca, opt => opt.MapFrom(src => Math.Round(Convert.ToDecimal((src.Request.CreatedDate - src.EmployeeProfile.HiringDate).Days / 30) , 0)))
+                     .ForMember(dest => dest.TimeOfServiceInZatca, opt => opt.MapFrom(src => Math.Round(Convert.ToDecimal((src.Request.CreatedDate - src.EmployeeProfile.HiringDate).Days / 360) , 1)))
 
                      .ForMember(dest => dest.JobApplicationCreatedDate, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.CreatedDate.Value.ToString("dd MMM yyyy", null) : src.CreatedDate.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))))
 
