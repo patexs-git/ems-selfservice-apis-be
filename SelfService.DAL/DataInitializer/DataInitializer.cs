@@ -3665,13 +3665,13 @@ namespace SelfService.DAL.DataInitializer
               NameEn = "AFSAH ExecutionTeam",
               PendingOnCode = "AFSAHExecutionTeam"
             },
-            new RequestPendingOn
-            {
-              Id=new Guid("e3eb881e-2ad6-446d-bdb1-fbb4ed8bf973"),
-              NameAr = "فريق التنفيذ NEBRAS",
-              NameEn = "NEBRAS ExecutionTeam",
-              PendingOnCode = "NEBRASExecutionTeam"
-            },
+            //new RequestPendingOn
+            //{
+            //  Id=new Guid("e3eb881e-2ad6-446d-bdb1-fbb4ed8bf973"),
+            //  NameAr = "فريق التنفيذ NEBRAS",
+            //  NameEn = "NEBRAS ExecutionTeam",
+            //  PendingOnCode = "NEBRASExecutionTeam"
+            //},
             new RequestPendingOn
             {
               Id=new Guid("65044411-eeec-452e-a180-4e7eec028b82"),
@@ -4905,7 +4905,7 @@ namespace SelfService.DAL.DataInitializer
             {
               Id=new Guid("D1FB0C7E-E7D7-4E1E-885C-171149B1B1DC"),
               NameAr = "المدير العام للمواهب والأداء",
-              NameEn = "GM of Talent & Performance",
+              NameEn = "GM of Talent and Performance",
               PendingOnCode = "EMSGMTalentManagementAndPerformance"
             }, new RequestPendingOn
             {

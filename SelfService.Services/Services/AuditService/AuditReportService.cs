@@ -1,5 +1,5 @@
 ﻿using ClosedXML.Excel;
-using Dapper; 
+using Dapper;
 using Microsoft.Data.SqlClient; 
 using Microsoft.Extensions.Configuration; 
 using SelfService.Domain.Dto;
@@ -29,12 +29,8 @@ namespace SelfService.Services.Services.AuditService
 
         public async Task<ServiceOutput> GetEventTypesAsync(AuditTable service, string Controller)
         {
-            var query = @"
-                    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                    SELECT DISTINCT  [EventType] FROM " + service.ToString() + @"
-                        where  [ControllerName] = '" + Controller + @"' order by [EventType] asc;
-                    SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
-                ";
+            var query = @"EXEC [dbo].[EventTypeDDL] @controller = N'" + Controller + "', @table = " + (int)service;
+
             var connection = new SqlConnection(connectionString);
             await connection.OpenAsync();
             var events = await connection.QueryAsync<string>(query);
@@ -44,12 +40,7 @@ namespace SelfService.Services.Services.AuditService
         }
         public async Task<ServiceOutput> GetControllsAsync(AuditTable service)
         {
-            var query =
-                @"
-                    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                    SELECT DISTINCT  [ControllerName] FROM " + service.ToString() + @"  order by [ControllerName] asc;
-                    SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
-                ";
+            var query = @"EXEC [dbo].[ControllerDDL]  @table = " + (int)service;
             var connection = new SqlConnection(connectionString);
             await connection.OpenAsync();
             var controllers = await connection.QueryAsync<string>(query);
@@ -59,12 +50,8 @@ namespace SelfService.Services.Services.AuditService
         }
         public async Task<ServiceOutput> GetActionsAsync(AuditTable service, string Controller)
         {
-            var query = @"
-                    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                    SELECT DISTINCT  [ActionName] FROM " + service.ToString() + @"
-                        where [ControllerName] = '" + Controller + @"' order by [ActionName] asc ;
-                    SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
-                ";
+            var query = @"EXEC	[dbo].[ActionDDL] @controller = N'" + Controller + "', @table = " + (int)service;
+                   
             var connection = new SqlConnection(connectionString);
             await connection.OpenAsync();
             var actions = await connection.QueryAsync<string>(query);
@@ -119,13 +106,12 @@ namespace SelfService.Services.Services.AuditService
                         commandType: CommandType.Text);
 
                     var sqlQueryCount = generateSqlCountQuery(filter.Filter.Service.ToString());
-                    var countQuery = await connection.QueryAsync<AuditDto>(
+                    var countQuery = await connection.QueryFirstOrDefaultAsync<int>(
                        sqlQueryCount, parameters,
                        commandType: CommandType.Text);
                     await connection.CloseAsync();
-                    var totalCount = countQuery.Count();
                   
-                    return GetPaginatedResponse(query.ToList(), totalCount, Convert.ToInt32(Math.Ceiling((double)totalCount / limit)));
+                    return GetPaginatedResponse(query.ToList(), countQuery, Convert.ToInt32(Math.Ceiling((double)countQuery / limit)));
                 }
             }
             catch (Exception ex)
@@ -141,7 +127,7 @@ namespace SelfService.Services.Services.AuditService
         {
             var sqlQuery = $@"
                         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                        SELECT [EventId] From "+table+ @" 
+                        SELECT Count([EventId]) From "+table+ @" 
                             WHERE
                              ((@idFrom IS NULL OR @idFrom ='') OR ([EventId] >= @idFrom))
 	                        AND ((@idTo IS NULL OR @idTo ='') OR ([EventId] <= @idTo))

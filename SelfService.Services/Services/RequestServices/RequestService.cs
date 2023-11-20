@@ -7571,16 +7571,13 @@ namespace SelfService.Services.Services.RequestServices
 
         private SelfService.Domain.DTO.EmsReport.EMSReportRotationExtentionDashDto GetEmsRotationExtentionDto(List<dynamic> list, Guid requestId, string requestOrder, int? statusId)
         {
-            string enrolldate = list[0]["enrollDate"];
-            string extention = list[0]["ExtentionEndDate"];
-
             SelfService.Domain.DTO.EmsReport.EMSReportRotationExtentionDashDto dto = new SelfService.Domain.DTO.EmsReport.EMSReportRotationExtentionDashDto
             {
                 Id = Guid.NewGuid(),
                 RequestId = requestId,
                 EmployeeId = list[0]["emplyeeId"],
                 EmployeeName = list[0]["emplyeeName"],
-                EnrollDate = DateTime.ParseExact(enrolldate, "dd/MM/yyyy", CultureInfo.InvariantCulture),
+                EnrollDate = ConvertDate((string)list[0]["enrollDate"]),
                 CurrentJobCode = list[0]["CurrentjobCode"],
                 CurrentLineManager = list[0]["CurrentLineManagerId"],
                 CurrentLocationAr = list[0]["CurrentLocation"],
@@ -7588,7 +7585,7 @@ namespace SelfService.Services.Services.RequestServices
                 CurrentSectorAr = list[0]["sector"],
                 CurrentSectorEn = list[0]["sector"],
                 RequestOrder = requestOrder,
-                ExtensionDate = DateTime.ParseExact(extention, "dd/MM/yyyy", CultureInfo.InvariantCulture),
+                ExtensionDate = ConvertDate((string)list[0]["ExtentionEndDate"]),
                 CurrentGradeId = list[0]["grade"],
                 CurrentGradeAr = list[0]["grade"],
                 CurrentGradeEn = list[0]["grade"],
@@ -7599,6 +7596,18 @@ namespace SelfService.Services.Services.RequestServices
             };
 
             return dto;
+
+            DateTime? ConvertDate(string dateStg)
+            {
+                DateTime date;
+                var isValidDate = DateTime.TryParseExact(dateStg, "MM/dd/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+                if (isValidDate) return date;
+
+                isValidDate = DateTime.TryParseExact(dateStg, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+                if (isValidDate) return date;
+
+                return null;
+            }
         }
 
 
