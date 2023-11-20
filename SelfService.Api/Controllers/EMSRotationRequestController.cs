@@ -1,6 +1,6 @@
-﻿using Microsoft.Extensions.Configuration;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using SelfService.Domain.DTO.RotationRequest;
 using SelfService.Services.Services.EMSRotationRequestService;
 using SelfService.Services.Services.EMSRotationRequestService.Dto;
@@ -133,6 +133,19 @@ namespace SelfService.Api.Controllers
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"];
             var result = await _emsRotationRequestService.GetRotationCandidateForHandover(requestOrder, userEmail, Language);
+            return Ok(new ApiResponse(result));
+        }
+
+        /// <summary>
+        /// Get Rotation Candidates At The End Of The Rotation Flow For BPM (BPM Basic Authentication)
+        /// </summary>
+        /// <param name="requestOrder"></param>
+        /// <returns></returns>
+        [Authorize(AuthenticationSchemes = "BasicAuthentication")]
+        [HttpGet("get-rotation-candidates-for-bpm/{requestOrder}")]
+        public async Task<IActionResult> GetRotationCandidatesForBPM(string requestOrder)
+        {
+            var result = await _emsRotationRequestService.GetRotationCandidatesForBPM(requestOrder);
             return Ok(new ApiResponse(result));
         }
     }

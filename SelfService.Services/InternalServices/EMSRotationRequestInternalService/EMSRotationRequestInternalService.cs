@@ -341,6 +341,10 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                                 UnitEn = jobDestinationData.UnitEn ?? jobDestinationData.UnitAr,
                                 Grade = jobDestinationData.GradeEn,
                                 HRBPData = hrData.ToJson(),
+                                CostCenterId = jobDestinationData.CostCenterId,
+                                ManagerPositionCode = jobDestinationData.ManagerPositionId,
+                                ManagerPositionNameAr = jobDestinationData.ManagerPositionNameAr,
+                                ManagerPositionNameEn = jobDestinationData.ManagerPositionNameEn,
                             },
                         });
                     }

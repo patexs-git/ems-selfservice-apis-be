@@ -252,6 +252,27 @@ namespace SelfService.Services.Services.EMSRotationRequestService
             return GetResponse(data);
         }
 
+        public async Task<ServiceOutput> GetRotationCandidatesForBPM(string requestOrder)
+        {
+            var rotationRequest = await _emsRotationRequestRepository.FirstOrDefaultAsync(x => x.RequestOrder == requestOrder,
+                include: src => src.Include(c => c.EMSRotationCandidates).ThenInclude(c => c.EMSRotationCandidateDestination));
+            if (rotationRequest == null)
+                throw new YouxelException($"No Rotation Request Found With Id {requestOrder}");
+
+            var data = new List<GetRotationCandidateForBPMDto>();
+            foreach (var rotationCandidate in rotationRequest.EMSRotationCandidates)
+            {
+                data.Add(new GetRotationCandidateForBPMDto
+                {
+                    RotationRequest = _mapper.Map<BpmRotationRequest>(rotationCandidate),
+                    RotationCandidateOriginal = _mapper.Map<BpmRotationCandidateOriginal>(rotationCandidate),
+                    RotationCandidateDestination = _mapper.Map<BpmRotationCandidateDestination>(rotationCandidate.EMSRotationCandidateDestination)
+                });
+            }
+
+            return GetResponse(data);
+        }
+
         #region Helper
         private DateTime? GetJoiningDateByEffectiveDate(DateTime? date)
         {
