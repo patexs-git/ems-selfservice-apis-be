@@ -196,7 +196,7 @@ namespace SelfService.Services.Services.JobInternal
                 (filter.DateRelaseFrom == null || filter.DateRelaseTo == null || (x.Request != null && x.Request.CreatedDate.Date <= filter.DateRelaseTo.Value.Date)) &&
                 //(filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId)) &&
                 (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.Code)) &&
-                (filter.MatchStatus == null || x.EmployeesJobVacancies.Any(v => v.EmployeeEmail.ToLower() == userEmail.ToLower() && v.JobVacancyId == x.Id && v.IsMatching == filter.MatchStatus)) &&
+                (filter.MatchStatus == null || (x.EmployeesJobVacancies.Any(v => v.EmployeeEmail.ToLower() == userEmail.ToLower() && v.JobVacancyId == x.Id && v.IsMatching == filter.MatchStatus))) &&
                 (x.RequestStatusId == (int)Status.InProgress) &&
                 (x.StartDatePosting <= DateTime.Now && DateTime.Now.Date <= x.EndDatePosting),
                 //(filter.MyApplication == false || (x.RequestId != null && x.Request.CreatedByEmail == userEmail)),

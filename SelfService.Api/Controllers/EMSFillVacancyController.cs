@@ -30,7 +30,7 @@ namespace SelfService.Api.Controllers
             _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
             _compensationService = compensationService;
         }
-        [HttpGet("get-vacancy-details/{jobcode}")]
+        [HttpGet("get-vacancy-details/{jobCode}")]
         public async Task<ActionResult> GetVacancyDetails(string jobCode)
         {
             var result = await _fillVacancyService.GetVacancyDetails(jobCode);

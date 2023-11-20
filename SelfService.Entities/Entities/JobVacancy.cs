@@ -113,7 +113,7 @@ namespace SelfService.Entities.Entities
         public Guid? SLARequirementsConfigurationsId { get; set; }
         public string ModifiedByName { get; set; }
         public string CreatedByName { get; set; }
-        public DateTime? CreatedDate { get; set; }
+        public DateTime? CreatedDate { get; set; } = DateTime.Now;
         public string CreatedById { get; set; }
         public DateTime? ModifiedDate { get; set; }
         public string ModifiedById { get; set; }

@@ -852,16 +852,16 @@ namespace SelfService.Services.Services.EMSReport
 
                 VacancyCode = R.EMSMobilityFillVacancies.VacancyCode,
                 VacancyJobTitleCode = R.EMSMobilityFillVacancies.VacancyJobTitleCode,
-                VacancyJobTitleAR = R.EMSMobilityFillVacancies.VacancyJobTitleAR,
+                VacancyJobTitleAR = R.EMSMobilityFillVacancies.VacancyJobTitleAR == null ? R.EMSMobilityFillVacancies.VacancyJobTitleEN : R.EMSMobilityFillVacancies.VacancyJobTitleAR,
                 VacancyJobTitleEN = R.EMSMobilityFillVacancies.VacancyJobTitleEN,
                 VacancyGrade = R.EMSMobilityFillVacancies.VacancyGrade,
                 SectorCode = R.SectorCode,
-                SectorAR = R.SectorAR,
+                SectorAR = R.SectorAR == null ? R.SectorEN : R.SectorAR,
                 SectorEN = R.SectorEN,
 
                 EmployeeGrade = R.EMSMobilityFillVacancies.EmployeeGrade,
                 EmployeeSectorId = R.SectorCode,
-                EmployeeSectorAR = R.SectorAR,
+                EmployeeSectorAR = R.SectorAR == null ? R.SectorEN : R.SectorAR,
                 EmployeeSectorEN = R.SectorEN,
                 EmployeeLocationEN = R.LocationEN,
                 EmployeeLocationAR = R.LocationAR,
@@ -869,7 +869,7 @@ namespace SelfService.Services.Services.EMSReport
 
                 CandidateStatusCode = R.EMSMobilityFillVacancies.CandidateStatusCode,
                 LocationCode = R.EMSMobilityFillVacancies.LocationCode,
-                LocationAR = R.EMSMobilityFillVacancies.LocationAR,
+                LocationAR = R.EMSMobilityFillVacancies.LocationAR == null ? R.EMSMobilityFillVacancies.LocationEN : R.EMSMobilityFillVacancies.LocationAR,
                 LocationEN = R.EMSMobilityFillVacancies.LocationEN,
                 HasFinancialImpact = R.EMSMobilityFillVacancies.HasFinancialImpact,
                 FutureManagerId = R.EMSMobilityFillVacancies.FutureManagerId,

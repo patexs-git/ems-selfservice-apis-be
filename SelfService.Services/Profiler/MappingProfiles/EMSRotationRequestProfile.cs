@@ -119,6 +119,16 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForMember(dest => dest.NameEn, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn))
                 .ForMember(dest => dest.NameAr, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerAr))
                 .ReverseMap();
+
+            CreateMap<EMSRotationCandidate, BpmRotationRequest>()
+                .ForMember(dest => dest.EffectiveDate, opt => opt.MapFrom(src => src.EMSRotationCandidateDestination.HRBPData.FromJson<HRFutureInfoDto>().EffectiveDate))
+                .ReverseMap();
+
+            CreateMap<EMSRotationCandidate, BpmRotationCandidateOriginal>()
+                .ReverseMap();
+
+            CreateMap<EMSRotationCandidateDestination, BpmRotationCandidateDestination>()
+                .ReverseMap();
         }
     }
 }

@@ -18,5 +18,6 @@ namespace SelfService.Services.Services.EMSRotationRequestService
         Task<ServiceOutput> GetRotationCandidateCompensation(Guid rotationCandidateId);
         Task<ServiceOutput> UpdateRotationCandidateCompensation(UpdateRotationCandidateCompensationDto dto);
         Task<ServiceOutput> GetRotationCandidateForHandover(string requestOrder, string userEmail, Language languageCode);
+        Task<ServiceOutput> GetRotationCandidatesForBPM(string requestOrder);
     }
 }

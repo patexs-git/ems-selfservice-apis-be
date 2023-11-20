@@ -49,6 +49,10 @@ namespace SelfService.DAL.Configurations
             builder.Property(e => e.UnitAr).HasMaxLength(255);
             builder.Property(e => e.UnitEn).HasMaxLength(255);
             builder.Property(e => e.Grade).HasMaxLength(255);
+            builder.Property(e => e.CostCenterId).HasMaxLength(255);
+            builder.Property(e => e.ManagerPositionCode).HasMaxLength(255);
+            builder.Property(e => e.ManagerPositionNameAr).HasMaxLength(255);
+            builder.Property(e => e.ManagerPositionNameEn).HasMaxLength(255);
 
         }
     }
