@@ -9470,13 +9470,6 @@ namespace SelfService.DAL.Migrations
                         },
                         new
                         {
-                            Id = new Guid("e3eb881e-2ad6-446d-bdb1-fbb4ed8bf973"),
-                            NameAr = "فريق التنفيذ NEBRAS",
-                            NameEn = "NEBRAS ExecutionTeam",
-                            PendingOnCode = "NEBRASExecutionTeam"
-                        },
-                        new
-                        {
                             Id = new Guid("65044411-eeec-452e-a180-4e7eec028b82"),
                             NameAr = "فريق التنفيذ إيراد",
                             NameEn = "ERAD ExecutionTeam",
@@ -10718,7 +10711,7 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("d1fb0c7e-e7d7-4e1e-885c-171149b1b1dc"),
                             NameAr = "المدير العام للمواهب والأداء",
-                            NameEn = "GM of Talent & Performance",
+                            NameEn = "GM of Talent and Performance",
                             PendingOnCode = "EMSGMTalentManagementAndPerformance"
                         },
                         new

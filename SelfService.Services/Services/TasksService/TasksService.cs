@@ -5319,9 +5319,9 @@ namespace SelfService.Services.Services.TasksService
                 //           (Convert.ToInt64(oldBasicSalary?.Trim()) != Convert.ToInt64(futureBasicSalary?.Trim()));
 
 
-                if (additionalDataEditableLevel >= (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
+                if (additionalDataEditableLevel >= (int)RotationExtentionRoleLevelEnum.Deputy_GovernorHC)
                 {
-                    if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
+                    if (additionalDataEditableLevel == (int)RotationExtentionRoleLevelEnum.Deputy_GovernorHC)
                     {
                         temp.Add(new InitiateRequestDto
                         {
@@ -5405,77 +5405,78 @@ namespace SelfService.Services.Services.TasksService
                         value = new List<dynamic>() { salaryCompensationPayload.FirstOrDefault(c => c.name == "futureTotalSalary")?.value[0] }
                     });
 
-                    /////
-                    var hrUpdatedDataList = await GetPayrollAddtionalFormDataFromTask(new GetAddtionalFormDataFromTaskDto
-                    {
-                        AdditionalDataEditableLevel = ((int)RotationExtentionRoleLevelEnum.HRBusinessPartner).ToString(),
-                        AddtionalFormCode = "EMSMovingEmployeeAdditionalForm1",
-                        RequestId = requestId
-                    });
-                    var hrUpdatedData = hrUpdatedDataList?.FirstOrDefault();
-                    var _hrUpdatedData = JsonConvert.DeserializeObject<AddtionalFormDataFromTaskDto>(hrUpdatedData.ToString());
-                    var hrUpdatedDataPayload = _hrUpdatedData.Payload;
+                    #region HR
+                    //var hrUpdatedDataList = await GetPayrollAddtionalFormDataFromTask(new GetAddtionalFormDataFromTaskDto
+                    //{
+                    //    AdditionalDataEditableLevel = ((int)RotationExtentionRoleLevelEnum.HRBusinessPartner).ToString(),
+                    //    AddtionalFormCode = "EMSMovingEmployeeAdditionalForm1",
+                    //    RequestId = requestId
+                    //});
+                    //var hrUpdatedData = hrUpdatedDataList?.FirstOrDefault();
+                    //var _hrUpdatedData = JsonConvert.DeserializeObject<AddtionalFormDataFromTaskDto>(hrUpdatedData.ToString());
+                    //var hrUpdatedDataPayload = _hrUpdatedData.Payload;
 
-                    VacancyJobInfo newJobInfo = await _emsRepository.GetJobInfoByPositionId(hrUpdatedDataPayload.FirstOrDefault(c => c.name == "jobCode")?.value[0]);
+                    //VacancyJobInfo newJobInfo = await _emsRepository.GetJobInfoByPositionId(hrUpdatedDataPayload.FirstOrDefault(c => c.name == "jobCode")?.value[0]);
 
-                    if (newJobInfo != null)
-                    {
-                        temp.Add(new InitiateRequestDto
-                        {
-                            id = "newPosition",
-                            name = "newPosition",
-                            value = new List<dynamic>() { newJobInfo.PositionId }
-                        });
-                        temp.Add(new InitiateRequestDto
-                        {
-                            id = "locationId ",
-                            name = "locationId ",
-                            value = new List<dynamic>() { newJobInfo.LocationId }
-                        });
-                        temp.Add(new InitiateRequestDto
-                        {
-                            id = "businessUnitId",
-                            name = "businessUnitId",
-                            value = new List<dynamic>() { newJobInfo.SectorId }
-                        });
-                        temp.Add(new InitiateRequestDto
-                        {
-                            id = "divisionId",
-                            name = "divisionId",
-                            value = new List<dynamic>() { newJobInfo.DivisionId }
-                        });
-                        temp.Add(new InitiateRequestDto
-                        {
-                            id = "departmentId",
-                            name = "departmentId",
-                            value = new List<dynamic>() { newJobInfo.DepartmentId }
-                        });
-                        temp.Add(new InitiateRequestDto
-                        {
-                            id = "sectionId",
-                            name = "sectionId",
-                            value = new List<dynamic>() { newJobInfo.SectionId }
-                        });
-                        temp.Add(new InitiateRequestDto
-                        {
-                            id = "managerID",
-                            name = "managerID",
-                            value = new List<dynamic>() { newJobInfo.ManagerId }
-                        });
-                        temp.Add(new InitiateRequestDto
-                        {
-                            id = "effectiveDate",
-                            name = "effectiveDate",
-                            value = new List<dynamic>() { hrUpdatedDataPayload.FirstOrDefault(c => c.name == "effectiveDate")?.value[0] }
-                        });
-                        temp.Add(new InitiateRequestDto
-                        {
-                            id = "grade",
-                            name = "grade",
-                            value = new List<dynamic>() { newJobInfo.GradeEn }
-                        });
+                    //if (newJobInfo != null)
+                    //{
+                    //    temp.Add(new InitiateRequestDto
+                    //    {
+                    //        id = "newPosition",
+                    //        name = "newPosition",
+                    //        value = new List<dynamic>() { newJobInfo.PositionId }
+                    //    });
+                    //    temp.Add(new InitiateRequestDto
+                    //    {
+                    //        id = "locationId ",
+                    //        name = "locationId ",
+                    //        value = new List<dynamic>() { newJobInfo.LocationId }
+                    //    });
+                    //    temp.Add(new InitiateRequestDto
+                    //    {
+                    //        id = "businessUnitId",
+                    //        name = "businessUnitId",
+                    //        value = new List<dynamic>() { newJobInfo.SectorId }
+                    //    });
+                    //    temp.Add(new InitiateRequestDto
+                    //    {
+                    //        id = "divisionId",
+                    //        name = "divisionId",
+                    //        value = new List<dynamic>() { newJobInfo.DivisionId }
+                    //    });
+                    //    temp.Add(new InitiateRequestDto
+                    //    {
+                    //        id = "departmentId",
+                    //        name = "departmentId",
+                    //        value = new List<dynamic>() { newJobInfo.DepartmentId }
+                    //    });
+                    //    temp.Add(new InitiateRequestDto
+                    //    {
+                    //        id = "sectionId",
+                    //        name = "sectionId",
+                    //        value = new List<dynamic>() { newJobInfo.SectionId }
+                    //    });
+                    //    temp.Add(new InitiateRequestDto
+                    //    {
+                    //        id = "managerID",
+                    //        name = "managerID",
+                    //        value = new List<dynamic>() { newJobInfo.ManagerId }
+                    //    });
+                    //    temp.Add(new InitiateRequestDto
+                    //    {
+                    //        id = "effectiveDate",
+                    //        name = "effectiveDate",
+                    //        value = new List<dynamic>() { hrUpdatedDataPayload.FirstOrDefault(c => c.name == "effectiveDate")?.value[0] }
+                    //    });
+                    //    temp.Add(new InitiateRequestDto
+                    //    {
+                    //        id = "grade",
+                    //        name = "grade",
+                    //        value = new List<dynamic>() { newJobInfo.GradeEn }
+                    //    });
 
-                    }
+                    //}
+                    #endregion
 
                     _logger.LogInformation($"Rotation Extension Payload {JsonConvert.SerializeObject(temp)}");
                 }
