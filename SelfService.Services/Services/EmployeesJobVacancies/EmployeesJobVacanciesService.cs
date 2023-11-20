@@ -394,17 +394,17 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                     },
                     EmpInfoForSmatMatch = new EmpInfoForSmatMatchDto
                     {
-                        EducationLevels = JsonConvert.DeserializeObject<Educations>(newEmpsForJob.Educations),
+                        EducationLevels = newEmpsForJob.Educations == null ? null : JsonConvert.DeserializeObject<Educations>(newEmpsForJob.Educations),
                         JobfamilyId = newEmpsForJob.JobfamilyCode == null ? null : newEmpsForJob.JobfamilyCode,
                         Yearsofexperience = newEmpsForJob.TotalYearsOfExperience,
-                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(newEmpsForJob.Competency)
+                        Competency = newEmpsForJob.Competency == null ? null : JsonConvert.DeserializeObject<List<CompetencyDto>>(newEmpsForJob.Competency)
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                     {
-                        EducationLevel = JsonConvert.DeserializeObject<List<EducationAndExperience>>(jobVacancy.Educations),
+                        EducationLevel = jobVacancy.Educations == null ? null : JsonConvert.DeserializeObject<List<EducationAndExperience>>(jobVacancy.Educations),
                         JobfamilyId = jobVacancy.JobfamilyId == null ? null : jobVacancy.JobfamilyId,
                         Yearsofexperience = jobVacancy.Yearsofexperience,
-                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(jobVacancy.Competency)
+                        Competency = jobVacancy.Competency == null ? null : JsonConvert.DeserializeObject<List<CompetencyDto>>(jobVacancy.Competency)
                     }
                 };
                 SelfService.Entities.Entities.EmployeesJobVacancies addNewEmpsForJob = new SelfService.Entities.Entities.EmployeesJobVacancies();
