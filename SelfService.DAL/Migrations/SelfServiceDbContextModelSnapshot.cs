@@ -3504,6 +3504,10 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("CompensationDirectorSendBackComment")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CostCenterId")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
                     b.Property<string>("DepartmentAr")
                         .HasColumnType("nvarchar(255)")
                         .HasMaxLength(255);
@@ -3610,6 +3614,18 @@ namespace SelfService.DAL.Migrations
                         .HasMaxLength(255);
 
                     b.Property<string>("ManagerNameEn")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("ManagerPositionCode")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("ManagerPositionNameAr")
+                        .HasColumnType("nvarchar(255)")
+                        .HasMaxLength(255);
+
+                    b.Property<string>("ManagerPositionNameEn")
                         .HasColumnType("nvarchar(255)")
                         .HasMaxLength(255);
 

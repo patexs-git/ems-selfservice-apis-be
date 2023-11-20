@@ -848,6 +848,13 @@
             <param name="requestOrder"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.GetRotationCandidatesForBPM(System.String)">
+            <summary>
+            Get Rotation Candidates At The End Of The Rotation Flow For BPM (BPM Basic Authentication)
+            </summary>
+            <param name="requestOrder"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.GeneralSettingsConfigController.#ctor(SelfService.Services.Services.GeneralSettingsConfigService.IGeneralSettingsConfigService)">
             <summary>
             Constructor

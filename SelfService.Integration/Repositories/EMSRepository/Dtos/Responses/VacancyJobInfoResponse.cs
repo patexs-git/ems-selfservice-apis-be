@@ -77,5 +77,13 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
         public string PositionNameAr { get; set; }
         [JsonProperty("vacant")]
         public bool? Vacant { get; set; }
+        [JsonProperty("managerPositionId")]
+        public string ManagerPositionId { get; set; }
+        [JsonProperty("managerPosition_enName")]
+        public string ManagerPositionNameEn { get; set; }
+        [JsonProperty("managerPosition_arName")]
+        public string ManagerPositionNameAr { get; set; }
+        [JsonProperty("costCenterId")]
+        public string CostCenterId { get; set; }
     }
 }

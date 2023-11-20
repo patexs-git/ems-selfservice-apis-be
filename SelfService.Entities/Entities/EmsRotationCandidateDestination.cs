@@ -41,6 +41,10 @@ namespace SelfService.Entities.Entities
         public string UnitAr { get; set; }
         public string UnitEn { get; set; }
         public string Grade { get; set; }
+        public string ManagerPositionCode { get; set; }
+        public string ManagerPositionNameEn { get; set; }
+        public string ManagerPositionNameAr { get; set; }
+        public string CostCenterId { get; set; }
 
         public string HRBPData { get; set; }
         public string AutoCompensationData { get; set; }
