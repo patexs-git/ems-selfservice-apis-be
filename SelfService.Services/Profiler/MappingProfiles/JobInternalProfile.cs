@@ -1,7 +1,11 @@
-﻿using SelfService.Domain.DTO.JobVacancy;
+﻿using Newtonsoft.Json;
+using SelfService.Domain.DTO.JobVacancy;
+using SelfService.Domain.Lookup.EMS;
 using SelfService.Entities.Entities;
 using SelfService.Services.Services.EMS.Dto;
 using SelfService.Services.Services.JobInternal.DTO;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using Youxel.Dtos;
 
@@ -14,7 +18,6 @@ namespace SelfService.Services.Profiler.MappingProfiles
         {
             CreateMap<JobVacancy, JobVacancyDto>()
             .ForMember(dest => dest.jobfamily, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.JobfamilyEN : src.JobfamilyAR))
-             //.ForMember(dest => dest.education, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.EducationNameEN : src.EducationNameAR))
             .ForMember(dest => dest.JobTitle, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.JobTitleEN : src.JobTitleAR))
             .ForMember(dest => dest.Sector, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.SectionEN : src.SectionAR))
             .ForMember(dest => dest.GeneralDepartment, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.GeneralDepartmentEN : src.GeneralDepartmentAR))
@@ -24,6 +27,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
             .ForMember(dest => dest.Unit, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.UnitEN : src.UnitAR))
             .ForMember(dest => dest.Status, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.RequestStatus.NameEn : src.RequestStatus.NameAr))
             //.ForMember(dest => dest.yearsofexperience, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString() ? src.TotalYearsOfExperience : src.TotalYearsOfExperience))
+            .ForMember(dest => dest.Competency, opt => opt.MapFrom(src => src.Competency == null ? null : JsonConvert.DeserializeObject<List<CompetencyDto>>(src.Competency).ToList()))
+             .ForMember(dest => dest.education, opt => opt.MapFrom(src => src.Educations == null ? null : JsonConvert.DeserializeObject<List<EducationAndExperience>>(src.Educations).ToList()))
             .ReverseMap();
 
             CreateMap<JobVacancy, JobVacancyListDto>()

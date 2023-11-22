@@ -311,7 +311,7 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
             {
 
                 var emp = empLst.Where(x => x.Id == empExistedForJobItem.EmployeeId).FirstOrDefault();
-                var item = JsonConvert.DeserializeObject<List<Educations>>(emp.Educations).ToList();
+                var item = emp.Educations == null ? null : JsonConvert.DeserializeObject<List<Educations>>(emp.Educations).ToList();
                 SmartMatchEmpJobVacancyDto smartMatchEmpJobVacancy = new SmartMatchEmpJobVacancyDto
                 {
                     SmartMatchSeting = new SmartMatchSetingDto
@@ -325,17 +325,17 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                     },
                     EmpInfoForSmatMatch = new EmpInfoForSmatMatchDto
                     {
-                        EducationLevels = JsonConvert.DeserializeObject<Educations>(emp.Educations),
-                        JobfamilyId = emp.JobfamilyCode,
+                        EducationLevels = emp.Educations == null ? null : JsonConvert.DeserializeObject<Educations>(emp.Educations),
+                        JobfamilyId = emp.JobfamilyCode == null ? null : emp.JobfamilyCode,
                         Yearsofexperience = emp.TotalYearsOfExperience,
-                        Competency= JsonConvert.DeserializeObject<List<CompetencyDto>>(emp.Competency)
+                        Competency = emp.Competency == null ? null : JsonConvert.DeserializeObject<List<CompetencyDto>>(emp.Competency)
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                     {
-                        EducationLevel = JsonConvert.DeserializeObject<List<EducationAndExperience>>(jobVacancy.Educations),
-                        JobfamilyId = jobVacancy.JobfamilyId,
+                        EducationLevel = jobVacancy.Educations == null ? null : JsonConvert.DeserializeObject<List<EducationAndExperience>>(jobVacancy.Educations),
+                        JobfamilyId = jobVacancy.JobfamilyId == null ? null : jobVacancy.JobfamilyId,
                         Yearsofexperience = jobVacancy.Yearsofexperience,
-                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(jobVacancy.Competency)
+                        Competency = jobVacancy.Competency == null ? null : JsonConvert.DeserializeObject<List<CompetencyDto>>(jobVacancy.Competency)
                     }
                 };
 
@@ -460,17 +460,17 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
                     },
                     EmpInfoForSmatMatch = new EmpInfoForSmatMatchDto
                     {
-                        EducationLevels = JsonConvert.DeserializeObject<Educations>(emp.Educations),
-                        JobfamilyId = emp.JobfamilyCode,
+                        EducationLevels = emp.Educations == null ? null : JsonConvert.DeserializeObject<Educations>(emp.Educations),
+                        JobfamilyId = emp.JobfamilyCode == null ? null : emp.JobfamilyCode,
                         Yearsofexperience = emp.TotalYearsOfExperience,
-                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(emp.Competency)
+                        Competency = emp.Competency == null ? null : JsonConvert.DeserializeObject<List<CompetencyDto>>(emp.Competency)
                     },
                     JobInfoForSmatMatch = new JobInfoForSmatMatchDto
                     {
-                        EducationLevel = JsonConvert.DeserializeObject<List<EducationAndExperience>>(jobVacancy.Educations),
-                        JobfamilyId = jobVacancy.JobfamilyId,
+                        EducationLevel = jobVacancy.Educations == null ? null : JsonConvert.DeserializeObject<List<EducationAndExperience>>(jobVacancy.Educations),
+                        JobfamilyId = jobVacancy.JobfamilyId == null ? null : jobVacancy.JobfamilyId,
                         Yearsofexperience = jobVacancy.Yearsofexperience,
-                        Competency = JsonConvert.DeserializeObject<List<CompetencyDto>>(jobVacancy.Competency)
+                        Competency = jobVacancy.Competency == null ? null : JsonConvert.DeserializeObject<List<CompetencyDto>>(jobVacancy.Competency)
                     }
                 };
 
