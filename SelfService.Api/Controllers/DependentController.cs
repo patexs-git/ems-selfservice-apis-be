@@ -4,24 +4,29 @@ using SelfService.Services.Services.DependentService;
 using SelfService.Services.Services.DependentService.Dto;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Youxel.Dtos;
+using Youxel;
 using Youxel.Responses;
+using Microsoft.Extensions.Configuration;
 
 namespace SelfService.Api.Controllers
 {
     [Route("Api/[Controller]")]
     [Authorize]
     [ApiController]
-    public class DependentController : Controller
+    public class DependentController : IJusoorController
     {
         private readonly IDependentService _dependent;
+        private readonly IConfiguration _configuration;
 
         /// <summary>
         /// Constructor
         /// </summary>
         /// <param name="dependent"></param>
-        public DependentController(IDependentService dependent)
+        public DependentController(IDependentService dependent, IConfiguration configuration)
         {
             _dependent = dependent;
+            _configuration = configuration;
         }
 
         /// <summary>
@@ -29,9 +34,11 @@ namespace SelfService.Api.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("GetDependents")]
-        public async Task<IActionResult> GetDependents([FromQuery] string employeeId)
+        public async Task<IActionResult> GetDependents()
         {
-            var result = await _dependent.GetDependents(employeeId);
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            var result = await _dependent.GetDependents(userEmail);
             return Ok(new ApiResponse(result));
         }
 
@@ -42,7 +49,9 @@ namespace SelfService.Api.Controllers
         [HttpPost("GetDependentList")]
         public async Task<IActionResult> GetDependentList([FromBody] RelatedPersonIdExternalListDto dto)
         {
-            var result = await _dependent.GetDependentList(dto);
+            var userEmail = GetUserClaimByValue("user");
+            userEmail = userEmail + _configuration["MailDomainName"];
+            var result = await _dependent.GetDependentList(dto, userEmail);
             return Ok(new ApiResponse(result));
         }
 

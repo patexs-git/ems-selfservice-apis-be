@@ -449,13 +449,13 @@
             <param name="dto"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.DependentController.#ctor(SelfService.Services.Services.DependentService.IDependentService)">
+        <member name="M:SelfService.Api.Controllers.DependentController.#ctor(SelfService.Services.Services.DependentService.IDependentService,Microsoft.Extensions.Configuration.IConfiguration)">
             <summary>
             Constructor
             </summary>
             <param name="dependent"></param>
         </member>
-        <member name="M:SelfService.Api.Controllers.DependentController.GetDependents(System.String)">
+        <member name="M:SelfService.Api.Controllers.DependentController.GetDependents">
             <summary>
             Get Dependents By RelatedPersonIdExternalList (Portal JWT)
             </summary>

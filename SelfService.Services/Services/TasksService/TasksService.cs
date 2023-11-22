@@ -5325,9 +5325,9 @@ namespace SelfService.Services.Services.TasksService
                     {
                         temp.Add(new InitiateRequestDto
                         {
-                            id = "hasFinancialImpact",
-                            name = "hasFinancialImpact",
-                            value = new List<dynamic>() { hasFinancialImpact }
+                            id = "hasFinancialChange",
+                            name = "hasFinancialChange",
+                            value = new List<dynamic>() { hasFinancialImpact.ToString() }
                         });
                     }
 
