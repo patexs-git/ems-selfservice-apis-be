@@ -5271,7 +5271,7 @@ namespace SelfService.DAL.DataInitializer
             {
                 Id=new Guid("51c68a85-6bba-4b21-87c5-33c1cea3dfe9"),
                 NameAr = "مالك البيانات",
-                NameEn = "Assignee User",
+                NameEn = "Data Owner",
                 PendingOnCode = "AssigneeUserDataAnalytics"
             }, new RequestPendingOn
             {

@@ -118,12 +118,7 @@ namespace SelfService.Services.Validation.SelfService
 
         public async Task<List<Service>> ValidateServicesVisibility(EmployeeInfoDto user, IEnumerable<Service> services)
         {
-
-            //Comment the N-2 filter as integration cost Time is not acceptable
-            //if(!await CheckUserLevelIsTwoAsync(user?.EmployeeId))
-            //{
-            //    services = services.Where(a => a.BusinessServiceName != "HRRequest");
-            //}
+            bool allUserPropertiesAreNull = user.GetType().GetProperties().All(prop => prop.GetValue(user) == null || prop.Name == "IsActive");
             return GetServices().ToList();
 
             //************************************************************************************************************************************************
@@ -131,12 +126,15 @@ namespace SelfService.Services.Validation.SelfService
             //************************************************************************************************************************************************
             IEnumerable<Service> GetServices()
             {
-                foreach (var service in services)
+                if (!allUserPropertiesAreNull)
                 {
-                    var visibilityKeys = service.VisibilityManagements.ToList();
-                    var isValid = ValidateService(service, user, visibilityKeys);
-                    if (isValid)
-                        yield return service;
+                    foreach (var service in services)
+                    {
+                        var visibilityKeys = service.VisibilityManagements.ToList();
+                        var isValid = ValidateService(service, user, visibilityKeys);
+                        if (isValid)
+                            yield return service;
+                    }
                 }
             }
         }
