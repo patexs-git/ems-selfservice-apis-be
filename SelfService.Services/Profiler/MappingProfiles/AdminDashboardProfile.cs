@@ -15,7 +15,10 @@ namespace SelfService.Services.Profiler.MappingProfiles
 
             CreateMap<AdminDashboardRequestList, AddSpecialCircumstancesTransferRequestDto>()
                     .ReverseMap();
-            
+
+            CreateMap<AdminDashboardRequestList, EditAdminDashboardRequestListOraDto>()
+                   .ReverseMap();
+
             CreateMap<AdminDashboardRequestList, AddAdminDashboardRequestListDto>()
                     .ReverseMap();
             CreateMap<AdminDashboardRequestList, EditAdminDashboardRequestListDto>()
