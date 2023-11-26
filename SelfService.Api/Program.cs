@@ -38,25 +38,25 @@ namespace SelfService.Api
         /// <param name="args"></param>
         public static void Main(string[] args)
         {
-            Log.Logger = IJusoorLoggerConfiguration
-                .CreateLoggerConfiguration(Configuration["ApplicationName"])
-                .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Error)
-                .MinimumLevel.Override("Microsoft", LogEventLevel.Error)
-                .WriteToSql(Configuration["LoggingDbConnectionString"])
-                //.WriteTo.File("logs\\log.txt", rollingInterval: RollingInterval.Day)
-                .CreateLogger();
+            //Log.Logger = IJusoorLoggerConfiguration
+            //    .CreateLoggerConfiguration(Configuration["ApplicationName"])
+            //    .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Error)
+            //    .MinimumLevel.Override("Microsoft", LogEventLevel.Error)
+            //    .WriteToSql(Configuration["LoggingDbConnectionString"])
+            //    //.WriteTo.File("logs\\log.txt", rollingInterval: RollingInterval.Day)
+            //    .CreateLogger();
             try
             {
-                Log.Information("-----Starting web host at self service------");
+                //Log.Information("-----Starting web host at self service------");
                 CreateWebHostBuilder(args).Build().Run();
             }
             catch (Exception ex)
             {
-                Log.Fatal(ex, "Host terminated unexpectedly");
+                //Log.Fatal(ex, "Host terminated unexpectedly");
             }
             finally
             {
-                Log.CloseAndFlush();
+                //Log.CloseAndFlush();
             }
         }
 

@@ -9,7 +9,8 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
-using System.Linq; 
+using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models; 
@@ -29,13 +30,11 @@ namespace SelfService.Services.Services.AuditService
 
         public async Task<ServiceOutput> GetEventTypesAsync(AuditTable service, string Controller)
         {
-            var query = @"EXEC [dbo].[EventTypeDDL] @controller = N'" + Controller + "', @table = " + (int)service;
-
+            var query = @"EXEC [dbo].[EventTypeDDL] @controller = N'" + Controller + "', @table = " + (int)service; 
             var connection = new SqlConnection(connectionString);
             await connection.OpenAsync();
             var events = await connection.QueryAsync<string>(query);
-            await connection.CloseAsync();
-
+            await connection.CloseAsync(); 
             return GetResponse(events.Where(a=> !string.IsNullOrEmpty(a)).ToList());
         }
         public async Task<ServiceOutput> GetControllsAsync(AuditTable service)
@@ -44,19 +43,16 @@ namespace SelfService.Services.Services.AuditService
             var connection = new SqlConnection(connectionString);
             await connection.OpenAsync();
             var controllers = await connection.QueryAsync<string>(query);
-            await connection.CloseAsync();
-
+            await connection.CloseAsync(); 
             return GetResponse(controllers.Where(a => !string.IsNullOrEmpty(a)).ToList());
         }
         public async Task<ServiceOutput> GetActionsAsync(AuditTable service, string Controller)
         {
-            var query = @"EXEC	[dbo].[ActionDDL] @controller = N'" + Controller + "', @table = " + (int)service;
-                   
+            var query = @"EXEC	[dbo].[ActionDDL] @controller = N'" + Controller + "', @table = " + (int)service; 
             var connection = new SqlConnection(connectionString);
             await connection.OpenAsync();
             var actions = await connection.QueryAsync<string>(query);
-            await connection.CloseAsync();
-
+            await connection.CloseAsync(); 
             return GetResponse(actions.Where(a => !string.IsNullOrEmpty(a)).ToList());
         }
         public async Task<ServiceOutput> View(AuditTable service, string eventId)
@@ -70,8 +66,7 @@ namespace SelfService.Services.Services.AuditService
             var connection = new SqlConnection(connectionString);
             await connection.OpenAsync();
             var jsonData = await connection.QueryFirstOrDefaultAsync<string>(query);
-            await connection.CloseAsync();
-
+            await connection.CloseAsync(); 
             return GetResponse(jsonData);
         }
 
@@ -100,12 +95,12 @@ namespace SelfService.Services.Services.AuditService
                     parameters.Add("@idTo", filter.Filter.IdTo);
 
                     await connection.OpenAsync();
-                    var sqlQuery = generateSqlQuery(filter);
+                    var sqlQuery = GenerateSqlQuery(filter);
                     var query = await connection.QueryAsync<AuditDto>(
                         sqlQuery, parameters,
                         commandType: CommandType.Text);
 
-                    var sqlQueryCount = generateSqlCountQuery(filter.Filter.Service.ToString());
+                    var sqlQueryCount = GenerateSqlCountQuery(filter);
                     var countQuery = await connection.QueryFirstOrDefaultAsync<int>(
                        sqlQueryCount, parameters,
                        commandType: CommandType.Text);
@@ -116,100 +111,190 @@ namespace SelfService.Services.Services.AuditService
             }
             catch (Exception ex)
             {
-                return GetResponse(false,ex.Message,false);
-
-                // Handle the exception
-                throw;
+                return GetResponse(false,ex.Message,false);             
             }
         }
 
-        private string generateSqlCountQuery(string table)
-        {
-            var sqlQuery = $@"
-                        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                        SELECT Count([EventId]) From "+table+ @" 
-                            WHERE
-                             ((@idFrom IS NULL OR @idFrom ='') OR ([EventId] >= @idFrom))
-	                        AND ((@idTo IS NULL OR @idTo ='') OR ([EventId] <= @idTo))
-                            AND ((@action IS NULL OR @action = '') OR [ActionName] = @action)
-                            AND ((@controll IS NULL OR @controll = '' ) OR [ControllerName] = @controll)
-                            AND ((@eventType IS NULL OR @eventType = '' ) OR [EventType] = @eventType)  
-                            AND ((@responseStatusCode IS NULL OR @responseStatusCode = '' ) OR [ResponseStatusCode] = @responseStatusCode) 
-	                        AND ((@fromDate IS NULL OR @fromDate ='') OR ([InsertedDate] >= @fromDate))
-	                        AND ((@toDate IS NULL OR @toDate ='') OR ([InsertedDate] <= @toDate))
-                            AND ((@query IS NULL OR @query = '' ) OR [JsonData] Like @query); 
-                        SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
-            return sqlQuery;
-        }
-        private string generateSqlQuery(BaseParam<AuditFilter> filter)
-        {
-            var sqlQuery = $@"
-                        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                        SELECT 
-                            [EventId]
-                           ,[InsertedDate]
-                           ,[LastUpdatedDate] 
-                           ,[EventType]
-                           ,[ActionName]
-                           ,[ControllerName]
-                           ,[ResponseStatusCode]
-                           ,[Duration]                            
-                            From " +filter.Filter.Service.ToString()+ @" 
-                            WHERE   
-                             ((@idFrom IS NULL OR @idFrom ='') OR ([EventId] >= @idFrom))
-	                        AND ((@idTo IS NULL OR @idTo ='') OR ([EventId] <= @idTo))
-                            AND ((@action IS NULL OR @action = '') OR [ActionName] = @action)
-                            AND ((@controll IS NULL OR @controll = '' ) OR [ControllerName] = @controll)
-                            AND ((@eventType IS NULL OR @eventType = '' ) OR [EventType] = @eventType)
-                            AND ((@responseStatusCode IS NULL OR @responseStatusCode = '' ) OR [ResponseStatusCode] = @responseStatusCode) 
-	                        AND ((@fromDate IS NULL OR @fromDate ='') OR ([InsertedDate] >= @fromDate))
-	                        AND ((@toDate IS NULL OR @toDate ='') OR ([InsertedDate] <= @toDate))
-                            AND ((@query IS NULL OR @query = '' ) OR [JsonData] Like @query) ";
-            if (filter.OrderByValue != null && filter.OrderByValue.Any())
-                sqlQuery += @"ORDER BY " + filter.OrderByValue.FirstOrDefault().ColId + " " + filter.OrderByValue.FirstOrDefault().Sort;
-            else
-                sqlQuery += @"ORDER BY [InsertedDate] DESC ";
-            sqlQuery += @"  OFFSET @page ROWS FETCH NEXT @limit ROWS ONLY "
-                         + "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
 
-            return sqlQuery;
+        private string GenerateSqlCountQuery(BaseParam<AuditFilter> filter)
+        {
+            var sqlBuilder = new StringBuilder();
+
+            sqlBuilder.AppendLine("SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;");
+            sqlBuilder.AppendLine($"SELECT COUNT([EventId]) FROM {filter.Filter.Service.ToString()}");
+            sqlBuilder.AppendLine(" WHERE");
+            sqlBuilder.AppendLine(" ((@idFrom IS NULL OR @idFrom = '') OR ([EventId] >= @idFrom))");
+            sqlBuilder.AppendLine(" AND ((@idTo IS NULL OR @idTo = '') OR ([EventId] <= @idTo))");
+            sqlBuilder.AppendLine(" AND ((@action IS NULL OR @action = '') OR [ActionName] = @action)");
+            sqlBuilder.AppendLine(" AND ((@controll IS NULL OR @controll = '') OR [ControllerName] = @controll)");
+            sqlBuilder.AppendLine(" AND ((@eventType IS NULL OR @eventType = '')OR [EventType] = @eventType)");
+            sqlBuilder.AppendLine(" AND ((@responseStatusCode IS NULL OR @responseStatusCode = '') OR [ResponseStatusCode] = @responseStatusCode)");
+            sqlBuilder.AppendLine(" AND ((@fromDate IS NULL OR @fromDate = '') OR ([InsertedDate] >= @fromDate))");
+            sqlBuilder.AppendLine(" AND ((@toDate IS NULL OR @toDate = '') OR ([InsertedDate] <= @toDate))");
+
+            if (!string.IsNullOrEmpty(filter.Filter.Query))
+                sqlBuilder.AppendLine(" AND CONTAINS([JsonData], @query) ");
+
+            sqlBuilder.AppendLine(" SET TRANSACTION ISOLATION LEVEL READ COMMITTED;");
+
+            return sqlBuilder.ToString();
         }
+
+        //private string generateSqlCountQuery(BaseParam<AuditFilter> filter)
+        //{
+        //    var sqlQuery = $@"
+        //                SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+        //                SELECT Count([EventId]) From " + filter.Filter.Service.ToString() + @" 
+        //                    WHERE
+        //                     ((@idFrom IS NULL OR @idFrom ='') OR ([EventId] >= @idFrom))
+        //                 AND ((@idTo IS NULL OR @idTo ='') OR ([EventId] <= @idTo))
+        //                    AND ((@action IS NULL OR @action = '') OR [ActionName] = @action)
+        //                    AND ((@controll IS NULL OR @controll = '' ) OR [ControllerName] = @controll)
+        //                    AND ((@eventType IS NULL OR @eventType = '' ) OR [EventType] = @eventType)  
+        //                    AND ((@responseStatusCode IS NULL OR @responseStatusCode = '' ) OR [ResponseStatusCode] = @responseStatusCode) 
+        //                 AND ((@fromDate IS NULL OR @fromDate ='') OR ([InsertedDate] >= @fromDate))
+        //                 AND ((@toDate IS NULL OR @toDate ='') OR ([InsertedDate] <= @toDate))";
+
+        //    if (!string.IsNullOrEmpty(filter.Filter.Query))
+        //        sqlQuery += "AND CONTAINS([JsonData],@query);  ";
+
+        //    sqlQuery += "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+
+        //    return sqlQuery;
+        //}
+        //private string generateSqlQuery(BaseParam<AuditFilter> filter)
+        //{
+        //    var sqlQuery = $@"
+        //                SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+        //                SELECT [EventId]
+        //                   ,[InsertedDate]
+        //                   ,[LastUpdatedDate] 
+        //                   ,[EventType]
+        //                   ,[ActionName]
+        //                   ,[ControllerName]
+        //                   ,[ResponseStatusCode]
+        //                   ,[Duration] From " + filter.Filter.Service.ToString() + @" 
+        //                    WHERE   
+        //                     ((@idFrom IS NULL OR @idFrom ='') OR ([EventId] >= @idFrom))
+        //                 AND ((@idTo IS NULL OR @idTo ='') OR ([EventId] <= @idTo))
+        //                    AND ((@action IS NULL OR @action = '') OR [ActionName] = @action)
+        //                    AND ((@controll IS NULL OR @controll = '' ) OR [ControllerName] = @controll)
+        //                    AND ((@eventType IS NULL OR @eventType = '' ) OR [EventType] = @eventType)
+        //                    AND ((@responseStatusCode IS NULL OR @responseStatusCode = '' ) OR [ResponseStatusCode] = @responseStatusCode) 
+        //                 AND ((@fromDate IS NULL OR @fromDate ='') OR ([InsertedDate] >= @fromDate))
+        //                 AND ((@toDate IS NULL OR @toDate ='') OR ([InsertedDate] <= @toDate)) ";
+
+        //    if (!string.IsNullOrEmpty(filter.Filter.Query))
+        //        sqlQuery += "AND CONTAINS([JsonData],@query) ";
+
+        //    if (filter.OrderByValue != null && filter.OrderByValue.Any())
+        //        sqlQuery += @"ORDER BY " + filter.OrderByValue.FirstOrDefault().ColId + " " + filter.OrderByValue.FirstOrDefault().Sort;
+        //    else
+        //        sqlQuery += @"ORDER BY [InsertedDate] DESC ";
+        //    sqlQuery += @" OFFSET @page ROWS FETCH NEXT @limit ROWS ONLY 
+        //                  SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+
+        //    return sqlQuery;
+        //}
+        private string GenerateSqlQuery(BaseParam<AuditFilter> filter)
+        {
+            var sqlBuilder = new StringBuilder();
+
+            sqlBuilder.AppendLine("SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;");
+            sqlBuilder.AppendLine($"SELECT [EventId], [InsertedDate], [LastUpdatedDate], [EventType], [ActionName], [ControllerName], [ResponseStatusCode], [Duration] FROM {filter.Filter.Service.ToString()}");
+            sqlBuilder.AppendLine(" WHERE");
+            sqlBuilder.AppendLine(" ((@idFrom IS NULL OR @idFrom = '') OR ([EventId] >= @idFrom))");
+            sqlBuilder.AppendLine(" AND ((@idTo IS NULL OR @idTo = '') OR ([EventId] <= @idTo))");
+            sqlBuilder.AppendLine(" AND ((@action IS NULL OR @action = '') OR [ActionName] = @action)");
+            sqlBuilder.AppendLine(" AND ((@controll IS NULL OR @controll = '') OR [ControllerName] = @controll)");
+            sqlBuilder.AppendLine(" AND ((@eventType IS NULL OR @eventType = '')OR [EventType] = @eventType)");
+            sqlBuilder.AppendLine(" AND ((@responseStatusCode IS NULL OR @responseStatusCode = '') OR [ResponseStatusCode] = @responseStatusCode)");
+            sqlBuilder.AppendLine(" AND ((@fromDate IS NULL OR @fromDate = '') OR ([InsertedDate] >= @fromDate))");
+            sqlBuilder.AppendLine(" AND ((@toDate IS NULL OR @toDate = '') OR ([InsertedDate] <= @toDate))");
+ 
+            if (!string.IsNullOrEmpty(filter.Filter.Query))
+                sqlBuilder.AppendLine(" AND CONTAINS([JsonData], @query) ");
+
+            if (filter.OrderByValue != null && filter.OrderByValue.Any())
+                sqlBuilder.AppendLine($" ORDER BY {filter.OrderByValue.FirstOrDefault().ColId} {filter.OrderByValue.FirstOrDefault().Sort}");
+            else
+                sqlBuilder.AppendLine(" ORDER BY [InsertedDate] DESC");
+
+            sqlBuilder.AppendLine($" OFFSET @page ROWS FETCH NEXT @limit ROWS ONLY;");
+            sqlBuilder.AppendLine("SET TRANSACTION ISOLATION LEVEL READ COMMITTED;");
+
+            return sqlBuilder.  ToString();
+        }
+
         private string ExportSqlQuery(BaseParam<AuditFilter> filter)
         {
-            var sqlQuery = $@"
-                        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                        SELECT * From "+filter.Filter.Service.ToString()+ @" 
-                            WHERE   
-                             ((@idFrom IS NULL OR @idFrom ='') OR ([EventId] >= @idFrom))
-	                        AND ((@idTo IS NULL OR @idTo ='') OR ([EventId] <= @idTo))
-                            AND ((@action IS NULL OR @action = '') OR [ActionName] = @action)
-                            AND ((@controll IS NULL OR @controll = '' ) OR [ControllerName] = @controll)
-                            AND ((@eventType IS NULL OR @eventType = '' ) OR [EventType] = @eventType)
-                            AND ((@responseStatusCode IS NULL OR @responseStatusCode = '' ) OR [ResponseStatusCode] = @responseStatusCode) 
-	                        AND ((@fromDate IS NULL OR @fromDate ='') OR ([InsertedDate] >= @fromDate))
-	                        AND ((@toDate IS NULL OR @toDate ='') OR ([InsertedDate] <= @toDate))
-                            AND ((@query IS NULL OR @query = '' ) OR [JsonData] Like @query) ";
-            if (filter.OrderByValue != null && filter.OrderByValue.Any())
-                sqlQuery += @"ORDER BY " + filter.OrderByValue.FirstOrDefault().ColId + " " + filter.OrderByValue.FirstOrDefault().Sort;
-            else
-                sqlQuery += @"ORDER BY [InsertedDate] DESC ";
-            sqlQuery += @" SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+            var sqlBuilder = new StringBuilder();
 
-            return sqlQuery;
+            sqlBuilder.AppendLine("SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;");
+            sqlBuilder.AppendLine($"SELECT * FROM {filter.Filter.Service.ToString()}");
+            sqlBuilder.AppendLine(" WHERE");
+            sqlBuilder.AppendLine(" ((@idFrom IS NULL OR @idFrom = '') OR ([EventId] >= @idFrom))");
+            sqlBuilder.AppendLine(" AND ((@idTo IS NULL OR @idTo = '') OR ([EventId] <= @idTo))");
+            sqlBuilder.AppendLine(" AND ((@action IS NULL OR @action = '') OR [ActionName] = @action)");
+            sqlBuilder.AppendLine(" AND ((@controll IS NULL OR @controll = '') OR [ControllerName] = @controll)");
+            sqlBuilder.AppendLine(" AND ((@eventType IS NULL OR @eventType = '')OR [EventType] = @eventType)");
+            sqlBuilder.AppendLine(" AND ((@responseStatusCode IS NULL OR @responseStatusCode = '') OR [ResponseStatusCode] = @responseStatusCode)");
+            sqlBuilder.AppendLine(" AND ((@fromDate IS NULL OR @fromDate = '') OR ([InsertedDate] >= @fromDate))");
+            sqlBuilder.AppendLine(" AND ((@toDate IS NULL OR @toDate = '') OR ([InsertedDate] <= @toDate))");
+
+            if (!string.IsNullOrEmpty(filter.Filter.Query))
+                sqlBuilder.AppendLine(" AND CONTAINS([JsonData], @query)  ");
+
+            if (filter.OrderByValue != null && filter.OrderByValue.Any())
+                sqlBuilder.AppendLine($"ORDER BY {filter.OrderByValue.FirstOrDefault().ColId} {filter.OrderByValue.FirstOrDefault().Sort}");
+            else
+                sqlBuilder.AppendLine("ORDER BY [EventId] DESC");
+
+            sqlBuilder.AppendLine($" OFFSET @page ROWS FETCH NEXT @limit ROWS ONLY; ");
+            sqlBuilder.AppendLine(" SET TRANSACTION ISOLATION LEVEL READ COMMITTED;");
+
+            return sqlBuilder.ToString();
         }
+
+        //private string ExportSqlQuery(BaseParam<AuditFilter> filter)
+        //{
+        //    var sqlQuery = $@"
+        //                SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+        //                SELECT * From "+filter.Filter.Service.ToString()+ @" 
+        //                    WHERE   
+        //                     ((@idFrom IS NULL OR @idFrom ='') OR ([EventId] >= @idFrom))
+	       //                 AND ((@idTo IS NULL OR @idTo ='') OR ([EventId] <= @idTo))
+        //                    AND ((@action IS NULL OR @action = '') OR [ActionName] = @action)
+        //                    AND ((@controll IS NULL OR @controll = '' ) OR [ControllerName] = @controll)
+        //                    AND ((@eventType IS NULL OR @eventType = '' ) OR [EventType] = @eventType)
+        //                    AND ((@responseStatusCode IS NULL OR @responseStatusCode = '' ) OR [ResponseStatusCode] = @responseStatusCode) 
+	       //                 AND ((@fromDate IS NULL OR @fromDate ='') OR ([InsertedDate] >= @fromDate))
+	       //                 AND ((@toDate IS NULL OR @toDate ='') OR ([InsertedDate] <= @toDate))  ";
+
+        //    if (!string.IsNullOrEmpty(filter.Filter.Query))
+        //        sqlQuery += "AND CONTAINS([JsonData],@query) ";
+
+        //    if (filter.OrderByValue != null && filter.OrderByValue.Any())
+        //        sqlQuery += @"ORDER BY " + filter.OrderByValue.FirstOrDefault().ColId + " " + filter.OrderByValue.FirstOrDefault().Sort;
+        //    else
+        //        sqlQuery += @"ORDER BY [InsertedDate] DESC ";
+        //    sqlQuery += @" SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+
+        //    return sqlQuery;
+        //}
 
 
         public async Task<ServiceOutput> GetDashboardCountsAsync(AuditTable service)
         {
             var successQuery = @"
                     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                    SELECT COUNT(*) FROM " + service.ToString() + @"
+                    SELECT COUNT([EventId]) FROM " + service.ToString() + @"
                         where InsertedDate >= DATEADD(HOUR, -24, GETDATE()) AND ResponseStatusCode=200 ;
                     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
                 ";
             var failedQuery = @"
                     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                    SELECT COUNT(*) FROM " + service.ToString() + @"
+                    SELECT COUNT([EventId]) FROM " + service.ToString() + @"
                         where InsertedDate >= DATEADD(HOUR, -24, GETDATE()) AND ResponseStatusCode<>200 ;
                     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
                 ";
@@ -231,7 +316,7 @@ namespace SelfService.Services.Services.AuditService
         {
             var topEventsQuery = @"
                     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-                    SELECT TOP 10  [EventType],COUNT(*) as count  FROM " + service.ToString() + @"
+                    SELECT TOP 10  [EventType],COUNT([EventId]) as count  FROM " + service.ToString() + @"
                         where InsertedDate >= DATEADD(HOUR, -24, GETDATE())
                     GROUP BY [EventType]
                     ORDER BY count DESC;

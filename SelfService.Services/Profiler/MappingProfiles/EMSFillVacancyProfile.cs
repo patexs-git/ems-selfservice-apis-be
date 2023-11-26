@@ -34,7 +34,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ForMember(dest => dest.Unit, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.UnitEN : src.UnitAR))
                   .ForMember(dest => dest.Status, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.RequestStatus.NameEn : src.RequestStatus.NameAr))
                   .ForMember(dest => dest.Competency, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<List<CompetencyDto>>(src.Competency)))
-                  .ForMember(dest => dest.Educations, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<List<Educations>>(src.Educations)))
+                  .ForMember(dest => dest.Educations, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<List<EducationAndExperience>>(src.Educations)))
 
 
                 .ReverseMap();
