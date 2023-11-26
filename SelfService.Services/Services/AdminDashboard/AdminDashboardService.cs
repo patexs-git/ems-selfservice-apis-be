@@ -120,16 +120,9 @@ namespace SelfService.Services.Services.AdminDashboard
             var affectedRows = await _unitOfWork.CommitAsync();
             if (affectedRows <= 0)
                 throw new YouxelException("Error Updating Transfer Request For Special Circumstances");
-            var addSpecialCircumstancesTransferRequestDto = _mapper.Map<AddSpecialCircumstancesTransferRequestDto>(request);
-            addSpecialCircumstancesTransferRequestDto.ServiceId =
-                (await _requestRepository.GetAsync(r => r.Id == request.RequestId)).ServiceId;
-            //addSpecialCircumstancesTransferRequestDto.Email = createdUserDetails?.Mail;
-            //addSpecialCircumstancesTransferRequestDto.Gender = createdUserDetails?.UserProfileCustomInfoERP?.data.genericProfile?.employeePersonalInfo?.gender;
-            //addSpecialCircumstancesTransferRequestDto.JobDegree = createdUserDetails?.UserProfileCustomInfoERP?.data.genericProfile?.employeeJobInformation?.degree.ToString();
-            //addSpecialCircumstancesTransferRequestDto.JobNumber = createdUserDetails?.UserProfileCustomInfoERP?.data.genericProfile?.employeeJobInformation?.jobNumber.ToString();
-            //addSpecialCircumstancesTransferRequestDto.ContractType = createdUserDetails?.UserProfileCustomInfoERP?.data.genericProfile?.employeeJobInformation?.employeeType;
+            var editSpecialCircumstancesTransferRequestDto = _mapper.Map<EditAdminDashboardRequestListOraDto>(request);
 
-            var result = await _oracleRepository.AdminDashboardUpdateRequest(addSpecialCircumstancesTransferRequestDto);
+            var result = await _oracleRepository.AdminDashboardUpdateRequest(editSpecialCircumstancesTransferRequestDto);
 
             return GetResponse(true, "SUCCESS_09");
         }

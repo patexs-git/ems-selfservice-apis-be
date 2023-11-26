@@ -37,7 +37,7 @@ namespace SelfService.Integration.Repositories.OracleRepository
         }
 
 
-        public async Task<bool> AdminDashboardUpdateRequest(AddSpecialCircumstancesTransferRequestDto dto)
+        public async Task<bool> AdminDashboardUpdateRequest(EditAdminDashboardRequestListOraDto dto)
         {
             var url = _microServicesUrls.AdminDashboardUpdateRequestUrl;
 
