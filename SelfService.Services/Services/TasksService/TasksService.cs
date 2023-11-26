@@ -1152,7 +1152,7 @@ namespace SelfService.Services.Services.TasksService
                         return GetResponse(false);
                 }
                 task.IsCompleted = true;
-                task.CompletionDate = DateTime.UtcNow; 
+                task.CompletionDate = DateTime.UtcNow;
                 await _taskRepository.UpdateAsync(task);
                 await _uow.CommitAsync();
                 //requested by tamer
@@ -1331,8 +1331,8 @@ namespace SelfService.Services.Services.TasksService
         public async Task<ServiceOutput> ExecuteMultipleAction(ExecuteMultipleActionDto dto, string userEmail, Language languageCode)
         {
             var employeeData = await GetEmployeeData(userEmail, languageCode);
-            employeeData.IsOwner = dto.IsOwner; 
-            TaskActionStatisticsDto taskActionStatisticsDto = new TaskActionStatisticsDto(); 
+            employeeData.IsOwner = dto.IsOwner;
+            TaskActionStatisticsDto taskActionStatisticsDto = new TaskActionStatisticsDto();
             foreach (var BpmTaskId in dto.BpmTaskIds)
             {
                 var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == BpmTaskId);
@@ -1363,7 +1363,7 @@ namespace SelfService.Services.Services.TasksService
                                 if (!bpmResult)
                                     throw new Exception(languageCode == Language.En
                                         ? "can't execute action from bpm side'"
-                                        : "لا يمكن تنفيذ هذا الاجراء"); 
+                                        : "لا يمكن تنفيذ هذا الاجراء");
                             }
                             else
                             {
@@ -1378,16 +1378,16 @@ namespace SelfService.Services.Services.TasksService
                                     CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
                                     NextApproval = dto.NextApproval,
                                     UserComment = dto.UserComment
-                                }; 
+                                };
                                 if (request?.FormCode == "OvertimeRequestForm" && action.ActionCode == "REJECT" && _configuration["EnvironmentSS:Environment"] == "NonProduction")
                                 {
                                     completeTaskBody.CompletedBy = "HR – Employee";
-                                } 
+                                }
                                 var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, request.RequestOrder, dto.Payload);
                                 if (!bpmResult)
                                     throw new Exception(languageCode == Language.En
                                         ? "can't execute action from bpm side'"
-                                        : "لا يمكن تنفيذ هذا الاجراء"); 
+                                        : "لا يمكن تنفيذ هذا الاجراء");
                                 task.IsCompleted = true;
                                 task.CompletionDate = DateTime.UtcNow;
                                 await _taskRepository.UpdateAsync(task);
@@ -1409,14 +1409,14 @@ namespace SelfService.Services.Services.TasksService
                                 }
                                 // integration with Report micro service for update StatusCategorize with static values
                                 if (action.ActionCode == "INFORMEMPLOYEE" || action.ActionCode == "TRANSFERCUSTOM")
-                                { 
-                                    var categorize = action.ActionCode == "INFORMEMPLOYEE" ? "احتساب نقاط" : "تستوجب نقل"; 
+                                {
+                                    var categorize = action.ActionCode == "INFORMEMPLOYEE" ? "احتساب نقاط" : "تستوجب نقل";
                                     var root = new UpdateRequestStatusDto
                                     {
                                         RequestOrder = request.RequestOrder,
                                         StatusCategorize = categorize
-                                    }; 
-                                    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "TransferRequestForSpecialCircumstances"; 
+                                    };
+                                    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "TransferRequestForSpecialCircumstances";
                                     var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
                                 }
                                 if (request?.FormCode == "OvertimeRequestForm" && action.ActionCode == "REJECT" && _configuration["EnvironmentSS:Environment"] == "NonProduction")
@@ -1425,11 +1425,11 @@ namespace SelfService.Services.Services.TasksService
                                     {
                                         RequestOrder = request.RequestOrder,
                                         Comment = employeeData.CreatedByEmail
-                                    }; 
-                                    var url = _microServicesUrls.UpdateRequest + "?reportType=OvertimeRequest"; 
+                                    };
+                                    var url = _microServicesUrls.UpdateRequest + "?reportType=OvertimeRequest";
                                     var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
                                 }
-                            } 
+                            }
                             taskActionStatisticsDto.ActionDone.Add(request.RequestOrder);
                             if (request?.FormCode == "OvertimeRequestForm")
                             {
@@ -1450,7 +1450,7 @@ namespace SelfService.Services.Services.TasksService
                                     sendEmailTemplate.TemplateCode = "Email_OvertimeUpdated";
                                     var _res = _notificationRepository.SendEmailWithTemplate(sendEmailTemplate);
                                 }
-                            } 
+                            }
                         }
                     }
                     else
@@ -1615,6 +1615,7 @@ namespace SelfService.Services.Services.TasksService
                         CurrentApprover = dto?.CurrentApprover,
                         PendingOn = dto?.PendingOn,
                         PendingOnName = _language == Language.Ar ? pendingOnEntity?.NameAr : pendingOnEntity?.NameEn,
+                        PendingOnNameAr = pendingOnEntity?.NameAr,
                         RequesterName = requestEntity.UserId,
                         RequesterRoleEn = requestEntity.CreatedByJobTitleEn,
                         RequesterRoleAr = requestEntity.CreatedByJobTitleAr,
@@ -1791,7 +1792,10 @@ namespace SelfService.Services.Services.TasksService
                             url = _microServicesUrls.UpdateRequest + "?reportType=CybersecurityIncident";
 
                         else if (requestEntity.FormCode == "ApprovalToUpdateEPListForm")
+                        {
+                            root.PendingOnName = pendingOnEntity.NameEn;
                             url = _microServicesUrls.UpdateRequest + "?reportType=ApprovalToUpdateEPListRequest";
+                        }
 
                         else if (requestEntity.FormCode == "BIDataRequestForm")
                         {
@@ -2665,7 +2669,7 @@ namespace SelfService.Services.Services.TasksService
                     });
                 }
             }
-          
+
             else if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensation &&
                 action.ActionCode == Domain.Enum.Action.Approve)
             {
@@ -3215,10 +3219,10 @@ namespace SelfService.Services.Services.TasksService
                 task.System = Entities.Enum.System.Bpm;
                 task.TaskOnUserPersonId = "0";
                 task.TaskOnUserEmployeeNumber = "0";
-            } 
+            }
             await _taskRepository.UpdateAsync(task);
             var affectedRows = await _uow.CommitAsync();
-            if (affectedRows > 0) 
+            if (affectedRows > 0)
                 return true;
             throw new YouxelException("Error Executing User Task In Database");
         }
@@ -5327,7 +5331,7 @@ namespace SelfService.Services.Services.TasksService
                         {
                             id = "hasFinancialChange",
                             name = "hasFinancialChange",
-                            value = new List<dynamic>() { hasFinancialImpact.ToString() }
+                            value = new List<dynamic>() { hasFinancialImpact.ToString().ToLower() }
                         });
                     }
 

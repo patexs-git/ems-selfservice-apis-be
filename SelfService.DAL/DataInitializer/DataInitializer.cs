@@ -5345,10 +5345,25 @@ namespace SelfService.DAL.DataInitializer
                 NameAr = "المالك التقنى للتطبيق",
                 NameEn = "IT Application Owner",
                 PendingOnCode = "NEBRASITApplicationOwner"
+            },new RequestPendingOn
+             {
+                Id = new Guid("2f609f07-778c-4f84-a253-d2efe803506d"),
+                NameAr = "المدير العام للمواهب",
+                NameEn = "Talent and Performance General Manager",
+                PendingOnCode = "JOTalentPerformanceGM"
+            },new RequestPendingOn
+             {
+                Id = new Guid("5daef414-f55a-4bdd-a776-78659900fd9d"),
+                NameAr = "CAB Chairman",
+                NameEn = "CAB Chairman",
+                PendingOnCode = "CABChairman"
+            },new RequestPendingOn
+             {
+                Id = new Guid("39a9c56f-5bf1-46c1-ba97-3da4b1fe160c"),
+                NameAr = "Added User",
+                NameEn = "Added User",
+                PendingOnCode = "AddedUser"
             }
-            
-            
-
             };
 
         }

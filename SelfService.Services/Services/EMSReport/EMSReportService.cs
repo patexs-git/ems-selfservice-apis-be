@@ -994,7 +994,7 @@ namespace SelfService.Services.Services.EMSReport
                             .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment,
             });
 
-            return GetResponse(Requests);
+            return GetResponse(Result);
         }
         public async Task<ServiceOutput> AddRotationExtentionAsync(EMSReportRotationExtentionDashDto model)
         {
