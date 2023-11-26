@@ -4526,7 +4526,7 @@ namespace SelfService.Services.Services.TasksService
                 taskData.BpmTaskId = task.BpmTaskId;
                 taskData.Comment = task.Comment;
                 taskData.CompletionDate = task.CompletionDate;
-                taskData.IsOwner = (bool)task.IsOwner;
+                taskData.IsOwner = task.IsOwner;
                 taskData.RequestPendingOnId = (Guid)task.TaskPendingOnId;
                 taskData.RequstOrder = task.Request.RequestOrder;
                 taskData.TaskSubmittedRowDataJson = task.TaskSubmittedRowDataJson;
