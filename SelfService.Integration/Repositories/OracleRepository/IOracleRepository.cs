@@ -7,7 +7,7 @@ namespace SelfService.Integration.Repositories.OracleRepository
     public interface IOracleRepository
     {
         Task<bool> AddSpecialCircumstancesTransferRequest(AddSpecialCircumstancesTransferRequestDto dto);
-        Task<bool> AdminDashboardUpdateRequest(AddSpecialCircumstancesTransferRequestDto dto);
+        Task<bool> AdminDashboardUpdateRequest(EditAdminDashboardRequestListOraDto dto);
         Task<OracleCommonResponse> ExecuteTaskAction(ExecuteTaskRequest dto);
         Task<OracleCommonResponse> UpdateSpecialCircumstancesTransferRequest(UpdateSpecialCircumstancesTransferRequestDto dto);
         Task<bool> UpdateSpecialCircumstancesTransferRequestStatus(UpdateSpecialCircumstancesTransferRequestStatusDto dto);
