@@ -4526,7 +4526,7 @@ namespace SelfService.Services.Services.TasksService
                 taskData.BpmTaskId = task.BpmTaskId;
                 taskData.Comment = task.Comment;
                 taskData.CompletionDate = task.CompletionDate;
-                taskData.IsOwner = (bool)task.IsOwner;
+                taskData.IsOwner = task.IsOwner;
                 taskData.RequestPendingOnId = (Guid)task.TaskPendingOnId;
                 taskData.RequstOrder = task.Request.RequestOrder;
                 taskData.TaskSubmittedRowDataJson = task.TaskSubmittedRowDataJson;
@@ -5609,7 +5609,8 @@ namespace SelfService.Services.Services.TasksService
               src => src.Include(ta => ta.Attachments)
                   .Include(ta => ta.TakenAction)
                   .Include(p => p.RequestPendingOn)
-                  .Include(P => P.Request));
+                  .Include(P => P.Request)
+                  .Include(P => P.Request.Status));
             if (Language.ToLower() == "en")
             {
                 var taskDtos = _mapper.Map<IEnumerable<Task>, IEnumerable<LogReportDto>>(completedTasks).ToList();

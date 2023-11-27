@@ -24,6 +24,6 @@ namespace SelfService.Integration.Repositories.OracleRepository.Dtos.SpecialCirc
         [JsonProperty("taskSubmittedRowDataJson")]
         public string TaskSubmittedRowDataJson { get; set; }
         [JsonProperty("isOwner")]
-        public bool IsOwner { get; set; }
+        public bool? IsOwner { get; set; }
     }
 }

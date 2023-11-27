@@ -91,6 +91,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
               .ForMember(dest => dest.StatusCode, opt => opt.MapFrom(src => src.Request.Status.StatusCode))
               .ForMember(dest => dest.StatusEn, opt => opt.MapFrom(src => src  .Request.Status.NameEn))
               .ForMember(dest => dest.StatusAr, opt => opt.MapFrom(src => src  .Request.Status.NameAr))
+              .ForMember(dest => dest.Competency, opt => opt.MapFrom(src => src.Competency == null ? null : JsonConvert.DeserializeObject<List<CompetencyDto>>(src.Competency).ToList()))
+              .ForMember(dest => dest.Education, opt => opt.MapFrom(src => src.Educations == null ? null : JsonConvert.DeserializeObject<List<EducationAndExperience>>(src.Educations).ToList()))
               .ReverseMap();
             CreateMap<JobVacancy, JobVacancyAddOrUpdateDto>()
             .ReverseMap();

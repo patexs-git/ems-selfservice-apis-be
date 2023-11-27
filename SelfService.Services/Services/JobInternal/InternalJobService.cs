@@ -238,7 +238,7 @@ namespace SelfService.Services.Services.JobInternal
             var data = new GetInterviewPanelDto
             {
                 CommitteeUsernames = jobVacancy.InterviewPanel.Split(',').ToList(),
-                HRUsername = Regex.GetUserId(jobVacancy.HRBPEmail)
+                HRUsername = jobVacancy.HRBPEmail.Contains("@") ? Regex.GetUserId(jobVacancy.HRBPEmail) : jobVacancy.HRBPEmail
             };
             data.CommitteeUsernames.ForEach(c => c = Regex.GetUserId(c));
             return GetResponse(data);

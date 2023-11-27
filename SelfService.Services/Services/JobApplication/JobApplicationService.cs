@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using MoreLinq;
 using Newtonsoft.Json;
@@ -8,7 +9,6 @@ using SelfService.Domain.DTO;
 using SelfService.Domain.DTO.JobApplication;
 using SelfService.Domain.DTO.UserDetails;
 using SelfService.Domain.Enum;
-using SelfService.Domain.Helpers;
 using SelfService.Domain.IntegrationUrls;
 using SelfService.Domain.Lookup.EMS;
 using SelfService.Entities.Entities;
@@ -19,10 +19,8 @@ using SelfService.Integration.Repositories.ExchangeServerRepository.Dtos;
 using SelfService.Integration.Repositories.FileRepository;
 using SelfService.Services.Common.Dtos;
 using SelfService.Services.InternalServices.TasksInternalService;
-using SelfService.Services.Services.InternalJobLiveDashboardService.AppsInAssessmentStageService.Dto;
 using SelfService.Services.Services.JobApplication.Dto;
 using SelfService.Services.Services.JobApplication.Dto.Interview;
-using SelfService.Services.Services.RequestServices.Dto;
 using SelfService.Services.Services.UserServices;
 using ServiceStack;
 using System;
@@ -63,6 +61,7 @@ namespace SelfService.Services.Services.JobApplication
         private readonly IFileRepository _fileRepository;
         private readonly IRepository<TaskAction> _taskActionRepository;
         private readonly IExchangeServerRepository _exchangeServerRepository;
+        private readonly IConfiguration _configuration;
         private readonly IIRequestRepository _requestRepository;
         private readonly ILogger _logger;
 
@@ -70,8 +69,8 @@ namespace SelfService.Services.Services.JobApplication
         public JobApplicationService(IUserCacheService userCacheService, IEMSRepository emsRepository, MicroServicesUrls microServicesUrls, ITaskRepository taskRepository, IJobApplicationAssessmentResultRepository jobApplicationAssessmentResultRepository,
             IJobApplicationRepository jobApplicationRepository, ITasksInternalService tasksInternalService, IJobApplicationInterviewQuestionsResultRepository jobApplicationInterviewQuestionsResultRepository,
             IGeneralSettingsConfigRepository generalSettingsConfigRepository, IUnitOfWork unitOfWork, IMapper mapper, IEmployeesJobVacanciesRepository employeesJobVacanciesRepository, IFileRepository fileRepository,
-            IEmployeeProfileRepository employeeProfileRepository, IJobApplicationInterviewRepository jobApplicationInterviewRepository, IJobVacancyRepository jobVacancyRepository, IPendingOnRepository pendingOnRepository, 
-            IExchangeServerRepository exchangeServerRepository,
+            IEmployeeProfileRepository employeeProfileRepository, IJobApplicationInterviewRepository jobApplicationInterviewRepository, IJobVacancyRepository jobVacancyRepository, IPendingOnRepository pendingOnRepository,
+            IExchangeServerRepository exchangeServerRepository, IConfiguration configuration,
             ILogger<JobApplicationService> logger,
             IIRequestRepository requestRepository)
         {
@@ -97,6 +96,7 @@ namespace SelfService.Services.Services.JobApplication
             _fileRepository = fileRepository;
             _taskActionRepository = unitOfWork.GetRepository<IRepository<TaskAction>>();
             _exchangeServerRepository = exchangeServerRepository;
+            _configuration = configuration;
             _requestRepository = requestRepository;
             _logger = logger;
         }
@@ -566,37 +566,41 @@ namespace SelfService.Services.Services.JobApplication
                 if (affectedRows <= 0)
                     return GetResponse(null, "ERR_Internal_23", false);
 
-                var JobApplicationRequestId = _jobApplicationRepository.Get(x => x.Id == dto.JobApplicationId).RequestId;
-                var JobApplicationJobVacancyId = _jobApplicationRepository.Get(x => x.Id == dto.JobApplicationId).JobVacancyId;
+                var jobApplication = await _jobApplicationRepository.FirstOrDefaultAsync(x => x.Id == dto.JobApplicationId,
+                    include: src => src.Include(a => a.Request).Include(a => a.JobVacancy));
 
-                var InterviewPanels = _jobVacancyRepository.Get(x => x.Id == JobApplicationJobVacancyId).InterviewPanel;
-                var ApplicantEmail = _requestRepository.Get(x => x.Id == JobApplicationRequestId).CreatedByEmail;
+                var interviewPanelEmails = jobApplication.JobVacancy.InterviewPanel.Split(",").ToList();
+                var hrbpEmail = jobApplication.JobVacancy.HRBPEmail;
+                if (!hrbpEmail.Contains("@"))
+                    hrbpEmail = hrbpEmail + _configuration["MailDomainName"];
+                var applicantEmail = jobApplication.Request.CreatedByEmail;
 
-                var emails = InterviewPanels.Split(",").ToList();
-
-                emails.Add(ApplicantEmail);
+                var emails = new List<string>();
+                emails.AddRange(interviewPanelEmails);
+                emails.Add(hrbpEmail);
+                emails.Add(applicantEmail);
 
                 var subtract = dto.ToTime.Subtract(dto.FromTime);
                 var lis = new List<string>();
 
-                var EmailSettings = new SendMailDto
+                var emailSettings = new SendMailDto
                 {
                     RequiredAttendees = emails,
                     Period = Convert.ToInt16(subtract.TotalHours),
                     StartDate = dto.Date.Add(dto.FromTime),
                     Subject = "Scheduled Job Vacancy Interview",
-                    Location = "Egypt",
+                    Location = "KSA",
                     OptionalAttendees = lis
                 };
 
-                var sendingEmails = await _exchangeServerRepository.SendMailAsync(EmailSettings);
+                var sendingEmails = await _exchangeServerRepository.SendMailAsync(emailSettings);
 
                 if (sendingEmails is false)
                     return GetResponse(null, "ERR_Internal_23", false);
 
                 return GetResponse(true, "SUCCESS_15", true);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 var emsRunTimeObject = new EMSLoggerModel();
                 emsRunTimeObject.Model = dto;
@@ -605,22 +609,67 @@ namespace SelfService.Services.Services.JobApplication
                 _logger.LogError("EMS Log Error Add interview, BPM Integration " + JsonConvert.SerializeObject(emsRunTimeObject));
                 return GetResponse(null, "ERR_Internal_23", false);
             }
-           
+
         }
         public async Task<ServiceOutput> EditJobApplicationInterview(EditJobApplicationInterviewDto dto)
         {
-            var jobApplicationInterview = await _jobApplicationInterviewRepository.GetAsync(a => a.JobApplicationId == dto.JobApplicationId);
-            if (jobApplicationInterview == null)
-                return GetResponse(null, "ERR_Internal_23", false);
+            try
+            {
+                var jobApplicationInterview = await _jobApplicationInterviewRepository.GetAsync(a => a.JobApplicationId == dto.JobApplicationId);
+                if (jobApplicationInterview == null)
+                    return GetResponse(null, "ERR_Internal_23", false);
 
-            var data = _mapper.Map<JobApplicationInterview>(dto);
-            data.Id = jobApplicationInterview.Id;
-            await _jobApplicationInterviewRepository.UpdateAsync(data);
-            var affectedRows = await _unitOfWork.CommitAsync();
-            if (affectedRows <= 0)
-                return GetResponse(null, "ERR_Internal_23", false);
+                var data = _mapper.Map<JobApplicationInterview>(dto);
+                data.Id = jobApplicationInterview.Id;
+                await _jobApplicationInterviewRepository.UpdateAsync(data);
 
-            return GetResponse(true, "SUCCESS_15", true);
+                var affectedRows = await _unitOfWork.CommitAsync();
+                if (affectedRows <= 0)
+                    return GetResponse(null, "ERR_Internal_23", false);
+
+                var jobApplication = await _jobApplicationRepository.FirstOrDefaultAsync(x => x.Id == dto.JobApplicationId,
+                        include: src => src.Include(a => a.Request).Include(a => a.JobVacancy));
+
+                var interviewPanelEmails = jobApplication.JobVacancy.InterviewPanel.Split(",").ToList();
+                var hrbpEmail = jobApplication.JobVacancy.HRBPEmail;
+                if (!hrbpEmail.Contains("@"))
+                    hrbpEmail = hrbpEmail + _configuration["MailDomainName"];
+                var applicantEmail = jobApplication.Request.CreatedByEmail;
+
+                var emails = new List<string>();
+                emails.AddRange(interviewPanelEmails);
+                emails.Add(hrbpEmail);
+                emails.Add(applicantEmail);
+
+                var subtract = dto.ToTime.Subtract(dto.FromTime);
+                var lis = new List<string>();
+
+                var emailSettings = new SendMailDto
+                {
+                    RequiredAttendees = emails,
+                    Period = Convert.ToInt16(subtract.TotalHours),
+                    StartDate = dto.Date.Add(dto.FromTime),
+                    Subject = "Rescheduled Job Vacancy Interview",
+                    Location = "KSA",
+                    OptionalAttendees = lis
+                };
+
+                var sendingEmails = await _exchangeServerRepository.SendMailAsync(emailSettings);
+
+                if (sendingEmails is false)
+                    return GetResponse(null, "ERR_Internal_23", false);
+
+                return GetResponse(true, "SUCCESS_15", true);
+            }
+            catch (Exception ex)
+            {
+                var emsRunTimeObject = new EMSLoggerModel();
+                emsRunTimeObject.Model = dto;
+                emsRunTimeObject.Exception = ex;
+
+                _logger.LogError("EMS Log Error Add interview, BPM Integration " + JsonConvert.SerializeObject(emsRunTimeObject));
+                return GetResponse(null, "ERR_Internal_23", false);
+            }
         }
         public async Task<ServiceOutput> GetJobApplicationInterview(Guid jobApplicationId)
         {
