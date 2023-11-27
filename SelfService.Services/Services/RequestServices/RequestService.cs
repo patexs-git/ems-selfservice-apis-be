@@ -6446,11 +6446,18 @@ namespace SelfService.Services.Services.RequestServices
                     switch (serviceRequestPrefix)
                     {
                         case ServiceRequestPrefix.TRFSCS:
-                            await _adminDashboardRequestRepository.UpdateRequestStatusFromBPM(request);
-                            var model = new UpdateSpecialCircumstancesTransferRequestStatusDto();
-                            model.RequestOrder = request.RequestOrder;
+                            //await _adminDashboardRequestRepository.UpdateRequestStatusFromBPM(request);
+                            //var model = new UpdateSpecialCircumstancesTransferRequestStatusDto();
+                            //model.RequestOrder = request.RequestOrder;
+                            //model.StatusId = (int)request.StatusId;
+                            //await _oracleRepository.UpdateSpecialCircumstancesTransferRequestStatus(model);
+
+                            await _adminDashboardRequestRepository.UpdateRequestFromBPM(request);
+                            UpdateSpecialCircumstancesTransferRequestDto model = new UpdateSpecialCircumstancesTransferRequestDto();
+                            model.RequstOrder = request.RequestOrder;
+                            model.RequestPendingOnId = (Guid)request.RequestPendingOnId;
                             model.StatusId = (int)request.StatusId;
-                            await _oracleRepository.UpdateSpecialCircumstancesTransferRequestStatus(model);
+                            await _oracleRepository.UpdateSpecialCircumstancesTransferRequest(model);
                             break;
                         case ServiceRequestPrefix.IVM:
                             await _jobVaccancyRepository.UpdateRequestStatusFromBPM(request);

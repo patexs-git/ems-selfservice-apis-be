@@ -28,6 +28,7 @@ using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using SelfService.Domain.DTO;
 using SelfService.Domain.DTO.BpmDto.Request.RequestDtos;
+using Microsoft.Extensions.Logging;
 
 namespace SelfService.Services.Services.AdminDashboard
 {
@@ -38,6 +39,7 @@ namespace SelfService.Services.Services.AdminDashboard
         private readonly IIRequestRepository _requestRepository;
         private readonly ISelfServiceValidation _selfServiceValidation;
         private readonly IConfiguration _configuration;
+        private readonly ILogger _logger;
         private readonly IUserCacheService _userCacheService;
         private readonly IOracleRepository _oracleRepository;
         private readonly IAdminDashboardRequestRepository _adminDashboardRequestRepository;
@@ -48,7 +50,7 @@ namespace SelfService.Services.Services.AdminDashboard
            IServiceBaseParameter<AdminDashboardRequestList, Guid?> parameters,
             MicroServicesUrls urls, IIRequestRepository requestRepository,
             ISelfServiceValidation selfServiceValidation,
-            IConfiguration configuration,
+            IConfiguration configuration, ILogger<AdminDashboardService> logger,
             IUserCacheService userCacheService, IOracleRepository oracleRepository,
             IAdminDashboardRequestRepository adminDashboardRequestRepository,
             IMapper mapper, IUnitOfWork unitOfWork)
@@ -60,6 +62,7 @@ namespace SelfService.Services.Services.AdminDashboard
             _requestRepository = requestRepository;
             _selfServiceValidation = selfServiceValidation;
             _configuration = configuration;
+            _logger = logger;
             _userCacheService = userCacheService;
             _oracleRepository = oracleRepository;
             _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
@@ -70,14 +73,20 @@ namespace SelfService.Services.Services.AdminDashboard
         public async Task<ServiceOutput> AddAdminDashboardRequestAsync(AddAdminDashboardRequestListDto model, string userEmail, Language languageCode)
         {
             var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+            if(createdUserDetails == null)
+            {
+                _logger.LogError($"----- EMS: USER INFO {userEmail} FOR ADMIN DASHBOARD (SPECIAL CIRC) IS NOT FOUND!");
+            }
+            _logger.LogInformation($"----- EMS: USER INFO FOR ADMIN DASHBOARD (SPECIAL CIRC) REQUEST ORDER {model.RequestOrder} -------- : {JsonConvert.SerializeObject(createdUserDetails)}");
+
             var request = _mapper.Map<AdminDashboardRequestList>(model);
             request.EmployeeName = createdUserDetails.Name;
             request.CreatedDate = DateTime.Now;
-            request.EmployeeName = createdUserDetails.Name;
+            request.EmployeeName = createdUserDetails.UserProfileInfoErp.data.genericProfile.personalInfo.nameArabic.fullName;
             request.CreatedByUserId = createdUserDetails?.UserProfileInfoAd?.MailNickname;
             request.CreatedByEmail = createdUserDetails?.Mail;
-            request.CreatedByNameEn = createdUserDetails?.NameEn;
-            request.CreatedByNameAr = createdUserDetails?.GivenName;
+            request.CreatedByNameEn = createdUserDetails.UserProfileInfoErp.data.genericProfile.personalInfo.name.fullName;
+            request.CreatedByNameAr = createdUserDetails.UserProfileInfoErp.data.genericProfile.personalInfo.nameArabic.fullName;
             request.Gender = createdUserDetails?.UserProfileInfoErp?.data.genericProfile?.personalInfo?.gender;
             request.JobDegree = model.Grade;
             request.JobNumber = createdUserDetails?.EmployeeId.ToString();

@@ -1,6 +1,8 @@
 ﻿using Newtonsoft.Json;
+using SelfService.Domain.Lookup.EMS;
 using SelfService.Entities.Enum;
 using System;
+using System.Collections.Generic;
 
 namespace SelfService.Services.Services.JobInternal.DTO
 {
@@ -15,12 +17,12 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public string JobTitleClassification { get; set; }
         public DateTime StartDate { get; set; }
         public string Company { get; set; }
-        public string Competency { get; set; }
+        public List<CompetencyDto> Competency { get; set; }
         public string JobfamilyEN { get; set; }
         public string JobfamilyAR { get; set; }
         public int Yearsofexperience { get; set; }
-        public string EducationNameAR { get; set; }
-        public string EducationNameEN { get; set; }
+        [JsonProperty("Education")]
+        public List<EducationAndExperience> Education { get; set; }
         public string JobStatusEn { get; set; }//++
         public string JobStatusAr { get; set; }//++
         public string Incumbent { get; set; }
