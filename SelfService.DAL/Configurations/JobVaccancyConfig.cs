@@ -40,7 +40,7 @@ namespace SelfService.DAL.Configurations
  .WithMany(p => p.JobVacancy)
  .HasForeignKey(d => d.SLARequirementsConfigurationsId);
             builder.HasIndex(u => u.Code).IsUnique();
-
+            builder.Property(es => es.EffectiveStatus).HasMaxLength(3);
         }
     }
 }

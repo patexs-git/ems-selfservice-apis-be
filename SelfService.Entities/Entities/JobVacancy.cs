@@ -142,5 +142,10 @@ namespace SelfService.Entities.Entities
         public DateTime? EffictiveDate { get; set; }
         public DateTime? EndDate { get; set; }
         public decimal TotalYearsOfExperience { get; set; }
+        public string CostcentreNameEn { get; set; }
+        public string CostcentreNameAr { get; set; }
+        public string HireLevelPositionEn { get; set; }
+        public string HireLevelPositionAr { get; set; }
+        public string EffectiveStatus { get; set; }
     }
 }

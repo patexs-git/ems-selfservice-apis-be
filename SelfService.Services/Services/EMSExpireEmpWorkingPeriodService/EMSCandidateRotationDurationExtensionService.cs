@@ -37,21 +37,24 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
             if (employees == null)
                 return GetResponse(null);
 
-            // then we can get the manager of the employee
-            var managers = employees.Select(x => new EMSCandidateRotationDurationExtensionResponse
+            var Result = new EMSCandidateRotationDurationExtensionResponse()
             {
-                EmployeeId = x.EmployeeId,
-                EmployeeNameAr = x.EmployeeNameAr,
-                EmployeeNameEn = x.EmployeeNameEn,
-                ManagerId = x.ManagerId,
-                ManagerNameAr = x.ManagerNameAr,
-                ManagerNameEn = x.ManagerNameEn,
-                JobCode = x.JobCode,
-                JobTitleAr = x.JobTitleAr,
-                JobTitleEn = x.JobTitleEn,
-                TenureEndDate = x.TenureEndDate
-            });
-            return GetResponse(managers);
+                TemplateCode = "EMSEmpExtensionCompileTenureEndingCurrManagerNotificationTemplate",
+                Managers = employees.Select(x => new Managers
+                {
+                    EmployeeId = x.EmployeeId,
+                    EmployeeNameAr = x.EmployeeNameAr,
+                    EmployeeNameEn = x.EmployeeNameEn,
+                    ManagerId = x.ManagerId,
+                    ManagerNameAr = x.ManagerNameAr,
+                    ManagerNameEn = x.ManagerNameEn,
+                    JobCode = x.JobCode,
+                    JobTitleAr = x.JobTitleAr,
+                    JobTitleEn = x.JobTitleEn,
+                    TenureEndDate = x.TenureEndDate
+                }).ToList()
+            };
+            return GetResponse(Result);
         }
 
         public async Task<ServiceOutput> RotationTenureEndingGridView(EMSCandidateRotationDurationExtensionGridRequest dto)

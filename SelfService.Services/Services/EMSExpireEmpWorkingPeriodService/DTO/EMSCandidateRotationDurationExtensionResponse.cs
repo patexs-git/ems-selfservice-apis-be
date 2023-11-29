@@ -7,6 +7,13 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO
 {
     public class EMSCandidateRotationDurationExtensionResponse
     {
+        [JsonProperty("templateCode")]
+        public string TemplateCode { get; set; }
+        [JsonProperty("managers")]
+        public List<Managers> Managers { get; set; }
+    }
+    public class Managers
+    {
         [JsonProperty("employeeId")]
         public string EmployeeId { get; set; } 
         [JsonProperty("employeeNameAr")]
@@ -23,5 +30,5 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO
         public string JobTitleAr { get; set; }
         public string JobTitleEn { get; set; }
         public DateTime? TenureEndDate { get; set; }
-    }
+    }//
 }
