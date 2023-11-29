@@ -38,6 +38,36 @@ namespace SelfService.Integration.Repositories.ExchangeServerRepository
 
                 ExchangeServerService.ExchangeServicePortTypeClient client = new ExchangeServerService.ExchangeServicePortTypeClient(binding, endpoint);
                 client.ClientCredentials.Windows.ClientCredential = new NetworkCredential(_externalServicesUrls.ExchangeServerUserName,_externalServicesUrls.ExchangeServerPassword, _externalServicesUrls.ExchangeServerDomain);
+
+                //#region Test
+                //GetItemType getItemType = new GetItemType();
+                //GetItemRequest getItemRequest = new GetItemRequest();
+                //CalendarItemType mee = new CalendarItemType
+                //{
+                //    Subject = mailDto.Subject,
+                //    Start = mailDto.StartDate,
+                //    End = mailDto.StartDate.AddHours(mailDto.Period),
+                //    Location = mailDto.Location,
+                //    MeetingRequestWasSent = true,
+                //    DateTimeCreated = DateTime.Now,
+                //    DateTimeReceived = DateTime.Now,
+                //    DateTimeSent = DateTime.Now,
+                //};
+                //int indexOfRequireAttendee = 0;
+                //mee.RequiredAttendees = new AttendeeType[mailDto.RequiredAttendees.Count];
+                //foreach (var item in mailDto.RequiredAttendees)
+                //{
+                //    mee.RequiredAttendees[indexOfRequireAttendee] = (new AttendeeType { Mailbox = new EmailAddressType { EmailAddress = item } });
+                //    indexOfRequireAttendee++;
+                //}
+                //mee.OptionalAttendees = new AttendeeType[mailDto.OptionalAttendees.Count];
+                //foreach (var item in mailDto.OptionalAttendees)
+                //    mee.OptionalAttendees.Append(new AttendeeType { Mailbox = new EmailAddressType { EmailAddress = item } });
+                //#endregion
+
+
+
+
                 // Create a new meeting request
                 CreateItemType createItemRequest = new CreateItemType();
                 CreateItemRequest createItemRequestbase = new CreateItemRequest();
