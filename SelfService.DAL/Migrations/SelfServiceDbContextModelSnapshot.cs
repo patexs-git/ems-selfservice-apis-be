@@ -6233,6 +6233,12 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("Costcentre")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CostcentreNameAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CostcentreNameEn")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CreatedById")
                         .HasColumnType("nvarchar(max)");
 
@@ -6277,6 +6283,10 @@ namespace SelfService.DAL.Migrations
 
                     b.Property<string>("Educations")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EffectiveStatus")
+                        .HasColumnType("nvarchar(3)")
+                        .HasMaxLength(3);
 
                     b.Property<DateTime?>("EffictiveDate")
                         .HasColumnType("datetime2");
@@ -6333,6 +6343,12 @@ namespace SelfService.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HireLevelPosition")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HireLevelPositionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HireLevelPositionEn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HiringMangerCode")

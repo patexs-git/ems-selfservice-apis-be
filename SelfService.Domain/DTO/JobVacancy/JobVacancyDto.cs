@@ -222,5 +222,16 @@ namespace SelfService.Domain.DTO.JobVacancy
                     return 0;
             }
         }
+        [JsonProperty("costcentreNameEn")]
+        public string CostcentreNameEn { get; set; }
+
+        [JsonProperty("costcentreNameAr")]
+        public string CostcentreNameAr { get; set; }
+        [JsonProperty("hireLevelPositionEn")]
+        public string HireLevelPositionEn { get; set; }
+        [JsonProperty("hireLevelPositionAr")]
+        public string HireLevelPositionAr { get; set; }
+        [JsonProperty("effectiveStatus")]
+        public string EffectiveStatus { get; set; }
     }
 }
