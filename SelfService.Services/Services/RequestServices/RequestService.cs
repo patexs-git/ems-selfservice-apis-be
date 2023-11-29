@@ -1572,6 +1572,9 @@ namespace SelfService.Services.Services.RequestServices
                         var IsUserInGSTCRole = await _restSharpContainer.SendRequest<bool>(_microServicesUrls.IsUserInRole, Method.POST, gstcRoot);
                         if (!IsUserInGSTCRole)
                             throw new BusinessException("ERR_INV_INT_03");
+
+
+                        createdUserDetails.UserProfileInfoAd.MailNickname = userEmail.Split('@')[0];
                     }
                 }
                 var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
@@ -1593,7 +1596,7 @@ namespace SelfService.Services.Services.RequestServices
                     CreatedByEmployee = createdForUserDetails,
                     SubmittedRowDataJson = JsonConvert.SerializeObject(payload.Payload),
                     ServiceId = serviceId,
-                    OnBehalfType = payload.OnBehalfType
+                    OnBehalfType = payload.OnBehalfType,
                 };
                 var request = _mapper.Map<Request>(requestDto);
                 request.FormCode = payload.FormCode;
@@ -1625,7 +1628,7 @@ namespace SelfService.Services.Services.RequestServices
                 request.RequestedBy = requestedBy;
                 request.IsWithdrawal = payload.isWithdrawal == "TRUE";
                 var entity = await _requestRepository.AddAsync(request);
-
+              
                 var affectedRows = await _uow.CommitAsync();
 
                 if (affectedRows <= 0) throw new YouxelException("Error Adding Request");

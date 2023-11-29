@@ -3578,6 +3578,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<bool?>("HasFinancialImpact")
                         .HasColumnType("bit");
 
+                    b.Property<bool?>("IsExempt")
+                        .HasColumnType("bit");
+
                     b.Property<string>("JobCode")
                         .HasColumnType("nvarchar(255)")
                         .HasMaxLength(255);
@@ -11261,6 +11264,20 @@ namespace SelfService.DAL.Migrations
                             NameAr = "Added User",
                             NameEn = "Added User",
                             PendingOnCode = "AddedUser"
+                        },
+                        new
+                        {
+                            Id = new Guid("e7371233-9b26-41a2-8549-71a583cccea2"),
+                            NameAr = "فريق تنسيق الحركة",
+                            NameEn = "Movement Coordination Team",
+                            PendingOnCode = "MovementCoordinationTeam"
+                        },
+                        new
+                        {
+                            Id = new Guid("5c82ecf2-3595-4271-a152-e41ff5e380ec"),
+                            NameAr = "مدير إدارة الحركة",
+                            NameEn = "Movement Management Manager",
+                            PendingOnCode = "MovementManagementManager"
                         });
                 });
 

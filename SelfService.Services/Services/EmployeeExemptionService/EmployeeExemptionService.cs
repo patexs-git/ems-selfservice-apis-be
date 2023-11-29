@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
+using MoreLinq;
 using OfficeOpenXml;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.EmployeeExemption;
@@ -13,7 +14,6 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
-using Youxel.Dtos;
 using Youxel.EntityFramework;
 using Youxel.Exceptions;
 
@@ -24,16 +24,18 @@ namespace SelfService.Services.Services.EmployeeExemptionService
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly string _userName;
         private readonly IEmployeeExemptionRepository _employeeExemptionRepository;
+        private readonly IEMSRotationCandidateDestinationRepository _emsRotationCandidateDestinationRepository;
         private readonly IFireForgetRepositoryHandler _fireForgetRepositoryHandler;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
 
-        public EmployeeExemptionService(IHttpContextAccessor httpContextAccessor, IEmployeeExemptionRepository employeeExemptionRepository,
+        public EmployeeExemptionService(IHttpContextAccessor httpContextAccessor, IEmployeeExemptionRepository employeeExemptionRepository, IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository,
             IFireForgetRepositoryHandler fireForgetRepositoryHandler, IUnitOfWork unitOfWork, IMapper mapper)
         {
             _httpContextAccessor = httpContextAccessor;
             _userName = _httpContextAccessor.HttpContext.User.FindFirstValue("user");
             _employeeExemptionRepository = employeeExemptionRepository;
+            _emsRotationCandidateDestinationRepository = emsRotationCandidateDestinationRepository;
             _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
             _unitOfWork = unitOfWork;
             _mapper = mapper;
@@ -101,8 +103,18 @@ namespace SelfService.Services.Services.EmployeeExemptionService
             return GetResponse(true, "SUCCESS_15", true);
         }
 
-        public async Task<ServiceOutput> AddEmployeeExemptions(List<string> employeeIds)
+        public async Task<ServiceOutput> AddEmployeeExemptions(List<string> employeeIds, string requestOrder)
         {
+            var rotationCandidateDestination = await _emsRotationCandidateDestinationRepository.GetAllAsync(r => r.RequestOrder == requestOrder && employeeIds.Contains(r.EmployeeId));
+            if (rotationCandidateDestination == null || !rotationCandidateDestination.Any())
+                throw new EntityNotFoundException();
+
+            rotationCandidateDestination.ForEach(d => d.IsExempt = true);
+            _emsRotationCandidateDestinationRepository.UpdateRange(rotationCandidateDestination);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                throw new YouxelException("Error Updating Rotation Candidate Destinations Exemption");
+
             AddEmployeeExemptionsHandler(employeeIds);
 
             return GetResponse(true);
@@ -136,7 +148,7 @@ namespace SelfService.Services.Services.EmployeeExemptionService
                         continue;
                     }
                     var jobOriginalData = await emsRepositiry.GetJobInfoByPositionId(employeeInfo.PositionId);
-                    
+
                     if (employeeExemptionIds.Contains(employeeId))//update
                     {
                         var employeeExemption = employeeExemptions.FirstOrDefault(e => e.EmployeeId == employeeId);

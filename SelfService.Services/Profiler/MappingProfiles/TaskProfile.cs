@@ -132,6 +132,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
                  .ForPath(dest => dest.RequesterName, opt => opt.MapFrom(src => src.Request.CreatedByNameAr))
                  .ForPath(dest => dest.NationalId,opt => opt.MapFrom(src =>src.TaskOnUserEmpId))
                  .ForPath(dest => dest.TaskOnEmployeeName,opt => opt.MapFrom(src =>   src.TaskOnUserNameAr))
+                 .ForPath(dest => dest.RequestStatusAr, opt => opt.MapFrom(src => src.Request.Status.NameAr))
+                 .ForPath(dest => dest.RequestStatusEn, opt => opt.MapFrom(src => src.Request.Status.NameEn))
                  .ReverseMap();
 
             CreateMap<DelegateTaskDto, DelegateTaskBody>()
