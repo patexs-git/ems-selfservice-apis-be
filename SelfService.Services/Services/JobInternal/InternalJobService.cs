@@ -381,6 +381,7 @@ namespace SelfService.Services.Services.JobInternal
                 else
                 {
                     jobVacancAddOrUpdateEntity.Id = jobVacancData.Id;
+                    jobVacancAddOrUpdateEntity.JobStatusId = jobVacancData.JobStatusId;
                     await _jobVacancyRepository.UpdateAsync(jobVacancAddOrUpdateEntity);
                 }
 

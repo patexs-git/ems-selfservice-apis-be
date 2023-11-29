@@ -842,24 +842,24 @@ namespace SelfService.Services.Services.EMSReport
             .Select(R => new EMSReportFillVacancyResponse()
             {
                 RequestOrder = R.RequestOrder,
-                StatusId = R.EMSMobilityFillVacancies.Requests.StatusId,
-                StatusEn = R.EMSMobilityFillVacancies.Requests.Status.NameEn,
-                StatusAr = R.EMSMobilityFillVacancies.Requests.Status.NameAr,
-                PendingOnRoleAr = R.EMSMobilityFillVacancies.Requests.RequestPendingOn.NameAr,
-                PendingOnRoleEn = R.EMSMobilityFillVacancies.Requests.RequestPendingOn.NameEn,
-                RequesterName = R.EMSMobilityFillVacancies.RequesterName,
+                StatusId = R.EMSMobilityFillVacancies?.Requests?.StatusId,
+                StatusEn = R.EMSMobilityFillVacancies?.Requests?.Status?.NameEn,
+                StatusAr = R.EMSMobilityFillVacancies?.Requests?.Status?.NameAr,
+                PendingOnRoleAr = R.EMSMobilityFillVacancies?.Requests?.RequestPendingOn?.NameAr,
+                PendingOnRoleEn = R.EMSMobilityFillVacancies?.Requests?.RequestPendingOn?.NameEn,
+                RequesterName = R.EMSMobilityFillVacancies?.RequesterName,
                 RequestDate = R.EMSMobilityFillVacancies.Requests.CreatedDate,
 
-                VacancyCode = R.EMSMobilityFillVacancies.VacancyCode,
-                VacancyJobTitleCode = R.EMSMobilityFillVacancies.VacancyJobTitleCode,
-                VacancyJobTitleAR = R.EMSMobilityFillVacancies.VacancyJobTitleAR == null ? R.EMSMobilityFillVacancies.VacancyJobTitleEN : R.EMSMobilityFillVacancies.VacancyJobTitleAR,
-                VacancyJobTitleEN = R.EMSMobilityFillVacancies.VacancyJobTitleEN,
-                VacancyGrade = R.EMSMobilityFillVacancies.VacancyGrade,
+                VacancyCode = R.EMSMobilityFillVacancies?.VacancyCode,
+                VacancyJobTitleCode = R.EMSMobilityFillVacancies?.VacancyJobTitleCode,
+                VacancyJobTitleAR = R.EMSMobilityFillVacancies?.VacancyJobTitleAR == null ? R.EMSMobilityFillVacancies?.VacancyJobTitleEN : R.EMSMobilityFillVacancies?.VacancyJobTitleAR,
+                VacancyJobTitleEN = R.EMSMobilityFillVacancies?.VacancyJobTitleEN,
+                VacancyGrade = R.EMSMobilityFillVacancies?.VacancyGrade,
                 SectorCode = R.SectorCode,
                 SectorAR = R.SectorAR == null ? R.SectorEN : R.SectorAR,
                 SectorEN = R.SectorEN,
 
-                EmployeeGrade = R.EMSMobilityFillVacancies.EmployeeGrade,
+                EmployeeGrade = R.EMSMobilityFillVacancies?.EmployeeGrade,
                 EmployeeSectorId = R.SectorCode,
                 EmployeeSectorAR = R.SectorAR == null ? R.SectorEN : R.SectorAR,
                 EmployeeSectorEN = R.SectorEN,
@@ -867,48 +867,48 @@ namespace SelfService.Services.Services.EMSReport
                 EmployeeLocationAR = R.LocationAR,
                 EmployeeLocationCode = R.LocationCode,
 
-                CandidateStatusCode = R.EMSMobilityFillVacancies.CandidateStatusCode,
-                LocationCode = R.EMSMobilityFillVacancies.LocationCode,
-                LocationAR = R.EMSMobilityFillVacancies.LocationAR == null ? R.EMSMobilityFillVacancies.LocationEN : R.EMSMobilityFillVacancies.LocationAR,
-                LocationEN = R.EMSMobilityFillVacancies.LocationEN,
-                HasFinancialImpact = R.EMSMobilityFillVacancies.HasFinancialImpact,
-                FutureManagerId = R.EMSMobilityFillVacancies.FutureManagerId,
-                FutureManagerName = R.EMSMobilityFillVacancies.FutureManagerName,
-                EffectiveDate = R.EMSMobilityFillVacancies.EffectiveDate,
+                CandidateStatusCode = R.EMSMobilityFillVacancies?.CandidateStatusCode,
+                LocationCode = R.EMSMobilityFillVacancies?.LocationCode,
+                LocationAR = R.EMSMobilityFillVacancies?.LocationAR == null ? R.EMSMobilityFillVacancies.LocationEN : R.EMSMobilityFillVacancies.LocationAR,
+                LocationEN = R.EMSMobilityFillVacancies?.LocationEN,
+                HasFinancialImpact = R.EMSMobilityFillVacancies?.HasFinancialImpact,
+                FutureManagerId = R.EMSMobilityFillVacancies?.FutureManagerId,
+                FutureManagerName = R.EMSMobilityFillVacancies?.FutureManagerName,
+                EffectiveDate = R.EMSMobilityFillVacancies?.EffectiveDate,
 
-                MobilitySpecialistActionAr = R.EMSMobilityFillVacancies.Requests.Tasks
+                MobilitySpecialistActionAr = R.EMSMobilityFillVacancies?.Requests?.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityTeam && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
-                MobilitySpecialistActionEn = R.EMSMobilityFillVacancies.Requests.Tasks
+                MobilitySpecialistActionEn = R.EMSMobilityFillVacancies?.Requests?.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityTeam && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
-                MobilitySpecialistActionDate = R.EMSMobilityFillVacancies.Requests.Tasks
+                MobilitySpecialistActionDate = R.EMSMobilityFillVacancies?.Requests?.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityTeam && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().CreatedDate,
-                MobilitySpecialistActionNote = R.EMSMobilityFillVacancies.Requests.Tasks
+                MobilitySpecialistActionNote = R.EMSMobilityFillVacancies?.Requests?.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityTeam && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault().Comment,
 
-                MobilityDirectorActionAr = R.EMSMobilityFillVacancies.Requests.Tasks
+                MobilityDirectorActionAr = R.EMSMobilityFillVacancies?.Requests?.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityDirector && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
-                MobilityDirectorActionEn = R.EMSMobilityFillVacancies.Requests.Tasks
+                MobilityDirectorActionEn = R.EMSMobilityFillVacancies?.Requests?.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityDirector && t.IsCompleted)
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
-                MobilityDirectorActionDate = R.EMSMobilityFillVacancies.Requests.Tasks
+                MobilityDirectorActionDate = R.EMSMobilityFillVacancies?.Requests?.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityDirector && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().CreatedDate,
-                MobilityDirectorActionNote = R.EMSMobilityFillVacancies.Requests.Tasks
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate,
+                MobilityDirectorActionNote = R.EMSMobilityFillVacancies?.Requests?.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityDirector && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().Comment,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment,
 
-                HrbpActionAr = R.EMSMobilityFillVacancies.Requests.Tasks
+                HrbpActionAr = R.EMSMobilityFillVacancies?.Requests?.Tasks
                                 .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelAr ?? null,
-                HrbpActionEn = R.EMSMobilityFillVacancies.Requests.Tasks
+                HrbpActionEn = R.EMSMobilityFillVacancies?.Requests?.Tasks
                                 .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
-                HrbpActionDate = R.EMSMobilityFillVacancies.Requests.Tasks
+                HrbpActionDate = R.EMSMobilityFillVacancies?.Requests?.Tasks
                                 .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner && t.IsCompleted)
                                 .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate,
                 HrbpActionNote = R.EMSMobilityFillVacancies.Requests.Tasks
