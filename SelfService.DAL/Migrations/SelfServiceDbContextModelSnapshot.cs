@@ -9586,7 +9586,7 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("8e492ca6-9616-4984-9746-1d526f3cfe8a"),
                             NameAr = "فريق التدوير",
-                            NameEn = "Mobility Team",
+                            NameEn = "Mobility Specialist",
                             PendingOnCode = "MobilityTeam"
                         },
                         new
@@ -10650,7 +10650,7 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("ea094b94-d446-41fd-84ba-c6c9512103d1"),
                             NameAr = "فريق التدوير الوظيفي",
-                            NameEn = "Mobility Team",
+                            NameEn = "Mobility Specialist",
                             PendingOnCode = "EMSMobilityTeam"
                         },
                         new

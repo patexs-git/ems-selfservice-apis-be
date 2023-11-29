@@ -1,5 +1,8 @@
-﻿using Newtonsoft.Json;
+﻿using DocumentFormat.OpenXml.Office2010.ExcelAc;
+using Newtonsoft.Json;
+using SelfService.Domain.Lookup.EMS;
 using System;
+using System.Collections.Generic;
 
 namespace SelfService.Services.Services.EmployeeProfileService.Dto
 {
@@ -11,7 +14,7 @@ namespace SelfService.Services.Services.EmployeeProfileService.Dto
         public string EmployeeNameAr { get; set; }
         public string EmployeeNameEn { get; set; }
         public DateTime HiringDate { get; set; }
-        public string Competency { get; set; }
+        public List<CompetencyDto> Competency { get; set; }
         [JsonProperty("JobfamilyId")]
         public int? JobfamilyCode { get; set; }
         [JsonProperty("JobfamilyEN")]
@@ -20,8 +23,8 @@ namespace SelfService.Services.Services.EmployeeProfileService.Dto
         public string JobfamilyAR { get; set; }
         public int Yearsofexperience { get; set; }
         public int EducationLevelId { get; set; }
-        public string EducationNameAR { get; set; }
-        public string EducationNameEN { get; set; }
+        [JsonProperty("education")]
+        public Educations Education { get; set; }
         [JsonProperty("SectorId")]
         public int? SectorCode { get; set; }
         [JsonProperty("SectorEN")]

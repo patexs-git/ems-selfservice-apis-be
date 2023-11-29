@@ -20,6 +20,9 @@ namespace SelfService.Services.Common.Dtos
         public string TaskOnUserJobTitle { get; set; }
         public string TaskOnUserDomain { get; set; }
         public string Comment { get; set; }
+
+        public string RequestStatusEn { get; set; }
+        public string RequestStatusAr { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime? CompletionDate { get; set; }
         public ActionDto TakenAction { get; set; }
