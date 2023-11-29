@@ -543,9 +543,9 @@
             <param name="id"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.EmployeeExemptionController.AddEmployeeExemptions(System.Collections.Generic.List{System.String})">
+        <member name="M:SelfService.Api.Controllers.EmployeeExemptionController.AddEmployeeExemptions(System.Collections.Generic.List{System.String},System.String)">
             <summary>
-            Add Employee Exemptions
+            Add Employee Exemptions From Mobility Dirictor In Rotation Process
             </summary>
             <param name="employeeIds"></param>
             <returns></returns>

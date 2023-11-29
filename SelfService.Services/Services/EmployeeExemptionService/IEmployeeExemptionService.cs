@@ -13,7 +13,7 @@ namespace SelfService.Services.Services.EmployeeExemptionService
         Task<ServiceOutput> GetAllAsync(EmployeeExemptionFilter filter);
         Task<ServiceOutput> GetByIdAsync(Guid id);
         Task<ServiceOutput> DeleteByIdAsync(Guid id);
-        Task<ServiceOutput> AddEmployeeExemptions(List<string> employeeIds);
+        Task<ServiceOutput> AddEmployeeExemptions(List<string> employeeIds, string requestOrder);
         Task<ServiceOutput> ExportEmployeeExemptions(ExportEmployeeExemptionsFilter filter);
     }
 }

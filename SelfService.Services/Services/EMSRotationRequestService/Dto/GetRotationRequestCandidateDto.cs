@@ -38,5 +38,6 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         public float FutureTotalSalary { get; set; }
         public bool? DidCompensationDirectorSendBack { get; set; }
         public string CompensationDirectorSendBackComment { get; set; }
+        public bool? IsExempt { get; set; }
     }
 }

@@ -71,14 +71,14 @@ namespace SelfService.Api.Controllers
         }
 
         /// <summary>
-        /// Add Employee Exemptions
+        /// Add Employee Exemptions From Mobility Dirictor In Rotation Process
         /// </summary>
         /// <param name="employeeIds"></param>
         /// <returns></returns>
-        [HttpPost("add-employee-exemptions")]
-        public async Task<IActionResult> AddEmployeeExemptions([FromBody] List<string> employeeIds)
+        [HttpPost("add-employee-exemptions/{requestOrder}")]
+        public async Task<IActionResult> AddEmployeeExemptions([FromBody] List<string> employeeIds, string requestOrder)
         {
-            var result = await _employeeExemptionService.AddEmployeeExemptions(employeeIds);
+            var result = await _employeeExemptionService.AddEmployeeExemptions(employeeIds, requestOrder);
             return Ok(new ApiResponse(result));
         }
 

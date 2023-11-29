@@ -219,7 +219,7 @@ namespace SelfService.Services.Services.JobInternal
                 Yearsofexperience = x.TotalYearsOfExperience,
                 RequestStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "EN".ToString().ToLower() ? x.RequestStatus.NameEn : x.RequestStatus.NameAr,
                 StatusCode = x.RequestStatus.StatusCode,
-                matchStatus = x.EmployeesJobVacancies != null && x.EmployeesJobVacancies.Count() > 0 ? (bool)x.EmployeesJobVacancies.FirstOrDefault(v => v.EmployeeEmail.ToLower() == userEmail.ToLower() && v.JobVacancyId == x.Id)?.IsMatching : (bool?)null
+                matchStatus = x.EmployeesJobVacancies != null && x.EmployeesJobVacancies.Count() > 0 ? x.EmployeesJobVacancies.FirstOrDefault(v => v.EmployeeEmail.ToLower() == userEmail.ToLower() && v.JobVacancyId == x.Id)?.IsMatching : null
             }).ToList();
             //MyJobdata = _mapper.Map<List<JobVacancy>, List<EmployeeJobVacancyListDto>>(MyJob.Item2.ToList());
 
