@@ -1,5 +1,7 @@
 ﻿using SelfService.Entities.Entities;
 using SelfService.Services.Services.EmployeeExemptionService.Dto;
+using System.Threading;
+using Youxel.Dtos;
 
 namespace SelfService.Services.Profiler.MappingProfiles
 {
@@ -11,6 +13,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                 .ReverseMap();
 
             CreateMap<EmployeeExemption, GetEmployeeExemptionDetailsDto>()
+
                 .ReverseMap();
         }
     }

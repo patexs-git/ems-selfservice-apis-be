@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json;
 using SelfService.Domain.DTO;
+using SelfService.Domain.Lookup.EMS;
 using System;
 using System.Collections.Generic;
 
@@ -51,7 +52,7 @@ namespace SelfService.Services.Services.JobApplication.Dto
         [JsonProperty("linkedInLink")]
         public string LinkedInLink { get; set; }
         [JsonProperty("competency")]
-        public string Competency { get; set; } //instead of skills
+        public List<CompetencyDto> Competency { get; set; } //instead of skills
         public List<AttachmentDto> Attachments { get; set; }
         public List<GetRelativesDeclarationDto> RelativesDeclarations { get; set; }
     }
