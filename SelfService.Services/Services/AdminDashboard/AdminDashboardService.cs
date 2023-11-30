@@ -122,8 +122,7 @@ namespace SelfService.Services.Services.AdminDashboard
             if (transferRequest is null)
                 throw new YouxelException("Transfer Request For Special Circumstances Not Found!");
 
-            var request = _mapper.Map<AdminDashboardRequestList>(model);
-            request.Id = transferRequest.Id;
+            var request = _mapper.Map(model, transferRequest);
             request.ModifiedDate = DateTime.Now;
             await _adminDashboardRequestRepository.UpdateAsync(request);
             var affectedRows = await _unitOfWork.CommitAsync();

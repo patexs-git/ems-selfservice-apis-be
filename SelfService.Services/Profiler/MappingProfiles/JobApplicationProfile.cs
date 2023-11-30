@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json;
 using SelfService.Domain.DTO;
 using SelfService.Domain.DTOS.JobApplication;
+using SelfService.Domain.Lookup.EMS;
 using SelfService.Entities.Entities;
 using SelfService.Services.Services.JobApplication.Dto;
 using SelfService.Services.Services.JobApplication.Dto.Interview;
@@ -50,6 +51,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
                .ForMember(dest => dest.Phone, opt => opt.MapFrom(src => src.EmployeeProfile.Phone))
                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.EmployeeProfile.EmployeeEmail))
                .ForMember(dest => dest.Attachments, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<List<AttachmentDto>>(src.Attachments)))
+               .ForMember(dest => dest.Competency, opt => opt.MapFrom(src => src.Competency == null ? null : JsonConvert.DeserializeObject<List<CompetencyDto>>(src.Competency)))
                .ReverseMap();
 
             CreateMap<RelativesDeclaration, GetRelativesDeclarationDto>()

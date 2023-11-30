@@ -113,7 +113,7 @@ namespace SelfService.Domain.DTO.EmployeeProfile
         [JsonProperty("certificates")]
         public List<Certificate> CertificatesList { get; set; }
         [JsonIgnore]
-        public string Certificates { get { return JsonConvert.SerializeObject(CertificatesList); } set { Certificates = JsonConvert.SerializeObject(CertificatesList); } }
+        public string Certificates { get { return JsonConvert.SerializeObject(CertificatesList); } }
 
         [JsonIgnore]
         public int? GenderCode { get; set; }

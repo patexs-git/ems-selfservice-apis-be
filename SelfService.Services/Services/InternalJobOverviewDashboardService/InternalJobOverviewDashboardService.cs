@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SelfService.Domain.Abstraction;
 using SelfService.Services.Services.InternalJobOverviewDashboardService.InternalJobOverviewDashboardDto;
+using System;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading;
@@ -172,7 +173,7 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService
 
                 AverageTimeOfClosingPosition = (countPos == 0) ? 0 : sumTimeOClosePos / countPos,
 
-                ApplicantsAverageYearsOfExperience = (applicantsAverageYearsOfExperienceTotal == 0) ? 0 : sumApplicantsAverageYearsOfExperience / applicantsAverageYearsOfExperienceTotal,
+                ApplicantsAverageYearsOfExperience = Math.Round((applicantsAverageYearsOfExperienceTotal == 0) ? 0 : sumApplicantsAverageYearsOfExperience / applicantsAverageYearsOfExperienceTotal, 2),
 
                 TimeOfServiceInZatcaCount = (countInZatca == 0) ? 0 : sumTimeInZatca / countInZatca,
 

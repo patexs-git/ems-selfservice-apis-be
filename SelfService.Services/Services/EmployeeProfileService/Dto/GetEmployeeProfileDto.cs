@@ -68,7 +68,7 @@ namespace SelfService.Services.Services.EmployeeProfileService.Dto
         public string LocationCode { get; set; }
         public string LocationEn { get; set; }
         public string LocationAr { get; set; }
-        public string Certificate { get; set; }
+        public List<Certificate> Certificate { get; set; }
         public string GenderEn { get; set; }
         public string GenderAr { get; set; }
         [JsonProperty("NationalityId")]
