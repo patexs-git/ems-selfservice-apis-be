@@ -382,5 +382,13 @@ namespace SelfService.Integration.Repositories.EMSRepository
                 return null;
             return result;
         }
+        public async Task<EMSNotExtendRotationResponse> EMSNotExtendRotation(EMSNotExtendRotationBody req)
+        {
+            var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSNotExtendRotationResponse>
+                (_externalServicesUrls.NotExtendRotation, Method.POST, "Administrator", "manage", req);
+            if (result == null)
+                return null;
+            return result;
+        }
     }
 }
