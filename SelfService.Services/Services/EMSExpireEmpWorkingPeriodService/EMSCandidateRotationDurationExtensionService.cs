@@ -1,5 +1,12 @@
-﻿using Microsoft.AspNetCore.Routing.Matching;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Routing.Matching;
+using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.JobVacancy;
+using SelfService.Domain.Lookup.EMS;
+using SelfService.Integration.Repositories.EMSRepository;
+using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
 using SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO;
 using SelfService.Services.Services.UserServices;
 using System;
@@ -20,14 +27,20 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
         private readonly IEMSRotationProcessGridRepository _processGridRepository;
         private readonly IUnitOfWork _uow;
         private readonly IUserCacheService _userCacheService;
+        private readonly IEMSRepository _emsRepository;
+        private readonly IMapper _mapper;
+        private readonly ILogger _logger;
 
         public EMSCandidateRotationDurationExtensionService(IEMSRotationProcessGridRepository processGridRepository, IUnitOfWork uow,
-            IUserCacheService userCacheService)
+            IUserCacheService userCacheService, IEMSRepository emsRepository, IMapper mapper, ILogger logger)
         {
             _processGridRepository = processGridRepository;
             _uow = uow;
             _userCacheService = userCacheService;
-    }
+            _emsRepository = emsRepository;
+            _mapper = mapper;
+            _logger = logger;
+        }
 
         public async Task<ServiceOutput> RotationTenureEndingNotificationList()
         {
@@ -109,16 +122,41 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
                 
                 Employee.IsExtended = model.IsExtend;
                 await _processGridRepository.UpdateAsync(Employee);
+                
+                var affectedRows = await _uow.CommitAsync();
+
+                if (affectedRows <= 0)
+                    return GetResponse(false, "ERR_EMS_56");
+
+                try
+                {
+                    var body = new EMSSendTenureEndingMobilityTeamNotification
+                    {
+                        EmployeeId = model.EmployeeId,
+                        EmployeeNameAr = model.EmployeeNameAr,
+                        EmployeeNameEn = model.EmployeeNameEn,
+                        JobCode = model.JobCode,
+                        JobTitleAr = model.JobTitleAr,
+                        JobTitleEn = model.JobTitleEn,
+                        TenureEndDate = model.TenureEndDate,
+                    };
+                    await _emsRepository.EMSNotExtendRotation(body);
+                }
+                catch (Exception ex)
+                {
+                    var emsRunTimeObject = new EMSLoggerModel();
+                    emsRunTimeObject.Model = model;
+                    emsRunTimeObject.Exception = ex;
+
+                    _logger.LogError("EMS Log Error Update Tenure Rotation Extension Stauts, BPM Integration " + JsonConvert.SerializeObject(emsRunTimeObject));
+                    return GetResponse(null, "ERR_Internal_23", false);
+                }
+                return GetResponse(true, "Success");
             }
             catch (Exception ex)
             {
-                throw ex;
+                return GetResponse(false, "ERR_EMS_56");
             }
-            var affectedRows = await _uow.CommitAsync();
-            if (affectedRows > 0)
-                return GetResponse(true, "Success");
-            
-            return GetResponse(false, "ERR_EMS_56");
         }
 
         public async Task<ServiceOutput> IsRotationExtensionRequestValid(RotationExtensionRequestValidationDto dto, string userEmail, Language languageCode)
