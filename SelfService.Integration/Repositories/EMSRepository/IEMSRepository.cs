@@ -39,5 +39,6 @@ namespace SelfService.Integration.Repositories.EMSRepository
         Task<UpdateScoreResponse> UpdateScoreEngine(UpdateScoreBody body);
         Task<EMSDynamicRolesVacancyDashboardResponse> EMSDynamicRolesVacancyDashboard(string empId);
         Task<ConfigureSLAForProcessResponse> ConfigurationSLAForProcess(ConfigureSLAForProcessBody req);
+        Task<object> EMSNotExtendRotation(EMSSendTenureEndingMobilityTeamNotification req);
     }
 }

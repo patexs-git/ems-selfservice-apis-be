@@ -12,6 +12,7 @@ namespace SelfService.Domain.IntegrationUrls
         private readonly string _emsVacancy;
         private readonly string _emsRotationDashboardSwagger;
         private readonly string _updateScoreConfiguration;
+        private readonly string _emsNotExtendRotation;
 
 
         public ExternalServicesUrls(IConfiguration configuration)
@@ -23,6 +24,7 @@ namespace SelfService.Domain.IntegrationUrls
             _emsVacancy = _configuration["ExternalServicesBaseUrls:EMSVacancy"];
             _emsRotationDashboardSwagger = _configuration["ExternalServicesBaseUrls:RotationDashboardSwagger"];
             _updateScoreConfiguration = _configuration["ExternalServicesBaseUrls:UpdateScore"];
+            _emsNotExtendRotation = _configuration["ExternalServicesBaseUrls:EMSNotExtendRotation"];
         }
         public string BpmInitiateRequestUrl =>
             _bpmBaseUrl + _configuration["ExternalServicesEndPoints:Bpm:InitiateRequest"];
@@ -101,5 +103,6 @@ namespace SelfService.Domain.IntegrationUrls
         public string ExchangeServerPassword =>   _configuration["ExchangeServer:Password"];
         public string ExchangeServerDomain => _configuration["ExchangeServer:Domain"];
         public string ConfigurationSLAForProcess => "http://10.55.72.82:5555" + _configuration["ExternalServicesEndPoints:EMS:configureSLAForProcess"];
+        public string NotExtendRotation => _emsNotExtendRotation + _configuration["ExternalServicesEndPoints:EMS:NotExtendRotation"];
     }
 }
