@@ -23,7 +23,7 @@ namespace SelfService.Integration.Repositories.JobInternalRepository.DTOS
         public string Employeeclass { get; set; }
         public int Type { get; set; }
         public int Grade { get; set; }
-        public int FTE { get; set; }
+        public string FTE { get; set; }
 
         public bool ToBeRecruited { get; set; }
 

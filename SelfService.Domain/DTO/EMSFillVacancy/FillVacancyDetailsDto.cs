@@ -27,7 +27,7 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
         public string Employeeclass { get; set; }
         [JsonProperty("grade")]
         public int PayGradCode { get; set; }
-        public int FTE { get; set; }
+        public string FTE { get; set; }
         public bool ToBeRecruited { get; set; }
         public string SectorCode { get; set; }
         [JsonProperty("level1")]
@@ -112,6 +112,15 @@ namespace SelfService.Domain.DTO.EMSFillVacancy
         public DateTime? ModifiedDate { get; set; }
         public string ModifiedById { get; set; }
         public string JobTitleClassification { get; set; }
-
+        [JsonProperty("effectiveStatus")]
+        public string EffectiveStatus { get; set; }
+        [JsonProperty("costcentreEn")]
+        public string CostcentreNameEn { get; set; }
+        [JsonProperty("costcentreAr")]
+        public string CostcentreNameAr { get; set; }
+        [JsonProperty("hireLevelPositionEn")]
+        public string HireLevelPositionEn { get; set; }
+        [JsonProperty("hireLevelPositionAr")]
+        public string HireLevelPositionAr { get; set; }
     }
 }

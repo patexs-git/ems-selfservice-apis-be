@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.RotationPlanPreparation;
 using SelfService.Services.Services.EMSRotationPlanPreparation;
 using SelfService.Services.Services.EMSRotationPlanPreparationService.Dto;
 using ServiceStack;
@@ -68,5 +69,26 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
             return GetResponse(planPreparation.Id);
         }
 
+        public async Task<ServiceOutput> GetAsync(GetGridPlanPreparation filter)
+        {
+            var (count, data) = await _emsRotationPlanPreparationRepository.FindPagedAsync(x=>x.CreatedById == filter.UserId,
+                skip: filter.Skip,
+                take: filter.Take == 0 ? 10 : filter.Take);
+
+            if (data == null || data.Count() <= 0)
+            {
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
+            }
+
+            var Result  = data.Select(x=> new GetGridPlanPreparationResponse
+            {
+                Id = x.Id,
+                //PlanFileName = x.PlanFileName,
+                RotationType = x.RotationType,
+                SectorNameEn = JsonConvert.DeserializeObject<RotationPlanPreparationDto>(x.EMSRotationPlanPreparationDetails).Sector.NameEn,
+                SectorNameAr = JsonConvert.DeserializeObject<RotationPlanPreparationDto>(x.EMSRotationPlanPreparationDetails).Sector.NameAr
+            });
+            return GetResponse(new { count = count, result = Result });
+        }
     }
 }

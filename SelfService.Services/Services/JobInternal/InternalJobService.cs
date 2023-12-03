@@ -374,14 +374,49 @@ namespace SelfService.Services.Services.JobInternal
                 jobVacancAddOrUpdateEntity.HRBFullNameAr = hrbpFocalPoint?.FocalPoint?.NameAr;
                 jobVacancAddOrUpdateEntity.HRBFullNameEn = hrbpFocalPoint?.FocalPoint?.NameEn;
 
-                if (jobVacancData == null)
+                if (jobVacancData == null) // NEW
                 {
                     await _jobVacancyRepository.AddAsync(jobVacancAddOrUpdateEntity);
                 }
-                else
+                else // OLD
                 {
                     jobVacancAddOrUpdateEntity.Id = jobVacancData.Id;
+                    jobVacancAddOrUpdateEntity.PostingStatusId = jobVacancData.PostingStatusId;
+                    jobVacancAddOrUpdateEntity.PostingStatusEN = jobVacancData.PostingStatusEN;
+                    jobVacancAddOrUpdateEntity.PostingStatusAR = jobVacancData.PostingStatusAR;
+                    jobVacancAddOrUpdateEntity.StartDatePosting = jobVacancData.StartDatePosting;
+                    jobVacancAddOrUpdateEntity.EndDatePosting = jobVacancData.EndDatePosting;
+                    jobVacancAddOrUpdateEntity.Assessment = jobVacancData.Assessment;
+                    jobVacancAddOrUpdateEntity.Interview = jobVacancData.Interview;
+                    jobVacancAddOrUpdateEntity.InterviewPanel = jobVacancData.InterviewPanel;
+                    jobVacancAddOrUpdateEntity.Recruiter = jobVacancData.Recruiter;
+                    jobVacancAddOrUpdateEntity.RecruiterNameEn = jobVacancData.RecruiterNameEn;
+                    jobVacancAddOrUpdateEntity.RecruiterNameAr = jobVacancData.RecruiterNameAr;
+                    jobVacancAddOrUpdateEntity.ClosingDate = jobVacancData.ClosingDate;
+                    jobVacancAddOrUpdateEntity.ReasonClose = jobVacancData.ReasonClose;
+                    jobVacancAddOrUpdateEntity.RequestPendingOnId = jobVacancData.RequestPendingOnId;
+                    jobVacancAddOrUpdateEntity.RequestStatusId = jobVacancData.RequestStatusId;
+                    jobVacancAddOrUpdateEntity.RequestOrder = jobVacancData.RequestOrder;
+                    jobVacancAddOrUpdateEntity.RequestId = jobVacancData.RequestId;
                     jobVacancAddOrUpdateEntity.JobStatusId = jobVacancData.JobStatusId;
+                    jobVacancAddOrUpdateEntity.ScoringEngineConfigurationsId = jobVacancData.ScoringEngineConfigurationsId;
+                    jobVacancAddOrUpdateEntity.TieBreakCriteriaConfigurationsId = jobVacancData.TieBreakCriteriaConfigurationsId;
+                    jobVacancAddOrUpdateEntity.InterviewAssessmentWeightageConfigurationsId = jobVacancData.InterviewAssessmentWeightageConfigurationsId;
+                    jobVacancAddOrUpdateEntity.GeneralSettingsConfigurationsId = jobVacancData.GeneralSettingsConfigurationsId;
+                    jobVacancAddOrUpdateEntity.InterviewEvaluationTemplateConfigurationsId = jobVacancData.InterviewEvaluationTemplateConfigurationsId;
+                    jobVacancAddOrUpdateEntity.ParamAppliedDuringSmartMatchJobConfigurationsId = jobVacancData.ParamAppliedDuringSmartMatchJobConfigurationsId;
+                    jobVacancAddOrUpdateEntity.SmartJobMatchingNotificationsConfigurationsId = jobVacancData.SmartJobMatchingNotificationsConfigurationsId;
+                    jobVacancAddOrUpdateEntity.SLARequirementsConfigurationsId = jobVacancData.SLARequirementsConfigurationsId;
+                    jobVacancAddOrUpdateEntity.SecurityClearanceRequired = jobVacancData.SecurityClearanceRequired;
+                    jobVacancAddOrUpdateEntity.EmploymentTypDescriptionEn = jobVacancData.EmploymentTypDescriptionEn;
+                    jobVacancAddOrUpdateEntity.EmploymentTypDescriptionAr = jobVacancData.EmploymentTypDescriptionAr;
+                    jobVacancAddOrUpdateEntity.DateOfRelease_More = jobVacancData.DateOfRelease_More;
+                    jobVacancAddOrUpdateEntity.RemarkComment_More = jobVacancData.RemarkComment_More;
+                    jobVacancAddOrUpdateEntity.LastUpdate_More = jobVacancData.LastUpdate_More;
+                    jobVacancAddOrUpdateEntity.EffictiveDate = jobVacancData.EffictiveDate;
+                    jobVacancAddOrUpdateEntity.EndDate = jobVacancData.EndDate;
+                    jobVacancAddOrUpdateEntity.TotalYearsOfExperience = jobVacancData.TotalYearsOfExperience;
+
                     await _jobVacancyRepository.UpdateAsync(jobVacancAddOrUpdateEntity);
                 }
 

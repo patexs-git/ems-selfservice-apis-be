@@ -25,7 +25,7 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public string JobTitle { get; set; }
         public string Employeeclass { get; set; }
         public int Grade { get; set; }
-        public int FTE { get; set; }
+        public string FTE { get; set; }
         public bool ToBeRecruited { get; set; }
         public int? SectorId { get; set; }
         [JsonProperty("level1")] 
@@ -111,5 +111,16 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public string EmployeeclassDescAr { get; set; }  
         [JsonProperty("remarkComment")]
         public string RemarkComment_More { get; set; }
+        [JsonProperty("effectiveStatus")]
+        public string EffectiveStatus { get; set; }
+        [JsonProperty("costcentreEn")]
+        public string CostcentreNameEn { get; set; }
+        [JsonProperty("costcentreAr")]
+        public string CostcentreNameAr { get; set; }
+        [JsonProperty("hireLevelPositionEn")]
+        public string HireLevelPositionEn { get; set; }
+        [JsonProperty("hireLevelPositionAr")]
+        public string HireLevelPositionAr { get; set; }
+
     }
 }

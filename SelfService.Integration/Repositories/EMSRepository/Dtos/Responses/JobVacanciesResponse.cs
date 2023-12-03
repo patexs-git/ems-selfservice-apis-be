@@ -24,7 +24,7 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
         public string JobTitleAR { get; set; }
         public string Employeeclass { get; set; }
         public int Grade { get; set; }
-        public int FTE { get; set; }
+        public string FTE { get; set; }
         public bool ToBeRecruited { get; set; }
         public int? SectorId { get; set; }
         public string SectorEN { get; set; }

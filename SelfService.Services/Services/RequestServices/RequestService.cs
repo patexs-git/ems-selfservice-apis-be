@@ -1486,41 +1486,41 @@ namespace SelfService.Services.Services.RequestServices
 
                 SavingDeductionsFormDto savingDeductionFromDto = null;
 
-                if (isSavingDeductionSerive)
-                {
-                    if (createdUserDetails.ERPEmployeeId == null)
-                        throw new BusinessException(nameof(createdUserDetails.ERPEmployeeId));
+                //if (isSavingDeductionSerive)
+                //{
+                //    if (createdUserDetails.ERPEmployeeId == null)
+                //        throw new BusinessException(nameof(createdUserDetails.ERPEmployeeId));
 
-                    var savingDeduction = await selfServiceValidation.ValidateServicesVisibility(createdUserDetails, new Service[] { service });
-                    if (!savingDeduction.Any())
-                        throw new UnauthorizedAccessException();
-                    UserDataValidator userDataValidator = new UserDataValidator();
-                    UserData userData = userDataValidator.Parse((p.Payload[1].value[0]).ToString());
+                //    var savingDeduction = await selfServiceValidation.ValidateServicesVisibility(createdUserDetails, new Service[] { service });
+                //    if (!savingDeduction.Any())
+                //        throw new UnauthorizedAccessException();
+                //    UserDataValidator userDataValidator = new UserDataValidator();
+                //    UserData userData = userDataValidator.Parse((p.Payload[1].value[0]).ToString());
 
-                    savingDeductionFromDto = _savingDeductionService.PrepareSavingDeductionDto(p.Payload);
+                //    savingDeductionFromDto = _savingDeductionService.PrepareSavingDeductionDto(p.Payload);
 
-                    if (!await _savingDeductionService.IsValidLookups(savingDeductionFromDto, languageCode))
-                    {
-                        return new ServiceOutput()
-                        {
-                            Success = false,
-                        };
-                    }
-                    if (!await _savingDeductionService.CanSavingDeductionAsync(createdUserDetails.ERPEmployeeId, Enum.Parse<SavingDeductionRequestType>(savingDeductionFromDto.RequestType.key), savingDeductionFromDto.WithdrawTerminationDate))
-                    {
-                        return new ServiceOutput()
-                        {
-                            Success = false
-                        };
-                    }
-                    if (!await _savingDeductionService.ValidateFormDataAsync(savingDeductionFromDto))
-                    {
-                        return new ServiceOutput()
-                        {
-                            Success = false
-                        };
-                    }
-                }
+                //    if (!await _savingDeductionService.IsValidLookups(savingDeductionFromDto, languageCode))
+                //    {
+                //        return new ServiceOutput()
+                //        {
+                //            Success = false,
+                //        };
+                //    }
+                //    if (!await _savingDeductionService.CanSavingDeductionAsync(createdUserDetails.ERPEmployeeId, Enum.Parse<SavingDeductionRequestType>(savingDeductionFromDto.RequestType.key), savingDeductionFromDto.WithdrawTerminationDate))
+                //    {
+                //        return new ServiceOutput()
+                //        {
+                //            Success = false
+                //        };
+                //    }
+                //    if (!await _savingDeductionService.ValidateFormDataAsync(savingDeductionFromDto))
+                //    {
+                //        return new ServiceOutput()
+                //        {
+                //            Success = false
+                //        };
+                //    }
+                //}
 
 
 
@@ -1690,6 +1690,13 @@ namespace SelfService.Services.Services.RequestServices
 
                         newlist.Add(new InitiateRequestDto() { id = "savingsDeductionsRequest", name = "savingsDeductionsRequest", label = "savingsDeductionsRequest", @type = "customComponent", value = new List<dynamic>() { newitem } });
                         p.Payload = newlist.ToArray();
+                        //Update provision
+                        var dto_saving = _bpmRepository.PrepareInitiateBpmRequestDto(p, service, userProfileDetails, languageCode, request.RequestOrder, false, requestedBy, onGstcBehalf);
+                        request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto_saving) + "}";
+                        var entity_saving = await _requestRepository.UpdateAsync(request);
+                        await _uow.CommitAsync();
+
+
                     }
                 }
 
