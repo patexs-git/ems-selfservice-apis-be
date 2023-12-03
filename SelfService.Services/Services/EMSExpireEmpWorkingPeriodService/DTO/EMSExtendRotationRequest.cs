@@ -6,7 +6,7 @@ using System.Text;
 
 namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO
 {
-    public class EMSExtendRotationRequest : EMSSendTenureEndingMobilityTeamNotification
+    public class EMSExtendRotationRequest
     {
         public Guid Id { get; set; }
         public bool IsExtend { get; set; }

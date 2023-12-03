@@ -132,13 +132,13 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
                 {
                     var body = new EMSSendTenureEndingMobilityTeamNotification
                     {
-                        EmployeeId = model.EmployeeId,
-                        EmployeeNameAr = model.EmployeeNameAr,
-                        EmployeeNameEn = model.EmployeeNameEn,
-                        JobCode = model.JobCode,
-                        JobTitleAr = model.JobTitleAr,
-                        JobTitleEn = model.JobTitleEn,
-                        TenureEndDate = model.TenureEndDate,
+                        EmployeeId = Employee.EmployeeId,
+                        EmployeeNameAr = Employee.EmployeeNameAr,
+                        EmployeeNameEn = Employee.EmployeeNameEn,
+                        JobCode = Employee.JobCode,
+                        JobTitleAr = Employee.JobTitleAr,
+                        JobTitleEn = Employee.JobTitleEn,
+                        TenureEndDate = Employee.TenureEndDate,
                     };
                     await _emsRepository.EMSNotExtendRotation(body);
                 }
