@@ -85,5 +85,15 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public string EmployeeclassDescAr { get; set; }
         [JsonProperty("remarkComment")]
         public string RemarkComment_More { get; set; }
+        [JsonProperty("effectiveStatus")]
+        public string EffectiveStatus { get; set; }
+        [JsonProperty("costcentreEn")]
+        public string CostcentreNameEn { get; set; }
+        [JsonProperty("costcentreAr")]
+        public string CostcentreNameAr { get; set; }
+        [JsonProperty("hireLevelPositionEn")]
+        public string HireLevelPositionEn { get; set; }
+        [JsonProperty("hireLevelPositionAr")]
+        public string HireLevelPositionAr { get; set; }
     }
 }

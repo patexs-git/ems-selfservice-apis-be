@@ -2538,7 +2538,7 @@ namespace SelfService.Services.Services.TasksService
             var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
 
             //validations
-            if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensationDirector)
+            if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensationDirector)
             {
                 var hadRotationCandidateSendBack = await _emsRotationCandidateDestinationRepository.Any(c => c.RequestOrder == task.Request.RequestOrder && c.DidCompensationDirectorSendBack == true);
                 if (action.ActionCode == Domain.Enum.Action.Approve && hadRotationCandidateSendBack)
@@ -2570,6 +2570,36 @@ namespace SelfService.Services.Services.TasksService
 
                 bpmPayload.Add("compensationTeamList", compensationFocalPoints);
             }
+
+            else if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSMobilityTeam && action.ActionCode == Domain.Enum.Action.Approve)
+            {
+                var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder, include: src => src.Include(c => c.EMSRotationCandidate));
+                var employees = new List<BpmHandoverEmployee>();
+                foreach (var employee in rotationCandidates)
+                {
+                    employees.Add(new BpmHandoverEmployee
+                    {
+                        EmployeeId = employee.EmployeeId,
+                        EmployeeNameEn = employee.EmployeeNameEn,
+                        EmployeeNameAr = employee.EmployeeNameAr,
+                        JobId = employee.EMSRotationCandidate.JobCode,
+                        CurrentPositionId = employee.EMSRotationCandidate.PositionCode,
+                        FuturePositionId = employee.PositionCode,
+                        Sector = new InfoDetails(employee.SectorId, employee.SectorEn, employee.SectorAr),
+                        CurrentLocation = new InfoDetails(employee.EMSRotationCandidate.LocationId, employee.EMSRotationCandidate.LocationEn, employee.EMSRotationCandidate.LocationAr),
+                        FutureLocation = new InfoDetails(employee.LocationId, employee.LocationEn, employee.LocationAr),
+                        FutureManagerId = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
+                        FutureManager = new BpmHandoverManager
+                        {
+                            Id = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
+                            ManagerName = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn
+                        },
+                    });
+                }
+
+                bpmPayload.Add("employeesData", employees);
+            }
+
 
             else if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner && action.ActionCode == Domain.Enum.Action.Approve)
             {

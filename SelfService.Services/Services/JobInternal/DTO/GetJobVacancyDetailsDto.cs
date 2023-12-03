@@ -26,7 +26,7 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public string Employeeclass { get; set; }
         public int RegularOrTemporary { get; set; }
         public int Grade { get; set; }
-        public int FTE { get; set; }
+        public string FTE { get; set; }
         public bool ToBeRecruited { get; set; }
         public string SectorEN { get; set; }
         public string SectorAR { get; set; }
