@@ -32,6 +32,10 @@ namespace SelfService.Services.Services.SelfServicesService.Dto
         [SwaggerSchema("Service Description English")]
         public string DescriptionEn { get; set; }
 
+        public string NameAr { get; set; }
+
+        public string NameEn { get; set; }
+
         [SwaggerSchema("Service Status")] public bool IsActive { get; set; }
 
         [Required]

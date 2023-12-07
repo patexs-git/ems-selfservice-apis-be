@@ -18,7 +18,7 @@ namespace SelfService.Integration.Helpers.RestSharp
 
         Task<T> SendBasicRequestWithoutCredentials<T>(string url, Method method, object obj = null,
             Dictionary<string, string> headers = null);
-        Task<UploadFileInFileManagerResponse> SendRequestAttachFileManagerEms(string url, Method method, object obj = null, string urlEncoded = null, Dictionary<string, string> headers = null);
+        Task<UploadFileInFileManagerResponse> SendRequestAttachFileManagerEms(string url, Method method, string userName, string password, object obj = null, string urlEncoded = null, Dictionary<string, string> headers = null);
 
     }
 }

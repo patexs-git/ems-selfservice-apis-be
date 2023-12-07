@@ -96,6 +96,7 @@ using SelfService.Integration.Repositories.NotificationRepository;
 using SelfService.Integration.Repositories.NotificationRepository.Dto;
 using SelfService.Services.InternalServices.CompensationInternalService.Dto;
 using SelfService.Domain.Lookup.EMS;
+using SelfService.Integration.Repositories.BpmRepository.Dtos.ValidateTaskOwner;
 
 namespace SelfService.Services.Services.TasksService
 {
@@ -824,7 +825,24 @@ namespace SelfService.Services.Services.TasksService
 
             return GetResponse(dashboardRequestsDto);
         }
+        public async Task<bool> ValidateTaskOwner(string userEmail, string BpmTaskId)
+        {
+            //Get Delegated Tasks
+            var delegationsUsers = await _delegationsService.GetUsersDelegateUSerAsync(userEmail);
+            List<string> userList = new List<string>();
+            userList.Add(userEmail);
+            userList.AddRange(delegationsUsers.Select(e => e.UserName));
+            //Check BPM for users validity
+            ValidateTaskOwnerBody input = new ValidateTaskOwnerBody()
+            {
+                UserEmails = userList,
+                TaskId = BpmTaskId
+            };
+            var result = await _bpmRepository.ValidateTaskOwner(input);
 
+            return result;
+            //return result;
+        }
         /// <summary>
         ///     Execute Action
         /// </summary>
@@ -834,6 +852,15 @@ namespace SelfService.Services.Services.TasksService
         /// <returns></returns>
         public async Task<ServiceOutput> ExecuteAction(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
+            //Validation Step (Check if user or delegated from users are assigned to this task)
+            var isValid=await ValidateTaskOwner(userEmail, dto.BpmTaskId);
+            if (!isValid)
+            {
+                throw new Exception(languageCode == Language.En
+                           ? "You don't have permission to take action on this task."
+                           : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
+            }
+
             var employeeData = new CacheEmployeeDto();
             if (!String.IsNullOrEmpty(userEmail) && userEmail.ToLower() == "diwan@zatca.gov.sa")
             {
@@ -2052,6 +2079,12 @@ namespace SelfService.Services.Services.TasksService
         /// <returns></returns>
         public async Task<ServiceOutput> GetAsync(string bpmTaskId, string userEmail)
         {
+            //Validation Step (Check if user or delegated from users are assigned to this task)
+            var isValid = await ValidateTaskOwner(userEmail, bpmTaskId);
+            if (!isValid)
+            {
+                throw new Exception("You don't have permission to view this task.");
+            }
 
             var task = await _taskRepository.FirstOrDefaultAsync(x => x.BpmTaskId == bpmTaskId);
             var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];

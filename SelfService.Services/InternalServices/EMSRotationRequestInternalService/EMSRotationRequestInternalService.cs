@@ -72,20 +72,25 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                 var (rotationPlanCandidateOriginals, rotationPlanCandidateDestinations) = ConvertExcelToRotationPlanCandidates(package);
 
                 // workaround to relate rotation request with plan preparation
-                string fileName = fileNameWithExtension.Substring(0, fileNameWithExtension.LastIndexOf("."));
-                var isGuid = Guid.TryParse(fileName, out Guid planPreparationId);
                 bool hasPlanPreparation = false;
-                var planPreparation = new EMSRotationPlanPreparation();
+                var planPreparation = await _emsRotationPlanPreparationRepository.FirstOrDefaultAsync(c => c.FileName == fileNameWithExtension);
+                if (planPreparation != null)
+                    hasPlanPreparation = true;
+
+                //string fileName = fileNameWithExtension.Substring(0, fileNameWithExtension.LastIndexOf("."));
+                //var isGuid = Guid.TryParse(fileName, out Guid planPreparationId);
+                //var planPreparation = new EMSRotationPlanPreparation();
+
                 var rotationPlanPreparation = new RotationPlanPreparationDto();
                 var swappingPlanPreparation = new SwappingPlanPreparationDto();
                 var employeeSelectedInSwapping = new EmployeeInfo();
 
-                if (isGuid)
+                if (hasPlanPreparation)
                 {
-                    planPreparation = await _emsRotationPlanPreparationRepository.FindAsync(planPreparationId);
-                    if (planPreparation != null && Enum.TryParse<PlanType>(planPreparation.RotationType, true, out PlanType planType))
+                    //planPreparation = await _emsRotationPlanPreparationRepository.FindAsync(planPre.Id);
+                    if (Enum.TryParse<PlanType>(planPreparation.RotationType, true, out PlanType planType))
                     {
-                        hasPlanPreparation = true;
+                        //hasPlanPreparation = true;
                         switch (planType)
                         {
                             case PlanType.Rotation:

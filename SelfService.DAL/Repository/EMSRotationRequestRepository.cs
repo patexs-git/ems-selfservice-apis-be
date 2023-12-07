@@ -73,5 +73,20 @@ namespace SelfService.DAL.Repository
 
             _dbContext.Set<EMSRotationRequest>().Update(rotationRequest);
         }
+
+        public async System.Threading.Tasks.Task UpdateRequestStatusFromBPM(Request request)
+        {
+            if (request == null)
+                return;
+
+            var rotationRequest = await _dbContext.Set<EMSRotationRequest>().FirstOrDefaultAsync(c => c.RequestId == request.Id);
+            if (rotationRequest == null)
+                return;
+
+            // Update Status
+            rotationRequest.RequestStatusId = request.StatusId;
+
+            _dbContext.Set<EMSRotationRequest>().Update(rotationRequest);
+        }
     }
 }

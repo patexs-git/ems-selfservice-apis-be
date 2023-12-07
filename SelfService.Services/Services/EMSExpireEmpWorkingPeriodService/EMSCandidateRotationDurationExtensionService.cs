@@ -32,7 +32,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
         private readonly ILogger _logger;
 
         public EMSCandidateRotationDurationExtensionService(IEMSRotationProcessGridRepository processGridRepository, IUnitOfWork uow,
-            IUserCacheService userCacheService, IEMSRepository emsRepository, IMapper mapper, ILogger logger)
+            IUserCacheService userCacheService, IEMSRepository emsRepository, IMapper mapper, ILogger<EMSCandidateRotationDurationExtensionService> logger)
         {
             _processGridRepository = processGridRepository;
             _uow = uow;
@@ -118,11 +118,11 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
                 var Employee = await _processGridRepository.GetAsync(x => x.Id == model.Id);
                 
                 if (Employee is null)
-                    GetResponse(false, "ERR_EMS_56");
+                    return GetResponse(false, "ERR_EMS_56");
                 
                 Employee.IsExtended = model.IsExtend;
                 await _processGridRepository.UpdateAsync(Employee);
-                
+
                 var affectedRows = await _uow.CommitAsync();
 
                 if (affectedRows <= 0)
@@ -132,13 +132,19 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
                 {
                     var body = new EMSSendTenureEndingMobilityTeamNotification
                     {
-                        EmployeeId = Employee.EmployeeId,
-                        EmployeeNameAr = Employee.EmployeeNameAr,
-                        EmployeeNameEn = Employee.EmployeeNameEn,
-                        JobCode = Employee.JobCode,
-                        JobTitleAr = Employee.JobTitleAr,
-                        JobTitleEn = Employee.JobTitleEn,
-                        TenureEndDate = Employee.TenureEndDate,
+                        sendNotificationNewRq = new SendNotificationNewRq
+                        {
+                            Parameter = new Parameter
+                            {
+                                EmployeeId = Employee.EmployeeId,
+                                EmployeeNameAr = Employee.EmployeeNameAr,
+                                EmployeeNameEn = Employee.EmployeeNameEn,
+                                JobCode = Employee.JobCode,
+                                JobTitleAr = Employee.JobTitleAr,
+                                JobTitleEn = Employee.JobTitleEn,
+                                TenureEndDate = Employee.TenureEndDate,
+                            }
+                        }
                     };
                     await _emsRepository.EMSNotExtendRotation(body);
                 }

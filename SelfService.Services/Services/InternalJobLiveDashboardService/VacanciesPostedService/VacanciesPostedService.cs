@@ -343,8 +343,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                                                    Location = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                             ? item.LocationEN : item.LocationAR,
 
-                                                   //HRBPName = item.HRBPEmail.Substring(0, item.HRBPEmail.IndexOf('@')),
-                                                   HRBPName = item.HRBPEmail,
+                                                   HRBPName = item.HRBPEmail.Contains('@') ? item.HRBPEmail.Substring(0, item.HRBPEmail.IndexOf('@')) : item.HRBPEmail,
+                                                   //HRBPName = item.HRBPEmail,
 
                                                    PostingStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                    ? item.PostingStatusEN : item.PostingStatusAR,
@@ -461,8 +461,8 @@ namespace SelfService.Services.Services.InternalJobLiveDashboardService.Vacancie
                                                    Location = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                             ? item.LocationEN : item.LocationAR,
 
-                                                   //HRBPName = item.HRBPEmail.Substring(0, item.HRBPEmail.IndexOf('@')),
-                                                   HRBPName = item.HRBPEmail,
+                                                   HRBPName = item.HRBPEmail.Contains('@') ? item.HRBPEmail.Substring(0, item.HRBPEmail.IndexOf('@')) : item.HRBPEmail,
+                                                   //HRBPName = item.HRBPEmail,
 
                                                    PostingStatus = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower()
                                                    ? item.PostingStatusEN : item.PostingStatusAR,

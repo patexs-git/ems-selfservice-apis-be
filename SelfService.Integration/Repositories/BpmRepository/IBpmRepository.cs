@@ -16,6 +16,7 @@ using SelfService.Integration.Repositories.BpmRepository.Dtos.ReopenRequest;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.RoleMembers;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.TaskAssignee;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.TerminateProcess;
+using SelfService.Integration.Repositories.BpmRepository.Dtos.ValidateTaskOwner;
 using Youxel.Dtos;
 
 namespace SelfService.Integration.Repositories.BpmRepository
@@ -61,5 +62,6 @@ namespace SelfService.Integration.Repositories.BpmRepository
         Task<bool> HoldResumeTask(CompleteTaskBody completeTaskBody, string requestId, InitiateRequestPayload payload);
         Task<BpmCandidatesFillingVacancyResponse> BpmCandidatesFillingVacancy(BpmCandidatesFillingVacancyReq requestsBody);
         Task<BpmCandidatesFillingVacancyResponse> BpmCandidatesFillingVacancyByFileEmpIds(BpmCandidatesFillingVacancyByEmpIdsReq requestsBody);
+        Task<bool> ValidateTaskOwner(ValidateTaskOwnerBody validateTaskOwnerBody);
     }
 }

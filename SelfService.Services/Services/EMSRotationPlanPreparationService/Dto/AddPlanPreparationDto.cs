@@ -1,4 +1,5 @@
 ﻿using SelfService.Domain.Enum.EMS;
+using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
 
 namespace SelfService.Services.Services.EMSRotationPlanPreparationService.Dto
 {
@@ -8,3 +9,4 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService.Dto
         public string PlanPreparationDetails { get; set; }
     }
 }
+    

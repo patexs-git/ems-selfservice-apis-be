@@ -74,8 +74,13 @@ namespace SelfService.Services.Services.DelegationsService
 
         #region Public Methods
 
-        public async Task<ServiceOutput> AddDelegatePortalAsync(AddDelegationDto delegationDto)
+        public async Task<ServiceOutput> AddDelegatePortalAsync(AddDelegationDto delegationDto, string userName)
         {
+            //Check if the current user is the allowed user to add delegation
+            if((delegationDto.DelegateFrom.ToLower() != userName.ToLower() + "@zatca.gov.sa") || delegationDto.DelegateFromName.ToLower() != userName.ToLower())
+            {
+                throw new Exception("You are not allowed to perform this task.");
+            }
             var predicate = PredicateBuilderFunction(delegationDto);
             var sameDelegation = await Repository.GetAsync(predicate);
             if (sameDelegation?.Id != null) return GetResponse(null, "ERR_INT_26", false);
@@ -110,8 +115,12 @@ namespace SelfService.Services.Services.DelegationsService
             return GetResponse(affectedRows > 0);
         }
 
-        public async Task<ServiceOutput> UpdateDelegatePortalAsync(AddDelegationDto delegationDto)
+        public async Task<ServiceOutput> UpdateDelegatePortalAsync(AddDelegationDto delegationDto, string userName)
         {
+            if ((delegationDto.DelegateFrom.ToLower() != userName.ToLower() + "@zatca.gov.sa") || delegationDto.DelegateFromName.ToLower() != userName.ToLower())
+            {
+                throw new Exception("You are not allowed to perform this task.");
+            }
             var predicate = PredicateBuilderFunction(delegationDto);
             var sameDelegation = await Repository.GetAsync(predicate);
             if (sameDelegation?.Id != null && sameDelegation.IsActive == delegationDto.IsActive ||

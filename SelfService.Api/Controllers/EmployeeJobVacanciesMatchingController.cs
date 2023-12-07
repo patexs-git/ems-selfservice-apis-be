@@ -5,6 +5,7 @@ using SelfService.Services.Services.EmployeesJobVacancies;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Emit;
 using System.Threading.Tasks;
 using Youxel;
 using Youxel.Responses;
@@ -33,6 +34,13 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> MatchEmpForeachJob(string empCode)
         {
             var result = await _empJobVacancyService.MatchEmpForeachJob(empCode);
+            return Ok(new ApiResponse(result));
+        }
+        [AllowAnonymous]
+        [HttpPost("get-list-of-employees-matched")]
+        public async Task<IActionResult> GetListOfEmployeesMatched(string jobCode)
+        {
+            var result = await _empJobVacancyService.GetListOfEmployeesMatched(jobCode);
             return Ok(new ApiResponse(result));
         }
     }

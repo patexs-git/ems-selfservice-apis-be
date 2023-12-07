@@ -1486,41 +1486,41 @@ namespace SelfService.Services.Services.RequestServices
 
                 SavingDeductionsFormDto savingDeductionFromDto = null;
 
-                //if (isSavingDeductionSerive)
-                //{
-                //    if (createdUserDetails.ERPEmployeeId == null)
-                //        throw new BusinessException(nameof(createdUserDetails.ERPEmployeeId));
+                if (isSavingDeductionSerive)
+                {
+                    if (createdUserDetails.ERPEmployeeId == null)
+                        throw new BusinessException(nameof(createdUserDetails.ERPEmployeeId));
 
-                //    var savingDeduction = await selfServiceValidation.ValidateServicesVisibility(createdUserDetails, new Service[] { service });
-                //    if (!savingDeduction.Any())
-                //        throw new UnauthorizedAccessException();
-                //    UserDataValidator userDataValidator = new UserDataValidator();
-                //    UserData userData = userDataValidator.Parse((p.Payload[1].value[0]).ToString());
+                    var savingDeduction = await selfServiceValidation.ValidateServicesVisibility(createdUserDetails, new Service[] { service });
+                    if (!savingDeduction.Any())
+                        throw new UnauthorizedAccessException();
+                    UserDataValidator userDataValidator = new UserDataValidator();
+                    UserData userData = userDataValidator.Parse((p.Payload[1].value[0]).ToString());
 
-                //    savingDeductionFromDto = _savingDeductionService.PrepareSavingDeductionDto(p.Payload);
+                    savingDeductionFromDto = _savingDeductionService.PrepareSavingDeductionDto(p.Payload);
 
-                //    if (!await _savingDeductionService.IsValidLookups(savingDeductionFromDto, languageCode))
-                //    {
-                //        return new ServiceOutput()
-                //        {
-                //            Success = false,
-                //        };
-                //    }
-                //    if (!await _savingDeductionService.CanSavingDeductionAsync(createdUserDetails.ERPEmployeeId, Enum.Parse<SavingDeductionRequestType>(savingDeductionFromDto.RequestType.key), savingDeductionFromDto.WithdrawTerminationDate))
-                //    {
-                //        return new ServiceOutput()
-                //        {
-                //            Success = false
-                //        };
-                //    }
-                //    if (!await _savingDeductionService.ValidateFormDataAsync(savingDeductionFromDto))
-                //    {
-                //        return new ServiceOutput()
-                //        {
-                //            Success = false
-                //        };
-                //    }
-                //}
+                    //if (!await _savingDeductionService.IsValidLookups(savingDeductionFromDto, languageCode))
+                    //{
+                    //    return new ServiceOutput()
+                    //    {
+                    //        Success = false,
+                    //    };
+                    //}
+                    //if (!await _savingDeductionService.CanSavingDeductionAsync(createdUserDetails.ERPEmployeeId, Enum.Parse<SavingDeductionRequestType>(savingDeductionFromDto.RequestType.key), savingDeductionFromDto.WithdrawTerminationDate))
+                    //{
+                    //    return new ServiceOutput()
+                    //    {
+                    //        Success = false
+                    //    };
+                    //}
+                    //if (!await _savingDeductionService.ValidateFormDataAsync(savingDeductionFromDto))
+                    //{
+                    //    return new ServiceOutput()
+                    //    {
+                    //        Success = false
+                    //    };
+                    //}
+                }
 
 
 
@@ -2925,7 +2925,7 @@ namespace SelfService.Services.Services.RequestServices
 
             // UpdateRelatedRequestStatus
             if (affectedRows > 0)
-                await UpdateRelatedRequestStatus(requestEntity?.Service, requestEntity);
+                await UpdateRelatedRequestStatus(requestEntity.RequestOrder);
 
             return affectedRows > 0;
         }
@@ -3031,7 +3031,7 @@ namespace SelfService.Services.Services.RequestServices
 
                     // UpdateRelatedRequestStatus
                     if (affectedRows > 0)
-                        await UpdateRelatedRequestStatus(requestEntity?.Service, requestEntity);
+                        await UpdateRelatedRequest(requestEntity.RequestOrder);
 
                     ////////////////////////
                     return affectedRows > 0;
@@ -6447,27 +6447,71 @@ namespace SelfService.Services.Services.RequestServices
             return GetResponse(pendingOn);
         }
 
-        private async Task<bool> UpdateRelatedRequestStatus(Service service, Request request)
+        private async Task<bool> UpdateRelatedRequest(string requestOrder)
         {
             try
             {
-                if (Enum.TryParse<ServiceRequestPrefix>(service?.ServiceRequestPrefix, true, out ServiceRequestPrefix serviceRequestPrefix))
+                var request = await _requestRepository.FirstOrDefaultAsync(r => r.RequestOrder == requestOrder, include: src => src.Include(r => r.Service));
+                if (request is null)
+                    throw new EntityNotFoundException($"request entity with request order {requestOrder} not found!");
+
+                if (Enum.TryParse<ServiceRequestPrefix>(request.Service.ServiceRequestPrefix, true, out ServiceRequestPrefix serviceRequestPrefix))
                 {
                     switch (serviceRequestPrefix)
                     {
                         case ServiceRequestPrefix.TRFSCS:
-                            //await _adminDashboardRequestRepository.UpdateRequestStatusFromBPM(request);
-                            //var model = new UpdateSpecialCircumstancesTransferRequestStatusDto();
-                            //model.RequestOrder = request.RequestOrder;
-                            //model.StatusId = (int)request.StatusId;
-                            //await _oracleRepository.UpdateSpecialCircumstancesTransferRequestStatus(model);
-
                             await _adminDashboardRequestRepository.UpdateRequestFromBPM(request);
-                            UpdateSpecialCircumstancesTransferRequestDto model = new UpdateSpecialCircumstancesTransferRequestDto();
-                            model.RequstOrder = request.RequestOrder;
-                            model.RequestPendingOnId = (Guid)request.RequestPendingOnId;
-                            model.StatusId = (int)request.StatusId;
+                            var model = new UpdateSpecialCircumstancesTransferRequestDto()
+                            {
+                                RequstOrder = request.RequestOrder,
+                                RequestPendingOnId = (Guid)request.RequestPendingOnId,
+                                StatusId = (int)request.StatusId,
+                            };
                             await _oracleRepository.UpdateSpecialCircumstancesTransferRequest(model);
+                            break;
+                        case ServiceRequestPrefix.IVM:
+                            await _jobVaccancyRepository.UpdateRequestFromBPM(request);
+                            break;
+                        case ServiceRequestPrefix.JVA:
+                            await _jobApplicationRepository.UpdateRequestFromBPM(request);
+                            break;
+                        case ServiceRequestPrefix.EMSJR:
+                            await _emsRotationRequestRepository.UpdateRequestFromBPM(request);
+                            break;
+                    }
+
+                    var affectedRows = await _uow.CommitAsync();
+                    return affectedRows > 0;
+                }
+                else
+                    return false;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private async Task<bool> UpdateRelatedRequestStatus(string requestOrder)
+        {
+            try
+            {
+                var request = await _requestRepository.FirstOrDefaultAsync(r => r.RequestOrder == requestOrder, include: src => src.Include(r => r.Service));
+                if (request is null)
+                    throw new EntityNotFoundException($"request entity with request order {requestOrder} not found!");
+
+                if (Enum.TryParse<ServiceRequestPrefix>(request.Service.ServiceRequestPrefix, true, out ServiceRequestPrefix serviceRequestPrefix))
+                {
+                    switch (serviceRequestPrefix)
+                    {
+                        case ServiceRequestPrefix.TRFSCS:
+                            await _adminDashboardRequestRepository.UpdateRequestStatusFromBPM(request);
+                            var model = new UpdateSpecialCircumstancesTransferRequestStatusDto()
+                            {
+                                RequestOrder = request.RequestOrder,
+                                StatusId = (int)request.StatusId
+                            };
+                            await _oracleRepository.UpdateSpecialCircumstancesTransferRequestStatus(model);
                             break;
                         case ServiceRequestPrefix.IVM:
                             await _jobVaccancyRepository.UpdateRequestStatusFromBPM(request);
@@ -6476,11 +6520,12 @@ namespace SelfService.Services.Services.RequestServices
                             await _jobApplicationRepository.UpdateRequestStatusFromBPM(request);
                             break;
                         case ServiceRequestPrefix.EMSJR:
-                            await _emsRotationRequestRepository.UpdateRequestFromBPM(request);
+                            await _emsRotationRequestRepository.UpdateRequestStatusFromBPM(request);
                             break;
                     }
 
-                    return await _uow.CommitAsync() > 0;
+                    var affectedRows = await _uow.CommitAsync();
+                    return affectedRows > 0;
                 }
                 else
                     return false;

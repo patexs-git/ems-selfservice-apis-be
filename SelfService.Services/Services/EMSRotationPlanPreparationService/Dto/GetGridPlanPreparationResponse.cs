@@ -17,5 +17,6 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService.Dto
         public string SectorNameAr { get; set; }
         [JsonProperty("planFileName")]
         public string PlanFileName { get; set; }
+        public DateTime? CreatedDate { get; set; }
     }
 }

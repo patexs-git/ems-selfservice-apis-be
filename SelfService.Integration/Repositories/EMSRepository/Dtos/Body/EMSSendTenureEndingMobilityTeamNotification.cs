@@ -8,13 +8,23 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Body
 {
     public class EMSSendTenureEndingMobilityTeamNotification 
     {
-        [JsonProperty("empId")]
+        [JsonProperty("sendNotificationNewRq")]
+        public SendNotificationNewRq sendNotificationNewRq { get; set; }
+    }
+    public class SendNotificationNewRq
+    {
+        [JsonProperty("parameters")]
+        public Parameter Parameter { get; set; }
+    }
+    public class Parameter
+    {
+        [JsonProperty("employeeId")]
         public string EmployeeId { get; set; }
-        [JsonProperty("empNameAr")]
+        [JsonProperty("EMPLOYEE_NAME_AR")]
         public string EmployeeNameAr { get; set; }
-        [JsonProperty("empNameEn")]
+        [JsonProperty("EMPLOYEE_NAME_EN")]
         public string EmployeeNameEn { get; set; }
-        [JsonProperty("jobId")]
+        [JsonProperty("JOB_ID")]
         public string JobCode { get; set; }
         [JsonProperty("jobNameAr")]
         public string JobTitleAr { get; set; }
@@ -23,7 +33,6 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Body
         [JsonProperty("tenureEndDate")]
         public DateTime? TenureEndDate { get; set; }
     }
-
     #region Old Aggrement
     //public class EMSNotExtendRotationBody
     //{

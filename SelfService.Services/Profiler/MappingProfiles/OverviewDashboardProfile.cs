@@ -109,8 +109,8 @@ namespace SelfService.Services.Profiler.MappingProfiles
                      .ForMember(dest => dest.GeneralDepartmentEn, opt => opt.MapFrom(src => src.GeneralDepartmentEN))
 
 
-                     //.ForMember(dest => dest.HRBPName, opt => opt.MapFrom(src => src.HRBPEmail.Substring(0,src.HRBPEmail.IndexOf('@'))))
-                     .ForMember(dest => dest.HRBPName, opt => opt.MapFrom(src => src.HRBPEmail))
+                     .ForMember(dest => dest.HRBPName, opt => opt.MapFrom(src => src.HRBPEmail.Contains('@') ? src.HRBPEmail.Substring(0,src.HRBPEmail.IndexOf('@')) : src.HRBPEmail))
+                     //.ForMember(dest => dest.HRBPName, opt => opt.MapFrom(src => src.HRBPEmail))
 
                      .ForMember(dest => dest.PostingStatusAr, opt => opt.MapFrom(src => src.PostingStatusAR))
                      .ForMember(dest => dest.PostingStatusEn, opt => opt.MapFrom(src => src.PostingStatusEN))
