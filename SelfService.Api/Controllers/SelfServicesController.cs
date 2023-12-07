@@ -280,6 +280,9 @@ namespace SelfService.Api.Controllers
         [ProducesResponseType(typeof(GenericGlobalResponse<bool>), 200)]
         public async Task<IActionResult> UpdateAsync([FromBody]AddServiceDto model)
         {
+            model.NameAr = model.DescriptionAr;
+            model.NameEn = model.DescriptionEn;
+
             var result = await _selfServices.UpdateAsync(model);
             return Ok(new ApiResponse(result));
         }

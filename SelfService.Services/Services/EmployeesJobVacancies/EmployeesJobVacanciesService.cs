@@ -18,6 +18,7 @@ using MoreLinq;
 using SelfService.Domain.DTO.JobInternal;
 using SelfService.Domain.DTO.JobVacancy;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 
 namespace SelfService.Services.Services.EmployeesJobVacancies
 {
@@ -573,5 +574,26 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
             }
         }
         #endregion
+    
+        public async Task<ServiceOutput> GetListOfEmployeesMatched(string jobCode)
+        {
+            try
+            {
+                //var JobEntity = _jobVacancyRepository.Get(x => x.JobCode == jobCode &&
+                //                                ((DateTime)x.StartDatePosting).Date <= DateTime.Now.Date &&
+                //                                ((DateTime)x.EndDatePosting) >= DateTime.Now.Date &&
+                //                                x.ParamAppliedDuringSmartMatchJobConfigurationsId == x.ParamAppliedDuringSmartMatchJobConfigurations.Id &&
+                //                                x.RequestStatusId == 2, 
+                //                        includes: src => src.ParamAppliedDuringSmartMatchJobConfigurations);
+
+                var employees = await _empJobVacanciesRepository.FindAllAsync(x => x.JobVacancycode == jobCode && x.IsMatching == true);
+                var emails = employees.Select(x => x.EmployeeEmail).ToList();
+                return GetResponse(emails);
+            }
+            catch (Exception)
+            {
+                return GetResponse(null, "ERR_Internal_23", false);
+            }
+        }
     }
 }

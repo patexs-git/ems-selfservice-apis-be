@@ -44,6 +44,7 @@ namespace SelfService.Domain.IntegrationUrls
         public string BpmDelegateTaskUrl => _bpmBaseUrl + _configuration["ExternalServicesEndPoints:Bpm:BpmDelegateTask"];
 
         public string BpmCompleteTaskUrl => _bpmBaseUrl + _configuration["ExternalServicesEndPoints:Bpm:BpmCompleteTask"];
+        public string ValidateTaskOwnerUrl => _bpmBaseUrl + _configuration["ExternalServicesEndPoints:Bpm:ValidateTaskOwner"];
         public string BpmSuspendResumeTask => _bpmBaseUrl + _configuration["ExternalServicesEndPoints:Bpm:BpmSuspendResumeTask"];
 
         public string BpmTerminateProcessUrl => _bpmBaseUrl + _configuration["ExternalServicesEndPoints:Bpm:BpmTerminateProcess"];
@@ -103,6 +104,7 @@ namespace SelfService.Domain.IntegrationUrls
         public string ExchangeServerPassword =>   _configuration["ExchangeServer:Password"];
         public string ExchangeServerDomain => _configuration["ExchangeServer:Domain"];
         public string ConfigurationSLAForProcess => "http://10.55.72.82:5555" + _configuration["ExternalServicesEndPoints:EMS:configureSLAForProcess"];
+        public string RotationEnginePlanPreparation => _configuration["ExternalServicesEndPoints:EMS:RotationEnginePlanPreparation"];
         public string NotExtendRotation => _emsNotExtendRotation + _configuration["ExternalServicesEndPoints:EMS:NotExtendRotation"];
     }
 }

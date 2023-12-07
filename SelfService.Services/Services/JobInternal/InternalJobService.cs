@@ -31,6 +31,9 @@ using System.Dynamic;
 using SelfService.Domain.Lookup.EMS;
 using SelfService.Services.InternalServices.SpecialCircuTransferRequestInternalServices;
 using SelfService.Services.Services.SpecialCircuTransferRequestService.Dto;
+using DocumentFormat.OpenXml.Spreadsheet;
+using SelfService.Integration.Repositories.BpmRepository.Dtos.CompleteTask;
+using SelfService.Integration.Repositories.BpmRepository;
 
 namespace SelfService.Services.Services.JobInternal
 {
@@ -55,6 +58,8 @@ namespace SelfService.Services.Services.JobInternal
         private readonly IEmployeeProfileRepository _empProfileRepository;
         private readonly ILogger _logger;
         private readonly ISpecialCircuTransferRequestInternalServices _specialCircuTransferRequestInternalServices;
+        private readonly ITaskRepository _taskRepository;
+        private readonly IBpmRepository _bpmRepository;
 
         public InternalJobService(IMapper mapper, IUnitOfWork uow, IConfiguration configuration,
             IDelegationsRepository delegationsRepository, IJobApplicationRepository jobApplicationRepository,
@@ -64,7 +69,8 @@ namespace SelfService.Services.Services.JobInternal
         IFieldPortAllowanceConfigurationsRepository fieldPortAllowanceConfigurationsRepository, IJobApplicationCompensationDataRepository jobApplicationCompensationDataRepository,
         IEmployeeProfileRepository empProfileRepository,
         ILogger<InternalJobService> logger,
-        ISpecialCircuTransferRequestInternalServices specialCircuTransferRequestInternalServices)
+        ISpecialCircuTransferRequestInternalServices specialCircuTransferRequestInternalServices,
+        ITaskRepository taskRepository, IBpmRepository bpmRepository)
         {
             _uow = uow;
             _configuration = configuration;
@@ -83,7 +89,8 @@ namespace SelfService.Services.Services.JobInternal
             _empProfileRepository = empProfileRepository;
             _logger = logger;
             _specialCircuTransferRequestInternalServices = specialCircuTransferRequestInternalServices;
-
+            _taskRepository = taskRepository;
+            _bpmRepository = bpmRepository;
         }
 
 
@@ -370,7 +377,7 @@ namespace SelfService.Services.Services.JobInternal
                     return GetResponse(null, "EMS_ERR_INT_JOB_01", false);
 
                 jobVacancAddOrUpdateEntity.HRBCode = hrbpFocalPoint?.FocalPoint?.Id;
-                jobVacancAddOrUpdateEntity.HRBPEmail = hrbpFocalPoint?.FocalPoint?.Id;
+                jobVacancAddOrUpdateEntity.HRBPEmail = hrbpFocalPoint?.FocalPoint?.Id + _configuration["MailDomainName"];
                 jobVacancAddOrUpdateEntity.HRBFullNameAr = hrbpFocalPoint?.FocalPoint?.NameAr;
                 jobVacancAddOrUpdateEntity.HRBFullNameEn = hrbpFocalPoint?.FocalPoint?.NameEn;
 
@@ -707,5 +714,37 @@ namespace SelfService.Services.Services.JobInternal
 
         #endregion
 
+        public async Task<ServiceOutput> BpmJobVacancySchedular()
+        {
+            var AllEndPostingJob = await _jobVacancyRepository.GetAllAsync(x => x.EndDatePosting.Value.Date < DateTime.Now.Date && x.RequestPendingOnId == new Guid("DD728325-6045-4D8C-A5D9-F4DED45028F2"));
+            foreach (var item in AllEndPostingJob)
+            {
+                var task = await _taskRepository.FirstOrDefaultAsync(a => a.RequestId == item.RequestId && !a.IsCompleted);
+                if (task == null)
+                    continue;
+
+                var completeTaskBody = new CompleteTaskBody
+                {
+                    TaskId = task.BpmTaskId,
+                    ProcessId = task.BpmProcessId.ToString(),
+                    ActionType = "Complete",
+                    UserAction = "APPROVE",
+                    AssignTo = "",
+                    CompletedBy = null,
+                    NextApproval = String.Empty,
+                    UserComment = String.Empty,
+                    payload = null
+                };
+                var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, item.RequestOrder, null);
+                if (bpmResult)
+                {
+                    task.IsCompleted = true;
+                    task.CompletionDate = DateTime.UtcNow;
+                    await _taskRepository.UpdateAsync(task);
+                    await _uow.CommitAsync();
+                }
+            }
+            return GetResponse(true, "Success");
+        }
     }
 }

@@ -38,6 +38,7 @@ using ServiceStack;
 using SelfService.Entities.Consts;
 using System.Reflection.Metadata;
 using SelfService.Integration.Repositories.BpmCandidatesFillingVacancy;
+using SelfService.Integration.Repositories.BpmRepository.Dtos.ValidateTaskOwner;
 
 namespace SelfService.Integration.Repositories.BpmRepository
 {
@@ -416,6 +417,18 @@ namespace SelfService.Integration.Repositories.BpmRepository
             return true;
         }
 
+        public async Task<bool> ValidateTaskOwner(ValidateTaskOwnerBody validateTaskOwnerBody)
+        {
+            //_logger.LogInformation("Bpm-INFO: Complete Task Payload" + JsonConvert.SerializeObject(root));
+            var result =
+                await _restSharpContainer.SendBasicRequest<ValidateTaskOwnerResponse>(
+                    _externalServicesUrls.ValidateTaskOwnerUrl, Method.POST, validateTaskOwnerBody);
+
+            if (result?.errorMessage.ToLower() != "success")
+                return false;
+
+            return result.IsOwner;
+        }
         /// <summary>
         /// Execute Action On My Task
         /// </summary>

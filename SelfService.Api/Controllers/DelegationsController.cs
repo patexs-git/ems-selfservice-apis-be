@@ -64,11 +64,12 @@ namespace SelfService.Api.Controllers
         [ProducesResponseType(typeof(GenericGlobalResponse<bool>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> AddUpdatePortalAsync([FromBody] AddDelegationDto delegationDto)
         {
+            var userName = GetUserClaimByValue("user");
             ServiceOutput result;
             if (delegationDto.Id == null)
-                result = await _delegationsService.AddDelegatePortalAsync(delegationDto);
+                result = await _delegationsService.AddDelegatePortalAsync(delegationDto,userName);
             else
-                result = await _delegationsService.UpdateDelegatePortalAsync(delegationDto);
+                result = await _delegationsService.UpdateDelegatePortalAsync(delegationDto, userName);
             return Ok(new ApiResponse(result));
         }
 

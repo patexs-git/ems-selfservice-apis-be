@@ -21,5 +21,8 @@ namespace SelfService.Services.Services.JobInternal
         //Task<ServiceOutput> AddCompensationJobVacancyApplications(CompensationJobVacancyApplicationsSubmitRequest compensationJobVacancyApplications);
         //Task<ServiceOutput> UpdateCompensationJobVacancyApplications(CompensationJobVacancyApplicationsUpdateRequest compensationJobVacancyApplications);
         //Task<ServiceOutput> GetJobVacancyApplicationsCompansationForManagerOrAfterManagerSendBack(Guid jobApplicationId);
+
+        Task<ServiceOutput> BpmJobVacancySchedular();
+        
     }
 }

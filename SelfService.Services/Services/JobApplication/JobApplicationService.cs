@@ -115,7 +115,7 @@ namespace SelfService.Services.Services.JobApplication
         public async Task<ServiceOutput> IsAvailableForApplyingToVacancy(Guid jobVacancyId, string userEmail, Language languageCode)
         {
             var userId = Regex.GetUserId(userEmail).ToLower();
-            var employeeProfile = await _employeeProfileRepository.GetAsync(e => e.EmployeeEmail.Contains(userId));
+            var employeeProfile = await _employeeProfileRepository.GetAsync(e => e.EmployeeEmail == userEmail);
             if (employeeProfile == null)
                 return GetResponse(null, "ERR_EMS_Internal_42", false);
 

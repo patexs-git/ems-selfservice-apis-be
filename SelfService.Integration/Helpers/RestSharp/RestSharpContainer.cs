@@ -233,10 +233,12 @@ namespace SelfService.Integration.Helpers.RestSharp
             request.AddJsonBody(obj);
         }
 
-        public async Task<UploadFileInFileManagerResponse> SendRequestAttachFileManagerEms(string url, Method method, object obj = null, string urlEncoded = null, Dictionary<string, string> headers = null)
+        public async Task<UploadFileInFileManagerResponse> SendRequestAttachFileManagerEms(string url, Method method, string userName, string password, object obj = null, string urlEncoded = null, Dictionary<string, string> headers = null)
         {
             //_client.CookieContainer = new CookieContainer();
             var request = new RestRequest(url, method);
+            _client.Authenticator =
+                    new HttpBasicAuthenticator(userName, password);
             //_client.Timeout = -1;
             if (headers != null)
             {

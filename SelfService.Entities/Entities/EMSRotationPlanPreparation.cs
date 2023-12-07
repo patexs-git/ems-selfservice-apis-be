@@ -12,6 +12,10 @@ namespace SelfService.Entities.Entities
 
         public string EmployeeExemptionIds { get; set; }//jsonString
 
+        public string FilePath { get; set; }
+        public string FileName { get; set; }
+        public string RotationPlanPreparationConfig { get; set; }
+
         public Guid? EMSMobilityEngineConfigurationId { get; set; }
         public virtual EMSMobilityEngineConfiguration EMSMobilityEngineConfiguration { get; set; }
 

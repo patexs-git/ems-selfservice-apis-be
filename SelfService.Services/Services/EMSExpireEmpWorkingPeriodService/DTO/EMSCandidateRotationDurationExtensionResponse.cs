@@ -20,7 +20,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO
         public string EmployeeNameAr { get; set; }
         [JsonProperty("employeeNameEn")]
         public string EmployeeNameEn { get; set; }
-        [JsonProperty("eanagerId")]
+        [JsonProperty("managerId")]
         public string ManagerId { get; set; }
         [JsonProperty("managerNameEn")]
         public string ManagerNameEn { get; set; }

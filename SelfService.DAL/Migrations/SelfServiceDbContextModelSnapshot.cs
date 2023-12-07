@@ -3963,6 +3963,15 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("EmployeeExemptionIds")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RotationPlanPreparationConfig")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("RotationType")
                         .IsRequired()
                         .HasColumnType("nvarchar(255)")
@@ -11270,7 +11279,7 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("5daef414-f55a-4bdd-a776-78659900fd9d"),
-                            NameAr = "CAB Chairman",
+                            NameAr = "مدير المجلس الاستشاري للتغيير",
                             NameEn = "CAB Chairman",
                             PendingOnCode = "CABChairman"
                         },
@@ -11294,6 +11303,41 @@ namespace SelfService.DAL.Migrations
                             NameAr = "مدير إدارة الحركة",
                             NameEn = "Movement Management Manager",
                             PendingOnCode = "MovementManagementManager"
+                        },
+                        new
+                        {
+                            Id = new Guid("89bf7220-805f-4556-b464-4b89b680ee0c"),
+                            NameAr = "فريق العمليات",
+                            NameEn = "Operations Team",
+                            PendingOnCode = "AssetOperationsTeam"
+                        },
+                        new
+                        {
+                            Id = new Guid("b154be50-ce93-4a9d-9cae-4e33c86d7f34"),
+                            NameAr = "مجموعة المخاطر",
+                            NameEn = "Risk Group",
+                            PendingOnCode = "RiskGroup"
+                        },
+                        new
+                        {
+                            Id = new Guid("109e55c0-7944-49a8-bdac-459d34970c34"),
+                            NameAr = "عضو المجلس الاستشاري",
+                            NameEn = "CAB Member",
+                            PendingOnCode = "CABMember"
+                        },
+                        new
+                        {
+                            Id = new Guid("238df7be-5500-4df1-851d-dbf715b07417"),
+                            NameAr = "مالك الإجراء",
+                            NameEn = "Business Owner",
+                            PendingOnCode = "BusinessOwnerCAB"
+                        },
+                        new
+                        {
+                            Id = new Guid("0c98bc3c-56b2-42ed-aa98-664c052362b2"),
+                            NameAr = "وكيل المحافظ",
+                            NameEn = "Deputy Governor",
+                            PendingOnCode = "DeputyGovernor"
                         });
                 });
 

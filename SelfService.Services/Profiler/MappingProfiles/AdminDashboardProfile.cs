@@ -17,11 +17,13 @@ namespace SelfService.Services.Profiler.MappingProfiles
                     .ReverseMap();
 
             CreateMap<AdminDashboardRequestList, EditAdminDashboardRequestListOraDto>()
+                   .ForMember(dest => dest.Grade, opt => opt.MapFrom(src => src.JobDegree))
                    .ReverseMap();
 
             CreateMap<AdminDashboardRequestList, AddAdminDashboardRequestListDto>()
                     .ReverseMap();
             CreateMap<AdminDashboardRequestList, EditAdminDashboardRequestListDto>()
+                  .ForMember(dest => dest.Grade, opt => opt.MapFrom(src => src.JobDegree))
                   .ReverseMap();
             CreateMap<AdminDashboardRequestList, ExcelAdminDashboardDto>()
                   .ForMember(dest => dest.LivingWithFamily, opt => opt.MapFrom(src =>

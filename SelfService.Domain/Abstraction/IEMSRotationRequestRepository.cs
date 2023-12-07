@@ -11,6 +11,7 @@ namespace SelfService.Domain.Abstraction
         Task<IEnumerable<EMSRotationRequest>> GetRequestsOfFRotationProcessForLog(EMSReportRotationRequest dto);
         Task<(int, IEnumerable<EMSRotationRequest>)> GetRequestsOfFGridRotationProcessForLog(EMSReportGridRotationRequest dto);
         System.Threading.Tasks.Task UpdateRequestFromBPM(Request request);
+        System.Threading.Tasks.Task UpdateRequestStatusFromBPM(Request request);
 
     }
 }

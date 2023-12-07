@@ -2,13 +2,18 @@
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using RestSharp;
+using SelfService.Domain.DTO.JobVacancy;
 using SelfService.Domain.IntegrationUrls;
+using SelfService.Domain.Lookup.EMS;
 using SelfService.Integration.Dto;
 using SelfService.Integration.Helpers.RestSharp;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.TerminateProcess;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -390,5 +395,48 @@ namespace SelfService.Integration.Repositories.EMSRepository
                 return null;
             return result;
         }
+        public async Task<string> RotationEnginePlanPerparation(RotationPlanDto req)
+        {
+            //Dictionary<string, string> myDictionary = new Dictionary<string, string>();
+            //myDictionary.Add("Content-Type", "application/x-www-form-urlencoded");
+
+            //var result = await _restSharpContainer.SendBasicRequestWithCredentials<dynamic>
+            //    (_externalServicesUrls.RotationEnginePlanPreparation, Method.POST, "Administrator", "manage", req, myDictionary);
+            //if (result == null)
+            //    return null;
+            //return result;
+
+            try
+            {
+                string endPoint = _externalServicesUrls.RotationEnginePlanPreparation;
+                var client = new HttpClient();
+
+                var data = new[]
+                {
+                new KeyValuePair<string, string>("id", req.Id),
+                new KeyValuePair<string, string>("config", JsonConvert.SerializeObject(req.Config)),
+            };
+
+                var Post = client.PostAsync(endPoint, new FormUrlEncodedContent(data)).GetAwaiter().GetResult();
+                var Response = Post.Content.ReadAsStringAsync().Result;
+                
+                var emsRunTimeObject = new EMSLoggerModel();
+                emsRunTimeObject.Model = req;
+                emsRunTimeObject.Exception = null;
+                _logger.LogError("EMS Log Success Rotation Engine Generate Plan Preparation, BPM Integration " + JsonConvert.SerializeObject(req));
+                
+                return Response;
+            }
+            catch (Exception ex)
+            {
+                var emsRunTimeObject = new EMSLoggerModel();
+                emsRunTimeObject.Model = req;
+                emsRunTimeObject.Exception = ex;
+
+                _logger.LogError("EMS Log Error Rotation Engine Generate Plan Preparation, BPM Integration " + JsonConvert.SerializeObject(req));
+                return null;
+            }
+        }
     }
 }
+

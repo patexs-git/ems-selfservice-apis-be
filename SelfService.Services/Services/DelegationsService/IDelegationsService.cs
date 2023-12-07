@@ -14,9 +14,9 @@ namespace SelfService.Services.Services.DelegationsService
        Task<ServiceOutput> GetAllAsync(string userName , string domain);
         //Task<ServiceOutput> AddAsync(AddDelegationDto delegationDto);
         //Task<ServiceOutput> UpdateAsync(AddDelegationDto delegationDto);
-        Task<ServiceOutput> AddDelegatePortalAsync(AddDelegationDto delegationDto);
+        Task<ServiceOutput> AddDelegatePortalAsync(AddDelegationDto delegationDto,string userName);
         Task<ServiceOutput> AddDelegateAdminAsync(AddDelegationDto delegationDto);
-        Task<ServiceOutput> UpdateDelegatePortalAsync(AddDelegationDto delegationDto);
+        Task<ServiceOutput> UpdateDelegatePortalAsync(AddDelegationDto delegationDto, string userName);
         Task<ServiceOutput> UpdateDelegateAdminAsync(AddDelegationDto delegationDto);
        Task<DelegationDto> GetByCodeAsync(string leaveId);
        Task<List<GetDelegatedTasksBody>> GetUsersDelegateUSerAsync(string userMail);

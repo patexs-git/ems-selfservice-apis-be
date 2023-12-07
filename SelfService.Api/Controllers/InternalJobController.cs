@@ -6,6 +6,7 @@ using SelfService.Domain.DTO.JobInternal;
 using SelfService.Domain.DTO.JobVacancy;
 using SelfService.Services.Services.JobInternal;
 using System;
+using System.Reflection.Emit;
 using System.Threading.Tasks;
 using Youxel;
 using Youxel.Responses;
@@ -154,6 +155,13 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> DeleteJobVacancy(string jobCode)
         {
             var result = await _internalJobService.DeleteJobVacancy(jobCode);
+            return Ok(new ApiResponse(result));
+        }
+        [AllowAnonymous]
+        [HttpPost("bpm-job-vacancy-schedular")]
+        public async Task<IActionResult> BpmJobVacancySchedular()
+        {
+            var result = await _internalJobService.BpmJobVacancySchedular();
             return Ok(new ApiResponse(result));
         }
     }

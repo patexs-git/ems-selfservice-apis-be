@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using RestSharp;
@@ -22,10 +23,12 @@ namespace SelfService.Integration.Repositories.FileRepository
     {
         private readonly IRestSharpContainer _restSharpContainer;
         private readonly MicroServicesUrls _microServicesUrls;
-        public FileRepository(IRestSharpContainer restSharpContainer, MicroServicesUrls microServicesUrls)
+        private readonly IConfiguration _configuration;
+        public FileRepository(IRestSharpContainer restSharpContainer, IConfiguration configuration, MicroServicesUrls microServicesUrls)
         {
             _restSharpContainer = restSharpContainer;
             _microServicesUrls = microServicesUrls;
+            _configuration = configuration;
         }
 
 
@@ -85,7 +88,7 @@ namespace SelfService.Integration.Repositories.FileRepository
                 {"Content-Type"," multipart/form-data"},
             };
             var result =
-                await _restSharpContainer.SendRequestAttachFileManagerEms(_microServicesUrls.UploadFileEmsUrl, Method.POST, File,null,headers);
+                await _restSharpContainer.SendRequestAttachFileManagerEms(_microServicesUrls.UploadFileEmsUrl, Method.POST, _configuration["BasicAuth:UserName"], _configuration["BasicAuth:Password"], File,null,headers);
             // var fileDto = result.select(result);
 
             return result;
