@@ -390,6 +390,11 @@
     "Message_ID": "EMS_ERR_INT_JOB_01",
     "Message_Description_EN": "focal point configuration failure",
     "Message_Description_AR": "فشل تحديد نقطة الاتصال"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_Job",
+    "Message_Description_EN": "List of vacancies contains violation of request and hierarchy",
+    "Message_Description_AR": "قائمة الوظائف الشاغرة تحتوي على انتهاك للطلب والتسلسل الهرمي"
   }
 
 ]

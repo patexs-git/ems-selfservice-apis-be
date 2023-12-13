@@ -8,7 +8,7 @@ namespace SelfService.Domain.DTO.RotationPlanPreparation
     {
         public PlanType PlanType { get; set; }
         public RotationPeriodType RotationPeriod { get; set; }
-        public int NumOfEmployees { get; set; }
+        public int? NumOfEmployees { get; set; }
         public PlanPreparationDDLDto Sector { get; set; }
         public EmployeesToBeRotatedType EmployeesToBeRotated { get; set; }
         public RetationPlanAuto RotationPlanAutoDetails { get; set; }

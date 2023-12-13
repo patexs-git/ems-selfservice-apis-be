@@ -4022,7 +4022,7 @@ namespace SelfService.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("NumberOfEmployees")
+                    b.Property<int?>("NumberOfEmployees")
                         .HasColumnType("int");
 
                     b.Property<Guid>("RequestId")

@@ -18,13 +18,13 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Body
         [JsonProperty("BR_exemptions")]
         public bool? EmpExemptedFromRotation { get; set; }
         [JsonProperty("BR_swap")]
-        public bool? MyProperty3 { get; set; }
+        public bool? BR_swap { get; set; }
         [JsonProperty("swap_id")]
         public string EmployeeCode { get; set; } // //in case request is swapping, share swapped emp id
-        //[JsonProperty("BR_selected_candidtes")]
-        //public bool BR_selected_candidtes { get; set; }
-        //[JsonProperty("candidates")]
-        //public List<string> Candidates { get; set; }
+        [JsonProperty("BR_selected_candidtes")]
+        public bool? BR_selected_candidtes { get; set; }
+        [JsonProperty("candidtes")]
+        public List<string> Candidates { get; set; }
         [JsonProperty("BR_location")]
         public bool? BR_location { get; set; }
         [JsonProperty("BR_garde")]
@@ -46,12 +46,12 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Body
         [JsonProperty("organization_percentage_limit")]
         public int? MaxPerDept { get; set; }
         [JsonProperty("sectors")]
-        public string Sectors { get; set; }
+        public List<string> Sectors { get; set; }
         [JsonProperty("position_titles")]
         public List<string> positionTitles { get; set; }
         [JsonProperty("IC_payGrades_lookup")]
         public List<string> IcPayGradesLookup { get; set; }
-        [JsonProperty("supervisorPayGradesLookups")]
+        [JsonProperty("supervisor_payGrades_lookups")]
         public List<string> supervisorPayGradesLookups { get; set; }
         [JsonProperty("locations")]
         public List<string> Locations { get; set; }
@@ -69,6 +69,30 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Body
         public string MaxGrade { get; set; }
         [JsonProperty("Rotation_Period")]
         public string RotationPeriod { get; set; }
+        [JsonProperty("Seizure_scores")]
+        public List<SeizureEmployeeScore> SeizureEmployeeScores { get; set; }
+        
+        [JsonProperty("empPreferredPort")]
+        public bool? EmpPreferredPort { get; set; }
+        [JsonProperty("empExemptedFromRotation")]
+        public bool? EmpexemptedFromRotation { get; set; }
+        [JsonProperty("exemptionPeriod")]
+        public int? ExemptionPeriod { get; set; }
+        [JsonProperty("MaxNoAssignmentsPerYear")]
+        public string MaxNoAssignmentsPerYear { get; set; }
+        //[JsonProperty("maxPercentagePerDept")]
+        //public int? MaxPercentagePerDept { get; set; } 
+        [JsonProperty("allowRotationForSameJobFamily")]
+        public bool? AllowRotationForSameJobFamily { get; set; }
+        [JsonProperty("noOfEmployees")]
+        public int? NoOfEmployees { get; set; } 
+    }
 
+    public class SeizureEmployeeScore
+    {
+        [JsonProperty("empID")]
+        public string EmployeeId { get; set; }
+        [JsonProperty("score")]
+        public decimal Score { get; set; }
     }
 }

@@ -848,7 +848,7 @@ namespace SelfService.Services.Services.EMSReport
                 PendingOnRoleAr = R.EMSMobilityFillVacancies?.Requests?.RequestPendingOn?.NameAr,
                 PendingOnRoleEn = R.EMSMobilityFillVacancies?.Requests?.RequestPendingOn?.NameEn,
                 RequesterName = R.EMSMobilityFillVacancies?.RequesterName,
-                RequestDate = R.EMSMobilityFillVacancies.Requests.CreatedDate,
+                RequestDate = R.EMSMobilityFillVacancies?.Requests?.CreatedDate,
 
                 VacancyCode = R.EMSMobilityFillVacancies?.VacancyCode,
                 VacancyJobTitleCode = R.EMSMobilityFillVacancies?.VacancyJobTitleCode,
@@ -884,10 +884,10 @@ namespace SelfService.Services.Services.EMSReport
                     .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.TakenAction?.LabelEn ?? null,
                 MobilitySpecialistActionDate = R.EMSMobilityFillVacancies?.Requests?.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityTeam && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().CreatedDate,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.CreatedDate,
                 MobilitySpecialistActionNote = R.EMSMobilityFillVacancies?.Requests?.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityTeam && t.IsCompleted)
-                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault().Comment,
+                    .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment,
 
                 MobilityDirectorActionAr = R.EMSMobilityFillVacancies?.Requests?.Tasks
                     .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityDirector && t.IsCompleted)

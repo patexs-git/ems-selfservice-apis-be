@@ -13,7 +13,7 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         public string SectorAr { get; set; }
         public string RotationPeriodEn { get; set; }
         public string RotationPeriodAr { get; set; }
-        public ulong NumberOfEmployees { get; set; }
+        public int? NumberOfEmployees { get; set; }
         public List<string> Errors { get; set; }
     }
 }

@@ -128,7 +128,7 @@ namespace SelfService.Services.Services.RequestServices
             IEMSTransferProcessDashboardRepositoy eMSTransferProcessDashboardRepositoy,
             IEMSExceptionalTransferRequestsDashboardsRepository eMSExceptionalTransferRequestsDashboardsRepository,
             IEMSRotationRequestInternalService emsRotationRequestInternalService, IGSTCService gstcService, IFireForgetRepositoryHandler fireForgetRepositoryHandler, IEMSRotationRequestRepository emsRotationRequestRepository
-            , IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository)
+            , IEMSRotationCandidateDestinationRepository emsRotationCandidateDestinationRepository, IEmployeeProfileRepository employeeProfileRepository)
 
         {
             _uow = unitOfWork;
@@ -160,6 +160,7 @@ namespace SelfService.Services.Services.RequestServices
             _oracleRepository = oracleRepository;
             _specialCircuTransferRequestInternalServices = specialCircuTransferRequestInternalServices;
             _emsRepository = emsRepository;
+            _generalSettingsConfigRepository = generalSettingsConfigRepository;
             _adminDashboardRequestRepository = _uow.GetRepository<IAdminDashboardRequestRepository>();
             _jobApplicationRepository = _uow.GetRepository<IJobApplicationRepository>(); ;
             _savingDeductionService = savingDeductionService;
@@ -177,6 +178,7 @@ namespace SelfService.Services.Services.RequestServices
             _fireForgetRepositoryHandler = fireForgetRepositoryHandler;
             _emsRotationRequestRepository = emsRotationRequestRepository;
             _emsRotationCandidateDestinationRepository = emsRotationCandidateDestinationRepository;
+            _employeeProfileRepository = employeeProfileRepository;
         }
 
         #region private fields
@@ -207,6 +209,7 @@ namespace SelfService.Services.Services.RequestServices
         private readonly IOracleRepository _oracleRepository;
         private readonly ISpecialCircuTransferRequestInternalServices _specialCircuTransferRequestInternalServices;
         private readonly IEMSRepository _emsRepository;
+        private readonly IGeneralSettingsConfigRepository _generalSettingsConfigRepository;
         private readonly IAdminDashboardRequestRepository _adminDashboardRequestRepository;
         private readonly IJobApplicationRepository _jobApplicationRepository;
         private readonly IJobVacancyRepository _jobVaccancyRepository;
@@ -225,6 +228,7 @@ namespace SelfService.Services.Services.RequestServices
         private readonly IFireForgetRepositoryHandler _fireForgetRepositoryHandler;
         private readonly IEMSRotationRequestRepository _emsRotationRequestRepository;
         private readonly IEMSRotationCandidateDestinationRepository _emsRotationCandidateDestinationRepository;
+        private readonly IEmployeeProfileRepository _employeeProfileRepository;
         #endregion
 
 
@@ -1782,6 +1786,11 @@ namespace SelfService.Services.Services.RequestServices
             //InitiateJobVaccencyDto
             try
             {
+                if (await ValidateJobVacancies(Request.Payload, userEmail))
+                {
+                    return GetResponse(null, "ERR_EMS_Internal_Job", false);
+                }
+
                 var response = new List<InitiateJobVacancyResponseDto>();
                 var service = await _serviceRepository.GetAsync(a => a.Id == serviceId);
                 var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
@@ -2085,6 +2094,36 @@ namespace SelfService.Services.Services.RequestServices
                 var validate = await _serviceValidator.Validate(service);
                 if (!validate.Item1)
                     throw new Exception(validate.Item2);
+
+                #region IsAvailableForApplyingToVacancy
+                var userId = Regex.GetUserId(userEmail).ToLower();
+                var employeeProfile = await _employeeProfileRepository.GetAsync(e => e.EmployeeEmail == userEmail);
+                if (employeeProfile == null)
+                    return GetResponse(null, "ERR_EMS_Internal_42", false);
+
+                if (DateTime.Now.Year - employeeProfile.PositionStartDate.Year < 1)
+                    return GetResponse(null, "ERR_EMS_Internal_45", false);
+
+                var jobApplications = await _jobApplicationRepository.GetAllAsync(j => j.CreatedByUserId.ToLower() == userId);
+                if (!jobApplications.Any())
+                    return GetResponse(true);
+
+                var settingsConfiguration = await _generalSettingsConfigRepository.GetAsync(s => s.IsDeleted == false);
+                if (settingsConfiguration == null)
+                    return GetResponse(null, "ERR_INT_01", false);
+
+                var applicationsInLastYear = jobApplications.Where(j => j.CreatedDate > DateTime.Now.AddYears(-1));
+                if (applicationsInLastYear.Count() >= settingsConfiguration.AllowedNumOfJobApplication)
+                    return GetResponse(null, "ERR_EMS_Internal_43", false);
+
+                var openApplications = jobApplications.Where(j => j.RequestStatusId == (int)Domain.Enum.Status.InProgress);
+                if (openApplications.Count() >= settingsConfiguration.NumOfActiveApplicationAtTime)
+                    return GetResponse(null, "ERR_EMS_Internal_44", false);
+
+                var applicationInSameJobVacancy = jobApplications.FirstOrDefault(j => j.JobVacancyId == payload.JobVacancyRequestId);
+                if (applicationInSameJobVacancy != null)
+                    return GetResponse(null, "ERR_EMS_Internal_46", false);
+                #endregion
 
                 var jobVacancy = await _jobVaccancyRepository.GetAsync(c => c.Id == payload.JobVacancyRequestId);
                 if (jobVacancy == null) throw new YouxelException("Job Vacancy Not Found!");
@@ -2538,6 +2577,7 @@ namespace SelfService.Services.Services.RequestServices
                 .GetAsync(a => a.RequestId == entity.Id);
 
             var res = JsonConvert.DeserializeObject<InitiateRequestDto[]>(addForm?.SubmittedRowDataJson);
+            if (res.Length == 0) return GetResponse(requestDto);
             if (res[1]?.name == "newGovernorOvertimeApprovalAdditional")
             {
                 requestDto.ViewAdditionalForm = res[1].value[0];
@@ -4808,7 +4848,8 @@ namespace SelfService.Services.Services.RequestServices
             {
                 _logger.LogError("Error At initiating Request" + JsonConvert.SerializeObject(e.Message));
                 //var message = SystemMessages.GetErrorMessage("ERR_INT_05");
-                throw new YouxelException(e.Message);
+                //throw new YouxelException(e.Message);
+                return GetResponse(null, "ERR_EMS_51", false);
             }
         }
 
@@ -4971,7 +5012,8 @@ namespace SelfService.Services.Services.RequestServices
             {
                 _logger.LogError("Error At initiating Request" + JsonConvert.SerializeObject(e.Message));
                 var message = SystemMessages.GetErrorMessage("ERR_INT_05");
-                throw new YouxelException(message);
+                //throw new YouxelException(message);
+                return GetResponse(null, "ERR_EMS_51", false);
             }
         }
         /// <summary>
@@ -5122,7 +5164,8 @@ namespace SelfService.Services.Services.RequestServices
             {
                 _logger.LogError("Error At initiating Request" + JsonConvert.SerializeObject(e.Message));
                 var message = SystemMessages.GetErrorMessage("ERR_INT_05");
-                throw new YouxelException(message);
+                //throw new YouxelException(message);
+                return GetResponse(null, "ERR_EMS_51", false);
             }
         }
 
@@ -5368,7 +5411,8 @@ namespace SelfService.Services.Services.RequestServices
             {
                 _logger.LogError("Error At initiating Rotation Request" + JsonConvert.SerializeObject(e.Message));
                 var message = SystemMessages.GetErrorMessage("ERR_INT_05");
-                throw new YouxelException(message);
+                //throw new YouxelException(message);
+                return GetResponse(null, "ERR_EMS_51", false);
             }
         }
 
@@ -6995,7 +7039,8 @@ namespace SelfService.Services.Services.RequestServices
             {
                 _logger.LogError("Error At initiating Request" + JsonConvert.SerializeObject(e.Message));
                 var message = SystemMessages.GetErrorMessage("ERR_INT_05");
-                throw new YouxelException(message);
+                //throw new YouxelException(message);
+                return GetResponse(null, "ERR_EMS_51", false);
             }
         }
 
@@ -7152,13 +7197,15 @@ namespace SelfService.Services.Services.RequestServices
             }
             catch (YouxelException message)
             {
-                throw new YouxelException(message.Message);
+                //throw new YouxelException(message.Message);
+                return GetResponse(null, "ERR_EMS_51", false);
             }
             catch (Exception e)
             {
                 _logger.LogError("Error At initiating Request" + JsonConvert.SerializeObject(e.Message));
                 var message = SystemMessages.GetErrorMessage("ERR_INT_05");
-                throw new YouxelException(message);
+                //throw new YouxelException(message);
+                return GetResponse(null, "ERR_EMS_51", false);
             }
         }
         private async Task<ServiceOutput> AddFillVacancyRequest(InitiateRequestDto payload, Request request)
@@ -7812,6 +7859,42 @@ namespace SelfService.Services.Services.RequestServices
                 var message = SystemMessages.GetErrorMessage("ERR_INT_05");
                 throw new YouxelException(message);
             }
+        }
+
+        private async Task<bool> ValidateJobVacancies(List<InitiateJobVacencyRequestDto> listOfPaloads, string userEmail)
+        {
+            var emp = _employeeProfileRepository.Get(x => x.EmployeeEmail == userEmail);
+            var listOfJobCods = listOfPaloads.Select(i => i.JobCode);
+
+            var listOfInitVac = await _jobVaccancyRepository.FindAllAsync(job => listOfJobCods.Contains(job.Code));
+
+            var jobListHasError = listOfInitVac.Where(job => !string.IsNullOrWhiteSpace(job.RequestOrder) ||
+                !(
+                    (job.SectorCode != null && emp.SectorCode != null && job.SectorCode == emp.SectorCode) && // end sector condition 
+
+                    ((job.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && job.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                    (job.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                    (job.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
+
+                    ((job.DepartmentCode != null && emp.DepartmentCode != null && job.DepartmentCode == emp.DepartmentCode) ||
+                    (job.DepartmentCode == null && emp.DepartmentCode == null) ||
+                    (job.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+
+                    ((job.DevisionCode != null && emp.DevisionCode != null && job.DevisionCode == emp.DevisionCode) ||
+                    (job.DevisionCode == null && emp.DevisionCode == null) ||
+                    (job.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+
+                    ((job.SectionCode != null && emp.SectionCode != null && job.SectionCode == emp.SectionCode) ||
+                    (job.SectionCode == null && emp.SectionCode == null) ||
+                    (job.SectionCode != null && emp.SectionCode == null)) && // end section condition
+
+                   ((job.UnitCode != null && emp.UnitCode != null && job.UnitCode == emp.UnitCode) ||
+                   (job.UnitCode == null && emp.UnitCode == null) ||
+                   (job.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels
+
+                    ));
+
+            return jobListHasError.Any();
         }
 
     }

@@ -147,37 +147,37 @@ namespace SelfService.Services.Validation.SelfService
 
         public bool ValidateService(Service service, EmployeeInfoDto createdUserDetails, List<ServiceVisibilityManagement> visibilityKeys)
         {
-            if (service.Id.ToString().ToLower() == "E472F2E6-2B99-44DA-B0BF-6041D45BF6B0".ToLower())
-            {
-                var Dates = _systemConfigurationsRepository.GetAll(a => a.Key == "HousingAllowanceFromDate" || a.Key == "HousingAllowanceToDate").ToList();
-                var FromDate = Dates.FirstOrDefault(a=> a.Key == "HousingAllowanceFromDate")?.ValueEn;
-                var ToDate = Dates.FirstOrDefault(a=> a.Key == "HousingAllowanceToDate")?.ValueEn;
-                if(!String.IsNullOrEmpty( FromDate )&& !String.IsNullOrEmpty( ToDate ))
-                {
-                    if (DateTime.Now.Date >= DateTime.Parse(FromDate).Date && DateTime.Now.Date <= DateTime.Parse(ToDate).Date)
-                    {
+            //if (service.Id.ToString().ToLower() == "E472F2E6-2B99-44DA-B0BF-6041D45BF6B0".ToLower())
+            //{
+            //    var Dates = _systemConfigurationsRepository.GetAll(a => a.Key == "HousingAllowanceFromDate" || a.Key == "HousingAllowanceToDate").ToList();
+            //    var FromDate = Dates.FirstOrDefault(a=> a.Key == "HousingAllowanceFromDate")?.ValueEn;
+            //    var ToDate = Dates.FirstOrDefault(a=> a.Key == "HousingAllowanceToDate")?.ValueEn;
+            //    if(!String.IsNullOrEmpty( FromDate )&& !String.IsNullOrEmpty( ToDate ))
+            //    {
+            //        if (DateTime.Now.Date >= DateTime.Parse(FromDate).Date && DateTime.Now.Date <= DateTime.Parse(ToDate).Date)
+            //        {
 
-                        if (createdUserDetails != null)
-                        {
-                            var res = _requestRepository.Any(i => i.UserId.ToLower() == createdUserDetails.MailNickname.ToLower() &&
-                            i.ServiceId.ToString().ToLower() == "E472F2E6-2B99-44DA-B0BF-6041D45BF6B0".ToLower() &&
-                            !(i.StatusId == 5 || i.StatusId == 7 || i.StatusId == 10 || i.StatusId == 12)
-                            ).Result;
-                            if (res)
-                                return false;
-                        }
-                    }
-                    else
-                    {
-                        return false;
-                    }
-                }
-                else
-                {
-                    return false;
-                }
+            //            if (createdUserDetails != null)
+            //            {
+            //                var res = _requestRepository.Any(i => i.UserId.ToLower() == createdUserDetails.MailNickname.ToLower() &&
+            //                i.ServiceId.ToString().ToLower() == "E472F2E6-2B99-44DA-B0BF-6041D45BF6B0".ToLower() &&
+            //                !(i.StatusId == 5 || i.StatusId == 7 || i.StatusId == 10 || i.StatusId == 12)
+            //                ).Result;
+            //                if (res)
+            //                    return false;
+            //            }
+            //        }
+            //        else
+            //        {
+            //            return false;
+            //        }
+            //    }
+            //    else
+            //    {
+            //        return false;
+            //    }
                 
-            }
+            //}
             /* For training request service if employee not have budget return false */
             if (service.Id.ToString().ToLower() == "5968efb1-c2ab-4034-81ee-5838231f8b46".ToLower())
             {

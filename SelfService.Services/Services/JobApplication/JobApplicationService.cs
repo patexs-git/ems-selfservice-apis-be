@@ -588,7 +588,7 @@ namespace SelfService.Services.Services.JobApplication
                     RequiredAttendees = emails,
                     Period = Convert.ToInt16(subtract.TotalHours),
                     StartDate = dto.Date.Add(dto.FromTime),
-                    Subject = "Scheduled Job Vacancy Interview",
+                    Subject = $"Interview invitation with {jobApplication.CreatedByNameEn}",
                     Location = "KSA",
                     OptionalAttendees = lis
                 };
@@ -649,7 +649,7 @@ namespace SelfService.Services.Services.JobApplication
                     RequiredAttendees = emails,
                     Period = Convert.ToInt16(subtract.TotalHours),
                     StartDate = dto.Date.Add(dto.FromTime),
-                    Subject = "Rescheduled Job Vacancy Interview",
+                    Subject = $"Interview invitation with {jobApplication.CreatedByNameEn}",
                     Location = "KSA",
                     OptionalAttendees = lis
                 };
