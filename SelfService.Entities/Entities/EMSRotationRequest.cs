@@ -15,7 +15,7 @@ namespace SelfService.Entities.Entities
         public string SectorEn { get; set; }
         public string SectorAr { get; set; }
         public string RotationPeriodType { get; set; }
-        public int NumberOfEmployees { get; set; }
+        public int? NumberOfEmployees { get; set; }
 
         public bool? IsGovernorApprove { get; set; }
 

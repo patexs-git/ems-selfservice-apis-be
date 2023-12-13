@@ -96,56 +96,63 @@ namespace SelfService.Services.Services.JobInternal
 
         public async Task<ServiceOutput> GetAllJobVacancies(JobVacencyFilterRequest filter)
         {
-            var emp = _empProfileRepository.Get(x=>x.EmployeeEmail== filter.UserEmail);
+            try
+            {
+                var emp = _empProfileRepository.Get(x => x.EmployeeEmail == filter.UserEmail);
 
-            var MyJobdata = new List<JobVacancyListDto>();
+                var MyJobdata = new List<JobVacancyListDto>();
 
-            var MyJob = await _jobVacancyRepository.FindPagedAsync(x =>
+                var MyJob = await _jobVacancyRepository.FindPagedAsync(x =>
 
-            (filter.YearExperienceFrom == null || x.TotalYearsOfExperience >= filter.YearExperienceFrom) &&
-              (filter.YearExperienceFrom == null || filter.YearExperienceTo == null || x.TotalYearsOfExperience <= filter.YearExperienceTo) &&
-               (filter.DatePostfrom == null || (x.StartDatePosting >= filter.DatePostfrom)) &&
-                (filter.DatePostfrom == null || filter.DatePostTo == null || (x.StartDatePosting <= filter.DatePostTo)) &&
-                 (filter.DateRelaseFrom == null || (x.Request != null && x.Request.CreatedDate >= filter.DateRelaseFrom)) &&
-                (filter.DateRelaseFrom == null || filter.DateRelaseTo == null || (x.Request != null && x.Request.CreatedDate <= filter.DateRelaseTo))
-                //&& (filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId))
-                && x.JobStatusId != (int)Status.Closed && x.ToBeRecruited.Value
-                &&(
-                (x.SectorCode!=null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
+                (filter.YearExperienceFrom == null || x.TotalYearsOfExperience >= filter.YearExperienceFrom) &&
+                  (filter.YearExperienceFrom == null || filter.YearExperienceTo == null || x.TotalYearsOfExperience <= filter.YearExperienceTo) &&
+                   (filter.DatePostfrom == null || (x.StartDatePosting >= filter.DatePostfrom)) &&
+                    (filter.DatePostfrom == null || filter.DatePostTo == null || (x.StartDatePosting <= filter.DatePostTo)) &&
+                     (filter.DateRelaseFrom == null || (x.Request != null && x.Request.CreatedDate >= filter.DateRelaseFrom)) &&
+                    (filter.DateRelaseFrom == null || filter.DateRelaseTo == null || (x.Request != null && x.Request.CreatedDate <= filter.DateRelaseTo))
+                    //&& (filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId))
+                    && x.JobStatusId != (int)Status.Closed && x.ToBeRecruited.Value
+                    && (
+                    (x.SectorCode != null && emp.SectorCode != null && x.SectorCode == emp.SectorCode) && // end sector condition 
 
-                ((x.GeneralDepartmentCode!=null && emp.GeneralDepartmentCode!=null && x.GeneralDepartmentCode==emp.GeneralDepartmentCode) ||
-                (x.GeneralDepartmentCode==null && emp.GeneralDepartmentCode==null)||
-                (x.GeneralDepartmentCode!=null && emp.GeneralDepartmentCode==null)) &&  //end general department conditions
+                    ((x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode != null && x.GeneralDepartmentCode == emp.GeneralDepartmentCode) ||
+                    (x.GeneralDepartmentCode == null && emp.GeneralDepartmentCode == null) ||
+                    (x.GeneralDepartmentCode != null && emp.GeneralDepartmentCode == null)) &&  //end general department conditions
 
-                ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
-                (x.DepartmentCode == null && emp.DepartmentCode == null) ||
-                (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
+                    ((x.DepartmentCode != null && emp.DepartmentCode != null && x.DepartmentCode == emp.DepartmentCode) ||
+                    (x.DepartmentCode == null && emp.DepartmentCode == null) ||
+                    (x.DepartmentCode != null && emp.DepartmentCode == null)) &&  //end department condition
 
-                ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
-                (x.DevisionCode == null && emp.DevisionCode == null) ||
-                (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
+                    ((x.DevisionCode != null && emp.DevisionCode != null && x.DevisionCode == emp.DevisionCode) ||
+                    (x.DevisionCode == null && emp.DevisionCode == null) ||
+                    (x.DevisionCode != null && emp.DevisionCode == null)) && // end devision condition
 
-                ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
-                (x.SectionCode == null && emp.SectionCode == null) ||
-                (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
+                    ((x.SectionCode != null && emp.SectionCode != null && x.SectionCode == emp.SectionCode) ||
+                    (x.SectionCode == null && emp.SectionCode == null) ||
+                    (x.SectionCode != null && emp.SectionCode == null)) && // end section condition
 
-               ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
-               (x.UnitCode == null && emp.UnitCode == null) ||
-               (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels
+                   ((x.UnitCode != null && emp.UnitCode != null && x.UnitCode == emp.UnitCode) ||
+                   (x.UnitCode == null && emp.UnitCode == null) ||
+                   (x.UnitCode != null && emp.UnitCode == null)) // end unit condition and 6 levels
 
-                ) ,
-           include:
-                src => src.Include(ta => ta.Request)
-                    .Include(ta => ta.JobStatus),
-           skip: (int)filter.Skip, take: (int)filter.Take == 0 ? 10 : (int)filter.Take);
+                    ),
+               include:
+                    src => src.Include(ta => ta.Request)
+                        .Include(ta => ta.JobStatus),
+               skip: (int)filter.Skip, take: (int)filter.Take == 0 ? 10 : (int)filter.Take);
 
-            MyJobdata = _mapper.Map<List<JobVacancy>, List<JobVacancyListDto>>(MyJob.Item2.ToList());
+                MyJobdata = _mapper.Map<List<JobVacancy>, List<JobVacancyListDto>>(MyJob.Item2.ToList());
 
-            if (MyJobdata == null)
-                return GetResponse(null, null, false);
+                if (MyJobdata == null)
+                    return GetResponse(null, null, false);
 
 
-            return GetResponse(new { count = MyJob.Item1, jobData = MyJobdata });
+                return GetResponse(new { count = MyJob.Item1, jobData = MyJobdata });
+            }
+            catch(Exception ex)
+            {
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
         }
 
 

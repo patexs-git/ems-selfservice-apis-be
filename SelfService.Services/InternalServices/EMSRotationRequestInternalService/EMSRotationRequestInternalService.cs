@@ -133,7 +133,7 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                         EMSRotationPlanPreparationId = hasPlanPreparation ? planPreparation.Id : (Guid?)null,
                         RequestType = hasPlanPreparation ? planPreparation.RotationType : null,
                         NumberOfEmployees = rotationPlanPreparation.NumOfEmployees,
-                        RotationPeriodType = hasPlanPreparation ? (swappingPlanPreparation != null ? rotationPlanPreparation.RotationPeriod.ToString() : null) : null,
+                        RotationPeriodType = hasPlanPreparation ? (planPreparation.RotationType == PlanType.Rotation.ToString() ? rotationPlanPreparation.RotationPeriod.ToString() : null) : null,
                         SectorId = hasPlanPreparation ? (rotationPlanPreparation.Sector?.Id ?? swappingPlanPreparation.Sector?.Id ?? employeeSelectedInSwapping?.SectorId) : null,
                         SectorEn = hasPlanPreparation ? (rotationPlanPreparation.Sector?.NameEn ?? swappingPlanPreparation.Sector?.NameEn ?? employeeSelectedInSwapping?.SectorEn) : null,
                         SectorAr = hasPlanPreparation ? (rotationPlanPreparation.Sector?.NameAr ?? swappingPlanPreparation.Sector?.NameAr ?? employeeSelectedInSwapping?.SectorAr) : null,
@@ -151,7 +151,7 @@ namespace SelfService.Services.InternalServices.EMSRotationRequestInternalServic
                     rotationRequest.EMSRotationPlanPreparationId = hasPlanPreparation ? planPreparation.Id : (Guid?)null;
                     rotationRequest.RequestType = hasPlanPreparation ? planPreparation.RotationType : null;
                     rotationRequest.NumberOfEmployees = rotationPlanPreparation.NumOfEmployees;
-                    rotationRequest.RotationPeriodType = hasPlanPreparation ? (swappingPlanPreparation != null ? rotationPlanPreparation.RotationPeriod.ToString() : null) : null;
+                    rotationRequest.RotationPeriodType = hasPlanPreparation ? (planPreparation.RotationType == PlanType.Rotation.ToString() ? rotationPlanPreparation.RotationPeriod.ToString() : null) : null;
                     rotationRequest.SectorId = hasPlanPreparation ? (rotationPlanPreparation.Sector?.Id ?? swappingPlanPreparation.Sector?.Id ?? employeeSelectedInSwapping?.SectorId) : null;
                     rotationRequest.SectorEn = hasPlanPreparation ? (rotationPlanPreparation.Sector?.NameEn ?? swappingPlanPreparation.Sector?.NameEn ?? employeeSelectedInSwapping?.SectorEn) : null;
                     rotationRequest.SectorAr = hasPlanPreparation ? (rotationPlanPreparation.Sector?.NameAr ?? swappingPlanPreparation.Sector?.NameAr ?? employeeSelectedInSwapping?.SectorAr) : null;

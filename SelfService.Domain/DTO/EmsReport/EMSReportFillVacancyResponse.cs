@@ -31,7 +31,7 @@ namespace SelfService.Domain.DTO.EmsReport
         [JsonProperty("vacancyJobTitleAR")]
         public string VacancyJobTitleAR { get; set; }
         [JsonProperty("requestDate")]
-        public DateTime RequestDate { get; set; }
+        public DateTime? RequestDate { get; set; }
         [JsonProperty("requesterName")]
         public string RequesterName { get; set; }
         [JsonProperty("sectorCode")]

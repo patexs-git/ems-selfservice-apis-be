@@ -1,11 +1,15 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
+using OfficeOpenXml;
 using SelfService.Domain.Abstraction;
 using SelfService.Domain.DTO.RotationPlanPreparation;
 using SelfService.Domain.Enum.EMS;
 using SelfService.Integration.Repositories.EMSRepository;
 using SelfService.Integration.Repositories.EMSRepository.Dtos.Body;
+using SelfService.Integration.Repositories.FileRepository;
+using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
 using SelfService.Services.Services.EMSRotationPlanPreparation;
 using SelfService.Services.Services.EMSRotationPlanPreparationService.Dto;
 using ServiceStack;
@@ -34,10 +38,12 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
         private readonly string _fileDownload;
         private readonly IConfiguration _configuration;
         private readonly IEMSRepository _emsRepository;
+        private readonly IFileRepository _fileRepository;
+        private readonly IEMSScoreCriteriaEmployeeConfigurationRepository _emsScoreCriteriaEmployeeConfigurationRepository;
 
         public EMSRotationPlanPreparationService(IUnitOfWork unitOfWork, IEMSRotationPlanPreparationRepository emsRotationPlanPreparationRepository, IEmployeeExemptionRepository employeeExemptionRepository,
             IMobilityEngineConfigurationRepository emsMobilityEngineConfigurationRepository, IEMSMobIndexConfigRepository emsMobilityIndexConfigurationRepository, IEMSGeneralConfigurationRepository emsGeneralConfigurationRepository,
-            IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IEMSRepository emsRepository)
+            IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IEMSRepository emsRepository, IFileRepository fileRepository, IEMSScoreCriteriaEmployeeConfigurationRepository emsScoreCriteriaEmployeeConfigurationRepository)
         {
             _unitOfWork = unitOfWork;
             _emsRotationPlanPreparationRepository = emsRotationPlanPreparationRepository;
@@ -49,6 +55,8 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
             _userName = _httpContextAccessor.HttpContext.User.FindFirstValue("user");
             _configuration = configuration;
             _emsRepository = emsRepository;
+            _fileRepository = fileRepository;
+            _emsScoreCriteriaEmployeeConfigurationRepository = emsScoreCriteriaEmployeeConfigurationRepository;
         }
 
         public async Task<ServiceOutput> AddAsync(AddPlanPreparationDto dto)
@@ -81,53 +89,65 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
                 throw new Exception("Mobility Index Configuration Not Found!");
             }
 
-            //Guid fileId = newPayload.value[0]["attachments"].value[0]["fileId"];
-            //string fileNameWithExtension = newPayload.value[0]["attachments"].value[0]["fileName"];
-            //var file = await _fileRepository.GetBase64ByFileId(fileId);
-            //string data = file.data;
-            //ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
-            //ExcelPackage package = ConvertBase64ToExcelPackage(data);
-            //var (rotationPlanCandidateOriginals, rotationPlanCandidateDestinations) = ConvertExcelToRotationPlanCandidates(package);
-
+            //if (rotationPlanPreparation.RotationPlanFileUpload != null)
+            //{
+            //    Guid fileId = rotationPlanPreparation.RotationPlanFileUpload.Id;
+            //    string fileNameWithExtension = rotationPlanPreparation.RotationPlanFileUpload.Name;
+            //    var file = await _fileRepository.GetBase64ByFileId(fileId);
+            //    string data = file.data;
+            //    ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            //    ExcelPackage package = ConvertBase64ToExcelPackages(data);
+            //    var rotationPlanCandidates = ConvertExcelToRotationPlanCandidates(package);
+            //}
 
             #region Integration for plan preparation
             var count = await _emsRotationPlanPreparationRepository.CountAsync(x => x.CreatedById == _userName);
             string id = (++count).ToString() + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+            var employeeSeizureScores = (await _emsScoreCriteriaEmployeeConfigurationRepository.FindAllAsync(s => s.ValidDate >= DateTime.Now,
+                                include: src => src.Include(s => s.EMSScoreCriteriaConfiguration)))
+                                .Select(c => new SeizureEmployeeScore { EmployeeId = c.EmployeeCode, Score = c.EMSScoreCriteriaConfiguration.Score }).ToList();
             var FillDataForIntegration = new RotationPlanDto()
             {
                 Id = id,
                 Config = new RotationPlanConfig()
                 {
                     PositionTitle = mobilityEngineConfiguration?.PositionTitle, // Done
-                    EmpExemptedFromRotation = mobilityEngineConfiguration?.EmpExemptedFromRotation, // Done
-                    MyProperty3 = true, // plan
-                    EmployeeCode = swappingPlanPreparation?.EmployeeId, // plan
-
-                    //BR_selected_candidtes = false, // plan
-                    //Candidates = false, // plan
-
+                    EmpExemptedFromRotation = _employeeExemptionRepository.GetEmployeeExemptions().Result.Any(), // Done
+                    BR_swap = swappingPlanPreparation?.EmployeeId != null, // plan
+                    EmployeeCode = swappingPlanPreparation?.EmployeeId != null ? swappingPlanPreparation?.EmployeeId : null,// plan
                     BR_garde = true,
                     BR_sector = true,
+                    BR_location = rotationPlanPreparation?.RotationPlanAutoDetails?.Locations != null ? rotationPlanPreparation?.RotationPlanAutoDetails?.Locations.Any() : null,
                     EmployeeCurrentPort = mobilityEngineConfiguration?.EmployeeCurrentPort,
-                    Department = mobilityEngineConfiguration?.Department,
+                    //Department = mobilityEngineConfiguration?.Department,
+                    Department = mobilityEngineConfiguration.Department,//request by Yazeed --> change
                     PreviousEmpViolationAtDestinationPort = mobilityEngineConfiguration?.PreviousEmpViolationAtDestinationPort,
-
-                    //EmpExemptedFromRotation = mobilityEngineConfiguration.EmpExemptedFromRotation,
-
                     LimitOnNoOfSwapsPerEmp = mobilityEngineConfiguration?.LimitOnNoOfSwapsPerEmp,
                     MaxNoOfSwapperEmp = mobilityEngineConfiguration?.MaxNoOfSwapsPerEmp,
                     MaxPerDept = mobilityEngineConfiguration?.MaxPerDept,
-                    Sectors = rotationPlanPreparation?.Sector?.Id,
-                    positionTitles = rotationPlanPreparation?.RotationPlanAutoDetails?.jobTitles == null ? null : rotationPlanPreparation?.RotationPlanAutoDetails?.jobTitles.Select(x => x.Id).ToList(),
+                    Sectors = rotationPlanPreparation == null ? new List<string>() { swappingPlanPreparation.Sector.Id } : new List<string>() { rotationPlanPreparation?.Sector?.Id },
+                    positionTitles = rotationPlanPreparation?.RotationPlanAutoDetails?.jobTitles == null ? null : rotationPlanPreparation?.RotationPlanAutoDetails?.jobTitles.Select(x => x.NameEn).ToList(),
                     IcPayGradesLookup = new List<string>() { "34", "35" },
                     supervisorPayGradesLookups = new List<string>() { "38", "39", "40" },
                     Locations = rotationPlanPreparation?.RotationPlanAutoDetails?.Locations == null ? null : rotationPlanPreparation?.RotationPlanAutoDetails?.Locations.Select(x => x.Id).ToList(),
-                    Exemptions = _employeeExemptionRepository.GetEmployeeExemptions().Result.Select(x => x.EmployeeId).ToList(),
+                    Exemptions = _employeeExemptionRepository.GetEmployeeExemptions()?.Result?.Select(x => x.EmployeeId).ToList(),
                     Grade = mobilityEngineConfiguration?.Grade,
                     IcGradeVariation = mobilityEngineConfiguration?.AllowedDiffInGrade,
                     MinGrade = rotationPlanPreparation?.RotationPlanAutoDetails?.Grade == null ? null : rotationPlanPreparation?.RotationPlanAutoDetails?.Grade?.Min.ToString(),
                     MaxGrade = rotationPlanPreparation?.RotationPlanAutoDetails?.Grade == null ? null : rotationPlanPreparation?.RotationPlanAutoDetails?.Grade?.Max.ToString(),
-                    RotationPeriod = rotationPlanPreparation?.PlanType.ToString(),
+                    RotationPeriod = rotationPlanPreparation == null ? null : rotationPlanPreparation.RotationPeriod.ToString(),
+                    BR_selected_candidtes = rotationPlanPreparation?.EmployeesToBeRotated == EmployeesToBeRotatedType.Upload,
+                    //Candidates =  null,
+                    Candidates = rotationPlanPreparation?.EmployeesToBeRotated == EmployeesToBeRotatedType.Upload ? await GetRotationPlanEmployeesUploaded(rotationPlanPreparation.RotationPlanFileUpload.Id) : null,
+                    SeizureEmployeeScores = employeeSeizureScores,
+
+                    EmpexemptedFromRotation = mobilityEngineConfiguration?.EmpExemptedFromRotation, // Done 
+                    EmpPreferredPort = mobilityEngineConfiguration?.EmpPreferredPort,
+                    ExemptionPeriod = mobilityEngineConfiguration.ExemptionPeriod, // pending
+                    //MaxNoAssignmentsPerYear = // pending
+                    //MaxPercentagePerDept = mobilityEngineConfiguration.MaxPerDept,  // duplicated
+                    AllowRotationForSameJobFamily = mobilityEngineConfiguration.MobilityIndex,
+                    NoOfEmployees = rotationPlanPreparation.NumOfEmployees
                 }
             };
             #endregion
@@ -145,8 +165,9 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
                 EMSMobilityIndexConfigurationId = mobilityIndexConfiguration.Id,
                 EMSGeneralConfigurationId = (await _emsGeneralConfigurationRepository.FirstOrDefaultAsync(c => c.IsDeleted == false))?.Id,
                 CreatedById = _userName,
-                FileName = Path.GetFileName(result.ToString()),
-                FilePath = result.ToString()
+                FileName = Path.GetFileName(result?.ToString()),
+                FilePath = result?.ToString(),
+                RotationPlanPreparationConfig = FillDataForIntegration.ToJson(),
             };
 
             var planPreparation = await _emsRotationPlanPreparationRepository.AddAsync(newPlan);
@@ -187,5 +208,95 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
             });
             return GetResponse(new { count = count, result = Result });
         }
+        
+        #region Helper
+        private ExcelPackage ConvertBase64ToExcelPackages(string base64String)
+        {
+            // Decode the Base64 string to byte array
+            byte[] bytes = Convert.FromBase64String(base64String);
+
+            // Create a new MemoryStream with the byte array
+            using (var memoryStream = new MemoryStream(bytes))
+            {
+                // Load the Excel package from the MemoryStream
+                var package = new ExcelPackage(memoryStream);
+                return package;
+            }
+        }
+        private List<GetRotationPlanCandidateDto> ConvertExcelToRotationPlanCandidates(ExcelPackage packagefile)
+        {
+            var EmployeesCandidates = new List<GetRotationPlanCandidateDto>();
+
+            using (var package = packagefile)
+            {
+                var originalWorksheet = package.Workbook.Worksheets["Employees"]; // Assuming the data is in the first worksheet
+
+                int employeesIdCount = originalWorksheet.Dimension.Rows;
+
+                // Loop through each row in the worksheet
+                for (int row = 2; row <= employeesIdCount; row++) // Assuming the first row is the header
+                {
+                    var employeeId = originalWorksheet.Cells[row, 1].Value?.ToString().Trim();
+                    var positionCode = originalWorksheet.Cells[row, 2].Value?.ToString().Trim();
+                    if (string.IsNullOrEmpty(employeeId) || string.IsNullOrEmpty(positionCode))
+                        continue;
+
+                    EmployeesCandidates.Add(new GetRotationPlanCandidateDto
+                    {
+                        // Assuming the data is in columns A, B, and C
+                        EmployeeId = employeeId,
+                        PositionCode = positionCode
+                    });
+                }
+            }
+
+            return EmployeesCandidates;
+        }
+        #endregion
+
+        #region Helper A
+        private async Task<List<string>> GetRotationPlanEmployeesUploaded(Guid fileId)
+        {
+            var file = await _fileRepository.GetBase64ByFileId(fileId);
+            string data = file.data;
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            ExcelPackage package = ConvertBase64ToExcelPackage(data);
+
+            var employeeIds = new List<string>();
+
+            using (package)
+            {
+                var originalWorksheet = package.Workbook.Worksheets["Employees"]; // Assuming the data is in the first worksheet
+
+                int originalRowCount = originalWorksheet.Dimension.Rows;
+
+                // Loop through each row in the worksheet
+                for (int row = 2; row <= originalRowCount; row++) // Assuming the first row is the header
+                {
+                    var employeeId = originalWorksheet.Cells[row, 1].Value?.ToString().Trim();
+                    if (string.IsNullOrEmpty(employeeId))
+                        continue;
+
+                    employeeIds.Add(employeeId);
+                }
+
+                return employeeIds;
+            }
+        }
+        private ExcelPackage ConvertBase64ToExcelPackage(string base64String)
+        {
+            // Decode the Base64 string to byte array
+            byte[] bytes = Convert.FromBase64String(base64String);
+
+            // Create a new MemoryStream with the byte array
+            using (var memoryStream = new MemoryStream(bytes))
+            {
+                // Load the Excel package from the MemoryStream
+                var package = new ExcelPackage(memoryStream);
+                return package;
+            }
+        }
+        #endregion
+
     }
 }

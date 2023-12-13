@@ -2562,257 +2562,319 @@ namespace SelfService.Services.Services.TasksService
         /// <returns></returns>
         public async Task<ServiceOutput> ExecuteActionOnRotation(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
-            var employeeData = await GetEmployeeData(userEmail, languageCode);
-            employeeData.IsOwner = dto.IsOwner;
-
-            var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId,
-                    include: src => src.Include(ta => ta.Request).Include(ta => ta.RequestPendingOn));
-
-            var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
-
-            //validations
-            if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensationDirector)
+            try
             {
-                var hadRotationCandidateSendBack = await _emsRotationCandidateDestinationRepository.Any(c => c.RequestOrder == task.Request.RequestOrder && c.DidCompensationDirectorSendBack == true);
-                if (action.ActionCode == Domain.Enum.Action.Approve && hadRotationCandidateSendBack)
+                //Validation Step (Check if user or delegated from users are assigned to this task)
+                var isValid = await ValidateTaskOwner(userEmail, dto.BpmTaskId);
+                if (!isValid)
                 {
-                    throw new YouxelException(languageCode == Language.En
-                           ? "can't execute action because one or more candidates have been selected to send back"
-                           : "لا يمكن تنفيذ هذا الاجراء لأنه تم تحديد واحد أو أكثر من المرشحين لإعادته");
+                    throw new Exception(languageCode == Language.En
+                               ? "You don't have permission to take action on this task."
+                               : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
                 }
-                else if (action.ActionCode == Domain.Enum.Action.SendBack && !hadRotationCandidateSendBack)
+
+                var employeeData = new CacheEmployeeDto();
+                if (!String.IsNullOrEmpty(userEmail) && userEmail.ToLower() == "diwan@zatca.gov.sa")
                 {
-                    throw new YouxelException(languageCode == Language.En
-                           ? "can't execute action because no one or more candidates have been selected to send back"
-                           : "لا يمكن تنفيذ هذا الاجراء لأنه لم يتم تحديد واحد أو أكثر من المرشحين لإعادته");
+                    //employee static data
+                    employeeData = GetDiwanSystemDetails();
                 }
-            }
-
-            // prepare bpm payload
-            var bpmPayload = new Dictionary<string, dynamic>();
-
-            bpmPayload.Add("additionalDataEditableLevel", task.AdditionalDataEditableLevel);
-
-            if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensationDirector &&
-                action.ActionCode == Domain.Enum.Action.SendBack)
-            {
-                var rotationCandidates = await _emsRotationCandidateRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
-                    c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack == true, include: src => src.Include(c => c.EMSRotationCandidateDestination));
-
-                var compensationFocalPoints = rotationCandidates.DistinctBy(c => c.CompensationFocalPoint).Select(c => c.CompensationFocalPoint).ToList();
-
-                bpmPayload.Add("compensationTeamList", compensationFocalPoints);
-            }
-
-            else if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSMobilityTeam && action.ActionCode == Domain.Enum.Action.Approve)
-            {
-                var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder, include: src => src.Include(c => c.EMSRotationCandidate));
-                var employees = new List<BpmHandoverEmployee>();
-                foreach (var employee in rotationCandidates)
+                else
                 {
-                    employees.Add(new BpmHandoverEmployee
+                    employeeData = await GetEmployeeData(userEmail, languageCode);
+                }
+                employeeData.IsOwner = dto.IsOwner;
+
+                var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId,
+                        include: src => src.Include(ta => ta.Request).Include(ta => ta.RequestPendingOn));
+
+                var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
+
+                //validations
+                if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensationDirector)
+                {
+                    var hadRotationCandidateSendBack = await _emsRotationCandidateDestinationRepository.Any(c => c.RequestOrder == task.Request.RequestOrder && c.DidCompensationDirectorSendBack == true);
+                    if (action.ActionCode == Domain.Enum.Action.Approve && hadRotationCandidateSendBack)
                     {
-                        EmployeeId = employee.EmployeeId,
-                        EmployeeNameEn = employee.EmployeeNameEn,
-                        EmployeeNameAr = employee.EmployeeNameAr,
-                        JobId = employee.EMSRotationCandidate.JobCode,
-                        CurrentPositionId = employee.EMSRotationCandidate.PositionCode,
-                        FuturePositionId = employee.PositionCode,
-                        Sector = new InfoDetails(employee.SectorId, employee.SectorEn, employee.SectorAr),
-                        CurrentLocation = new InfoDetails(employee.EMSRotationCandidate.LocationId, employee.EMSRotationCandidate.LocationEn, employee.EMSRotationCandidate.LocationAr),
-                        FutureLocation = new InfoDetails(employee.LocationId, employee.LocationEn, employee.LocationAr),
-                        FutureManagerId = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
-                        FutureManager = new BpmHandoverManager
-                        {
-                            Id = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
-                            ManagerName = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn
-                        },
-                    });
-                }
-
-                bpmPayload.Add("employeesData", employees);
-            }
-
-
-            else if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner && action.ActionCode == Domain.Enum.Action.Approve)
-            {
-                var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder, include: src => src.Include(c => c.EMSRotationCandidate));
-                var employees = new List<BpmHandoverEmployee>();
-                foreach (var employee in rotationCandidates)
-                {
-                    employees.Add(new BpmHandoverEmployee
+                        throw new YouxelException(languageCode == Language.En
+                               ? "can't execute action because one or more candidates have been selected to send back"
+                               : "لا يمكن تنفيذ هذا الاجراء لأنه تم تحديد واحد أو أكثر من المرشحين لإعادته");
+                    }
+                    else if (action.ActionCode == Domain.Enum.Action.SendBack && !hadRotationCandidateSendBack)
                     {
-                        EmployeeId = employee.EmployeeId,
-                        EmployeeNameEn = employee.EmployeeNameEn,
-                        EmployeeNameAr = employee.EmployeeNameAr,
-                        JobId = employee.EMSRotationCandidate.JobCode,
-                        CurrentPositionId = employee.EMSRotationCandidate.PositionCode,
-                        FuturePositionId = employee.PositionCode,
-                        Sector = new InfoDetails(employee.SectorId, employee.SectorEn, employee.SectorAr),
-                        CurrentLocation = new InfoDetails(employee.EMSRotationCandidate.LocationId, employee.EMSRotationCandidate.LocationEn, employee.EMSRotationCandidate.LocationAr),
-                        FutureLocation = new InfoDetails(employee.LocationId, employee.LocationEn, employee.LocationAr),
-                        FutureManagerId = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
-                        FutureManager = new BpmHandoverManager
-                        {
-                            Id = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
-                            ManagerName = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn
-                        },
-                        FutureCompensation = employee.LastCompensationData != null ? employee.LastCompensationData.FromJson<AutoFutureEmployeeCompensationDto>() : employee.AutoCompensationData.FromJson<AutoFutureEmployeeCompensationDto>(),
-                    });
-                }
-
-                bpmPayload.Add("employeesData", employees);
-            }
-
-            var completeTaskBody = new CompleteTaskBody
-            {
-                TaskId = dto.BpmTaskId,
-                ProcessId = task.BpmProcessId.ToString(),
-                ActionType = "Complete",
-                UserAction = action.ActionCode,
-                AssignTo = "",
-                CompletedBy = String.IsNullOrEmpty(employeeData.CreatedByEmail) ? "" : Regex.GetUserId(employeeData.CreatedByEmail),
-                NextApproval = dto.NextApproval,
-                UserComment = dto.Payload?.Comment,
-                payload = JsonConvert.SerializeObject(bpmPayload),
-            };
-
-            var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
-
-            if (!bpmResult)
-            {
-                throw new Exception(languageCode == Language.En
-                        ? "can't execute action from bpm side'"
-                        : "لا يمكن تنفيذ هذا الاجراء");
-            }
-            else
-            {
-                task.IsCompleted = true;
-                task.CompletionDate = DateTime.UtcNow;
-                var result = await UpdateTask(task, action, dto.Payload, employeeData);
-                if (!result)
-                    return GetResponse(false);
-            }
-
-            if (dto.Attachments != null && dto.Attachments.Any())
-                await AddTaskAttachment(dto.Attachments, task.Id);
-
-            if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSHRBusinessPartner &&
-               action.ActionCode == Domain.Enum.Action.Approve)
-            {
-                var rotationCandidates = await _emsRotationCandidateRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
-                    c.HRBPFocalPoint == Regex.GetUserId(userEmail),
-                    include: src => src.Include(c => c.EMSRotationCandidateDestination), disableTracking: false);
-
-                if (rotationCandidates.Any())
-                {
-                    _fireForgetRepositoryHandler.ExecuteGettingFutureEmployeeCompensation(async (compensationInternalService, emsRepository, k9ConfigurationsRepository, housingConfigurationsRepository, relocationConfigurationsRepository, transportationConfigurationsRepository,
-                        distantLocationConfigurationsRepository, fieldPortAllowanceConfigurationsRepository, emsRotationCandidateRepository, unitOfWork) =>
-                    {
-                        try
-                        {
-                            foreach (var rotationCandidate in rotationCandidates)
-                            {
-                                var employeeCompensation = await compensationInternalService.GetAutoFutureEmployeeCompensation(rotationCandidate.EmployeeId, rotationCandidate.PositionCode);
-                                rotationCandidate.CurrentTotalSalary = employeeCompensation.CurrentEmployeeCompensation.TotalSalary;
-                                rotationCandidate.CurrentCompensationData = employeeCompensation.CurrentEmployeeCompensation.ToJson();
-                                rotationCandidate.EMSRotationCandidateDestination.FutureTotalSalary = employeeCompensation.AutoFutureEmployeeCompensation.TotalSalary;
-                                rotationCandidate.EMSRotationCandidateDestination.AutoCompensationData = employeeCompensation.AutoFutureEmployeeCompensation.ToJson();
-                                rotationCandidate.EMSRotationCandidateDestination.HasFinancialImpact = employeeCompensation.CurrentEmployeeCompensation.TotalSalary != employeeCompensation.AutoFutureEmployeeCompensation.TotalSalary;
-                            }
-                            emsRotationCandidateRepository.UpdateRange(rotationCandidates);
-                            var affectedRows = await unitOfWork.CommitAsync();
-                            if (affectedRows <= 0)
-                                throw new YouxelException("Error Adding Future Employee Compensation!");
-                        }
-                        catch (Exception ex)
-                        {
-                            throw new YouxelException(ex.Message);
-                        }
-                    });
-                }
-            }
-
-            else if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensation &&
-                action.ActionCode == Domain.Enum.Action.Approve)
-            {
-                var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
-                    c.EMSRotationCandidate.CompensationFocalPoint == Regex.GetUserId(userEmail) && c.DidCompensationDirectorSendBack == true,
-                    include: src => src.Include(c => c.EMSRotationCandidate), disableTracking: false);
-
-                if (rotationCandidates.Any())
-                {
-                    rotationCandidates.ForEach(c =>
-                    {
-                        c.DidCompensationDirectorSendBack = false;
-                        c.CompensationDirectorSendBackComment = null;
-                    });
-                    _emsRotationCandidateDestinationRepository.UpdateRange(rotationCandidates);
-                    await _uow.CommitAsync();
-                }
-            }
-
-            else if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
-               action.ActionCode == Domain.Enum.Action.Approve)
-            {
-                var rotationRequest = await _emsRotationRequestRepository.FirstOrDefaultAsync(c => c.RequestId == task.Request.Id,
-                        include: src => src.Include(c => c.EMSRotationCandidates).ThenInclude(c => c.EMSRotationCandidateDestination), disableTracking: false);
-                rotationRequest.IsGovernorApprove = true;
-                await _emsRotationRequestRepository.UpdateAsync(rotationRequest);
-
-                // Add Rotation Extension Candidates
-                DateTime? tenureEndDate = null;
-                DateTime? extensionNotificationDate = null;
-                var isPlanType = Enum.TryParse<PlanType>(rotationRequest.RequestType, true, out PlanType planType);
-                if (isPlanType && planType == PlanType.Rotation)
-                {
-                    var isRotationPeriodType = Enum.TryParse<RotationPeriodType>(rotationRequest.RotationPeriodType, true, out RotationPeriodType rotationPeriodType);
-                    if (isRotationPeriodType)
-                    {
-                        var mobilityEngineConfig = await _mobilityEngineConfigurationRepository.FirstOrDefaultAsync(g => g.IsDeleted == false);
-                        if (mobilityEngineConfig != null && mobilityEngineConfig.DaysBeforeRotationEnd.HasValue)
-                        {
-                            double daysBeforeRotationEnd = (double)mobilityEngineConfig.DaysBeforeRotationEnd;
-                            switch (rotationPeriodType)
-                            {
-                                case RotationPeriodType.Short:
-                                    tenureEndDate = DateTime.Now.AddMonths(6);
-                                    break;
-                                case RotationPeriodType.Long:
-                                    tenureEndDate = DateTime.Now.AddYears(4);
-                                    break;
-                            }
-                            extensionNotificationDate = tenureEndDate.HasValue ? tenureEndDate.Value.AddDays(-daysBeforeRotationEnd) : (DateTime?)null;
-                        }
+                        throw new YouxelException(languageCode == Language.En
+                               ? "can't execute action because no one or more candidates have been selected to send back"
+                               : "لا يمكن تنفيذ هذا الاجراء لأنه لم يتم تحديد واحد أو أكثر من المرشحين لإعادته");
                     }
                 }
-                var rotationExtensionCandidates = rotationRequest.EMSRotationCandidates.Select(c => new EMSCandidateRotationExtension
+
+                // prepare bpm payload
+                var bpmPayload = new Dictionary<string, dynamic>();
+
+                bpmPayload.Add("additionalDataEditableLevel", task.AdditionalDataEditableLevel);
+
+                if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensationDirector &&
+                    action.ActionCode == Domain.Enum.Action.SendBack)
                 {
-                    EmployeeId = c.EmployeeId,
-                    EmployeeNameAr = c.EmployeeNameAr,
-                    EmployeeNameEn = c.EmployeeNameEn,
-                    ManagerId = c.EMSRotationCandidateDestination.ManagerId,
-                    ManagerNameAr = c.EMSRotationCandidateDestination.ManagerNameAr,
-                    ManagerNameEn = c.EMSRotationCandidateDestination.ManagerNameEn,
-                    JobCode = c.EMSRotationCandidateDestination.JobCode,
-                    JobTitleAr = c.EMSRotationCandidateDestination.JobTitleAr,
-                    JobTitleEn = c.EMSRotationCandidateDestination.JobTitleEn,
-                    LocationId = c.EMSRotationCandidateDestination.LocationId,
-                    LocationAr = c.EMSRotationCandidateDestination.LocationAr,
-                    LocationEn = c.EMSRotationCandidateDestination.LocationEn,
-                    GovernorApprovalDate = DateTime.Now,
-                    EffectiveDate = rotationRequest.EffectiveDate,
-                    ExtensionNotificationDate = extensionNotificationDate,
-                    TenureEndDate = tenureEndDate,
-                    RotationPeriodType = rotationRequest.RotationPeriodType,
-                    EMSRotationRequestId = rotationRequest.Id
-                });
+                    var rotationCandidates = await _emsRotationCandidateRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
+                        c.EMSRotationCandidateDestination.DidCompensationDirectorSendBack == true, include: src => src.Include(c => c.EMSRotationCandidateDestination));
 
-                _emsRotationProcessGridRepository.AddRange(rotationExtensionCandidates);
-                await _uow.CommitAsync();
+                    var compensationFocalPoints = rotationCandidates.DistinctBy(c => c.CompensationFocalPoint).Select(c => c.CompensationFocalPoint).ToList();
+
+                    bpmPayload.Add("compensationTeamList", compensationFocalPoints);
+                }
+
+                else if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSMobilityTeam && action.ActionCode == Domain.Enum.Action.Approve)
+                {
+                    var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder, include: src => src.Include(c => c.EMSRotationCandidate));
+                    var employees = new List<BpmHandoverEmployee>();
+                    foreach (var employee in rotationCandidates)
+                    {
+                        employees.Add(new BpmHandoverEmployee
+                        {
+                            EmployeeId = employee.EmployeeId,
+                            EmployeeNameEn = employee.EmployeeNameEn,
+                            EmployeeNameAr = employee.EmployeeNameAr,
+                            JobId = employee.EMSRotationCandidate.JobCode,
+                            CurrentPositionId = employee.EMSRotationCandidate.PositionCode,
+                            FuturePositionId = employee.PositionCode,
+                            Sector = new InfoDetails(employee.SectorId, employee.SectorEn, employee.SectorAr),
+                            CurrentLocation = new InfoDetails(employee.EMSRotationCandidate.LocationId, employee.EMSRotationCandidate.LocationEn, employee.EMSRotationCandidate.LocationAr),
+                            FutureLocation = new InfoDetails(employee.LocationId, employee.LocationEn, employee.LocationAr),
+                            FutureManagerId = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
+                            FutureManager = new BpmHandoverManager
+                            {
+                                Id = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
+                                ManagerName = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn
+                            },
+                        });
+                    }
+
+                    bpmPayload.Add("employeesData", employees);
+                }
+
+
+                else if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner && action.ActionCode == Domain.Enum.Action.Approve)
+                {
+                    var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder, include: src => src.Include(c => c.EMSRotationCandidate));
+                    var employees = new List<BpmHandoverEmployee>();
+                    foreach (var employee in rotationCandidates)
+                    {
+                        employees.Add(new BpmHandoverEmployee
+                        {
+                            EmployeeId = employee.EmployeeId,
+                            EmployeeNameEn = employee.EmployeeNameEn,
+                            EmployeeNameAr = employee.EmployeeNameAr,
+                            JobId = employee.EMSRotationCandidate.JobCode,
+                            CurrentPositionId = employee.EMSRotationCandidate.PositionCode,
+                            FuturePositionId = employee.PositionCode,
+                            Sector = new InfoDetails(employee.SectorId, employee.SectorEn, employee.SectorAr),
+                            CurrentLocation = new InfoDetails(employee.EMSRotationCandidate.LocationId, employee.EMSRotationCandidate.LocationEn, employee.EMSRotationCandidate.LocationAr),
+                            FutureLocation = new InfoDetails(employee.LocationId, employee.LocationEn, employee.LocationAr),
+                            FutureManagerId = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
+                            FutureManager = new BpmHandoverManager
+                            {
+                                Id = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerId,
+                                ManagerName = employee.HRBPData.FromJson<HRFutureInfoDto>().FutureManagerEn
+                            },
+                            FutureCompensation = employee.LastCompensationData != null ? employee.LastCompensationData.FromJson<AutoFutureEmployeeCompensationDto>() : employee.AutoCompensationData.FromJson<AutoFutureEmployeeCompensationDto>(),
+                        });
+                    }
+
+                    bpmPayload.Add("employeesData", employees);
+                }
+
+                var completeTaskBody = new CompleteTaskBody
+                {
+                    TaskId = dto.BpmTaskId,
+                    ProcessId = task.BpmProcessId.ToString(),
+                    ActionType = "Complete",
+                    UserAction = action.ActionCode,
+                    AssignTo = "",
+                    CompletedBy = String.IsNullOrEmpty(employeeData.CreatedByEmail) ? "" : Regex.GetUserId(employeeData.CreatedByEmail),
+                    NextApproval = dto.NextApproval,
+                    UserComment = dto.Payload?.Comment,
+                    payload = JsonConvert.SerializeObject(bpmPayload),
+                };
+
+                var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
+
+                if (!bpmResult)
+                {
+                    throw new Exception(languageCode == Language.En
+                            ? "can't execute action from bpm side'"
+                            : "لا يمكن تنفيذ هذا الاجراء");
+                }
+                else
+                {
+
+                    dto.Payload.Payload = new InitiateRequestDto[1]; //payload.ToArray();
+                    dto.Payload.Payload[0] = new InitiateRequestDto
+                    {
+                        value = new List<dynamic>()
+                    {
+                        DictionaryToObject(bpmPayload)
+                    }
+                    };
+
+                    task.IsCompleted = true;
+                    task.CompletionDate = DateTime.UtcNow;
+                    var result = await UpdateTask(task, action, dto.Payload, employeeData);
+                    if (!result)
+                        return GetResponse(false);
+                }
+
+                if (dto.Attachments != null && dto.Attachments.Any())
+                    await AddTaskAttachment(dto.Attachments, task.Id);
+
+                if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSHRBusinessPartner &&
+                   action.ActionCode == Domain.Enum.Action.Approve)
+                {
+                    var rotationCandidates = await _emsRotationCandidateRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
+                        c.HRBPFocalPoint == Regex.GetUserId(userEmail),
+                        include: src => src.Include(c => c.EMSRotationCandidateDestination), disableTracking: false);
+
+                    if (rotationCandidates.Any())
+                    {
+                        _fireForgetRepositoryHandler.ExecuteGettingFutureEmployeeCompensation(async (compensationInternalService, emsRepository, k9ConfigurationsRepository, housingConfigurationsRepository, relocationConfigurationsRepository, transportationConfigurationsRepository,
+                            distantLocationConfigurationsRepository, fieldPortAllowanceConfigurationsRepository, emsRotationCandidateRepository, unitOfWork) =>
+                        {
+                            try
+                            {
+                                foreach (var rotationCandidate in rotationCandidates)
+                                {
+                                    var employeeCompensation = await compensationInternalService.GetAutoFutureEmployeeCompensation(rotationCandidate.EmployeeId, rotationCandidate.PositionCode);
+                                    rotationCandidate.CurrentTotalSalary = employeeCompensation.CurrentEmployeeCompensation.TotalSalary;
+                                    rotationCandidate.CurrentCompensationData = employeeCompensation.CurrentEmployeeCompensation.ToJson();
+                                    rotationCandidate.EMSRotationCandidateDestination.FutureTotalSalary = employeeCompensation.AutoFutureEmployeeCompensation.TotalSalary;
+                                    rotationCandidate.EMSRotationCandidateDestination.AutoCompensationData = employeeCompensation.AutoFutureEmployeeCompensation.ToJson();
+                                    rotationCandidate.EMSRotationCandidateDestination.HasFinancialImpact = employeeCompensation.CurrentEmployeeCompensation.TotalSalary != employeeCompensation.AutoFutureEmployeeCompensation.TotalSalary;
+                                }
+                                emsRotationCandidateRepository.UpdateRange(rotationCandidates);
+                                var affectedRows = await unitOfWork.CommitAsync();
+                                if (affectedRows <= 0)
+                                    throw new YouxelException("Error Adding Future Employee Compensation!");
+                            }
+                            catch (Exception ex)
+                            {
+                                throw new YouxelException(ex.Message);
+                            }
+                        });
+                    }
+                }
+
+                else if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensation &&
+                    action.ActionCode == Domain.Enum.Action.Approve)
+                {
+                    var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
+                        c.EMSRotationCandidate.CompensationFocalPoint == Regex.GetUserId(userEmail) && c.DidCompensationDirectorSendBack == true, disableTracking: false);
+
+                    if (rotationCandidates.Any())
+                    {
+                        rotationCandidates.ForEach(c =>
+                        {
+                            c.DidCompensationDirectorSendBack = false;
+                            c.CompensationDirectorSendBackComment = null;
+                        });
+                        _emsRotationCandidateDestinationRepository.UpdateRange(rotationCandidates);
+                        await _uow.CommitAsync();
+                    }
+                }
+
+                else if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSCompensationDirector &&
+                    action.ActionCode == Domain.Enum.Action.SendBack)
+                {
+                    var rotationCandidates = await _emsRotationCandidateDestinationRepository.FindAllAsync(c => c.RequestOrder == task.Request.RequestOrder &&
+                        c.DidCompensationDirectorSendBack == null, disableTracking: false);
+
+                    if (rotationCandidates.Any())
+                    {
+                        rotationCandidates.ForEach(c => c.DidCompensationDirectorSendBack = false);
+                        _emsRotationCandidateDestinationRepository.UpdateRange(rotationCandidates);
+                        await _uow.CommitAsync();
+                    }
+                }
+
+                else if (task?.RequestPendingOn?.PendingOnCode == PendingOn.EMSGoverner &&
+                   action.ActionCode == Domain.Enum.Action.Approve)
+                {
+                    var rotationRequest = await _emsRotationRequestRepository.FirstOrDefaultAsync(c => c.RequestId == task.Request.Id,
+                            include: src => src.Include(c => c.EMSRotationCandidates).ThenInclude(c => c.EMSRotationCandidateDestination), disableTracking: false);
+                    rotationRequest.IsGovernorApprove = true;
+                    await _emsRotationRequestRepository.UpdateAsync(rotationRequest);
+
+                    // Add Rotation Extension Candidates
+                    DateTime? tenureEndDate = null;
+                    DateTime? extensionNotificationDate = null;
+                    var isPlanType = Enum.TryParse<PlanType>(rotationRequest.RequestType, true, out PlanType planType);
+                    if (isPlanType && planType == PlanType.Rotation)
+                    {
+                        var isRotationPeriodType = Enum.TryParse<RotationPeriodType>(rotationRequest.RotationPeriodType, true, out RotationPeriodType rotationPeriodType);
+                        if (isRotationPeriodType)
+                        {
+                            var mobilityEngineConfig = await _mobilityEngineConfigurationRepository.FirstOrDefaultAsync(g => g.IsDeleted == false);
+                            if (mobilityEngineConfig != null && mobilityEngineConfig.DaysBeforeRotationEnd.HasValue)
+                            {
+                                double daysBeforeRotationEnd = (double)mobilityEngineConfig.DaysBeforeRotationEnd;
+                                switch (rotationPeriodType)
+                                {
+                                    case RotationPeriodType.Short:
+                                        tenureEndDate = DateTime.Now.AddMonths(6);
+                                        break;
+                                    case RotationPeriodType.Long:
+                                        tenureEndDate = DateTime.Now.AddYears(4);
+                                        break;
+                                }
+                                extensionNotificationDate = tenureEndDate.HasValue ? tenureEndDate.Value.AddDays(-daysBeforeRotationEnd) : (DateTime?)null;
+                            }
+                        }
+                    }
+                    var rotationExtensionCandidates = rotationRequest.EMSRotationCandidates.Select(c => new EMSCandidateRotationExtension
+                    {
+                        EmployeeId = c.EmployeeId,
+                        EmployeeNameAr = c.EmployeeNameAr,
+                        EmployeeNameEn = c.EmployeeNameEn,
+                        ManagerId = c.EMSRotationCandidateDestination.ManagerId,
+                        ManagerNameAr = c.EMSRotationCandidateDestination.ManagerNameAr,
+                        ManagerNameEn = c.EMSRotationCandidateDestination.ManagerNameEn,
+                        JobCode = c.EMSRotationCandidateDestination.JobCode,
+                        JobTitleAr = c.EMSRotationCandidateDestination.JobTitleAr,
+                        JobTitleEn = c.EMSRotationCandidateDestination.JobTitleEn,
+                        LocationId = c.EMSRotationCandidateDestination.LocationId,
+                        LocationAr = c.EMSRotationCandidateDestination.LocationAr,
+                        LocationEn = c.EMSRotationCandidateDestination.LocationEn,
+                        GovernorApprovalDate = DateTime.Now,
+                        EffectiveDate = rotationRequest.EffectiveDate,
+                        ExtensionNotificationDate = extensionNotificationDate,
+                        TenureEndDate = tenureEndDate,
+                        RotationPeriodType = rotationRequest.RotationPeriodType,
+                        EMSRotationRequestId = rotationRequest.Id
+                    });
+
+                    _emsRotationProcessGridRepository.AddRange(rotationExtensionCandidates);
+                    await _uow.CommitAsync();
+                }
+
+                return GetResponse(true);
             }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error At Execute Action On Rotation Task", JsonConvert.SerializeObject(ex.Message));
+                return GetResponse(null, "ERR_EMS_51", false);
+            }           
+        }
 
-            return GetResponse(true);
+        private static dynamic DictionaryToObject(IDictionary<String, dynamic> dictionary)
+        {
+            var expandoObj = new ExpandoObject();
+            var expandoObjCollection = (ICollection<KeyValuePair<String, dynamic>>)expandoObj;
+
+            foreach (var keyValuePair in dictionary)
+            {
+                expandoObjCollection.Add(keyValuePair);
+            }
+            dynamic eoDynamic = expandoObj;
+            return eoDynamic;
         }
 
         /// <summary>
@@ -3926,106 +3988,128 @@ namespace SelfService.Services.Services.TasksService
         /// <returns></returns>
         public async Task<ServiceOutput> ExecuteActionOnSpecialCircumstancesTransferRequest(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
-            //var PrepareFor = PrepareForm(dto.Payload);
-            //var PrepareForToJson = Newtonsoft.Json.JsonConvert.SerializeObject(PrepareFor);
-            //var NewPayload = "payload:\"" + PrepareForToJson + "\"";
-            var employeeData = await GetEmployeeData(userEmail, languageCode);
-
-
-            employeeData.IsOwner = dto.IsOwner;
-            var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
-                            src => src.Include(ta => ta.Request).ThenInclude(ta => ta.RequestPendingOn));
-            var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
-            //var addForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
-            //    .GetAsync(a => a.RequestId == task.RequestId);
-            //requestDto.ViewAdditionalForm = JsonConvert.DeserializeObject<object>(addForm?.SubmittedRowDataJson);
-            var updateTaskResult = await UpdateTask(task, action, dto.Payload,
-                employeeData);
-
-            /*
-             * adding new value for specia circu workflow.. as per request in call with SAG 20 DEC 2022
-             * below section need to be separated to new api
-             */
-            var additionalItem = new InitiateRequestDto();
-            additionalItem.id = "additionalDataEditableLevel";
-            additionalItem.name = "additionalDataEditableLevel";
-            additionalItem.value = new List<dynamic>();
-            additionalItem.value.Add(task.AdditionalDataEditableLevel);
-
-            var temp = dto.Payload.Payload.ToList();
-            temp.Add(additionalItem);
-            dto.Payload.Payload = temp.ToArray();
-
-            var PrepareFor = PrepareForm(dto.Payload);
-            var PrepareForToJson = Newtonsoft.Json.JsonConvert.SerializeObject(PrepareFor);
-
-            if (updateTaskResult)
+            try
             {
-                //Fire Events when ExecuteAction
-                var (result, messageCode) = await FireDomainEventsForExecuteAction(action, task);
-                if (!result)
-                    return GetResponse(null, messageCode, false);
-
-                await AddTaskAttachment(dto.Attachments, task.Id);
-                var nextApproval = await _specialCircuTransferRequestInternalServices.GetNextApproval(task.Request, action, false, dto.NextApproval);
-                var completeTaskBody = new CompleteTaskBody
+                //Validation Step (Check if user or delegated from users are assigned to this task)
+                var isValid = await ValidateTaskOwner(userEmail, dto.BpmTaskId);
+                if (!isValid)
                 {
-                    TaskId = dto.BpmTaskId,
-                    ProcessId = task.BpmProcessId.ToString(),
-                    ActionType = "Complete",
-                    UserAction = action.ActionCode,
-                    AssignTo = "",
-                    CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
-                    NextApproval = nextApproval ?? dto.NextApproval,
-                    UserComment = dto.UserComment,
-                    payload = PrepareForToJson
-                };
-                var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
-                if (!bpmResult)
                     throw new Exception(languageCode == Language.En
-                        ? "can't execute action from bpm side'"
-                        : "لا يمكن تنفيذ هذا الاجراء");
-
-                task.IsCompleted = true;
-                task.CompletionDate = DateTime.UtcNow;
-                await _taskRepository.UpdateAsync(task);
-                await _uow.CommitAsync();
-
-                if (action.ActionCode == Domain.Enum.Action.Reject)
-                {
-                    var specialCircRequest = await _adminDashboardRequestRepository.GetAsync(c => c.RequestId == task.RequestId);
-                    specialCircRequest.StatusId = (int)Domain.Enum.Status.Rejected;
-                    specialCircRequest.RejectionReason = string.IsNullOrEmpty(dto.UserComment) ? dto.Payload.Comment : dto.UserComment;
-                    await _adminDashboardRequestRepository.UpdateAsync(specialCircRequest);
-                    await _uow.CommitAsync();
+                               ? "You don't have permission to take action on this task."
+                               : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
                 }
-                if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSHRBusinessPartner
-                       && action.ActionCode == Domain.Enum.Action.FillData)
-                {
-                    var isVacant = dto.Payload.Payload.FirstOrDefault(a => a.name == "new_Vacant")?.value[0]?.key == "Vacant";
-                    if (isVacant)
-                    {
-                        var specialCircTrnsferRequest = await _adminDashboardRequestRepository.GetAsync(r => r.RequestId == task.RequestId);
-                        if (specialCircTrnsferRequest == null)
-                            throw new YouxelException("Transfer Request For Special Circumstances Not Found!");
 
-                        var positionId = dto.Payload.Payload.FirstOrDefault(a => a.name == "positionId")?.value[0];
-                        specialCircTrnsferRequest.VacantPositionId = positionId;
-                        await _adminDashboardRequestRepository.UpdateAsync(specialCircTrnsferRequest);
+                var employeeData = new CacheEmployeeDto();
+                if (!String.IsNullOrEmpty(userEmail) && userEmail.ToLower() == "diwan@zatca.gov.sa")
+                {
+                    //employee static data
+                    employeeData = GetDiwanSystemDetails();
+                }
+                else
+                {
+                    employeeData = await GetEmployeeData(userEmail, languageCode);
+                }
+                employeeData.IsOwner = dto.IsOwner;
+
+                var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
+                                src => src.Include(ta => ta.Request).ThenInclude(ta => ta.RequestPendingOn));
+                var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
+                //var addForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
+                //    .GetAsync(a => a.RequestId == task.RequestId);
+                //requestDto.ViewAdditionalForm = JsonConvert.DeserializeObject<object>(addForm?.SubmittedRowDataJson);
+                var updateTaskResult = await UpdateTask(task, action, dto.Payload,
+                    employeeData);
+
+                /*
+                 * adding new value for specia circu workflow.. as per request in call with SAG 20 DEC 2022
+                 * below section need to be separated to new api
+                 */
+                var additionalItem = new InitiateRequestDto();
+                additionalItem.id = "additionalDataEditableLevel";
+                additionalItem.name = "additionalDataEditableLevel";
+                additionalItem.value = new List<dynamic>();
+                additionalItem.value.Add(task.AdditionalDataEditableLevel);
+
+                var temp = dto.Payload.Payload.ToList();
+                temp.Add(additionalItem);
+                dto.Payload.Payload = temp.ToArray();
+
+                var PrepareFor = PrepareForm(dto.Payload);
+                var PrepareForToJson = Newtonsoft.Json.JsonConvert.SerializeObject(PrepareFor);
+
+                if (updateTaskResult)
+                {
+                    //Fire Events when ExecuteAction
+                    var (result, messageCode) = await FireDomainEventsForExecuteAction(action, task);
+                    if (!result)
+                        return GetResponse(null, messageCode, false);
+
+                    await AddTaskAttachment(dto.Attachments, task.Id);
+                    var nextApproval = await _specialCircuTransferRequestInternalServices.GetNextApproval(task.Request, action, false, dto.NextApproval);
+                    var completeTaskBody = new CompleteTaskBody
+                    {
+                        TaskId = dto.BpmTaskId,
+                        ProcessId = task.BpmProcessId.ToString(),
+                        ActionType = "Complete",
+                        UserAction = action.ActionCode,
+                        AssignTo = "",
+                        CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
+                        NextApproval = nextApproval ?? dto.NextApproval,
+                        UserComment = dto.UserComment,
+                        payload = PrepareForToJson
+                    };
+                    var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
+                    if (!bpmResult)
+                        throw new Exception(languageCode == Language.En
+                            ? "can't execute action from bpm side'"
+                            : "لا يمكن تنفيذ هذا الاجراء");
+
+                    task.IsCompleted = true;
+                    task.CompletionDate = DateTime.UtcNow;
+                    await _taskRepository.UpdateAsync(task);
+                    await _uow.CommitAsync();
+
+                    if (action.ActionCode == Domain.Enum.Action.Reject)
+                    {
+                        var specialCircRequest = await _adminDashboardRequestRepository.GetAsync(c => c.RequestId == task.RequestId);
+                        specialCircRequest.StatusId = (int)Domain.Enum.Status.Rejected;
+                        specialCircRequest.RejectionReason = string.IsNullOrEmpty(dto.UserComment) ? dto.Payload.Comment : dto.UserComment;
+                        await _adminDashboardRequestRepository.UpdateAsync(specialCircRequest);
                         await _uow.CommitAsync();
                     }
+                    if (task?.Request?.RequestPendingOn?.PendingOnCode == PendingOn.EMSHRBusinessPartner
+                           && action.ActionCode == Domain.Enum.Action.FillData)
+                    {
+                        var isVacant = dto.Payload.Payload.FirstOrDefault(a => a.name == "new_Vacant")?.value[0]?.key == "Vacant";
+                        if (isVacant)
+                        {
+                            var specialCircTrnsferRequest = await _adminDashboardRequestRepository.GetAsync(r => r.RequestId == task.RequestId);
+                            if (specialCircTrnsferRequest == null)
+                                throw new YouxelException("Transfer Request For Special Circumstances Not Found!");
+
+                            var positionId = dto.Payload.Payload.FirstOrDefault(a => a.name == "positionId")?.value[0];
+                            specialCircTrnsferRequest.VacantPositionId = positionId;
+                            await _adminDashboardRequestRepository.UpdateAsync(specialCircTrnsferRequest);
+                            await _uow.CommitAsync();
+                        }
+                    }
+
+                    await ExecuteTaskAction(dto.BpmTaskId);
+
+                    return GetResponse(new
+                    {
+                        nextApproval = nextApproval // that is for testing
+                    });
+                    //return GetResponse(true);
                 }
 
-                await ExecuteTaskAction(dto.BpmTaskId);
-
-                return GetResponse(new
-                {
-                    nextApproval = nextApproval // that is for testing
-                });
-                //return GetResponse(true);
+                return GetResponse(false);
             }
-
-            return GetResponse(false);
+            catch (Exception ex)
+            {
+                _logger.LogError("Error At Execute Action On Special Circumstances Transfer Task", JsonConvert.SerializeObject(ex.Message));
+                return GetResponse(null, "ERR_EMS_51", false);
+            }            
         }
 
         /// <summary>
@@ -4037,200 +4121,226 @@ namespace SelfService.Services.Services.TasksService
         /// <returns></returns>
         public async Task<ServiceOutput> ExecuteActionJobInternal(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
-            var employeeData = await GetEmployeeData(userEmail, languageCode);
-            employeeData.IsOwner = dto.IsOwner;
-
-            var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
-               src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
-            var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
-            //vrefiy taken action
-            var taskAction = await _taskActionRepository.FirstOrDefaultAsync(ta => ta.TaskId == task.Id && ta.ActionId == action.Id);
-            if (taskAction == null)
-                throw new YouxelException(languageCode == Language.En
-                        ? "This action cannot be executed'"
-                        : "لا يمكن تنفيذ هذا الاجراء");
-
-            var result = await UpdateTask(task, action, dto.Payload, employeeData);
-            var job = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
-
-            // Add Configration on Payload 
-            if (action.ActionCode != "CLOSE" && dto.Payload.AdditionalDataEditableLevel == "1")
+            try
             {
-                var interviewConfig = await _interviewAssessmentWeightageConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false);
-                var generalSettingsConfig = await _generalSettingsConfigRepository.GetAsync(s => s.IsDeleted == false);
-                var config = new ConfigurationPayloadForInitiateJobApplicationRequestDTO
+                //Validation Step (Check if user or delegated from users are assigned to this task)
+                var isValid = await ValidateTaskOwner(userEmail, dto.BpmTaskId);
+                if (!isValid)
                 {
-                    DepartmentThreshold = generalSettingsConfig.JobVacanciesInCurrnetDept,
-                    ScoringEngine = await _iScoringEngineConfigService.GetScoringEngineConfig(),
-                    TieBreak = await _iTieBreakCriteriaConfigService.GetScoringEngineConfig(),
-                    InterviewPercentage = interviewConfig.PersonalInterviews,
-                    AssessmentPercentage = interviewConfig.EvaluationsTechnicalAndBehavioral
-                };
-
-                job.InterviewAssessmentWeightageConfigurationsId = interviewConfig.Id;
-                job.GeneralSettingsConfigurationsId = generalSettingsConfig.Id;
-                job.TieBreakCriteriaConfigurationsId = (await _tieBreakCriteriaConfigRepository.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
-                job.ScoringEngineConfigurationsId = (await _scoringEngineConfigRepository.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
-                job.InterviewEvaluationTemplateConfigurationsId = (await _interviewEvaluationTemplateConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
-                job.ParamAppliedDuringSmartMatchJobConfigurationsId = (await _paramAppliedDuringSmartMatchJobConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
-                job.SLARequirementsConfigurationsId = (await _sLARequirementsConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
-                job.SmartJobMatchingNotificationsConfigurationsId = (await _smartJobMatchingNotificationsConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
-
-                var conf = new List<dynamic>();
-                conf.Add(config);
-                InitiateRequestDto[] DataPayloadtemp = new InitiateRequestDto[dto.Payload.Payload.Length];
-                DataPayloadtemp = dto.Payload.Payload;
-                Array.Resize(ref DataPayloadtemp, dto.Payload.Payload.Length + 1);
-
-                DataPayloadtemp[DataPayloadtemp.Length - 1] = new InitiateRequestDto()
-                {
-                    name = "configProperties",
-                    value = conf
-
-                };
-                dto.Payload.Payload = DataPayloadtemp;
-
-                var descr = dto.Payload?.Payload.FirstOrDefault(x => x.name == "description").value[0];
-                if (!string.IsNullOrWhiteSpace(descr))
-                {
-                    job.Discription = descr;
-                    _jobVacancyRepository.Update(job);
-                }
-            }
-
-            /////////////////////////////////////////////
-
-            var additionalItem = new InitiateRequestDto();
-            additionalItem.id = "additionalDataEditableLevel";
-            additionalItem.name = "additionalDataEditableLevel";
-            additionalItem.value = new List<dynamic>();
-            additionalItem.value.Add(task.AdditionalDataEditableLevel);
-
-            var temp = dto.Payload.Payload.ToList();
-            temp.Add(additionalItem);
-            dto.Payload.Payload = temp.ToArray();
-
-            var prepareForm = PrepareForm(dto.Payload);
-            var prepareFormToJson = Newtonsoft.Json.JsonConvert.SerializeObject(prepareForm);
-
-            if (result)
-            {
-                await AddTaskAttachment(dto.Attachments, task.Id);
-                // var nextApproval = await _specialCircuTransferRequestInternalServices.GetNextApproval(task.Request, action, false, dto.NextApproval);
-                var completeTaskBody = new CompleteTaskBody
-                {
-                    TaskId = dto.BpmTaskId,
-                    ProcessId = task.BpmProcessId.ToString(),
-                    ActionType = "Complete",
-                    UserAction = action.ActionCode,
-                    AssignTo = "",
-                    CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
-                    NextApproval = dto.NextApproval ?? String.Empty,
-                    UserComment = dto.UserComment,
-                    payload = prepareFormToJson
-                };
-                var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
-                if (!bpmResult)
                     throw new Exception(languageCode == Language.En
-                        ? "can't execute action from bpm side'"
-                        : "لا يمكن تنفيذ هذا الاجراء");
+                               ? "You don't have permission to take action on this task."
+                               : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
+                }
 
-                task.IsCompleted = true;
-                task.CompletionDate = DateTime.UtcNow;
-                await _taskRepository.UpdateAsync(task);
-
-
-                var data = Newtonsoft.Json.JsonConvert.DeserializeObject<PublishJobInternalDto>(prepareFormToJson);
-                if (data != null && action.ActionCode != "CLOSE" && dto.Payload.AdditionalDataEditableLevel == "1") // for publish the job vacancy
+                var employeeData = new CacheEmployeeDto();
+                if (!String.IsNullOrEmpty(userEmail) && userEmail.ToLower() == "diwan@zatca.gov.sa")
                 {
-                    job.StartDatePosting = DateTime.ParseExact(data.StartDatePosting, "dd/MM/yyyy", CultureInfo.InvariantCulture);
-                    job.EndDatePosting = DateTime.ParseExact(data.EndDatePosting, "dd/MM/yyyy", CultureInfo.InvariantCulture);
-                    job.Assessment = data.Assessment;
-                    job.Interview = data.Interview;
-                    job.Recruiter = data.Recruiter;
-                    if (data.InterviewPanel != null)
+                    //employee static data
+                    employeeData = GetDiwanSystemDetails();
+                }
+                else
+                {
+                    employeeData = await GetEmployeeData(userEmail, languageCode);
+                }
+                employeeData.IsOwner = dto.IsOwner;
+
+                var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
+                   src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
+                var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
+                //vrefiy taken action
+                var taskAction = await _taskActionRepository.FirstOrDefaultAsync(ta => ta.TaskId == task.Id && ta.ActionId == action.Id);
+                if (taskAction == null)
+                    throw new YouxelException(languageCode == Language.En
+                            ? "This action cannot be executed'"
+                            : "لا يمكن تنفيذ هذا الاجراء");
+
+                var result = await UpdateTask(task, action, dto.Payload, employeeData);
+                var job = await _jobVacancyRepository.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
+
+                // Add Configration on Payload 
+                if (action.ActionCode != "CLOSE" && dto.Payload.AdditionalDataEditableLevel == "1")
+                {
+                    var interviewConfig = await _interviewAssessmentWeightageConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false);
+                    var generalSettingsConfig = await _generalSettingsConfigRepository.GetAsync(s => s.IsDeleted == false);
+                    var config = new ConfigurationPayloadForInitiateJobApplicationRequestDTO
                     {
-                        job.InterviewPanel = string.Join(",", data.InterviewPanel.Select(x => x.mail));
+                        DepartmentThreshold = generalSettingsConfig.JobVacanciesInCurrnetDept,
+                        ScoringEngine = await _iScoringEngineConfigService.GetScoringEngineConfig(),
+                        TieBreak = await _iTieBreakCriteriaConfigService.GetScoringEngineConfig(),
+                        InterviewPercentage = interviewConfig.PersonalInterviews,
+                        AssessmentPercentage = interviewConfig.EvaluationsTechnicalAndBehavioral
+                    };
 
-                    }
-                    if (action.ActionCode == Domain.Enum.Action.Publish)
+                    job.InterviewAssessmentWeightageConfigurationsId = interviewConfig.Id;
+                    job.GeneralSettingsConfigurationsId = generalSettingsConfig.Id;
+                    job.TieBreakCriteriaConfigurationsId = (await _tieBreakCriteriaConfigRepository.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
+                    job.ScoringEngineConfigurationsId = (await _scoringEngineConfigRepository.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
+                    job.InterviewEvaluationTemplateConfigurationsId = (await _interviewEvaluationTemplateConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
+                    job.ParamAppliedDuringSmartMatchJobConfigurationsId = (await _paramAppliedDuringSmartMatchJobConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
+                    job.SLARequirementsConfigurationsId = (await _sLARequirementsConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
+                    job.SmartJobMatchingNotificationsConfigurationsId = (await _smartJobMatchingNotificationsConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
+
+                    var conf = new List<dynamic>();
+                    conf.Add(config);
+                    InitiateRequestDto[] DataPayloadtemp = new InitiateRequestDto[dto.Payload.Payload.Length];
+                    DataPayloadtemp = dto.Payload.Payload;
+                    Array.Resize(ref DataPayloadtemp, dto.Payload.Payload.Length + 1);
+
+                    DataPayloadtemp[DataPayloadtemp.Length - 1] = new InitiateRequestDto()
                     {
-                        var postingStatus = PostingStatus.FirstTime;
-                        job.PostingStatusId = postingStatus.Id;
-                        job.PostingStatusEN = postingStatus.PostingStatusEn;
-                        job.PostingStatusAR = postingStatus.PostingStatusAr;
-                    }
-                    else if (action.ActionCode == Domain.Enum.Action.RePublish)
+                        name = "configProperties",
+                        value = conf
+
+                    };
+                    dto.Payload.Payload = DataPayloadtemp;
+
+                    var descr = dto.Payload?.Payload.FirstOrDefault(x => x.name == "description").value[0];
+                    if (!string.IsNullOrWhiteSpace(descr))
                     {
-                        var postingStatus = PostingStatus.Repeated;
-                        job.PostingStatusId = postingStatus.Id;
-                        job.PostingStatusEN = postingStatus.PostingStatusEn;
-                        job.PostingStatusAR = postingStatus.PostingStatusAr;
+                        job.Discription = descr;
+                        _jobVacancyRepository.Update(job);
                     }
-                    await _jobVacancyRepository.UpdateAsync(job);
                 }
-                if (action.ActionCode == Domain.Enum.Action.Close && task.RequestPendingOn?.PendingOnCode == PendingOn.EMSHRBusinessPartner)
+
+                /////////////////////////////////////////////
+
+                var additionalItem = new InitiateRequestDto();
+                additionalItem.id = "additionalDataEditableLevel";
+                additionalItem.name = "additionalDataEditableLevel";
+                additionalItem.value = new List<dynamic>();
+                additionalItem.value.Add(task.AdditionalDataEditableLevel);
+
+                var temp = dto.Payload.Payload.ToList();
+                temp.Add(additionalItem);
+                dto.Payload.Payload = temp.ToArray();
+
+                var prepareForm = PrepareForm(dto.Payload);
+                var prepareFormToJson = Newtonsoft.Json.JsonConvert.SerializeObject(prepareForm);
+
+                if (result)
                 {
-                    job.ClosingDate = DateTime.Now;
-                    await _jobVacancyRepository.UpdateAsync(job);
-                }
-                if (action.ActionCode == Domain.Enum.Action.SendBack && task.RequestPendingOn?.PendingOnCode == PendingOn.HiringManager)
-                {
-                    job.RecruiterMode = Entities.Enum.RecruiterMode.Screening;
-                    await _jobVacancyRepository.UpdateAsync(job);
-                }
-                if (action.ActionCode == Domain.Enum.Action.Approve && task.RequestPendingOn?.PendingOnCode == PendingOn.Recruiter)
-                {
-                    var tasks = await _taskRepository.FindAllAsync(t => t.RequestId == task.RequestId & t.IsCompleted, null,
-                        src => src.Include(ta => ta.RequestPendingOn).Include(ta => ta.TakenAction));
-                    var lastTask = tasks.OrderByDescending(t => t.CreatedDate).FirstOrDefault();//Hiring Manager Task
-                    var canRank = lastTask != null && lastTask.RequestPendingOn.PendingOnCode == PendingOn.HiringManager && lastTask.TakenAction.ActionCode == Domain.Enum.Action.SendBack;
-                    await UpdateJobApplicationsRank(job.RequestOrder, canRank);
-                }
-                if ((action.ActionCode == Domain.Enum.Action.Clear || action.ActionCode == Domain.Enum.Action.NotClear) && task.RequestPendingOn?.PendingOnCode == PendingOn.SecurityUnit)
-                {
-                    var firstCandidate = await _jobApplicationRepository.GetFirstJobApplication(task.Request.RequestOrder);
-                    if (firstCandidate != null)
+                    await AddTaskAttachment(dto.Attachments, task.Id);
+                    // var nextApproval = await _specialCircuTransferRequestInternalServices.GetNextApproval(task.Request, action, false, dto.NextApproval);
+                    var completeTaskBody = new CompleteTaskBody
                     {
-                        firstCandidate.IsClear = action.ActionCode == Domain.Enum.Action.Clear;
-                        await _jobApplicationRepository.UpdateAsync(firstCandidate);
+                        TaskId = dto.BpmTaskId,
+                        ProcessId = task.BpmProcessId.ToString(),
+                        ActionType = "Complete",
+                        UserAction = action.ActionCode,
+                        AssignTo = "",
+                        CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
+                        NextApproval = dto.NextApproval ?? String.Empty,
+                        UserComment = dto.UserComment,
+                        payload = prepareFormToJson
+                    };
+                    var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
+                    if (!bpmResult)
+                        throw new Exception(languageCode == Language.En
+                            ? "can't execute action from bpm side'"
+                            : "لا يمكن تنفيذ هذا الاجراء");
+
+                    task.IsCompleted = true;
+                    task.CompletionDate = DateTime.UtcNow;
+                    await _taskRepository.UpdateAsync(task);
+
+
+                    var data = Newtonsoft.Json.JsonConvert.DeserializeObject<PublishJobInternalDto>(prepareFormToJson);
+                    if (data != null && action.ActionCode != "CLOSE" && dto.Payload.AdditionalDataEditableLevel == "1") // for publish the job vacancy
+                    {
+                        job.StartDatePosting = DateTime.ParseExact(data.StartDatePosting, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+                        job.EndDatePosting = DateTime.ParseExact(data.EndDatePosting, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+                        job.Assessment = data.Assessment;
+                        job.Interview = data.Interview;
+                        job.Recruiter = data.Recruiter;
+                        if (data.InterviewPanel != null)
+                        {
+                            job.InterviewPanel = string.Join(",", data.InterviewPanel.Select(x => x.mail));
+
+                        }
+                        if (action.ActionCode == Domain.Enum.Action.Publish)
+                        {
+                            var postingStatus = PostingStatus.FirstTime;
+                            job.PostingStatusId = postingStatus.Id;
+                            job.PostingStatusEN = postingStatus.PostingStatusEn;
+                            job.PostingStatusAR = postingStatus.PostingStatusAr;
+                        }
+                        else if (action.ActionCode == Domain.Enum.Action.RePublish)
+                        {
+                            var postingStatus = PostingStatus.Repeated;
+                            job.PostingStatusId = postingStatus.Id;
+                            job.PostingStatusEN = postingStatus.PostingStatusEn;
+                            job.PostingStatusAR = postingStatus.PostingStatusAr;
+                        }
+                        await _jobVacancyRepository.UpdateAsync(job);
                     }
+                    if (action.ActionCode == Domain.Enum.Action.Close && task.RequestPendingOn?.PendingOnCode == PendingOn.EMSHRBusinessPartner)
+                    {
+                        job.ClosingDate = DateTime.Now;
+                        await _jobVacancyRepository.UpdateAsync(job);
+                    }
+                    if (action.ActionCode == Domain.Enum.Action.SendBack && task.RequestPendingOn?.PendingOnCode == PendingOn.HiringManager)
+                    {
+                        job.RecruiterMode = Entities.Enum.RecruiterMode.Screening;
+                        await _jobVacancyRepository.UpdateAsync(job);
+                    }
+                    if (action.ActionCode == Domain.Enum.Action.Approve && task.RequestPendingOn?.PendingOnCode == PendingOn.Recruiter)
+                    {
+                        var tasks = await _taskRepository.FindAllAsync(t => t.RequestId == task.RequestId & t.IsCompleted, null,
+                            src => src.Include(ta => ta.RequestPendingOn).Include(ta => ta.TakenAction));
+                        var lastTask = tasks.OrderByDescending(t => t.CreatedDate).FirstOrDefault();//Hiring Manager Task
+                        var canRank = lastTask != null && lastTask.RequestPendingOn.PendingOnCode == PendingOn.HiringManager && lastTask.TakenAction.ActionCode == Domain.Enum.Action.SendBack;
+                        await UpdateJobApplicationsRank(job.RequestOrder, canRank);
+                    }
+                    if ((action.ActionCode == Domain.Enum.Action.Clear || action.ActionCode == Domain.Enum.Action.NotClear) && task.RequestPendingOn?.PendingOnCode == PendingOn.SecurityUnit)
+                    {
+                        var firstCandidate = await _jobApplicationRepository.GetFirstJobApplication(task.Request.RequestOrder);
+                        if (firstCandidate != null)
+                        {
+                            firstCandidate.IsClear = action.ActionCode == Domain.Enum.Action.Clear;
+                            await _jobApplicationRepository.UpdateAsync(firstCandidate);
+                        }
+                    }
+                    if (action.ActionCode == Domain.Enum.Action.Approve && task.RequestPendingOn?.PendingOnCode == PendingOn.Governor)
+                    {
+                        job.ToBeRecruited = false;
+                        await _jobVacancyRepository.UpdateAsync(job);
+                        var firstApplication = await _jobApplicationRepository.GetFirstJobApplication(job.RequestOrder);
+                        firstApplication.IsApplicationAccepted = true;
+                        firstApplication.HandoverDate = DateTime.Now;
+                        await _jobApplicationRepository.UpdateAsync(firstApplication);
+
+                        var employeeProfile = await _employeeProfileRepository.GetAsync(e => e.Id == firstApplication.EmployeeProfileId);
+                        employeeProfile.PreviousLocationEN = employeeProfile.LocationEn;
+                        employeeProfile.PreviousLocationAR = employeeProfile.LocationAr;
+                        employeeProfile.PreviousSectorEN = employeeProfile.SectorEN;
+                        employeeProfile.PreviousSectorAR = employeeProfile.SectorAR;
+                        employeeProfile.PreviousPositionEN = employeeProfile.PositionNameEn;
+                        employeeProfile.PreviousPositionAR = employeeProfile.PositionNameAr;
+
+                        employeeProfile.LocationEn = job.LocationEN;
+                        employeeProfile.LocationAr = job.LocationAR;
+                        employeeProfile.LocationCode = job.LocationCode;
+                        employeeProfile.SectorEN = job.SectorEN;
+                        employeeProfile.SectorAR = job.SectorAR;
+                        employeeProfile.SectorCode = job.SectorCode;
+                        employeeProfile.PositionNameEn = job.JobTitleEN;
+                        employeeProfile.PositionNameAr = job.JobTitleAR;
+                        employeeProfile.PositionCode = job.Code;
+
+                        await _employeeProfileRepository.UpdateAsync(employeeProfile);
+                    }
+                    await _uow.CommitAsync();
+
+                    return GetResponse(true);
                 }
-                if (action.ActionCode == Domain.Enum.Action.Approve && task.RequestPendingOn?.PendingOnCode == PendingOn.Governor)
-                {
-                    job.ToBeRecruited = false;
-                    await _jobVacancyRepository.UpdateAsync(job);
-                    var firstApplication = await _jobApplicationRepository.GetFirstJobApplication(job.RequestOrder);
-                    firstApplication.IsApplicationAccepted = true;
-                    firstApplication.HandoverDate = DateTime.Now;
-                    await _jobApplicationRepository.UpdateAsync(firstApplication);
 
-                    var employeeProfile = await _employeeProfileRepository.GetAsync(e => e.Id == firstApplication.EmployeeProfileId);
-                    employeeProfile.PreviousLocationEN = employeeProfile.LocationEn;
-                    employeeProfile.PreviousLocationAR = employeeProfile.LocationAr;
-                    employeeProfile.PreviousSectorEN = employeeProfile.SectorEN;
-                    employeeProfile.PreviousSectorAR = employeeProfile.SectorAR;
-                    employeeProfile.PreviousPositionEN = employeeProfile.PositionNameEn;
-                    employeeProfile.PreviousPositionAR = employeeProfile.PositionNameAr;
-
-                    employeeProfile.LocationEn = job.LocationEN;
-                    employeeProfile.LocationAr = job.LocationAR;
-                    employeeProfile.LocationCode = job.LocationCode;
-                    employeeProfile.SectorEN = job.SectorEN;
-                    employeeProfile.SectorAR = job.SectorAR;
-                    employeeProfile.SectorCode = job.SectorCode;
-                    employeeProfile.PositionNameEn = job.JobTitleEN;
-                    employeeProfile.PositionNameAr = job.JobTitleAR;
-                    employeeProfile.PositionCode = job.Code;
-
-                    await _employeeProfileRepository.UpdateAsync(employeeProfile);
-                }
-                await _uow.CommitAsync();
-
-                return GetResponse(true);
+                return GetResponse(false);
             }
-
-            return GetResponse(false);
+            catch (Exception ex)
+            {
+                _logger.LogError("Error At Execute Action On Job Internal Task", JsonConvert.SerializeObject(ex.Message));
+                return GetResponse(null, "ERR_EMS_51", false);
+            }           
         }
 
         /// <summary>
@@ -4242,72 +4352,98 @@ namespace SelfService.Services.Services.TasksService
         /// <returns></returns>
         public async Task<ServiceOutput> ExecuteActionOnJobApplicationRequest(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
-            var employeeData = await GetEmployeeData(userEmail, languageCode);
-
-            employeeData.IsOwner = dto.IsOwner;
-            var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
-                           src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
-            var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
-            var result = await UpdateTask(task, action, dto.Payload, employeeData);
-
-            /////////////////////////////////////////////
-
-            var additionalItem = new InitiateRequestDto();
-            additionalItem.id = "additionalDataEditableLevel";
-            additionalItem.name = "additionalDataEditableLevel";
-            additionalItem.value = new List<dynamic>();
-            additionalItem.value.Add(task.AdditionalDataEditableLevel);
-
-            var temp = dto.Payload.Payload.ToList();
-            temp.Add(additionalItem);
-            dto.Payload.Payload = temp.ToArray();
-
-            var prepareForm = PrepareForm(dto.Payload);
-            var prepareFormToJson = Newtonsoft.Json.JsonConvert.SerializeObject(prepareForm);
-
-            if (result)
+            try
             {
-                await AddTaskAttachment(dto.Attachments, task.Id);
-                var completeTaskBody = new CompleteTaskBody
+                //Validation Step (Check if user or delegated from users are assigned to this task)
+                var isValid = await ValidateTaskOwner(userEmail, dto.BpmTaskId);
+                if (!isValid)
                 {
-                    TaskId = dto.BpmTaskId,
-                    ProcessId = task.BpmProcessId.ToString(),
-                    ActionType = "Complete",
-                    UserAction = action.ActionCode,
-                    AssignTo = "",
-                    CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
-                    NextApproval = dto.NextApproval ?? String.Empty,
-                    UserComment = dto.UserComment,
-                    payload = prepareFormToJson
-                };
-                var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
-                if (!bpmResult)
                     throw new Exception(languageCode == Language.En
-                        ? "can't execute action from bpm side'"
-                        : "لا يمكن تنفيذ هذا الاجراء");
-
-                task.IsCompleted = true;
-                task.CompletionDate = DateTime.UtcNow;
-                await _taskRepository.UpdateAsync(task);
-                if (action.ActionCode == Domain.Enum.Action.Reject && task.RequestPendingOn?.PendingOnCode == PendingOn.DIRECTMANAGER)
-                {
-                    var jobApplication = await _jobApplicationRepository.FirstOrDefaultAsync(a => a.RequestId == task.RequestId);
-                    jobApplication.RejectedByNameEn = employeeData?.CreatedByNameEn;
-                    jobApplication.RejectedByNameAr = employeeData?.CreatedByNameAr;
-                    await _jobApplicationRepository.UpdateAsync(jobApplication);
+                               ? "You don't have permission to take action on this task."
+                               : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
                 }
-                if (action.ActionCode == Domain.Enum.Action.Handover && task.RequestPendingOn?.PendingOnCode == PendingOn.Employee)
-                {
-                    var jobApplication = await _jobApplicationRepository.FirstOrDefaultAsync(a => a.RequestId == task.RequestId);
-                    jobApplication.HandoverDate = DateTime.Now;
-                    await _jobApplicationRepository.UpdateAsync(jobApplication);
-                }
-                await _uow.CommitAsync();
 
-                return GetResponse(true);
+                var employeeData = new CacheEmployeeDto();
+                if (!String.IsNullOrEmpty(userEmail) && userEmail.ToLower() == "diwan@zatca.gov.sa")
+                {
+                    //employee static data
+                    employeeData = GetDiwanSystemDetails();
+                }
+                else
+                {
+                    employeeData = await GetEmployeeData(userEmail, languageCode);
+                }
+                employeeData.IsOwner = dto.IsOwner;
+
+                var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
+                               src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
+                var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
+                var result = await UpdateTask(task, action, dto.Payload, employeeData);
+
+                /////////////////////////////////////////////
+
+                var additionalItem = new InitiateRequestDto();
+                additionalItem.id = "additionalDataEditableLevel";
+                additionalItem.name = "additionalDataEditableLevel";
+                additionalItem.value = new List<dynamic>();
+                additionalItem.value.Add(task.AdditionalDataEditableLevel);
+
+                var temp = dto.Payload.Payload.ToList();
+                temp.Add(additionalItem);
+                dto.Payload.Payload = temp.ToArray();
+
+                var prepareForm = PrepareForm(dto.Payload);
+                var prepareFormToJson = Newtonsoft.Json.JsonConvert.SerializeObject(prepareForm);
+
+                if (result)
+                {
+                    await AddTaskAttachment(dto.Attachments, task.Id);
+                    var completeTaskBody = new CompleteTaskBody
+                    {
+                        TaskId = dto.BpmTaskId,
+                        ProcessId = task.BpmProcessId.ToString(),
+                        ActionType = "Complete",
+                        UserAction = action.ActionCode,
+                        AssignTo = "",
+                        CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
+                        NextApproval = dto.NextApproval ?? String.Empty,
+                        UserComment = dto.UserComment,
+                        payload = prepareFormToJson
+                    };
+                    var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
+                    if (!bpmResult)
+                        throw new Exception(languageCode == Language.En
+                            ? "can't execute action from bpm side'"
+                            : "لا يمكن تنفيذ هذا الاجراء");
+
+                    task.IsCompleted = true;
+                    task.CompletionDate = DateTime.UtcNow;
+                    await _taskRepository.UpdateAsync(task);
+                    if (action.ActionCode == Domain.Enum.Action.Reject && task.RequestPendingOn?.PendingOnCode == PendingOn.DIRECTMANAGER)
+                    {
+                        var jobApplication = await _jobApplicationRepository.FirstOrDefaultAsync(a => a.RequestId == task.RequestId);
+                        jobApplication.RejectedByNameEn = employeeData?.CreatedByNameEn;
+                        jobApplication.RejectedByNameAr = employeeData?.CreatedByNameAr;
+                        await _jobApplicationRepository.UpdateAsync(jobApplication);
+                    }
+                    if (action.ActionCode == Domain.Enum.Action.Handover && task.RequestPendingOn?.PendingOnCode == PendingOn.Employee)
+                    {
+                        var jobApplication = await _jobApplicationRepository.FirstOrDefaultAsync(a => a.RequestId == task.RequestId);
+                        jobApplication.HandoverDate = DateTime.Now;
+                        await _jobApplicationRepository.UpdateAsync(jobApplication);
+                    }
+                    await _uow.CommitAsync();
+
+                    return GetResponse(true);
+                }
+
+                return GetResponse(false);
             }
-
-            return GetResponse(false);
+            catch (Exception ex)
+            {
+                _logger.LogError("Error At Execute Action On Job Application Task", JsonConvert.SerializeObject(ex.Message));
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
         }
 
 
@@ -4607,131 +4743,157 @@ namespace SelfService.Services.Services.TasksService
         }
         public async Task<ServiceOutput> ExecuteActionProcessTransfer(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
-
-            var employeeData = await GetEmployeeData(userEmail, languageCode);
-            employeeData.IsOwner = dto.IsOwner;
-            var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
-               src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
-            var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
-            var result = await UpdateTask(task, action, dto.Payload, employeeData);
-            var additionalItem = new InitiateRequestDto();
-            additionalItem.id = "additionalDataEditableLevel";
-            additionalItem.name = "additionalDataEditableLevel";
-            additionalItem.value = new List<dynamic>();
-            additionalItem.value.Add(task.AdditionalDataEditableLevel);
-            var temp = dto.Payload.Payload.ToList();
-            temp.Add(additionalItem);
-
-            int additionalDataEditableLevel;
-            if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel))
+            try
             {
-
-                var transferProcessRequest = await _eMSTransferProcessDashboardRepositoy.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
-
-
-                // string employeeId = dto.Payload.Payload[1].value[0]["employeeId"];
-                string sectorId = string.Empty, transferType = string.Empty;
-                if (dto.Payload?.Payload[1]?.value?.Count > 1)
+                //Validation Step (Check if user or delegated from users are assigned to this task)
+                var isValid = await ValidateTaskOwner(userEmail, dto.BpmTaskId);
+                if (!isValid)
                 {
-                    sectorId = dto.Payload?.Payload[1]?.value[1]["sectorId"];
-                    transferType = dto.Payload?.Payload[1]?.value[2]["transferType"];
+                    throw new Exception(languageCode == Language.En
+                               ? "You don't have permission to take action on this task."
+                               : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
                 }
 
-                if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.FutureManager_GMFutureBU)
+                var employeeData = new CacheEmployeeDto();
+                if (!String.IsNullOrEmpty(userEmail) && userEmail.ToLower() == "diwan@zatca.gov.sa")
                 {
-                    transferProcessRequest.FutureManagerActionAr = action.ActionTakenLabelAr;
-                    transferProcessRequest.FutureManagerActionEn = action.ActionTakenLabelEn;
-                    transferProcessRequest.FutureManagerNote = dto.UserComment;
-                    transferProcessRequest.FutureManagerActionDate = DateTime.Now;
-                    await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
-                    await _uow.CommitAsync();
+                    //employee static data
+                    employeeData = GetDiwanSystemDetails();
                 }
-                if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.SecondManager)
+                else
                 {
-                    transferProcessRequest.SecondManagerActionAr = action.ActionTakenLabelAr;
-                    transferProcessRequest.SecondManagerActionEn = action.ActionTakenLabelEn;
-                    transferProcessRequest.SecondManagerNote = dto.UserComment;
-                    transferProcessRequest.SecondManagerActionDate = DateTime.Now;
-                    await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
-                    await _uow.CommitAsync();
+                    employeeData = await GetEmployeeData(userEmail, languageCode);
                 }
-                // this need to be confirmed by Marwa and update || change from current to future
-                if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.HRBusinessPartner)
-                {
-                    transferProcessRequest.FutureManagerId = dto.Payload.Payload[0].value.FirstOrDefault();
-                    transferProcessRequest.FutureJobCode = dto.Payload?.Payload[2]?.value.FirstOrDefault();
-                    await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
-                    await _uow.CommitAsync();
-                }
+                employeeData.IsOwner = dto.IsOwner;
 
-                if (action.ActionCode.Trim() == ActionEnum.Approve && (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.ODDirector || (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.SecondManager && transferType?.Trim() == "RelocateWithVacancy"))
-                    || (action.ActionCode.Trim() == ActionEnum.SendBack && additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.DirectorHRBP))
-                {
-                    var data = await _specialCircuTransferRequestInternalServices.GetByCriteria(
-                        new MachMapReqDto
-                        {
-                            JobTitelId = "EMSHRBusinessPartner",
-                            SectorId = sectorId
-                        });
-                    dto.NextApproval = data?.FocalPoint?.Id;
-                }
-                if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.CompensationTeam)
-                {
-                    decimal oldSalary = 0;
-                    decimal futureSalary = 0;
-                    bool oldSalaParsed = Decimal.TryParse(dto.Payload?.Payload[33]?.value[0], out oldSalary);
-                    bool futureSalaParsed = Decimal.TryParse(dto.Payload?.Payload[34]?.value[0], out futureSalary);
+                var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
+                   src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
+                var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
+                var result = await UpdateTask(task, action, dto.Payload, employeeData);
+                var additionalItem = new InitiateRequestDto();
+                additionalItem.id = "additionalDataEditableLevel";
+                additionalItem.name = "additionalDataEditableLevel";
+                additionalItem.value = new List<dynamic>();
+                additionalItem.value.Add(task.AdditionalDataEditableLevel);
+                var temp = dto.Payload.Payload.ToList();
+                temp.Add(additionalItem);
 
-                    if (!oldSalaParsed || !futureSalaParsed)
-                        return GetResponse(null, "EMS_TRANS_PROC_COMP_INV_INT_01", false);
-                    if (transferProcessRequest != null)
+                int additionalDataEditableLevel;
+                if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel))
+                {
+
+                    var transferProcessRequest = await _eMSTransferProcessDashboardRepositoy.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
+
+
+                    // string employeeId = dto.Payload.Payload[1].value[0]["employeeId"];
+                    string sectorId = string.Empty, transferType = string.Empty;
+                    if (dto.Payload?.Payload[1]?.value?.Count > 1)
                     {
-                        transferProcessRequest.FinanicalImpact = oldSalary != futureSalary;
+                        sectorId = dto.Payload?.Payload[1]?.value[1]["sectorId"];
+                        transferType = dto.Payload?.Payload[1]?.value[2]["transferType"];
+                    }
+
+                    if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.FutureManager_GMFutureBU)
+                    {
+                        transferProcessRequest.FutureManagerActionAr = action.ActionTakenLabelAr;
+                        transferProcessRequest.FutureManagerActionEn = action.ActionTakenLabelEn;
+                        transferProcessRequest.FutureManagerNote = dto.UserComment;
+                        transferProcessRequest.FutureManagerActionDate = DateTime.Now;
                         await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
                         await _uow.CommitAsync();
                     }
+                    if (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.SecondManager)
+                    {
+                        transferProcessRequest.SecondManagerActionAr = action.ActionTakenLabelAr;
+                        transferProcessRequest.SecondManagerActionEn = action.ActionTakenLabelEn;
+                        transferProcessRequest.SecondManagerNote = dto.UserComment;
+                        transferProcessRequest.SecondManagerActionDate = DateTime.Now;
+                        await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
+                        await _uow.CommitAsync();
+                    }
+                    // this need to be confirmed by Marwa and update || change from current to future
+                    if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.HRBusinessPartner)
+                    {
+                        transferProcessRequest.FutureManagerId = dto.Payload.Payload[0].value.FirstOrDefault();
+                        transferProcessRequest.FutureJobCode = dto.Payload?.Payload[2]?.value.FirstOrDefault();
+                        await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
+                        await _uow.CommitAsync();
+                    }
+
+                    if (action.ActionCode.Trim() == ActionEnum.Approve && (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.ODDirector || (additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.SecondManager && transferType?.Trim() == "RelocateWithVacancy"))
+                        || (action.ActionCode.Trim() == ActionEnum.SendBack && additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.DirectorHRBP))
+                    {
+                        var data = await _specialCircuTransferRequestInternalServices.GetByCriteria(
+                            new MachMapReqDto
+                            {
+                                JobTitelId = "EMSHRBusinessPartner",
+                                SectorId = sectorId
+                            });
+                        dto.NextApproval = data?.FocalPoint?.Id;
+                    }
+                    if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)TransferProcessRoleLevelEnum.CompensationTeam)
+                    {
+                        decimal oldSalary = 0;
+                        decimal futureSalary = 0;
+                        bool oldSalaParsed = Decimal.TryParse(dto.Payload?.Payload[33]?.value[0], out oldSalary);
+                        bool futureSalaParsed = Decimal.TryParse(dto.Payload?.Payload[34]?.value[0], out futureSalary);
+
+                        if (!oldSalaParsed || !futureSalaParsed)
+                            return GetResponse(null, "EMS_TRANS_PROC_COMP_INV_INT_01", false);
+                        if (transferProcessRequest != null)
+                        {
+                            transferProcessRequest.FinanicalImpact = oldSalary != futureSalary;
+                            await _eMSTransferProcessDashboardRepositoy.UpdateAsync(transferProcessRequest);
+                            await _uow.CommitAsync();
+                        }
+                    }
+                    if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
+                    {
+                        temp = await AddAdditionalDataToPayloadInTransferProcess(dto, temp, additionalDataEditableLevel, task.RequestId, transferProcessRequest);
+                    }
                 }
-                if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= (int)TransferProcessRoleLevelEnum.Deputy_GovernorHC)
+
+                dto.Payload.Payload = temp.ToArray();
+
+                var prepareForm = PrepareForm(dto.Payload);
+                var prepareFormToJson = JsonConvert.SerializeObject(prepareForm);
+
+                if (result)
                 {
-                    temp = await AddAdditionalDataToPayloadInTransferProcess(dto, temp, additionalDataEditableLevel, task.RequestId, transferProcessRequest);
+                    await AddTaskAttachment(dto.Attachments, task.Id);
+                    var completeTaskBody = new CompleteTaskBody
+                    {
+                        TaskId = dto.BpmTaskId,
+                        ProcessId = task.BpmProcessId.ToString(),
+                        ActionType = "Complete",
+                        UserAction = action.ActionCode,
+                        AssignTo = "",
+                        CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
+                        NextApproval = dto.NextApproval ?? String.Empty,
+                        UserComment = dto.UserComment,
+                        payload = prepareFormToJson
+                    };
+                    var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
+                    if (!bpmResult)
+                        throw new Exception(languageCode == Language.En
+                            ? "can't execute action from bpm side'"
+                            : "لا يمكن تنفيذ هذا الاجراء");
+
+                    task.IsCompleted = true;
+                    task.CompletionDate = DateTime.UtcNow;
+                    await _taskRepository.UpdateAsync(task);
+
+                    await _uow.CommitAsync();
+                    return GetResponse(null, "SUCCESS_15", true);
                 }
+
+                return GetResponse(null, "ERR_Internal_23", false);
             }
-
-            dto.Payload.Payload = temp.ToArray();
-
-            var prepareForm = PrepareForm(dto.Payload);
-            var prepareFormToJson = JsonConvert.SerializeObject(prepareForm);
-
-            if (result)
+            catch (Exception ex)
             {
-                await AddTaskAttachment(dto.Attachments, task.Id);
-                var completeTaskBody = new CompleteTaskBody
-                {
-                    TaskId = dto.BpmTaskId,
-                    ProcessId = task.BpmProcessId.ToString(),
-                    ActionType = "Complete",
-                    UserAction = action.ActionCode,
-                    AssignTo = "",
-                    CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
-                    NextApproval = dto.NextApproval ?? String.Empty,
-                    UserComment = dto.UserComment,
-                    payload = prepareFormToJson
-                };
-                var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
-                if (!bpmResult)
-                    throw new Exception(languageCode == Language.En
-                        ? "can't execute action from bpm side'"
-                        : "لا يمكن تنفيذ هذا الاجراء");
-
-                task.IsCompleted = true;
-                task.CompletionDate = DateTime.UtcNow;
-                await _taskRepository.UpdateAsync(task);
-
-                await _uow.CommitAsync();
-                return GetResponse(null, "SUCCESS_15", true);
-            }
-
-            return GetResponse(null, "ERR_Internal_23", false);
+                _logger.LogError("Error At Execute Action On Process Transfer Task", JsonConvert.SerializeObject(ex.Message));
+                return GetResponse(null, "ERR_EMS_51", false);
+            }            
         }
 
 
@@ -5088,70 +5250,242 @@ namespace SelfService.Services.Services.TasksService
         }
         public async Task<ServiceOutput> ExecuteActionExceptionalTransfer(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
-            var employeeData = await GetEmployeeData(userEmail, languageCode);
-
-            employeeData.IsOwner = dto.IsOwner;
-            var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
-               src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
-            var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
-            var result = await UpdateTask(task, action, dto.Payload, employeeData);
-
-
-            var additionalItem = new InitiateRequestDto();
-            additionalItem.id = "additionalDataEditableLevel";
-            additionalItem.name = "additionalDataEditableLevel";
-            additionalItem.value = new List<dynamic>();
-            additionalItem.value.Add(task.AdditionalDataEditableLevel);
-
-            var exceptionaltransferRequest = await _emsExceptionalTransferRequestsDashboardsRepository.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
-
-            var temp = dto.Payload.Payload.ToList();
-            temp.Add(additionalItem);
-            int additionalDataEditableLevel;
-            if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel))
+            try
             {
-                if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= 9)
+                //Validation Step (Check if user or delegated from users are assigned to this task)
+                var isValid = await ValidateTaskOwner(userEmail, dto.BpmTaskId);
+                if (!isValid)
                 {
-                    try
-                    {
-                        temp = await AddAdditionalDataToPayloadInExceptionalTransfer(dto, temp, additionalDataEditableLevel, task.RequestId, exceptionaltransferRequest);
-                    }
-                    catch (Exception ex)
-                    {
+                    throw new Exception(languageCode == Language.En
+                               ? "You don't have permission to take action on this task."
+                               : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
+                }
 
+                var employeeData = new CacheEmployeeDto();
+                if (!String.IsNullOrEmpty(userEmail) && userEmail.ToLower() == "diwan@zatca.gov.sa")
+                {
+                    //employee static data
+                    employeeData = GetDiwanSystemDetails();
+                }
+                else
+                {
+                    employeeData = await GetEmployeeData(userEmail, languageCode);
+                }
+                employeeData.IsOwner = dto.IsOwner;
+
+                var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
+                   src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
+                var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
+                var result = await UpdateTask(task, action, dto.Payload, employeeData);
+
+
+                var additionalItem = new InitiateRequestDto();
+                additionalItem.id = "additionalDataEditableLevel";
+                additionalItem.name = "additionalDataEditableLevel";
+                additionalItem.value = new List<dynamic>();
+                additionalItem.value.Add(task.AdditionalDataEditableLevel);
+
+                var exceptionaltransferRequest = await _emsExceptionalTransferRequestsDashboardsRepository.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
+
+                var temp = dto.Payload.Payload.ToList();
+                temp.Add(additionalItem);
+                int additionalDataEditableLevel;
+                if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel))
+                {
+                    if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= 9)
+                    {
+                        try
+                        {
+                            temp = await AddAdditionalDataToPayloadInExceptionalTransfer(dto, temp, additionalDataEditableLevel, task.RequestId, exceptionaltransferRequest);
+                        }
+                        catch (Exception ex)
+                        {
+
+                        }
+                    }
+                    else if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == 5)
+                    {
+                        decimal oldSalary = 0;
+                        decimal futureSalary = 0;
+                        bool oldSalaParsed = Decimal.TryParse(dto.Payload?.Payload[33]?.value[0], out oldSalary);
+                        bool futureSalaParsed = Decimal.TryParse(dto.Payload?.Payload[34]?.value[0], out futureSalary);
+
+                        if (!oldSalaParsed || !futureSalaParsed)
+                            return GetResponse(null, "EMS_TRANS_PROC_COMP_INV_INT_01", false);
+
+                        if (exceptionaltransferRequest != null)
+                        {
+                            exceptionaltransferRequest.FinanicalImpact = oldSalary != futureSalary;
+                            await _emsExceptionalTransferRequestsDashboardsRepository.UpdateAsync(exceptionaltransferRequest);
+                            await _uow.CommitAsync();
+                        }
                     }
                 }
-                else if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == 5)
+                dto.Payload.Payload = temp.ToArray();
+
+                var prepareForm = PrepareForm(dto.Payload);
+                var prepareFormToJson = JsonConvert.SerializeObject(prepareForm);
+
+                if (result)
                 {
-                    decimal oldSalary = 0;
-                    decimal futureSalary = 0;
-                    bool oldSalaParsed = Decimal.TryParse(dto.Payload?.Payload[33]?.value[0], out oldSalary);
-                    bool futureSalaParsed = Decimal.TryParse(dto.Payload?.Payload[34]?.value[0], out futureSalary);
-
-                    if (!oldSalaParsed || !futureSalaParsed)
-                        return GetResponse(null, "EMS_TRANS_PROC_COMP_INV_INT_01", false);
-
-                    if (exceptionaltransferRequest != null)
+                    if (task.AdditionalDataEditableLevel == "10")
                     {
-                        exceptionaltransferRequest.FinanicalImpact = oldSalary != futureSalary;
-                        await _emsExceptionalTransferRequestsDashboardsRepository.UpdateAsync(exceptionaltransferRequest);
+                        var (res, messageCode) = await FireDomainEventsForExceptionalTransfer(action, task);
+                        if (!res)
+                            return GetResponse(null, messageCode, false);
+                    }
+                    await AddTaskAttachment(dto.Attachments, task.Id);
+                    var completeTaskBody = new CompleteTaskBody
+                    {
+                        TaskId = dto.BpmTaskId,
+                        ProcessId = task.BpmProcessId.ToString(),
+                        ActionType = "Complete",
+                        UserAction = action.ActionCode,
+                        AssignTo = "",
+                        CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
+                        NextApproval = dto.NextApproval ?? String.Empty,
+                        UserComment = dto.UserComment,
+                        payload = prepareFormToJson
+                    };
+                    var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
+                    if (!bpmResult)
+                        throw new Exception(languageCode == Language.En
+                            ? "can't execute action from bpm side'"
+                            : "لا يمكن تنفيذ هذا الاجراء");
+
+                    task.IsCompleted = true;
+                    task.CompletionDate = DateTime.UtcNow;
+                    await _taskRepository.UpdateAsync(task);
+
+                    await _uow.CommitAsync();
+                    return GetResponse(null, "SUCCESS_15", true);
+                }
+
+                return GetResponse(null, "ERR_EMS_Internal_31", false);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error At Execute Action On Exceptional Transfer Task", JsonConvert.SerializeObject(ex.Message));
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
+        }
+
+        public async Task<ServiceOutput> ExecuteActionFillVacancy(ExecuteActionDto dto, string userEmail, Language languageCode)
+        {
+            try
+            {
+                //Validation Step (Check if user or delegated from users are assigned to this task)
+                var isValid = await ValidateTaskOwner(userEmail, dto.BpmTaskId);
+                if (!isValid)
+                {
+                    throw new Exception(languageCode == Language.En
+                               ? "You don't have permission to take action on this task."
+                               : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
+                }
+
+                var employeeData = new CacheEmployeeDto();
+                if (!String.IsNullOrEmpty(userEmail) && userEmail.ToLower() == "diwan@zatca.gov.sa")
+                {
+                    //employee static data
+                    employeeData = GetDiwanSystemDetails();
+                }
+                else
+                {
+                    employeeData = await GetEmployeeData(userEmail, languageCode);
+                }
+                employeeData.IsOwner = dto.IsOwner;
+
+                var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
+                   src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
+                var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
+                //var result = await UpdateTask(task, action, dto.Payload, employeeData);
+
+
+                var additionalItem = new InitiateRequestDto();
+                additionalItem.id = "additionalDataEditableLevel";
+                additionalItem.name = "additionalDataEditableLevel";
+                additionalItem.value = new List<dynamic>();
+                additionalItem.value.Add(task.AdditionalDataEditableLevel);
+
+                var temp = dto.Payload.Payload.ToList();
+                temp.Add(additionalItem);
+
+                int additionalDataEditableLevel;
+                var compensationFocalPoint = new InitiateRequestDto(); ;
+                var selectedCand = new InitiateRequestDto(); ;
+
+                if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel))
+                {
+                    //if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.MobilityDirector)
+                    //{
+                    //    var candidateEntity = _fillVacancyCandidateRepo.GetAll(x => x.RequestOrder == task.Request.RequestOrder && x.IsSelected == true).FirstNonDefault();
+                    //    if (candidateEntity != null)
+                    //    {
+                    //        selectedCand.id = "SelectedEmployeeId";
+                    //        selectedCand.name = "SelectedEmployeeId";
+                    //        selectedCand.value = new List<dynamic>();
+                    //        selectedCand.value.Add(candidateEntity.EmployeeId);
+                    //        temp[1].value.Add(selectedCand);
+
+                    //        dto.Payload?.Payload[1]?.value[0]["sectorCode"]. = candidateEntity.EmployeeId;
+                    //    }
+                    //}
+
+                    if ((action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.MobilityDirector)
+                        || (action.ActionCode.Trim() == ActionEnum.SendBack && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.CompensationTeam))
+                    {
+                        var data = await _specialCircuTransferRequestInternalServices.GetByCriteria(
+                            new MachMapReqDto
+                            {
+                                JobTitelId = "EMSHRBusinessPartner",
+                                SectorId = dto.Payload?.Payload[1]?.value[0]["sectorCode"]
+                            });
+                        dto.NextApproval = data?.FocalPoint?.Id;
+                        //compensationFocalPoint.id = "compensationFocalPoint";
+                        //compensationFocalPoint.name = "compensationFocalPoint";
+                        //compensationFocalPoint.value = new List<dynamic>();
+                        //compensationFocalPoint.value.Add(data?.FocalPoint?.Id);
+                        //temp[1].value.Add(compensationFocalPoint);
+                    }
+                    if ((action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.HRBusinessPartner)
+                        || (action.ActionCode.Trim() == ActionEnum.SendBack && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.CompensationDirector))
+                    {
+                        var data = await _specialCircuTransferRequestInternalServices.GetByCriteria(
+                            new MachMapReqDto
+                            {
+                                JobTitelId = "EMSCompensation",
+                                SectorId = dto.Payload?.Payload[1]?.value[0]["sectorCode"]
+                            });
+                        dto.NextApproval = data?.FocalPoint?.Id;
+                        //var HRBusinessPartnerFocalPoint = new InitiateRequestDto(); ;
+                        //HRBusinessPartnerFocalPoint.id = "HRBusinessPartnerFocalPoint";
+                        //HRBusinessPartnerFocalPoint.name = "HRBusinessPartnerFocalPoint";
+                        //HRBusinessPartnerFocalPoint.value = new List<dynamic>();
+                        //HRBusinessPartnerFocalPoint.value.Add(data?.FocalPoint?.Id);
+                        //temp[1].value.Add(HRBusinessPartnerFocalPoint);
+                    }
+
+                    var fillVacancyRequest = await _fillVacancyRepo.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
+                    if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.CompensationTeam)
+                    {
+                        //decimal oldSalary = 0;
+                        //decimal futureSalary = 0;
+                        //bool oldSalaParsed = Decimal.TryParse(dto.Payload?.Payload[2]?.value[33]?.value[0], out oldSalary);
+                        //bool futureSalaParsed = Decimal.TryParse(dto.Payload?.Payload[2].value[34]?.value[0], out futureSalary);
+
+                        fillVacancyRequest.HasFinancialImpact = dto.Payload?.Payload[2].value[0];
+                        await _fillVacancyRepo.UpdateAsync(fillVacancyRequest);
                         await _uow.CommitAsync();
                     }
                 }
-            }
-            dto.Payload.Payload = temp.ToArray();
 
-            var prepareForm = PrepareForm(dto.Payload);
-            var prepareFormToJson = JsonConvert.SerializeObject(prepareForm);
+                dto.Payload.Payload = temp.ToArray();
 
-            if (result)
-            {
-                if (task.AdditionalDataEditableLevel == "10")
-                {
-                    var (res, messageCode) = await FireDomainEventsForExceptionalTransfer(action, task);
-                    if (!res)
-                        return GetResponse(null, messageCode, false);
-                }
+                var prepareForm = PrepareForm(dto.Payload);
+                var prepareFormToJson = JsonConvert.SerializeObject(prepareForm);
+
+
+
                 await AddTaskAttachment(dto.Attachments, task.Id);
                 var completeTaskBody = new CompleteTaskBody
                 {
@@ -5170,149 +5504,28 @@ namespace SelfService.Services.Services.TasksService
                     throw new Exception(languageCode == Language.En
                         ? "can't execute action from bpm side'"
                         : "لا يمكن تنفيذ هذا الاجراء");
-
+                var result = await UpdateTask(task, action, dto.Payload, employeeData);
+                if (!result)
+                    return GetResponse(false);
                 task.IsCompleted = true;
                 task.CompletionDate = DateTime.UtcNow;
                 await _taskRepository.UpdateAsync(task);
 
                 await _uow.CommitAsync();
-                return GetResponse(null, "SUCCESS_15", true);
-            }
-
-            return GetResponse(null, "ERR_EMS_Internal_31", false);
-        }
-
-        public async Task<ServiceOutput> ExecuteActionFillVacancy(ExecuteActionDto dto, string userEmail, Language languageCode)
-        {
-            var employeeData = await GetEmployeeData(userEmail, languageCode);
-
-            employeeData.IsOwner = dto.IsOwner;
-            var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
-               src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
-            var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
-            //var result = await UpdateTask(task, action, dto.Payload, employeeData);
-
-
-            var additionalItem = new InitiateRequestDto();
-            additionalItem.id = "additionalDataEditableLevel";
-            additionalItem.name = "additionalDataEditableLevel";
-            additionalItem.value = new List<dynamic>();
-            additionalItem.value.Add(task.AdditionalDataEditableLevel);
-
-            var temp = dto.Payload.Payload.ToList();
-            temp.Add(additionalItem);
-
-            int additionalDataEditableLevel;
-            var compensationFocalPoint = new InitiateRequestDto(); ;
-            var selectedCand = new InitiateRequestDto(); ;
-
-            if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel))
-            {
-                //if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.MobilityDirector)
-                //{
-                //    var candidateEntity = _fillVacancyCandidateRepo.GetAll(x => x.RequestOrder == task.Request.RequestOrder && x.IsSelected == true).FirstNonDefault();
-                //    if (candidateEntity != null)
-                //    {
-                //        selectedCand.id = "SelectedEmployeeId";
-                //        selectedCand.name = "SelectedEmployeeId";
-                //        selectedCand.value = new List<dynamic>();
-                //        selectedCand.value.Add(candidateEntity.EmployeeId);
-                //        temp[1].value.Add(selectedCand);
-
-                //        dto.Payload?.Payload[1]?.value[0]["sectorCode"]. = candidateEntity.EmployeeId;
-                //    }
-                //}
-
-                if ((action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.MobilityDirector)
-                    || (action.ActionCode.Trim() == ActionEnum.SendBack && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.CompensationTeam))
+                if (task.AdditionalDataEditableLevel == "10")
                 {
-                    var data = await _specialCircuTransferRequestInternalServices.GetByCriteria(
-                        new MachMapReqDto
-                        {
-                            JobTitelId = "EMSHRBusinessPartner",
-                            SectorId = dto.Payload?.Payload[1]?.value[0]["sectorCode"]
-                        });
-                    dto.NextApproval = data?.FocalPoint?.Id;
-                    //compensationFocalPoint.id = "compensationFocalPoint";
-                    //compensationFocalPoint.name = "compensationFocalPoint";
-                    //compensationFocalPoint.value = new List<dynamic>();
-                    //compensationFocalPoint.value.Add(data?.FocalPoint?.Id);
-                    //temp[1].value.Add(compensationFocalPoint);
+                    //var (res, messageCode) = await FireDomainEventsForFillVacancy(action, task);
+                    //if (!res)
+                    //    return GetResponse(null, messageCode, false);
                 }
-                if ((action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.HRBusinessPartner)
-                    || (action.ActionCode.Trim() == ActionEnum.SendBack && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.CompensationDirector))
-                {
-                    var data = await _specialCircuTransferRequestInternalServices.GetByCriteria(
-                        new MachMapReqDto
-                        {
-                            JobTitelId = "EMSCompensation",
-                            SectorId = dto.Payload?.Payload[1]?.value[0]["sectorCode"]
-                        });
-                    dto.NextApproval = data?.FocalPoint?.Id;
-                    //var HRBusinessPartnerFocalPoint = new InitiateRequestDto(); ;
-                    //HRBusinessPartnerFocalPoint.id = "HRBusinessPartnerFocalPoint";
-                    //HRBusinessPartnerFocalPoint.name = "HRBusinessPartnerFocalPoint";
-                    //HRBusinessPartnerFocalPoint.value = new List<dynamic>();
-                    //HRBusinessPartnerFocalPoint.value.Add(data?.FocalPoint?.Id);
-                    //temp[1].value.Add(HRBusinessPartnerFocalPoint);
-                }
-
-                var fillVacancyRequest = await _fillVacancyRepo.FirstOrDefaultAsync(x => x.RequestId == task.RequestId);
-                if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel == (int)FillVacancyRoleLevelEnum.CompensationTeam)
-                {
-                    //decimal oldSalary = 0;
-                    //decimal futureSalary = 0;
-                    //bool oldSalaParsed = Decimal.TryParse(dto.Payload?.Payload[2]?.value[33]?.value[0], out oldSalary);
-                    //bool futureSalaParsed = Decimal.TryParse(dto.Payload?.Payload[2].value[34]?.value[0], out futureSalary);
-
-                    fillVacancyRequest.HasFinancialImpact = dto.Payload?.Payload[2].value[0];
-                    await _fillVacancyRepo.UpdateAsync(fillVacancyRequest);
-                    await _uow.CommitAsync();
-                }
+                await UpdateFillVacancyStatus(task.Request.RequestOrder, action.ActionCode.Trim(), additionalDataEditableLevel);
+                return GetResponse(true);
             }
-
-            dto.Payload.Payload = temp.ToArray();
-
-            var prepareForm = PrepareForm(dto.Payload);
-            var prepareFormToJson = JsonConvert.SerializeObject(prepareForm);
-
-
-
-            await AddTaskAttachment(dto.Attachments, task.Id);
-            var completeTaskBody = new CompleteTaskBody
+            catch (Exception ex)
             {
-                TaskId = dto.BpmTaskId,
-                ProcessId = task.BpmProcessId.ToString(),
-                ActionType = "Complete",
-                UserAction = action.ActionCode,
-                AssignTo = "",
-                CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
-                NextApproval = dto.NextApproval ?? String.Empty,
-                UserComment = dto.UserComment,
-                payload = prepareFormToJson
-            };
-            var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
-            if (!bpmResult)
-                throw new Exception(languageCode == Language.En
-                    ? "can't execute action from bpm side'"
-                    : "لا يمكن تنفيذ هذا الاجراء");
-            var result = await UpdateTask(task, action, dto.Payload, employeeData);
-            if (!result)
-                return GetResponse(false);
-            task.IsCompleted = true;
-            task.CompletionDate = DateTime.UtcNow;
-            await _taskRepository.UpdateAsync(task);
-
-            await _uow.CommitAsync();
-            if (task.AdditionalDataEditableLevel == "10")
-            {
-                //var (res, messageCode) = await FireDomainEventsForFillVacancy(action, task);
-                //if (!res)
-                //    return GetResponse(null, messageCode, false);
+                _logger.LogError("Error At Execute Action On Fill Vacancy Task", JsonConvert.SerializeObject(ex.Message));
+                return GetResponse(null, "ERR_EMS_51", false);
             }
-            await UpdateFillVacancyStatus(task.Request.RequestOrder, action.ActionCode.Trim(), additionalDataEditableLevel);
-            return GetResponse(true);
-
         }
 
         private async Task<bool> UpdateFillVacancyStatus(String ReqOrder, string Action, int Level)
@@ -5579,86 +5792,112 @@ namespace SelfService.Services.Services.TasksService
         }
         public async Task<ServiceOutput> ExecuteActionRotationExtentionProcess(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
-
-            var employeeData = await GetEmployeeData(userEmail, languageCode);
-            employeeData.IsOwner = dto.IsOwner;
-            var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
-               src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
-            var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
-
-            var additionalItem = new InitiateRequestDto();
-            additionalItem.id = "additionalDataEditableLevel";
-            additionalItem.name = "additionalDataEditableLevel";
-            additionalItem.value = new List<dynamic>();
-            additionalItem.value.Add(task.AdditionalDataEditableLevel);
-            var temp = dto.Payload.Payload.ToList();
-            temp.Add(additionalItem);
-
-            int additionalDataEditableLevel;
-            if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel))
+            try
             {
-                // string employeeId = dto.Payload.Payload[1].value[0]["employeeId"];
-                //string sectorId = string.Empty, transferType = string.Empty;
-                //if (dto.Payload?.Payload[1]?.value?.Count > 1)
-                //{
-                //    sectorId = dto.Payload?.Payload[1]?.value[1]["sectorId"];
-                //    transferType = dto.Payload?.Payload[1]?.value[2]["transferType"];
-                //}
-
-                //if (action.ActionCode.Trim() == ActionEnum.Approve && (additionalDataEditableLevel == (int)RotationExtentionRoleLevelEnum.ODDirector || (additionalDataEditableLevel == (int)RotationExtentionRoleLevelEnum.SecondManager && transferType?.Trim() == "RelocateWithVacancy"))
-                //    || (action.ActionCode.Trim() == ActionEnum.SendBack && additionalDataEditableLevel == (int)RotationExtentionRoleLevelEnum.DirectorHRBP))
-                //{
-                //    var data = await _specialCircuTransferRequestInternalServices.GetByCriteria(
-                //        new MachMapReqDto
-                //        {
-                //            JobTitelId = "EMSHRBusinessPartner",
-                //            SectorId = sectorId
-                //        });
-                //    //dto.NextApproval = data?.FocalPoint?.Id;
-                //}
-                if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= (int)RotationExtentionRoleLevelEnum.Deputy_GovernorHC)
+                //Validation Step (Check if user or delegated from users are assigned to this task)
+                var isValid = await ValidateTaskOwner(userEmail, dto.BpmTaskId);
+                if (!isValid)
                 {
-                    temp = await AddAdditionalDataToPayloadInRotationExtentionProcess(dto, temp, additionalDataEditableLevel, task.RequestId);
-                }
-            }
-
-            dto.Payload.Payload = temp.ToArray();
-
-            var result = await UpdateTask(task, action, dto.Payload, employeeData);
-
-            var prepareForm = PrepareForm(dto.Payload);
-            var prepareFormToJson = JsonConvert.SerializeObject(prepareForm);
-
-            if (result)
-            {
-                await AddTaskAttachment(dto.Attachments, task.Id);
-                var completeTaskBody = new CompleteTaskBody
-                {
-                    TaskId = dto.BpmTaskId,
-                    ProcessId = task.BpmProcessId.ToString(),
-                    ActionType = "Complete",
-                    UserAction = action.ActionCode,
-                    AssignTo = "",
-                    CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
-                    NextApproval = dto.NextApproval ?? String.Empty,
-                    UserComment = dto.UserComment,
-                    payload = prepareFormToJson
-                };
-                var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
-                if (!bpmResult)
                     throw new Exception(languageCode == Language.En
-                        ? "can't execute action from bpm side'"
-                        : "لا يمكن تنفيذ هذا الاجراء");
+                               ? "You don't have permission to take action on this task."
+                               : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
+                }
 
-                task.IsCompleted = true;
-                task.CompletionDate = DateTime.UtcNow;
-                await _taskRepository.UpdateAsync(task);
+                var employeeData = new CacheEmployeeDto();
+                if (!String.IsNullOrEmpty(userEmail) && userEmail.ToLower() == "diwan@zatca.gov.sa")
+                {
+                    //employee static data
+                    employeeData = GetDiwanSystemDetails();
+                }
+                else
+                {
+                    employeeData = await GetEmployeeData(userEmail, languageCode);
+                }
+                employeeData.IsOwner = dto.IsOwner;
 
-                await _uow.CommitAsync();
-                return GetResponse(true);
+                var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == dto.BpmTaskId, null,
+                   src => src.Include(s => s.Request).Include(r => r.RequestPendingOn));
+                var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
+
+                var additionalItem = new InitiateRequestDto();
+                additionalItem.id = "additionalDataEditableLevel";
+                additionalItem.name = "additionalDataEditableLevel";
+                additionalItem.value = new List<dynamic>();
+                additionalItem.value.Add(task.AdditionalDataEditableLevel);
+                var temp = dto.Payload.Payload.ToList();
+                temp.Add(additionalItem);
+
+                int additionalDataEditableLevel;
+                if (int.TryParse(task.AdditionalDataEditableLevel, out additionalDataEditableLevel))
+                {
+                    // string employeeId = dto.Payload.Payload[1].value[0]["employeeId"];
+                    //string sectorId = string.Empty, transferType = string.Empty;
+                    //if (dto.Payload?.Payload[1]?.value?.Count > 1)
+                    //{
+                    //    sectorId = dto.Payload?.Payload[1]?.value[1]["sectorId"];
+                    //    transferType = dto.Payload?.Payload[1]?.value[2]["transferType"];
+                    //}
+
+                    //if (action.ActionCode.Trim() == ActionEnum.Approve && (additionalDataEditableLevel == (int)RotationExtentionRoleLevelEnum.ODDirector || (additionalDataEditableLevel == (int)RotationExtentionRoleLevelEnum.SecondManager && transferType?.Trim() == "RelocateWithVacancy"))
+                    //    || (action.ActionCode.Trim() == ActionEnum.SendBack && additionalDataEditableLevel == (int)RotationExtentionRoleLevelEnum.DirectorHRBP))
+                    //{
+                    //    var data = await _specialCircuTransferRequestInternalServices.GetByCriteria(
+                    //        new MachMapReqDto
+                    //        {
+                    //            JobTitelId = "EMSHRBusinessPartner",
+                    //            SectorId = sectorId
+                    //        });
+                    //    //dto.NextApproval = data?.FocalPoint?.Id;
+                    //}
+                    if (action.ActionCode.Trim() == ActionEnum.Approve && additionalDataEditableLevel >= (int)RotationExtentionRoleLevelEnum.Deputy_GovernorHC)
+                    {
+                        temp = await AddAdditionalDataToPayloadInRotationExtentionProcess(dto, temp, additionalDataEditableLevel, task.RequestId);
+                    }
+                }
+
+                dto.Payload.Payload = temp.ToArray();
+
+                var result = await UpdateTask(task, action, dto.Payload, employeeData);
+
+                var prepareForm = PrepareForm(dto.Payload);
+                var prepareFormToJson = JsonConvert.SerializeObject(prepareForm);
+
+                if (result)
+                {
+                    await AddTaskAttachment(dto.Attachments, task.Id);
+                    var completeTaskBody = new CompleteTaskBody
+                    {
+                        TaskId = dto.BpmTaskId,
+                        ProcessId = task.BpmProcessId.ToString(),
+                        ActionType = "Complete",
+                        UserAction = action.ActionCode,
+                        AssignTo = "",
+                        CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
+                        NextApproval = dto.NextApproval ?? String.Empty,
+                        UserComment = dto.UserComment,
+                        payload = prepareFormToJson
+                    };
+                    var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
+                    if (!bpmResult)
+                        throw new Exception(languageCode == Language.En
+                            ? "can't execute action from bpm side'"
+                            : "لا يمكن تنفيذ هذا الاجراء");
+
+                    task.IsCompleted = true;
+                    task.CompletionDate = DateTime.UtcNow;
+                    await _taskRepository.UpdateAsync(task);
+
+                    await _uow.CommitAsync();
+                    return GetResponse(true);
+                }
+
+                return GetResponse(false);
             }
-
-            return GetResponse(false);
+            catch (Exception ex)
+            {
+                _logger.LogError("Error At Execute Action On Rotation Extention Task", JsonConvert.SerializeObject(ex.Message));
+                return GetResponse(null, "ERR_EMS_51", false);
+            }            
         }
 
         public async Task<ServiceOutput> GetPreviousActionsForJobOffer(string FormCode, string From, string To, string Language, string RequestNUmber)
@@ -5758,72 +5997,89 @@ namespace SelfService.Services.Services.TasksService
 
         public async Task<ServiceOutput> ExecuteActionHandOver(ExecuteActionDto dto, string userEmail, Language languageCode)
         {
-            var employeeData = new CacheEmployeeDto();
-            if (!String.IsNullOrEmpty(userEmail) && userEmail.ToLower() == "diwan@zatca.gov.sa")
+            try
             {
-                //employee static data
-                employeeData = GetDiwanSystemDetails();
+                //Validation Step (Check if user or delegated from users are assigned to this task)
+                var isValid = await ValidateTaskOwner(userEmail, dto.BpmTaskId);
+                if (!isValid)
+                {
+                    throw new Exception(languageCode == Language.En
+                               ? "You don't have permission to take action on this task."
+                               : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
+                }
+
+                var employeeData = new CacheEmployeeDto();
+                if (!String.IsNullOrEmpty(userEmail) && userEmail.ToLower() == "diwan@zatca.gov.sa")
+                {
+                    //employee static data
+                    employeeData = GetDiwanSystemDetails();
+                }
+                else
+                {
+                    employeeData = await GetEmployeeData(userEmail, languageCode);
+                }
+                employeeData.IsOwner = dto.IsOwner;
+
+                var task = await _taskRepository.GetAsync(a => a.BpmTaskId == dto.BpmTaskId, a => a.Request);
+
+                var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
+
+                var additionalItem = new InitiateRequestDto();
+                additionalItem.id = "additionalDataEditableLevel";
+                additionalItem.name = "additionalDataEditableLevel";
+                additionalItem.value = new List<dynamic>();
+                additionalItem.value.Add(task.AdditionalDataEditableLevel);
+
+                var temp = dto.Payload.Payload.ToList();
+                temp.Add(additionalItem);
+
+                dto.Payload.Payload = temp.ToArray();
+
+                var prepareForm = PrepareForm(dto.Payload);
+                var prepareFormToJson = JsonConvert.SerializeObject(prepareForm);
+                await AddTaskAttachment(dto.Attachments, task.Id);
+
+                var completeTaskBody = new CompleteTaskBody
+                {
+                    TaskId = dto.BpmTaskId,
+                    ProcessId = task.BpmProcessId.ToString(),
+                    ActionType = "Complete",
+                    UserAction = action.ActionCode,
+                    AssignTo = "",
+                    CompletedBy = String.IsNullOrEmpty(employeeData.CreatedByEmail) ? "" : Regex.GetUserId(employeeData.CreatedByEmail),
+                    NextApproval = dto.NextApproval,
+                    UserComment = dto.Payload?.Comment,
+                    payload = prepareFormToJson
+                };
+
+                var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
+
+                if (!bpmResult)
+                {
+                    throw new Exception(languageCode == Language.En
+                            ? "can't execute action from bpm side'"
+                            : "لا يمكن تنفيذ هذا الاجراء");
+                }
+                else
+                {
+                    var result = await UpdateTask(task, action, dto.Payload, employeeData);
+                    if (!result)
+                        return GetResponse(false);
+                }
+
+                task.IsCompleted = true;
+                task.CompletionDate = DateTime.UtcNow;
+                await _taskRepository.UpdateAsync(task);
+                await _uow.CommitAsync();
+
+
+                return GetResponse(true);
             }
-            else
+            catch (Exception ex)
             {
-                employeeData = await GetEmployeeData(userEmail, languageCode);
-            }
-            employeeData.IsOwner = dto.IsOwner;
-
-            var task = await _taskRepository.GetAsync(a => a.BpmTaskId == dto.BpmTaskId, a => a.Request);
-
-            var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
-
-            var additionalItem = new InitiateRequestDto();
-            additionalItem.id = "additionalDataEditableLevel";
-            additionalItem.name = "additionalDataEditableLevel";
-            additionalItem.value = new List<dynamic>();
-            additionalItem.value.Add(task.AdditionalDataEditableLevel);
-
-            var temp = dto.Payload.Payload.ToList();
-            temp.Add(additionalItem);
-
-            dto.Payload.Payload = temp.ToArray();
-
-            var prepareForm = PrepareForm(dto.Payload);
-            var prepareFormToJson = JsonConvert.SerializeObject(prepareForm);
-            await AddTaskAttachment(dto.Attachments, task.Id);
-
-            var completeTaskBody = new CompleteTaskBody
-            {
-                TaskId = dto.BpmTaskId,
-                ProcessId = task.BpmProcessId.ToString(),
-                ActionType = "Complete",
-                UserAction = action.ActionCode,
-                AssignTo = "",
-                CompletedBy = String.IsNullOrEmpty(employeeData.CreatedByEmail) ? "" : Regex.GetUserId(employeeData.CreatedByEmail),
-                NextApproval = dto.NextApproval,
-                UserComment = dto.Payload?.Comment,
-                payload = prepareFormToJson
-            };
-
-            var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, task.Request.RequestOrder, dto.Payload);
-
-            if (!bpmResult)
-            {
-                throw new Exception(languageCode == Language.En
-                        ? "can't execute action from bpm side'"
-                        : "لا يمكن تنفيذ هذا الاجراء");
-            }
-            else
-            {
-                var result = await UpdateTask(task, action, dto.Payload, employeeData);
-                if (!result)
-                    return GetResponse(false);
-            }
-
-            task.IsCompleted = true;
-            task.CompletionDate = DateTime.UtcNow;
-            await _taskRepository.UpdateAsync(task);
-            await _uow.CommitAsync();
-
-
-            return GetResponse(true);
+                _logger.LogError("Error At Execute Action On HandOver Task", JsonConvert.SerializeObject(ex.Message));
+                return GetResponse(null, "ERR_EMS_51", false);
+            }           
         }
 
     }
