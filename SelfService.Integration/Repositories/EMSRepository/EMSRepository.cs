@@ -336,7 +336,7 @@ namespace SelfService.Integration.Repositories.EMSRepository
         #region Helper
         private bool IsValidResponse<T>(EMSResponse<T> emsResponse) where T : class
         {
-            if ((emsResponse == null || emsResponse?.Response == null) && (emsResponse.Errors == null || emsResponse?.Errors?.Count > 0))
+            if ((emsResponse == null || emsResponse?.Response == null) && (emsResponse?.Errors == null || emsResponse?.Errors?.Count > 0))
             {
                 _logger.LogError(string.Join(",", JsonConvert.SerializeObject(emsResponse?.Errors)));
                 return false;
@@ -436,6 +436,16 @@ namespace SelfService.Integration.Repositories.EMSRepository
                 _logger.LogError("EMS Log Error Rotation Engine Generate Plan Preparation, BPM Integration " + JsonConvert.SerializeObject(req));
                 return null;
             }
+        }
+
+        public async Task<EmployeeCareerPathMovmentResponse> GetEmployeeCareerPathMovement(EmployeeCareerPathMovmentRequest reqModel)
+        {
+            var url = string.Concat(_emsSpecialCaseBaseUrl, "Employee/getEmpCareerPathRs");
+            var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSResponse<EmployeeCareerPathMovmentBPMRespone>>(url, Method.POST, _userName, _password, reqModel);
+            if (!IsValidResponse(result))
+                return null;
+
+            return result.Response.BPMResponse;
         }
     }
 }

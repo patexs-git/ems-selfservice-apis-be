@@ -567,5 +567,21 @@ namespace SelfService.Services.Services.EMS
 
             return GetResponse(response);
         }
+
+        public async Task<ServiceOutput> GetEmployeeCareerPathMovement(EmployeeCareerPathMovmentRequest reqModel)
+        {
+            try
+            {
+                var empCareerPath = await _emsRepository.GetEmployeeCareerPathMovement(reqModel);
+                if (empCareerPath == null)
+                    return GetResponse(null, "EMS_ERR_INT_BPM_CAREERPATH", false);
+                //var data = _mapper.Map<EmployeeCareerPathMovmentResponse, GetEmployeeInfoDto>(empCareerPath);
+                return GetResponse(empCareerPath);
+            }
+            catch(Exception ex)
+            {
+                return GetResponse(null, "ERR_EMS_51", false);
+            }
+        }
     }
 }

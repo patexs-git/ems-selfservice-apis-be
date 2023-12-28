@@ -41,5 +41,6 @@ namespace SelfService.Integration.Repositories.EMSRepository
         Task<ConfigureSLAForProcessResponse> ConfigurationSLAForProcess(ConfigureSLAForProcessBody req);
         Task<object> EMSNotExtendRotation(EMSSendTenureEndingMobilityTeamNotification req);
         Task<string> RotationEnginePlanPerparation(RotationPlanDto req);
+        Task<EmployeeCareerPathMovmentResponse> GetEmployeeCareerPathMovement(EmployeeCareerPathMovmentRequest reqModel);
     }
 }
