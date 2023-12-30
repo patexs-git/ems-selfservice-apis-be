@@ -370,5 +370,12 @@ namespace SelfService.Api.Controllers
             var Response = await _emsService.UpdateScoreConfiguration(body);
             return Ok(new ApiResponse(Response));
         }
+        
+        [HttpPost("get-employee-career-path-movement")]
+        public async Task<IActionResult> GetEmployeeCareerPathMovement(EmployeeCareerPathMovmentRequest reqModel)
+        {
+            var empCareerPath = await _emsService.GetEmployeeCareerPathMovement(reqModel);
+            return Ok(new ApiResponse(empCareerPath));
+        }
     }
 }

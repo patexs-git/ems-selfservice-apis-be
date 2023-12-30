@@ -395,6 +395,11 @@
     "Message_ID": "ERR_EMS_Internal_Job",
     "Message_Description_EN": "List of vacancies contains violation of request and hierarchy",
     "Message_Description_AR": "قائمة الوظائف الشاغرة تحتوي على انتهاك للطلب والتسلسل الهرمي"
+  },
+  {
+    "Message_ID": "EMS_ERR_INT_BPM_CAREERPATH",
+    "Message_Description_EN": "Error BPM Connection",
+    "Message_Description_AR": "فشل تحديد نقطة الاتصال ب BPM"
   }
 
 ]

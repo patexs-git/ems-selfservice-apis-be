@@ -47,5 +47,6 @@ namespace SelfService.Services.Services.EMS
         Task<ServiceOutput> GetEmployeesJobTitles();
         Task<ServiceOutput> GetEmployeesByFilter(EmployeeFilter filter, Language languageCode);
         Task<ServiceOutput> UpdateScoreConfiguration(UpdateScoreBody body);
+        Task<ServiceOutput> GetEmployeeCareerPathMovement(EmployeeCareerPathMovmentRequest reqModel);
     }
 }
