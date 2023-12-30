@@ -1265,6 +1265,54 @@ namespace SelfService.DAL.Migrations
                             LabelEn = "Exemption",
                             Name = "Exemption",
                             StyleCode = "GREEN"
+                        },
+                        new
+                        {
+                            Id = new Guid("b4f655a6-9499-4329-9ec4-a7e19fe31bd6"),
+                            ActionCode = "DECLINE",
+                            ActionTakenLabelAr = "مرفوض",
+                            ActionTakenLabelEn = "Decline",
+                            ButtonStyleCode = "SECONDARY",
+                            IsAttachmentRequired = false,
+                            IsCommentRequired = true,
+                            IsFormValidateBeforeExecuteActionRequired = false,
+                            IsLocalAction = false,
+                            LabelAr = "رفض",
+                            LabelEn = "Decline",
+                            Name = "Decline",
+                            StyleCode = "RED"
+                        },
+                        new
+                        {
+                            Id = new Guid("bfe8a48b-d652-4738-a902-0b539f8312ad"),
+                            ActionCode = "SENDTOTEAMUSER",
+                            ActionTakenLabelAr = "تم إعادته الى الفريق",
+                            ActionTakenLabelEn = "Send To Team User",
+                            ButtonStyleCode = "PRIMARY",
+                            IsAttachmentRequired = false,
+                            IsCommentRequired = false,
+                            IsFormValidateBeforeExecuteActionRequired = false,
+                            IsLocalAction = true,
+                            LabelAr = "إعادة الطلب الى الفريق",
+                            LabelEn = "Send To Team User",
+                            Name = "Send To Team User",
+                            StyleCode = "GREEN"
+                        },
+                        new
+                        {
+                            Id = new Guid("68aa5c16-ce4b-456b-a222-effb789a0b07"),
+                            ActionCode = "COMPLETE_TASK",
+                            ActionTakenLabelAr = "تم إكتمال الطلب",
+                            ActionTakenLabelEn = "Completed",
+                            ButtonStyleCode = "PRIMARY",
+                            IsAttachmentRequired = false,
+                            IsCommentRequired = false,
+                            IsFormValidateBeforeExecuteActionRequired = false,
+                            IsLocalAction = false,
+                            LabelAr = "تم إكتمال الطلب",
+                            LabelEn = "Complete",
+                            Name = "Complete",
+                            StyleCode = "GREEN"
                         });
                 });
 
@@ -2992,8 +3040,11 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("Port")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ViolationDate")
+                    b.Property<DateTime?>("ViolationDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("ViolationType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -10587,7 +10638,7 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("5c9439e3-0731-42c9-809d-9a06ab4a39c7"),
                             NameAr = "مدير عام الإدارة الحالية",
-                            NameEn = "GM of Current Department",
+                            NameEn = "GM of Current Business Unit",
                             PendingOnCode = "EMSSecondManagerN2"
                         },
                         new
@@ -11338,6 +11389,48 @@ namespace SelfService.DAL.Migrations
                             NameAr = "وكيل المحافظ",
                             NameEn = "Deputy Governor",
                             PendingOnCode = "DeputyGovernor"
+                        },
+                        new
+                        {
+                            Id = new Guid("7c5a2ef2-34a4-4bef-a5d7-5e49c20f73d3"),
+                            NameAr = "مدير مقدم الطلب",
+                            NameEn = "Requester Director",
+                            PendingOnCode = "N3Manager"
+                        },
+                        new
+                        {
+                            Id = new Guid("eeee664e-2727-4f69-b177-9728c9bdb927"),
+                            NameAr = "مدير مقدم الطلب",
+                            NameEn = "Requester Director",
+                            PendingOnCode = "N2Manager"
+                        },
+                        new
+                        {
+                            Id = new Guid("cff415bb-2ade-4f49-9d3e-f8303eb5b32d"),
+                            NameAr = "مدير إدارة الهوية",
+                            NameEn = "Brand Director",
+                            PendingOnCode = "BrandDirector"
+                        },
+                        new
+                        {
+                            Id = new Guid("f302be0d-eb06-493b-b927-863d3e85531f"),
+                            NameAr = "مدير إدارة المحتوى",
+                            NameEn = "Content Director",
+                            PendingOnCode = "ContentDirector"
+                        },
+                        new
+                        {
+                            Id = new Guid("dee475f4-101f-48fa-b755-274aeb1d0009"),
+                            NameAr = "فريق إدارة الهوية",
+                            NameEn = "Brand Team",
+                            PendingOnCode = "BrandTeam"
+                        },
+                        new
+                        {
+                            Id = new Guid("47d4d814-3795-4419-a74e-a626acc5a1e5"),
+                            NameAr = "فريق إدارة المحتوى",
+                            NameEn = "Content Team",
+                            PendingOnCode = "ContentTeam"
                         });
                 });
 

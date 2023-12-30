@@ -64,7 +64,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
                     JobCode = x.JobCode,
                     JobTitleAr = x.JobTitleAr,
                     JobTitleEn = x.JobTitleEn,
-                    TenureEndDate = x.TenureEndDate
+                    TenureEndDate = x.TenureEndDate.HasValue ? x.TenureEndDate.Value.Date.ToString("dd/MM/yyyy") : new DateTime().ToString("dd/MM/yyyy")
                 }).ToList()
             };
             return GetResponse(Result);
@@ -100,10 +100,10 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
                     LocationId = x.LocationId,
                     LocationAr = x.LocationAr,
                     LocationEn = x.LocationEn,
-                    TenureEndDate = x.TenureEndDate,
+                    TenureEndDate = x.TenureEndDate.HasValue ? x.TenureEndDate.Value.Date.ToString("dd/MM/yyyy") : new DateTime().ToString("dd/MM/yyyy"),
                     IsExtended = x.IsExtended ?? null
                 });
-                return GetResponse(new { count = employees.Item1, tenureList = employees.Item2.ToList() });
+                return GetResponse(new { count = employees.Item1, tenureList = result.ToList() });
             }
             catch (Exception ex)
             {
@@ -142,7 +142,7 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService
                                 JobCode = Employee.JobCode,
                                 JobTitleAr = Employee.JobTitleAr,
                                 JobTitleEn = Employee.JobTitleEn,
-                                TenureEndDate = Employee.TenureEndDate,
+                                TenureEndDate = Employee.TenureEndDate.HasValue ? Employee.TenureEndDate.Value.Date.ToString("dd/MM/yyyy") : new DateTime().ToString("dd/MM/yyyy"),
                             }
                         }
                     };

@@ -63,11 +63,13 @@ namespace SelfService.Services.Services.EmployeeProfileService
 
                 if (empData == null)
                 {
+                    employeeProfileEntity.CreatedDate = DateTime.UtcNow;
                     await _employeeProfileRepository.AddAsync(employeeProfileEntity);
                 }
                 else
                 {
                     employeeProfileEntity.Id = empData.Id;
+                    employeeProfileEntity.ModifiedDate = DateTime.UtcNow;
                     await _employeeProfileRepository.UpdateAsync(employeeProfileEntity);
                 }
 

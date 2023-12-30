@@ -18,6 +18,10 @@ using Youxel.Helpers;
 using SelfService.Api.Controllers.Base;
 using Youxel.Dtos;
 using System.Collections.Generic;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using SelfService.Services.Services.SelfServicesService;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Youxel.Exceptions;
 
 namespace SelfService.Api.Controllers
 {
@@ -31,6 +35,7 @@ namespace SelfService.Api.Controllers
     {
         private readonly IRequestService _requestService;
         private readonly IConfiguration _configuration;
+        private readonly ISelfServicesService _selfServices;
         private readonly ILogger<RequestController> _logger;
 
         /// <summary>
@@ -38,9 +43,10 @@ namespace SelfService.Api.Controllers
         /// </summary>
         /// <param name="requestService"></param>
         /// <param name="configuration"></param>
-        public RequestController(IRequestService requestService, ILogger<RequestController> logger, IConfiguration configuration)
+        public RequestController(IRequestService requestService, ISelfServicesService selfServices, ILogger<RequestController> logger, IConfiguration configuration)
         {
             _requestService = requestService;
+            _selfServices = selfServices;
             _logger = logger;
             _configuration = configuration;
         }
@@ -57,7 +63,9 @@ namespace SelfService.Api.Controllers
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"];
             var platform = Request.Headers["Platform"].ToString();
-            var result = await _requestService.GetAsync(id, platform, Language, userEmail);
+            var role = GetUserClaimByValue("http://schemas.microsoft.com/ws/2008/06/identity/claims/role");
+            var isAdmin = !string.IsNullOrEmpty(role) && role.Equals("Admin");
+            var result = await _requestService.GetAsync(id, platform, Language, userEmail,isAdmin);
             return Ok(new ApiResponse(result));
         }
         /// <summary>
@@ -71,7 +79,9 @@ namespace SelfService.Api.Controllers
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"];
             var platform = Request.Headers["Platform"].ToString();
-            var result = await _requestService.GetAsync(id, platform, Language, userEmail);
+            var role = GetUserClaimByValue("http://schemas.microsoft.com/ws/2008/06/identity/claims/role");
+            var isAdmin = !string.IsNullOrEmpty(role) && role.Equals("Admin");
+            var result = await _requestService.GetAsync(id, platform, Language, userEmail,isAdmin);
             return Ok(new ApiResponse(result));
         }
 
@@ -84,7 +94,6 @@ namespace SelfService.Api.Controllers
         [Authorize(AuthenticationSchemes = "BasicAuthentication")]
         public async Task<IActionResult> GetRequestDetailsAsync(string requestOrder)
         {
-
             var result = await _requestService.GetRequestDetailsAsync(requestOrder);
             return Ok(new ApiResponse(result));
         }
@@ -99,7 +108,6 @@ namespace SelfService.Api.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> GetAllRequestDetailsAsync(string requestOrder)
         {
-
             var result = await _requestService.GetAllRequestDetailsAsync(requestOrder);
             return Ok(new ApiResponse(result));
         }
@@ -234,6 +242,11 @@ namespace SelfService.Api.Controllers
             var domain = GetUserClaimByValue("userdomain");
             payload.CreatedForUsername = string.IsNullOrEmpty(payload.CreatedForUsername) ? null : payload.CreatedForUsername + _configuration["MailDomainName"];
             var platform = Request.Headers["Platform"].ToString();
+            var isVisable = await _selfServices.IsServiceVisibleAsync(serviceId, userEmail);
+            if(isVisable.Result.Data.Equals(false))
+                throw new YouxelException(Language == Language.En
+                                                             ? "You don't have permission to initiate this request."
+                                                             : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
             var result = await _requestService.InitiateRequest(serviceId, userEmail, payload, Language, platform);
             return Ok(new ApiResponse(result));
         }
@@ -426,6 +439,15 @@ namespace SelfService.Api.Controllers
         {
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"];
+            if (_configuration["EnvironmentSS:Environment"] == "NonProduction")
+            {
+                var role = GetUserClaimByValue("http://schemas.microsoft.com/ws/2008/06/identity/claims/role");
+                var isAdmin = !string.IsNullOrEmpty(role) && role.Equals("Admin");
+                if (!isAdmin)
+                    throw new YouxelException(Language == Language.En
+                                                     ? "You don't have permission to resubmit this request comments."
+                                                     : "ليس لديك الصلاحيه لإعادة تسجيل هذا الطلب");
+            }
             return Ok(new ApiResponse(await _requestService.ResubmitRequest(userEmail, requestOrder, Language)));
         }
 

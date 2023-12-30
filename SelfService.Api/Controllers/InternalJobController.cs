@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using SelfService.Domain.DTO.CompensationJobVacancyApplications;
 using SelfService.Domain.DTO.JobInternal;
 using SelfService.Domain.DTO.JobVacancy;
+using SelfService.Services.Services.InterviewEvaluationTemplateService.Dto;
 using SelfService.Services.Services.JobInternal;
 using System;
 using System.Reflection.Emit;
@@ -82,14 +83,12 @@ namespace SelfService.Api.Controllers
         /// <summary>
         /// Get Job Vacancy Interview Questions For HR (non tec ques) and Committees (all ques)
         /// </summary>
-        /// <param name="requestOrder"></param>
+        /// <param name="request"></param>
         /// <returns></returns>
-        [HttpGet("get-interview-questions/{requestOrder}")]
-        public async Task<ActionResult> GetJobVacancyInterviewQuestions(string requestOrder)
+        [HttpPost("get-interview-questions")]
+        public async Task<ActionResult> GetJobVacancyInterviewQuestions(GetInterviewEvaluationTemplateRequest request)
         {
-            var userEmail = GetUserClaimByValue("user");
-            userEmail = userEmail + _configuration["MailDomainName"];
-            var result = await _internalJobService.GetJobVacancyInterviewQuestions(requestOrder, userEmail);
+            var result = await _internalJobService.GetJobVacancyInterviewQuestions(request);
             return Ok(result);
         }
 

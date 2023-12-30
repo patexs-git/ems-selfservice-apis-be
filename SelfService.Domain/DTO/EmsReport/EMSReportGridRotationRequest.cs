@@ -15,7 +15,7 @@ namespace SelfService.Domain.DTO.EmsReport
         public string RotaionPeriod { get; set; }
         [JsonProperty("sector")]
         public List<string> Sectors { get; set; }
-        [JsonProperty("status")]
+        [JsonProperty("reqStatus")]
         public List<int?> Status { get; set; }
         public int Take { get; set; }
         public int Skip { get; set; }

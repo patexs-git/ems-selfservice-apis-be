@@ -371,6 +371,7 @@ namespace SelfService.Services.Services.JobApplication
                 canRecruiterApprove = jobApplications.All(a => a.InterviewResult != null);
             else if (jobApplications.First().JobVacancy?.Assessment == true)
                 canRecruiterApprove = jobApplications.All(a => a.AssessmentResult != null);
+
             var responseData = new JobVacancyApplicationsForRecruiterSettingInterviewResponse
             {
                 HasJobVacancyInterview = jobApplications.First().JobVacancy?.Interview,
@@ -589,8 +590,9 @@ namespace SelfService.Services.Services.JobApplication
                     Period = Convert.ToInt16(subtract.TotalHours),
                     StartDate = dto.Date.Add(dto.FromTime),
                     Subject = $"Interview invitation with {jobApplication.CreatedByNameEn}",
-                    Location = "KSA",
-                    OptionalAttendees = lis
+                    Location = "Online",
+                    OptionalAttendees = lis,
+                    Body = dto.WebexLink + "</br>" + dto.Description
                 };
 
                 var sendingEmails = await _exchangeServerRepository.SendMailAsync(emailSettings);
@@ -650,8 +652,9 @@ namespace SelfService.Services.Services.JobApplication
                     Period = Convert.ToInt16(subtract.TotalHours),
                     StartDate = dto.Date.Add(dto.FromTime),
                     Subject = $"Interview invitation with {jobApplication.CreatedByNameEn}",
-                    Location = "KSA",
-                    OptionalAttendees = lis
+                    Location = "Online",
+                    OptionalAttendees = lis,
+                    Body = dto.WebexLink + "</br>" + dto.Description
                 };
 
                 var sendingEmails = await _exchangeServerRepository.SendMailAsync(emailSettings);

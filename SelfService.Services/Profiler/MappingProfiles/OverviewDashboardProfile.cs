@@ -133,31 +133,34 @@ namespace SelfService.Services.Profiler.MappingProfiles
             CreateMap<JobVacancy, ExcelNumberOfJobsPostedResponse>()
 
                    .ForMember(dest => dest.JobTitleAR, opt => opt.MapFrom(src => src.Code + "-" + src.JobTitleAR))
-                     .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.Code + "-" + src.JobTitleEN))
+                   .ForMember(dest => dest.JobTitleEN, opt => opt.MapFrom(src => src.Code + "-" + src.JobTitleEN))
+                   .ForMember(dest => dest.SectorAR, opt => opt.MapFrom(src => src.SectorAR))
+                   .ForMember(dest => dest.SectorEN, opt => opt.MapFrom(src => src.SectorEN))
+                   .ForMember(dest => dest.LocationAR, opt => opt.MapFrom(src => src.LocationAR))
+                   .ForMember(dest => dest.LocationEN, opt => opt.MapFrom(src => src.LocationEN))
+                   .ForMember(dest => dest.DepartmentAr, opt => opt.MapFrom(src => src.DepartmentAR))
+                   .ForMember(dest => dest.DepartmentEn, opt => opt.MapFrom(src => src.DepartmentEN))
+                   .ForMember(dest => dest.GeneralDepartmentAr, opt => opt.MapFrom(src => src.GeneralDepartmentAR))
+                   .ForMember(dest => dest.GeneralDepartmentEn, opt => opt.MapFrom(src => src.GeneralDepartmentEN))
+                   .ForMember(dest => dest.HRBPName, opt => opt.MapFrom(src => src.HRBPEmail/*.Substring(0, src.HRBPEmail.IndexOf('@'))*/))
+                   .ForMember(dest => dest.PostingStatusAr, opt => opt.MapFrom(src => src.PostingStatusAR))
+                   .ForMember(dest => dest.PostingStatusEn, opt => opt.MapFrom(src => src.PostingStatusEN))
 
-                     .ForMember(dest => dest.SectorAR, opt => opt.MapFrom(src => src.SectorAR))
-                     .ForMember(dest => dest.SectorEN, opt => opt.MapFrom(src => src.SectorEN))
+                   .ForMember(dest => dest.EndDatePosting, opt => opt.MapFrom(src =>
+                        src.EndDatePosting != null ?
+                        (Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ?
+                            src.EndDatePosting.Value.ToString("dd MMM yyyy", null) :
+                            src.EndDatePosting.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE")))
+                        : null))
 
-                     .ForMember(dest => dest.LocationAR, opt => opt.MapFrom(src => src.LocationAR))
-                     .ForMember(dest => dest.LocationEN, opt => opt.MapFrom(src => src.LocationEN))
+                   .ForMember(dest => dest.StartDatePosting, opt => opt.MapFrom(src =>
+                        src.StartDatePosting != null ?
+                        (Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ?
+                            src.StartDatePosting.Value.ToString("dd MMM yyyy", null) :
+                            src.StartDatePosting.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE")))
+                        : null))
 
-                     .ForMember(dest => dest.DepartmentAr, opt => opt.MapFrom(src => src.DepartmentAR))
-                     .ForMember(dest => dest.DepartmentEn, opt => opt.MapFrom(src => src.DepartmentEN))
-
-                     .ForMember(dest => dest.GeneralDepartmentAr, opt => opt.MapFrom(src => src.GeneralDepartmentAR))
-                     .ForMember(dest => dest.GeneralDepartmentEn, opt => opt.MapFrom(src => src.GeneralDepartmentEN))
-
-                     .ForMember(dest => dest.HRBPName, opt => opt.MapFrom(src => src.HRBPEmail.Substring(0, src.HRBPEmail.IndexOf('@'))))
-
-                     .ForMember(dest => dest.PostingStatusAr, opt => opt.MapFrom(src => src.PostingStatusAR))
-                     .ForMember(dest => dest.PostingStatusEn, opt => opt.MapFrom(src => src.PostingStatusEN))
-
-                   .ForMember(dest => dest.EndDatePosting, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.EndDatePosting.Value.ToString("dd MMM yyyy", null) : src.EndDatePosting.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))))
-                   .ForMember(dest => dest.StartDatePosting, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.StartDatePosting.Value.ToString("dd MMM yyyy", null) : src.StartDatePosting.Value.ToString("dd MMM yyyy", new CultureInfo("ar-AE"))))
-
-
-
-                   .ForMember(dest => dest.RequestStatus, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.RequestStatus.NameEn : src.RequestStatus.NameAr));
+            .ForMember(dest => dest.RequestStatus, opt => opt.MapFrom(src => Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower() ? src.RequestStatus.NameEn : src.RequestStatus.NameAr));
 
             #endregion
 

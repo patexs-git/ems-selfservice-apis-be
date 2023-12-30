@@ -312,7 +312,7 @@ namespace SelfService.Services.Services.EmployeesJobVacancies
             {
 
                 var emp = empLst.Where(x => x.Id == empExistedForJobItem.EmployeeId).FirstOrDefault();
-                var item = emp.Educations == null ? null : JsonConvert.DeserializeObject<List<Educations>>(emp.Educations).ToList();
+                var item = emp.Educations == null ? null : JsonConvert.DeserializeObject<Educations>(emp.Educations);
                 SmartMatchEmpJobVacancyDto smartMatchEmpJobVacancy = new SmartMatchEmpJobVacancyDto
                 {
                     SmartMatchSeting = new SmartMatchSetingDto

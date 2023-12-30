@@ -26,7 +26,7 @@ namespace SelfService.Services.Services.EMSReport
         private readonly IEMSMobilityFillVacancyRepository _emsMobilityFillVacancyRepository;
         private readonly IEMSRotationRequestRepository _emsRotationFlowRepository;
         private readonly IEMSMobilityFillVacancyCandidateRepository _emsMobilityFillVacancyCandidateRepository;
-
+        private readonly IEmployeeProfileRepository _employeeProfileRepository;
         public EMSReportService(IEMSRepository emsRepository,
             IAdminDashboardRequestRepository adminDashboardRequestRepository,
             IMapper mapper,
@@ -40,7 +40,8 @@ namespace SelfService.Services.Services.EMSReport
             IEMSMobilityFillVacancyRepository emsMobilityFillVacancyRepository,
             IUnitOfWork uow,
             IEMSRotationRequestRepository emsRotationFlowRepository,
-            IEMSMobilityFillVacancyCandidateRepository emsMobilityFillVacancyCandidateRepository)
+            IEMSMobilityFillVacancyCandidateRepository emsMobilityFillVacancyCandidateRepository,
+            IEmployeeProfileRepository employeeProfileRepository)
         {
             _mapper = mapper;
             _requestRepository = requestRepository;
@@ -52,6 +53,7 @@ namespace SelfService.Services.Services.EMSReport
             _rotationExtensionRequestsDashboardRepository = rotationExtensionRequestsDashboardRepository;
             _emsRotationFlowRepository = emsRotationFlowRepository;
             _emsMobilityFillVacancyCandidateRepository = emsMobilityFillVacancyCandidateRepository;
+            _employeeProfileRepository = employeeProfileRepository;
         }
 
         public ServiceOutput GetRequestsForLogReportInternalJobPosting(InternalJobPostingDto dto)
@@ -835,6 +837,8 @@ namespace SelfService.Services.Services.EMSReport
         {
             var Requests = await _emsMobilityFillVacancyCandidateRepository.GetRequestsOfFillVacancyCandidateForLog(dto);
 
+            //var EmployeeProfileEntity = _employeeProfileRepository.Get(x => x.EmployeeEmail == dto.EmployeeEmail);
+
             if (Requests.Count() == 0)
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
 
@@ -858,6 +862,24 @@ namespace SelfService.Services.Services.EMSReport
                 SectorCode = R.SectorCode,
                 SectorAR = R.SectorAR == null ? R.SectorEN : R.SectorAR,
                 SectorEN = R.SectorEN,
+
+                EmployeeId = R.EmployeeId,
+                EmployeeNameEn = R.EmployeeNameEn,
+                EmployeeNameAr = R.EmployeeNameAr,
+                EmployeeJobCode = R.JobCode,
+                EmployeeJobTitleEn = R.JobTitleEN,
+                EmployeeJobTitleAr = R.LocationAR,
+                EmployeeGeneralDepartmentEn = R.GeneralDepartmentEN,
+                EmployeeGeneralDepartmentAr = R.GeneralDepartmentAR,
+                EmployeeMobilityIndex = R.MobilityIndex,
+                EmployeeSeizureScore = R.Score,
+                EmployeeSpecialCaseScore = R.SpecialCaseScore,
+                EmployeeTotalScore = R.TotaleScore,
+                ReasonForNotSelecting = R.UnSelectReason,
+                //EmployeeTotalYearsOfExperience = EmployeeProfileEntity.TotalYearsOfExperience,
+                //EmployeeQualification = EmployeeProfileEntity.Qualification,
+                //EmployeeCompetencies,
+                //EmployeeSpecialization
 
                 EmployeeGrade = R.EMSMobilityFillVacancies?.EmployeeGrade,
                 EmployeeSectorId = R.SectorCode,
@@ -993,7 +1015,6 @@ namespace SelfService.Services.Services.EMSReport
                             .Where(t => t.RequestPendingOn.PendingOnCode == PendingOn.EMSGoverner && t.IsCompleted)
                             .OrderByDescending(t => t.CreatedDate).FirstOrDefault()?.Comment,
             });
-
             return GetResponse(Result);
         }
         public async Task<ServiceOutput> AddRotationExtentionAsync(EMSReportRotationExtentionDashDto model)

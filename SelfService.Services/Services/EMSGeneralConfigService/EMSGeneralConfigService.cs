@@ -57,6 +57,7 @@ namespace SelfService.Services.Services.GeneralConfigService
                 };
 
                 await UpdateAsync(entityDto);
+                dto.Id = null;
                 var result = AddAsync(dto);
 
                 return GetResponse(true, "SUCCESS_15");

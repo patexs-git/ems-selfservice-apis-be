@@ -1,7 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
+using Dapper;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -11,9 +16,11 @@ using SelfService.Domain.DTOS.Common;
 using SelfService.Domain.IntegrationUrls;
 using SelfService.Entities.Entities;
 using SelfService.Integration.Repositories.BpmRepository;
+using SelfService.Integration.Repositories.BpmRepository.Dtos.ValidateTaskOwner;
 using SelfService.Integration.Repositories.FileRepository;
 using SelfService.Services.Common.Dtos;
 using SelfService.Services.Helpers.Mq.Publishers;
+using SelfService.Services.Services.DelegationsService;
 using SelfService.Services.Services.RequestCommentsService.Dto;
 using SelfService.Services.Services.RequestCommentsService.Dto.Bpm;
 using SelfService.Services.Services.UserServices;
@@ -34,15 +41,21 @@ namespace SelfService.Services.Services.RequestCommentsService
         private readonly IBpmRepository _bpmRepository;
         private readonly IPublisher _publisher;
         private readonly IConfiguration _configuration;
+        private readonly Language _language;
+        private readonly IDelegationsService _delegationsService;
         //private readonly ILogger<RequestCommentService> _logger;
-        public RequestCommentService(IServiceBaseParameter<RequestComment, Guid?> parameters, MicroServicesUrls urls, IFileRepository fileRepository, IUserCacheService userCacheService, IPublisher publisher, IConfiguration configuration, IBpmRepository bpmRepository/*, ILogger<RequestCommentService> logger*/) : base(parameters)
+        public RequestCommentService(IServiceBaseParameter<RequestComment, Guid?> parameters, IDelegationsService delegationsService, MicroServicesUrls urls, IFileRepository fileRepository, IUserCacheService userCacheService, IPublisher publisher, IConfiguration configuration, IBpmRepository bpmRepository/*, ILogger<RequestCommentService> logger*/) : base(parameters)
         {
             _urls = urls;
             _fileRepository = fileRepository;
             _userCacheService = userCacheService;
             _publisher = publisher;
             _configuration = configuration;
-            _bpmRepository = bpmRepository;
+            _bpmRepository = bpmRepository; 
+            _delegationsService = delegationsService;
+            _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
+                ? Language.En
+                : Language.Ar;
             //_logger = logger;
         }
 
@@ -120,8 +133,12 @@ namespace SelfService.Services.Services.RequestCommentsService
             }
             return GetResponse(true);
         }
-        public async Task<ServiceOutput> GetByRequestIdAsync(string requestId,string userName)
+        public async Task<ServiceOutput> GetByRequestIdAsync(string requestId,string userName,bool isAdmin)
         {
+            if (!isAdmin && !(await ValidateUser(requestId, userName)))
+                throw new YouxelException(_language == Language.En
+                                              ? "You don't have permission to retrive this request comments."
+                                              : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
 
             var isWhiteListed = await _bpmRepository.GetPrivateCommentsaAailabilityPerUser(userName);
             var entities = await Repository.FindAllAsync(x => x.Request.RequestOrder == requestId && (x.IsPrivate == false || x.IsPrivate == isWhiteListed ),
@@ -151,6 +168,64 @@ namespace SelfService.Services.Services.RequestCommentsService
 
 
         #region Private Methods
+
+        private async Task<bool> ValidateUser(string requestId, string userName)
+        {
+            var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
+            using (var connection = new SqlConnection(connectionString))
+            {
+                var sqlQuery = "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; " +
+                    "SELECT * FROM [Requests] where [RequestOrder]=@requestOrder  " +
+                    "SET TRANSACTION ISOLATION LEVEL READ COMMITTED; ";
+                var requestTasksSqlQuery = "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; " +
+                    "SELECT * FROM [Tasks] where [RequestId] =@requestId order by CreatedDate desc " +
+                    "SET TRANSACTION ISOLATION LEVEL READ COMMITTED; ";
+                await connection.OpenAsync();
+                var entity = await connection.QueryFirstOrDefaultAsync<Request>(
+                  sqlQuery, new { requestOrder = requestId },
+                  commandType: CommandType.Text);
+                await connection.CloseAsync();
+                if (entity == null)
+                    throw new EntityNotFoundException(requestId);
+                if (entity.UserId == userName)
+                    return true;
+                await connection.OpenAsync();
+                var tasks = await connection.QueryAsync<Entities.Entities.Task>(
+                  requestTasksSqlQuery, new { requestId = entity.Id },
+                  commandType: CommandType.Text);
+                await connection.CloseAsync();
+                if (tasks == null || !tasks.Any())
+                    return false;
+                if (tasks.Any(a => a.TaskOnUserId == userName))
+                    return true;
+                var activeTasks = tasks.Where(a => !a.IsCompleted && a.BpmTaskId != null).ToList();
+                if (activeTasks == null || !activeTasks.Any())
+                    return false;
+                foreach (var activeTask in activeTasks)
+                {
+                    var isValid = await ValidateTaskOwner(userName, activeTask.BpmTaskId);
+                    if (isValid)
+                        return true;
+                }
+            }
+            return false;
+        }
+        private async Task<bool> ValidateTaskOwner(string userEmail, string BpmTaskId)
+        {
+            //Get Delegated Tasks
+            var delegationsUsers = await _delegationsService.GetUsersDelegateUSerAsync(userEmail + _configuration["MailDomainName"]);
+            List<string> userList = new List<string>();
+            userList.Add(userEmail);
+            userList.AddRange(delegationsUsers.Select(e => e.UserName));
+            //Check BPM for users validity
+            ValidateTaskOwnerBody input = new ValidateTaskOwnerBody()
+            {
+                UserEmails = userList,
+                TaskId = BpmTaskId
+            };
+            var result = await _bpmRepository.ValidateTaskOwner(input);
+            return result;
+        }
         /// <summary>
         /// Add Request Comment Attachments
         /// </summary>

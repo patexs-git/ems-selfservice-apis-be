@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using RestSharp;
 using SelfService.Domain.IntegrationUrls;
 using SelfService.Entities.Entities;
+using SelfService.Integration.Dto;
 using SelfService.Integration.Helpers.RestSharp;
 using SelfService.Integration.Repositories.FlexeraRepository.Dto;
 using System;
@@ -31,7 +32,7 @@ namespace SelfService.Integration.Repositories.AssetsRepository
         public async Task<ServiceOutput> GetAssets(string userName)
         {
             var url = URL + userName;
-            var result = await _restSharpContainer.SendBasicRequest<dynamic>(url, Method.GET,null, GetTempZatcaHeaders());
+            var result = await _restSharpContainer.SendBasicRequest<UserAssetsResponseDto>(url, Method.GET,null, GetTempZatcaHeaders());
             return GetResponse(result);
         }
 

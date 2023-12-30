@@ -22,6 +22,7 @@ namespace SelfService.Services.Services.GSTCService
                 "SystemsandServers",//Request Systems and Servers Service
                 "DBRequest",//Request Systems and Servers Service
                 "DevicesRequest",//Request New Hardware and Accessories
+                "DataCenterAccess" //Request Data Center Access
             };
         public bool IsBusinessServiceHasGSTC(string businessServiceId)
         {

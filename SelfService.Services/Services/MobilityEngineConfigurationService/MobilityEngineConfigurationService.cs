@@ -128,16 +128,31 @@ namespace SelfService.Services.Services.MobilityEngineConfigurationService
                     {
                         //DateTime ViolationDate = DateTime.Parse(workSheet.Cells[row, 2].Value.ToString());
                         //DateTime ViolationDate = DateTime.FromOADate(double.Parse(workSheet.Cells[row, 2].Value.ToString()));
-                        DateTime ViolationDate;
-                        if (DateTime.TryParse(workSheet.Cells[row, 2].Value.ToString(), out ViolationDate))
+                        //DateTime ViolationDate;
+                        //if (DateTime.TryParse(workSheet.Cells[row, 2].Value.ToString(), out ViolationDate))
+                        //{
+                        //    EMSMobilityEngineViolations item = new EMSMobilityEngineViolations();
+                        //    item.EmployeeCode = workSheet.Cells[row, 1].Value.ToString().Trim();
+                        //    item.ViolationDate = ViolationDate;
+                        //    item.Port = workSheet.Cells[row, 3].Value.ToString().Trim();
+                        //    //item.MobilityEngineConfigurationId = oldEntity.Id;
+                        //    violationsList.Add(item);
+                        //}
+
+                        var item = new EMSMobilityEngineViolations()
                         {
-                            EMSMobilityEngineViolations item = new EMSMobilityEngineViolations();
-                            item.EmployeeCode = workSheet.Cells[row, 1].Value.ToString().Trim();
-                            item.ViolationDate = ViolationDate;
-                            item.Port = workSheet.Cells[row, 3].Value.ToString().Trim();
-                            //item.MobilityEngineConfigurationId = oldEntity.Id;
-                            violationsList.Add(item);
-                        }
+                            EmployeeCode = workSheet.Cells[row, 1].Value.ToString().Trim(),
+                            ViolationType = workSheet.Cells[row, 2].Value.ToString().Trim(),
+                            Port = workSheet.Cells[row, 3].Value.ToString().Trim(),
+                        };
+                        
+                        if (string.IsNullOrEmpty(item.EmployeeCode) && string.IsNullOrEmpty(item.ViolationType) && string.IsNullOrEmpty(item.Port))
+                            continue;
+
+                        if (string.IsNullOrEmpty(item.EmployeeCode) || string.IsNullOrEmpty(item.ViolationType) || string.IsNullOrEmpty(item.Port))
+                            return GetResponse(null, "ERR_INT_53", false);
+
+                        violationsList.Add(item);
                     }
                     DeleteOldData(oldEntity.Id);
                     _violationsRepo.AddRange(violationsList);

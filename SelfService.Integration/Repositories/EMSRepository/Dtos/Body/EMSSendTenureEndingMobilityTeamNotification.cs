@@ -31,7 +31,7 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Body
         [JsonProperty("jobNameEn")]
         public string JobTitleEn { get; set; }
         [JsonProperty("tenureEndDate")]
-        public DateTime? TenureEndDate { get; set; }
+        public string TenureEndDate { get; set; }
     }
     #region Old Aggrement
     //public class EMSNotExtendRotationBody

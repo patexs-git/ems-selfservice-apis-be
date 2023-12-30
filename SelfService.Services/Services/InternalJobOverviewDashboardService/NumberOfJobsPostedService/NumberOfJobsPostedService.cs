@@ -51,7 +51,6 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
                     (filter.StartDatePostingTo == null || (x.StartDatePosting.HasValue && x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
                     (filter.EndDatePostingFrom == null || (x.EndDatePosting.HasValue && x.EndDatePosting.Value.Date >= filter.EndDatePostingFrom.Value.Date)) &&
                     (filter.EndDatePostingTo == null || (x.EndDatePosting.HasValue && x.EndDatePosting.Value.Date <= filter.EndDatePostingTo.Value.Date)) &&
-
                     (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Select(x => x.Id).Contains(x.Code)) &&
                     (filter.SectorList == null || !filter.SectorList.Any() || filter.SectorList.Select(x => x.Id).Contains(x.SectorCode)) &&
                     (filter.Status == null || filter.Status == null) &&
@@ -101,11 +100,11 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
             try
             {
 
-                var MyJob = await _jobVacancyRepository.FindAllAsync(x => (filter.StartDatePostingFrom == null || (x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
-                    (filter.StartDatePostingTo == null || (x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
-                    (filter.EndDatePostingFrom == null || (x.EndDatePosting.Value.Date >= filter.EndDatePostingFrom.Value.Date)) &&
-                    (filter.EndDatePostingTo == null || (x.EndDatePosting.Value.Date <= filter.EndDatePostingTo.Value.Date)) &&
-
+                var MyJob = await _jobVacancyRepository.FindAllAsync(x => 
+                    (filter.StartDatePostingFrom == null || (x.StartDatePosting.HasValue && x.StartDatePosting.Value.Date >= filter.StartDatePostingFrom.Value.Date)) &&
+                    (filter.StartDatePostingTo == null || (x.StartDatePosting.HasValue && x.StartDatePosting.Value.Date <= filter.StartDatePostingTo.Value.Date)) &&
+                    (filter.EndDatePostingFrom == null || (x.EndDatePosting.HasValue && x.EndDatePosting.Value.Date >= filter.EndDatePostingFrom.Value.Date)) &&
+                    (filter.EndDatePostingTo == null || (x.EndDatePosting.HasValue && x.EndDatePosting.Value.Date <= filter.EndDatePostingTo.Value.Date)) &&
                     (filter.PositionList == null || !filter.PositionList.Any() || filter.PositionList.Contains(x.Code)) &&
                     (filter.LocationList == null || !filter.LocationList.Any() || filter.LocationList.Contains(x.LocationCode))&&
                     (x.RequestStatusId == (int?)Domain.Enum.Status.InProgress || x.RequestStatusId == (int?)Domain.Enum.Status.Completed || x.RequestStatusId == (int?)Domain.Enum.Status.Closed) ,
@@ -116,19 +115,15 @@ namespace SelfService.Services.Services.InternalJobOverviewDashboardService.Numb
 
                 var jobapplication = _mapper.Map<List<JobVacancy>, List<ExcelNumberOfJobsPostedResponse>>(MyJob.ToList());
 
-
                 if (jobapplication.Count() > 0)
                 {
-
                     return GetResponse(jobapplication);
                 }
                 return GetResponse(null, "ERR_EMS_Internal_47", false);
-
             }
-
             catch (Exception)
             {
-                return GetPaginatedResponse(null, 0, 0);
+                return GetResponse(null, "ERR_EMS_Internal_47", false);
             }
         }
         public async Task<ServiceOutput> CustomExportAllNumberOfPostedJobs(CustomExcelNumberOfPostedJobsRequest model)

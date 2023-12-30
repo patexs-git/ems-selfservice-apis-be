@@ -8,7 +8,7 @@ namespace SelfService.Services.Services.RequestCommentsService
 {
     public interface IRequestCommentService : ICrudService<RequestComment, AddRequestCommentDto, RequestCommentDto>
     {
-        Task<ServiceOutput> GetByRequestIdAsync(string requestId, string userName);
+        Task<ServiceOutput> GetByRequestIdAsync(string requestId, string userName,bool isAdmin);
         Task<ServiceOutput> AddBpmCommentAsync(AddBpmRequestCommentDto model);
 
         Task<ServiceOutput> AddCommentAsync(AddRequestCommentDto model, string userEmail);

@@ -49,7 +49,9 @@ namespace SelfService.Api.Controllers
         public async Task<IActionResult> GetByRequestIdAsync(string requestId)
         {
             var userName = GetUserClaimByValue("user");
-            var result = await _requestCommentService.GetByRequestIdAsync(requestId,userName);
+            var role = GetUserClaimByValue("http://schemas.microsoft.com/ws/2008/06/identity/claims/role");
+            var isAdmin = !string.IsNullOrEmpty(role) && role.Equals("Admin");
+            var result = await _requestCommentService.GetByRequestIdAsync(requestId, userName, isAdmin);
             return Ok(new ApiResponse(result));
         }
 

@@ -8,6 +8,7 @@ namespace SelfService.Domain.DTO
     {
         //Use in Case Resubmit request 
         public string RequestId { get; set; }
+        public string TaskId { get; set; }
         public InitiateRequestDto[] Payload { get; set; }
 
         public string FormCode { get; set; }

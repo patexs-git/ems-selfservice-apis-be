@@ -354,6 +354,7 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IEMSScoreCriteriaEmployeeConfigurationRepository, EMSScoreCriteriaEmployeeConfigurationRepository>();
             services.AddScoped<IEMSRotationProcessGridRepository, EMSRotationProcessGridRepository>(); 
             services.AddScoped<IAuditReportService, AuditReportService>();
+            services.AddScoped<IRequestsValidationIntegRepository, RequestsValidationIntegRepository>();
         }
 
         /// <summary>

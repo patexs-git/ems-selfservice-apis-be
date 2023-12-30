@@ -108,12 +108,16 @@ using SelfService.Services.Services.FireForgetRepositoryHandlerService;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
 using SelfService.Services.Services.EMSRotationRequestService.Dto;
 using System.Net.Mail;
+using SelfService.Integration.Repositories.BpmRepository.Dtos.ValidateTaskOwner;
+using SelfService.Services.Services.DelegationsService;
+using FluentValidation.Results;
 
 namespace SelfService.Services.Services.RequestServices
 {
     public class RequestService : ServiceResponse, IRequestService
     {
         public RequestService(IMapper mapper, IUserCacheService userCacheService, IUnitOfWork unitOfWork,
+            IRequestValidationService requestValidationService,
             ILogger<RequestService> logger, IConfiguration configuration, IBpmRepository bpmRepository,
             IFormRepository formRepository, MicroServicesUrls microServicesUrls, IFileRepository fileRepository,
             ITasksService tasksService, IRestSharpContainer restSharpContainer, IRequestServiceValidator serviceValidator
@@ -122,7 +126,7 @@ namespace SelfService.Services.Services.RequestServices
             IAdminDashboardRequestRepository adminDashboardRequestRepository, IJobApplicationRepository jobApplicationRepository, IEMSRepository emsRepository,
             IGeneralSettingsConfigRepository generalSettingsConfigRepository, IDomainEventManager domainEventManager, ISelfServiceValidation selfServiceValidation
             , ITrainingBudgetService trainingBudgetService, ISavingDeductionService savingDeductionService, ISavingDeductionActionService savingDeductionActionService, INotificationRepository notificationRepository, IExternalDataSharingService externalDataSharingService,
-            IEMSReportService eMSReportService,
+            IEMSReportService eMSReportService, IDelegationsService delegationsService,
             ITemporaryAssignmentInternalService temporaryAssignmentInternalService,
             IEMSFillVacancyService fillVacancyService,
             IEMSTransferProcessDashboardRepositoy eMSTransferProcessDashboardRepositoy,
@@ -132,6 +136,7 @@ namespace SelfService.Services.Services.RequestServices
 
         {
             _uow = unitOfWork;
+            this.requestValidationService = requestValidationService;
             _mapper = mapper;
             _userCacheService = userCacheService;
             _logger = logger;
@@ -179,6 +184,7 @@ namespace SelfService.Services.Services.RequestServices
             _emsRotationRequestRepository = emsRotationRequestRepository;
             _emsRotationCandidateDestinationRepository = emsRotationCandidateDestinationRepository;
             _employeeProfileRepository = employeeProfileRepository;
+            _delegationsService = delegationsService;
         }
 
         #region private fields
@@ -194,6 +200,7 @@ namespace SelfService.Services.Services.RequestServices
         private readonly ILogger _logger;
         private readonly IUserCacheService _userCacheService;
         private readonly IUnitOfWork _uow;
+        private readonly IRequestValidationService requestValidationService;
         private readonly IDomainEventManager _domainEventManager;
         private readonly ISelfServiceValidation selfServiceValidation;
         private readonly IConfiguration _configuration;
@@ -229,6 +236,7 @@ namespace SelfService.Services.Services.RequestServices
         private readonly IEMSRotationRequestRepository _emsRotationRequestRepository;
         private readonly IEMSRotationCandidateDestinationRepository _emsRotationCandidateDestinationRepository;
         private readonly IEmployeeProfileRepository _employeeProfileRepository;
+        private readonly IDelegationsService _delegationsService;
         #endregion
 
 
@@ -441,8 +449,9 @@ namespace SelfService.Services.Services.RequestServices
                            [r].[UserId]
                               FROM [Requests] AS [r]
                               WHERE
-                              ((@username IS NULL OR @username='') OR (LOWER([r].[UserId]) = @username OR [r].[CreatedByEmail] = @email))
-            AND ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
+                           ((@username IS NULL OR @username='')  OR (LOWER([r].[UserId]) = @username))
+						   AND ((@email IS NULL OR @email='')  OR (LOWER([r].[CreatedByEmail]) = @email))
+                           AND ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
                            AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
                            AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
                            AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
@@ -553,8 +562,9 @@ namespace SelfService.Services.Services.RequestServices
                               FROM [Requests] AS [r]
                               WHERE 
                               ((@serviceId IS NULL ) OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))	
-                              AND ((@username IS NULL OR @username='') OR (LOWER([r].[UserId]) = @username OR [r].[CreatedByEmail] = @email))
-            AND ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
+                           AND ((@username IS NULL OR @username='')  OR (LOWER([r].[UserId]) = @username))
+						   AND ((@email IS NULL OR @email='')  OR (LOWER([r].[CreatedByEmail]) = @email))
+                           AND ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
                            AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
                            AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
                            AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
@@ -1418,6 +1428,21 @@ namespace SelfService.Services.Services.RequestServices
         {
             try
             {
+                var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+                var createdForUserDetails =
+                                    ((payload.OnBehalf != null && payload.OnBehalf == true) || payload.OnBehalfType != null) && payload.CreatedForUsername != null
+                                        ? await _userCacheService.RestoreUserFromCache(payload.CreatedForUsername, languageCode)
+                                        : null;
+                if (_configuration["EnvironmentSS:Environment"] == "NonProduction")
+                {
+                    FluentValidation.Results.ValidationResult validation = await requestValidationService.IsValid(serviceId, createdUserDetails, createdForUserDetails, payload, languageCode, platform);
+                    if (!validation.IsValid)
+                    {
+                        var validationErrors = validation.Errors.Select(error => error.ErrorMessage);
+                        string allErrorMessages = string.Join(", ", validationErrors);
+                        throw new YouxelException(allErrorMessages);
+                    }
+                }
                 var service = await _serviceRepository.GetAsync(a => a.Id == serviceId, x => x.VisibilityManagements);
                 var validate = await _serviceValidator.Validate(service);
                 string requestedBy = string.Empty;
@@ -1430,12 +1455,6 @@ namespace SelfService.Services.Services.RequestServices
                     Payload = payload.Payload
                 };
 
-
-
-
-
-                var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
-
                 if (service.Id.ToString() == "33e4ec3a-a114-4009-a3d0-34b163274e45")
                 {
                     var visibilityKeys = service?.VisibilityManagements?.ToList();
@@ -1446,17 +1465,9 @@ namespace SelfService.Services.Services.RequestServices
                         throw new YouxelException(message);
                     }
                 }
-
-
-                _logger.LogError("requester data At initiating Request" + JsonConvert.SerializeObject(createdUserDetails));
-
-
-
-                if (createdUserDetails == null)
-                {
+                if (createdUserDetails == null)                
                     throw new Exception("Requester user is not found");
-                }
-
+                
                 /* Add validation "user can't submit more than 3 requests in a minute" */
                 string userId = userEmail.Split('@')[0];
                 var numberOfRequestsPerMinute = (await _requestRepository.FindAllSelectAsync(s => new
@@ -1472,12 +1483,8 @@ namespace SelfService.Services.Services.RequestServices
                     {
                         throw new YouxelException("Requester user can't submit more than 3 requests in a minute");
                     }
-                }
-
-
-
+                }                 
                 bool isSavingDeductionSerive = string.Equals(service.BusinessServiceName, Constants.SavingServiceName, StringComparison.InvariantCultureIgnoreCase);
-                //bool isExternalDataSharing = string.Equals(service.BusinessServiceName, Constants.ExternalDataSharingServiceName, StringComparison.InvariantCultureIgnoreCase);
                 bool isExternalDataSharing = false;
                 if (isSavingDeductionSerive || isExternalDataSharing)
                 {
@@ -1487,7 +1494,6 @@ namespace SelfService.Services.Services.RequestServices
                         throw new ArgumentException("Input is invalid");
                     }
                 }
-
                 SavingDeductionsFormDto savingDeductionFromDto = null;
 
                 if (isSavingDeductionSerive)
@@ -1500,33 +1506,33 @@ namespace SelfService.Services.Services.RequestServices
                         throw new UnauthorizedAccessException();
                     UserDataValidator userDataValidator = new UserDataValidator();
                     UserData userData = userDataValidator.Parse((p.Payload[1].value[0]).ToString());
-
                     savingDeductionFromDto = _savingDeductionService.PrepareSavingDeductionDto(p.Payload);
 
-                    //if (!await _savingDeductionService.IsValidLookups(savingDeductionFromDto, languageCode))
-                    //{
-                    //    return new ServiceOutput()
-                    //    {
-                    //        Success = false,
-                    //    };
-                    //}
-                    //if (!await _savingDeductionService.CanSavingDeductionAsync(createdUserDetails.ERPEmployeeId, Enum.Parse<SavingDeductionRequestType>(savingDeductionFromDto.RequestType.key), savingDeductionFromDto.WithdrawTerminationDate))
-                    //{
-                    //    return new ServiceOutput()
-                    //    {
-                    //        Success = false
-                    //    };
-                    //}
-                    //if (!await _savingDeductionService.ValidateFormDataAsync(savingDeductionFromDto))
-                    //{
-                    //    return new ServiceOutput()
-                    //    {
-                    //        Success = false
-                    //    };
-                    //}
-                }
-
-
+                    if (_configuration["EnvironmentSS:Environment"] == "Production")
+                    {
+                        if (!await _savingDeductionService.IsValidLookups(savingDeductionFromDto, languageCode))
+                        {
+                            return new ServiceOutput()
+                            {
+                                Success = false,
+                            };
+                        }
+                        if (!await _savingDeductionService.CanSavingDeductionAsync(createdUserDetails.ERPEmployeeId, Enum.Parse<SavingDeductionRequestType>(savingDeductionFromDto.RequestType.key), savingDeductionFromDto.WithdrawTerminationDate))
+                        {
+                            return new ServiceOutput()
+                            {
+                                Success = false
+                            };
+                        }
+                        if (!await _savingDeductionService.ValidateFormDataAsync(savingDeductionFromDto))
+                        {
+                            return new ServiceOutput()
+                            {
+                                Success = false
+                            };
+                        }
+                    }                    
+                } 
 
                 if (isExternalDataSharing)
                 {
@@ -1546,18 +1552,15 @@ namespace SelfService.Services.Services.RequestServices
                         };
                 }
 
-                var createdForUserDetails =
-                    ((payload.OnBehalf != null && payload.OnBehalf == true) || payload.OnBehalfType != null) && payload.CreatedForUsername != null
-                        ? await _userCacheService.RestoreUserFromCache(payload.CreatedForUsername, languageCode)
-                        : null;
+                
                 //Sent request on behalf with selected user details as a creator
-                if ((payload.OnBehalfReplace != null && payload.OnBehalfReplace == true) && ((payload.OnBehalf != null && payload.OnBehalf == true) || payload.OnBehalfType != null))
+                if ((payload.OnBehalfReplace != null && payload.OnBehalfReplace == true) || (payload.OnBehalf != null && payload.OnBehalf == true) || payload.OnBehalfType != null)
                 {
-                    createdUserDetails = createdForUserDetails;
                     requestedBy = userEmail;
 
                     if (payload.OnBehalfType == OnBehalfType.GSTC)
                     {
+                        createdUserDetails = createdForUserDetails;
                         if (!_gstcService.IsBusinessServiceHasGSTC(service.BusinessServiceName))
                             throw new BusinessException("ERR_INV_INT_01");
                         var gstcSupervisorRoot = new
@@ -1576,10 +1579,23 @@ namespace SelfService.Services.Services.RequestServices
                         var IsUserInGSTCRole = await _restSharpContainer.SendRequest<bool>(_microServicesUrls.IsUserInRole, Method.POST, gstcRoot);
                         if (!IsUserInGSTCRole)
                             throw new BusinessException("ERR_INV_INT_03");
-
-
                         createdUserDetails.UserProfileInfoAd.MailNickname = userEmail.Split('@')[0];
+                        createdUserDetails.Mail = userEmail;
                     }
+                    else if (payload.OnBehalfType == OnBehalfType.IT)
+                    {
+                        // On bhalf chech service visibilty by Id
+                        var obBehafService = await _serviceRepository.GetAsync(a => a.Id.ToString() == "84A6AF1D-2641-4405-840D-7C0D0C7BA049", x => x.VisibilityManagements);
+                        var visibilityKeys = obBehafService?.VisibilityManagements?.ToList();
+                        var isValid = selfServiceValidation.ValidateService(obBehafService, createdUserDetails, visibilityKeys);
+                        if (!isValid)
+                            throw new BusinessException("ERR_INV_INT_03");
+
+                        createdUserDetails = createdForUserDetails;
+                    }
+                    else
+                        throw new BusinessException("ERR_INV_INT_03");
+
                 }
                 var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
 
@@ -1591,8 +1607,6 @@ namespace SelfService.Services.Services.RequestServices
                 {
                     payload.Payload[1].value[0].courseTrainingBudgetId.Value = courseTrainingBudgetID;
                 }
-
-
                 var requestDto = new AddRequestDto
                 {
                     OnBehalf = payload.OnBehalf,
@@ -1631,13 +1645,12 @@ namespace SelfService.Services.Services.RequestServices
                 request.Platform = platform;
                 request.RequestedBy = requestedBy;
                 request.IsWithdrawal = payload.isWithdrawal == "TRUE";
-                var entity = await _requestRepository.AddAsync(request);
-              
+                var entity = await _requestRepository.AddAsync(request);              
                 var affectedRows = await _uow.CommitAsync();
-
-                if (affectedRows <= 0) throw new YouxelException("Error Adding Request");
-
-                if (entity == null) throw new Exception("Request Not Added To Database");
+                if (affectedRows <= 0) 
+                    throw new YouxelException("Error Adding Request");
+                if (entity == null)
+                    throw new Exception("Request Not Added To Database");
                 SavingDeductionResponseDto addedSavingDecution = new SavingDeductionResponseDto();
                 SavingDeductionAction addedSavingDecutionAction = null;
 
@@ -1687,7 +1700,6 @@ namespace SelfService.Services.Services.RequestServices
 
                     if (savingDeductionResult)
                     {
-
                         var newitem = JToken.FromObject(_savingDeductionService.PrepareSavingDeductionBPMDto(addedSavingDecution.SavingDeductionDto, savingDeductionFromDto));
                         var newlist = p.Payload.ToList();
                         userProfileDetails.UserERP.EmployeeId = createdUserDetails.ERPEmployeeId;
@@ -1699,15 +1711,10 @@ namespace SelfService.Services.Services.RequestServices
                         request.SubmittedProvisionServiceJson = "{\"ProvisionServiceRq\":" + JsonConvert.SerializeObject(dto_saving) + "}";
                         var entity_saving = await _requestRepository.UpdateAsync(request);
                         await _uow.CommitAsync();
-
-
                     }
                 }
 
-
-
                 var fileIds = await AddRequestSubmittedAttachment(entity.Id, payload, employeeData);
-
 
                 if (service.IsBpmAttachmentRequired)
                     if (fileIds.Count > 0)
@@ -1751,8 +1758,6 @@ namespace SelfService.Services.Services.RequestServices
                     }
                     await _uow.CommitAsync();
 
-                    LogWriter.LogWrite(" initiating Request Response" + JsonConvert.SerializeObject(p), "InitiateRequest uow", "Email:{" + userEmail + "}");
-                    _logger.LogError(" initiating Request Response" + JsonConvert.SerializeObject(p));
                     var message = SystemMessages.GetErrorMessage("ERR_INT_06");
                     throw new YouxelException(message);
                 }
@@ -1765,7 +1770,6 @@ namespace SelfService.Services.Services.RequestServices
             }
             catch (Exception e)
             {
-                _logger.LogError("Error At initiating Request" + JsonConvert.SerializeObject(e.Message));
                 var message = SystemMessages.GetErrorMessage("ERR_INT_05");
                 throw new YouxelException(message);
             }
@@ -2105,24 +2109,24 @@ namespace SelfService.Services.Services.RequestServices
                     return GetResponse(null, "ERR_EMS_Internal_45", false);
 
                 var jobApplications = await _jobApplicationRepository.GetAllAsync(j => j.CreatedByUserId.ToLower() == userId);
-                if (!jobApplications.Any())
-                    return GetResponse(true);
+                if (jobApplications.Any())
+                {
+                    var settingsConfiguration = await _generalSettingsConfigRepository.GetAsync(s => s.IsDeleted == false);
+                    if (settingsConfiguration == null)
+                        return GetResponse(null, "ERR_INT_01", false);
 
-                var settingsConfiguration = await _generalSettingsConfigRepository.GetAsync(s => s.IsDeleted == false);
-                if (settingsConfiguration == null)
-                    return GetResponse(null, "ERR_INT_01", false);
+                    var applicationsInLastYear = jobApplications.Where(j => j.CreatedDate > DateTime.Now.AddYears(-1));
+                    if (applicationsInLastYear.Count() >= settingsConfiguration.AllowedNumOfJobApplication)
+                        return GetResponse(null, "ERR_EMS_Internal_43", false);
 
-                var applicationsInLastYear = jobApplications.Where(j => j.CreatedDate > DateTime.Now.AddYears(-1));
-                if (applicationsInLastYear.Count() >= settingsConfiguration.AllowedNumOfJobApplication)
-                    return GetResponse(null, "ERR_EMS_Internal_43", false);
+                    var openApplications = jobApplications.Where(j => j.RequestStatusId == (int)Domain.Enum.Status.InProgress);
+                    if (openApplications.Count() >= settingsConfiguration.NumOfActiveApplicationAtTime)
+                        return GetResponse(null, "ERR_EMS_Internal_44", false);
 
-                var openApplications = jobApplications.Where(j => j.RequestStatusId == (int)Domain.Enum.Status.InProgress);
-                if (openApplications.Count() >= settingsConfiguration.NumOfActiveApplicationAtTime)
-                    return GetResponse(null, "ERR_EMS_Internal_44", false);
-
-                var applicationInSameJobVacancy = jobApplications.FirstOrDefault(j => j.JobVacancyId == payload.JobVacancyRequestId);
-                if (applicationInSameJobVacancy != null)
-                    return GetResponse(null, "ERR_EMS_Internal_46", false);
+                    var applicationInSameJobVacancy = jobApplications.FirstOrDefault(j => j.JobVacancyId == payload.JobVacancyRequestId);
+                    if (applicationInSameJobVacancy != null)
+                        return GetResponse(null, "ERR_EMS_Internal_46", false);
+                }        
                 #endregion
 
                 var jobVacancy = await _jobVaccancyRepository.GetAsync(c => c.Id == payload.JobVacancyRequestId);
@@ -2343,8 +2347,15 @@ namespace SelfService.Services.Services.RequestServices
         /// <param name="lang"></param>
         /// <param name="userEmail"></param>
         /// <returns></returns>
-        public async Task<ServiceOutput> GetAsync(string id, string platform, Language lang, string userEmail)
+        public async Task<ServiceOutput> GetAsync(string id, string platform, Language lang, string userEmail,bool isAdmin)
         {
+            if (_configuration["EnvironmentSS:Environment"] == "NonProduction")
+            {                
+                if (!isAdmin && !(await ValidateUser(id, userEmail)))
+                    throw new YouxelException(_language == Language.En
+                                                  ? "You don't have permission to retrive this request comments."
+                                                  : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
+            }
             var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
             bool isLanguageEn = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == Language.En.ToString().ToLower();
             using (var connection = new SqlConnection(connectionString))
@@ -2442,6 +2453,7 @@ namespace SelfService.Services.Services.RequestServices
                         SF.SubmittedRowDataJson ViewAdditionalForm,
                         S.AdditionalFormCode AdditionalFormCode,
                         S.ViewFromMobile ViewFromMobile,
+                        R.Id RequestId,
                         R.SubmittedRowDataJson ViewForm,
                         R.CreatedByDepartmentNameAr CreatedByDepartmentNameAr,
                         R.CreatedByDepartmentNameEn CreatedByDepartmentNameEn,
@@ -3377,6 +3389,14 @@ namespace SelfService.Services.Services.RequestServices
                 entity = await _requestRepository.GetAsync(x => x.RequestOrder == payload.RequestId, sr => sr.Service);
                 if (entity == null) throw new EntityNotFoundException(payload.RequestId);
             }
+            if (_configuration["EnvironmentSS:Environment"] == "NonProduction")
+            { 
+                if(userEmail != entity.CreatedByEmail)
+                    throw new YouxelException(_language == Language.En
+                                                     ? "You don't have permission to resubmit this request comments."
+                                                     : "ليس لديك الصلاحيه لإعادة إرسال هذا الطلب");
+            }
+        
             var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, _language);
             if (service.Id.ToString() == "33e4ec3a-a114-4009-a3d0-34b163274e45")
             {
@@ -3811,6 +3831,26 @@ namespace SelfService.Services.Services.RequestServices
             if (payload == null) return GetResponse(false, "ERR_Internal_23");
             var request = await _requestRepository.GetAsync(x => x.RequestOrder == payload.RequestId);
             if (request == null) throw new EntityNotFoundException(payload.RequestId);
+            var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
+            using (var connection = new SqlConnection(connectionString))
+            {
+                var requestTasksSqlQuery = "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; " +
+                    "SELECT Id FROM [Tasks] where [RequestId] =@requestId and [BpmTaskId] = @bpmTaskId and [IsCompleted] = 0 order by CreatedDate desc " +
+                    "SET TRANSACTION ISOLATION LEVEL READ COMMITTED; ";
+                
+                await connection.OpenAsync();
+                var taskId = await connection.QueryFirstOrDefaultAsync<Guid>(
+                  requestTasksSqlQuery, new { requestId = request.Id , bpmTaskId = payload.TaskId },
+                  commandType: CommandType.Text);
+                await connection.CloseAsync();
+                if (taskId == null || taskId == Guid.Empty) throw new EntityNotFoundException(payload.TaskId);
+
+                var isValid = await ValidateTaskOwner(userEmail , payload.TaskId);
+                if (!isValid)
+                    throw new YouxelException(_language == Language.En
+                                              ? "You don't have permission to submit this request form."
+                                              : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
+            }
             var requestSubmittedForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
                 .GetAsync(x => x.RequestId == request.Id) ?? new RequestSubmittedForms();
             requestSubmittedForm.RequestId = request.Id;
@@ -7861,6 +7901,55 @@ namespace SelfService.Services.Services.RequestServices
             }
         }
 
+        private async Task<bool> ValidateUser(string requestId, string userName)
+        {
+            var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
+            using (var connection = new SqlConnection(connectionString))
+            {
+                var sqlQuery = "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; " +
+                    "SELECT * FROM [Requests] where [RequestOrder]=@requestOrder  " +
+                    "SET TRANSACTION ISOLATION LEVEL READ COMMITTED; ";
+                var requestTasksSqlQuery = "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; " +
+                    "SELECT * FROM [Tasks] where [RequestId] =@requestId order by CreatedDate desc " +
+                    "SET TRANSACTION ISOLATION LEVEL READ COMMITTED; ";
+                await connection.OpenAsync();
+                var entity = await connection.QueryFirstOrDefaultAsync<Request>(
+                  sqlQuery, new { requestOrder = requestId },
+                  commandType: CommandType.Text);
+                await connection.CloseAsync();
+                if (entity == null)
+                    throw new EntityNotFoundException(requestId);
+                if (entity.UserId == userName)
+                    return true;
+                await connection.OpenAsync();
+                var tasks = await connection.QueryAsync<Entities.Entities.Task>(
+                  requestTasksSqlQuery, new { requestId = entity.Id },
+                  commandType: CommandType.Text);
+                await connection.CloseAsync();
+                if (tasks == null || !tasks.Any())
+                    return false;
+                if (tasks.Any(a => a.TaskOnUserId == userName))
+                    return true;                            
+            }
+            return false;
+        }
+
+        private async Task<bool> ValidateTaskOwner(string userEmail, string BpmTaskId)
+        {
+            //Get Delegated Tasks
+            var delegationsUsers = await _delegationsService.GetUsersDelegateUSerAsync(userEmail + _configuration["MailDomainName"]);
+            List<string> userList = new List<string>();
+            userList.Add(userEmail);
+            userList.AddRange(delegationsUsers.Select(e => e.UserName));
+            //Check BPM for users validity
+            ValidateTaskOwnerBody input = new ValidateTaskOwnerBody()
+            {
+                UserEmails = userList,
+                TaskId = BpmTaskId
+            };
+            var result = await _bpmRepository.ValidateTaskOwner(input);
+            return result;
+        }
         private async Task<bool> ValidateJobVacancies(List<InitiateJobVacencyRequestDto> listOfPaloads, string userEmail)
         {
             var emp = _employeeProfileRepository.Get(x => x.EmployeeEmail == userEmail);

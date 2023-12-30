@@ -62,7 +62,9 @@ namespace SelfService.Api.Controllers
         [HttpGet("RequestService/{id}")]
         public async Task<IActionResult> RequestService(Guid id,bool isEditMode)
         {
-            var serviceForm = await _selfServices.GetServiceForm(GetUserData(), id, isEditMode);
+            var userId = GetUserClaimByValue("user");
+            var userEmail = userId + _configuration["MailDomainName"];
+            var serviceForm = await _selfServices.GetServiceForm(userEmail, id, isEditMode);
             return Ok(new ApiResponse(serviceForm));
         }
 

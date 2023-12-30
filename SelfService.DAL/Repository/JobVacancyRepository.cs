@@ -35,9 +35,9 @@ namespace SelfService.DAL.Repository
         {
             List<JobVacanciesAndSmartMatchSetingDto> empJobVancesLst = (from jobVac in _selfServiceDbContext.JobVacancy.ToList()
                                                                         join smartMatchSet in _selfServiceDbContext.ParamAppliedDuringSmartMatchJobConfigurations.ToList()
-                                                                       on jobVac.ParamAppliedDuringSmartMatchJobConfigurationsId equals smartMatchSet.Id
-                                                                        where jobVac.RequestStatusId == requestOrder &&
-                                                                        ((DateTime)jobVac.StartDatePosting).Date <= DateTime.Now.Date && ((DateTime)jobVac.EndDatePosting).Date >= DateTime.Now.Date
+                                                                        on jobVac.ParamAppliedDuringSmartMatchJobConfigurationsId equals smartMatchSet.Id
+                                                                        //where jobVac.RequestStatusId == requestOrder &&
+                                                                        //((DateTime)jobVac.StartDatePosting).Date <= DateTime.Now.Date && ((DateTime)jobVac.EndDatePosting).Date >= DateTime.Now.Date
                                                                         select new JobVacanciesAndSmartMatchSetingDto()
                                                                         {
                                                                             Id = jobVac.Id,
@@ -123,9 +123,9 @@ namespace SelfService.DAL.Repository
            JobVacanciesAndSmartMatchSetingDto jobVancy = (from jobVac in _selfServiceDbContext.JobVacancy.ToList()
                                                                         join smartMatchSet in _selfServiceDbContext.ParamAppliedDuringSmartMatchJobConfigurations.ToList()
                                                                        on jobVac.ParamAppliedDuringSmartMatchJobConfigurationsId equals smartMatchSet.Id
-                                                                        where (jobVac.RequestStatusId == requestStatus) &&
-                                                                        ((DateTime)jobVac.StartDatePosting).Date <= DateTime.Now.Date &&
-                                                                        ((DateTime)jobVac.EndDatePosting).Date >= DateTime.Now.Date &&
+                                                                        where /*(jobVac.RequestStatusId == requestStatus) &&*/
+                                                                        //((DateTime)jobVac.StartDatePosting).Date <= DateTime.Now.Date &&
+                                                                        //((DateTime)jobVac.EndDatePosting).Date >= DateTime.Now.Date &&
                                                                         jobVac.Code== jobCode
                                                                         select new JobVacanciesAndSmartMatchSetingDto()
                                                                         {
