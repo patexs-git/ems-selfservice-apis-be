@@ -55,7 +55,7 @@ namespace SelfService.DAL.Repository
                     .Include(x => x.EMSRotationCandidates)
                     .ThenInclude(x => x.EMSRotationCandidateDestination));
 
-            return (reqeusts.Count(), reqeusts.Take(dto.Take).Skip(dto.Skip));
+            return (reqeusts.Count(), reqeusts.Skip(dto.Skip).Take(dto.Take));
         }
 
         public async System.Threading.Tasks.Task UpdateRequestFromBPM(Request request)

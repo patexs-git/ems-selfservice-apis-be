@@ -17,5 +17,7 @@ namespace SelfService.Domain.DTO.EmsReport
         public string RequestId { get; set; }
         [JsonProperty("status")]
         public List<int?> Status { get; set; }
+        [JsonIgnore]
+        public string UserEmail { get; set; }
     }
 }

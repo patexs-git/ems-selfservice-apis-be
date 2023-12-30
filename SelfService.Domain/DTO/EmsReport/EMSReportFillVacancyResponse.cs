@@ -13,11 +13,11 @@ namespace SelfService.Domain.DTO.EmsReport
         [JsonProperty("statusId")]
         public int? StatusId { get; set; }
         [JsonProperty("statusEn")]
-        public string StatusEn  { get; set; }
+        public string StatusEn { get; set; }
         [JsonProperty("statusAr")]
-        public string StatusAr  { get; set; }
+        public string StatusAr { get; set; }
         [JsonProperty("pendingOnRoleAr")]
-        public string PendingOnRoleAr  { get; set; }
+        public string PendingOnRoleAr { get; set; }
         [JsonProperty("pendingOnRoleEn")]
         public string PendingOnRoleEn { get; set; }
         [JsonProperty("vacancyCode")]
@@ -60,6 +60,8 @@ namespace SelfService.Domain.DTO.EmsReport
         public DateTime? CreatedDate { get; set; } = DateTime.Now;
         [JsonIgnore]
         public bool? IsDeleted { get; set; }
+
+
         [JsonProperty("employeeLocationCode")]
         public string EmployeeLocationCode { get; set; }
         [JsonProperty("employeeLocationAR")]
@@ -74,23 +76,59 @@ namespace SelfService.Domain.DTO.EmsReport
         public string EmployeeSectorAR { get; set; }
         [JsonProperty("employeeSectorEN")]
         public string EmployeeSectorEN { get; set; }
-        
-        
+
+
+        [JsonProperty("employeeId")]
+        public string EmployeeId { get; set; }
+        [JsonProperty("employeeNameEn")]
+        public string EmployeeNameEn { get; set; }
+        [JsonProperty("employeeNameAr")]
+        public string EmployeeNameAr { get; set; }
+        [JsonProperty("employeeJobCode")]
+        public string EmployeeJobCode { get; set; }
+        [JsonProperty("employeeJobTitleEn")]
+        public string EmployeeJobTitleEn { get; set; }
+        [JsonProperty("employeeJobTitleAr")]
+        public string EmployeeJobTitleAr { get; set; }
+        [JsonProperty("employeeGeneralDepartmentEn")]
+        public string EmployeeGeneralDepartmentEn { get; set; }
+        [JsonProperty("employeeGeneralDepartmentAr")]
+        public string EmployeeGeneralDepartmentAr { get; set; }
+        [JsonProperty("employeeMobilityIndex")]
+        public decimal? EmployeeMobilityIndex { get; set; }
+        [JsonProperty("employeeSpecialCaseScore")]
+        public decimal? EmployeeSpecialCaseScore { get; set; }
+        [JsonProperty("employeeSeizureScore")]
+        public decimal? EmployeeSeizureScore { get; set; }
+        [JsonProperty("employeeTotalScore")]
+        public decimal? EmployeeTotalScore { get; set; }
+        [JsonProperty("reasonForNotSelecting")]
+        public string ReasonForNotSelecting { get; set; }
+        [JsonProperty("employeeTotalYearsOfExperience")]
+        public decimal? EmployeeTotalYearsOfExperience { get; set; }
+        [JsonProperty("employeeSpecialization")]
+        public string EmployeeSpecialization { get; set; }
+        [JsonProperty("employeeCompetencies")]
+        public string EmployeeCompetencies { get; set; }
+        [JsonProperty("employeeQualification")]
+        public string EmployeeQualification { get; set; }
+
+
         [JsonProperty("MobilitySpecialistActionEn")]
-        public String MobilitySpecialistActionEn { get; set; }
+        public string MobilitySpecialistActionEn { get; set; }
         [JsonProperty("MobilitySpecialistActionAr")]
-        public String MobilitySpecialistActionAr { get; set; }
+        public string MobilitySpecialistActionAr { get; set; }
         [JsonProperty("MobilitySpecialistActionNote")]
-        public String MobilitySpecialistActionNote { get; set; }
+        public string MobilitySpecialistActionNote { get; set; }
         [JsonProperty("MobilitySpecialistActionDate")]
         public DateTime? MobilitySpecialistActionDate { get; set; }
 
         [JsonProperty("MobilityDirectorActionEn")]
-        public String MobilityDirectorActionEn { get; set; }
+        public string MobilityDirectorActionEn { get; set; }
         [JsonProperty("MobilityDirectorActionAr")]
-        public String MobilityDirectorActionAr { get; set; }
+        public string MobilityDirectorActionAr { get; set; }
         [JsonProperty("MobilityDirectorActionNote")]
-        public String MobilityDirectorActionNote { get; set; }
+        public string MobilityDirectorActionNote { get; set; }
         [JsonProperty("MobilityDirectorActionDate")]
         public DateTime? MobilityDirectorActionDate { get; set; }
 
@@ -138,7 +176,7 @@ namespace SelfService.Domain.DTO.EmsReport
         public DateTime? ViceDeputyGovernorOfSectorActionDate { get; set; }
         [JsonProperty("viceDeputyGovernorOfSectorActionNote")]
         public string ViceDeputyGovernorOfSectorActionNote { get; set; }
-        
+
         [JsonProperty("deputyGovernorOfHCActioAr")]
         public string DeputyGovernorOfHCActionAr { get; set; }
         [JsonProperty("deputyGovernorOfHCActioEn")]

@@ -61,6 +61,7 @@ namespace SelfService.Domain.IntegrationUrls
         public string GetUserImageByMail => _fileManagerBaseUrl + _configuration["MicroServicesEndPoints:FileManager:GetUserImageByMail"];
 
         public string GetUsersByIds => _userManagerBaseUrl + _configuration["MicroServicesEndPoints:UserManager:GetUsersByIds"];
+        public string GetEmployeesUnderDepartmentCode => _userManagerBaseUrl + _configuration["MicroServicesEndPoints:UserManager:GetEmployeesUnderDepartmentCode"];
 
         public string GetEmployeesByEmails => _userManagerBaseUrl +
                                               _configuration["MicroServicesEndPoints:UserManager:GetEmployeesByEmails"];

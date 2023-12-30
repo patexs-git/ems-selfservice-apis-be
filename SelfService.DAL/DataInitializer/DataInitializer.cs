@@ -1362,6 +1362,51 @@ namespace SelfService.DAL.DataInitializer
                     ButtonStyleCode = "PRIMARY",
                     IsLocalAction = false
                 },
+                new Action
+                {
+                    Id = new Guid("b4f655a6-9499-4329-9ec4-a7e19fe31bd6"),
+                    Name = "Decline",
+                    LabelAr = "رفض",
+                    LabelEn = "Decline",
+                    ActionTakenLabelAr = "مرفوض",
+                    ActionTakenLabelEn = "Decline",
+                    IsCommentRequired = true,
+                    IsFormValidateBeforeExecuteActionRequired = false,
+                    ActionCode = "DECLINE",
+                    StyleCode = "RED",
+                    ButtonStyleCode = "SECONDARY",
+                    IsLocalAction = false
+                },
+                new Action
+                {
+                    Id = new Guid("bfe8a48b-d652-4738-a902-0b539f8312ad"),
+                    Name = "Send To Team User",
+                    LabelAr = "إعادة الطلب الى الفريق",
+                    LabelEn = "Send To Team User",
+                    ActionTakenLabelAr = "تم إعادته الى الفريق",
+                    ActionTakenLabelEn = "Send To Team User",
+                    IsCommentRequired = false,
+                    IsFormValidateBeforeExecuteActionRequired = false,
+                    ActionCode = "SENDTOTEAMUSER",
+                    StyleCode = "GREEN",
+                    ButtonStyleCode = "PRIMARY",
+                    IsLocalAction = true
+                },
+                new Action
+                {
+                    Id = new Guid("68aa5c16-ce4b-456b-a222-effb789a0b07"),
+                    Name = "Complete",
+                    LabelAr = "تم إكتمال الطلب",
+                    LabelEn = "Complete",
+                    ActionTakenLabelAr = "تم إكتمال الطلب",
+                    ActionTakenLabelEn = "Completed",
+                    IsCommentRequired = false,
+                    IsFormValidateBeforeExecuteActionRequired = false,
+                    ActionCode = "COMPLETE_TASK",
+                    StyleCode = "GREEN",
+                    ButtonStyleCode = "PRIMARY",
+                    IsLocalAction = false
+                },
             };
         }
 
@@ -4740,7 +4785,7 @@ namespace SelfService.DAL.DataInitializer
             {
             Id = new Guid("5c9439e3-0731-42c9-809d-9a06ab4a39c7"),
             NameAr = "مدير عام الإدارة الحالية",
-            NameEn = "GM of Current Department",
+            NameEn = "GM of Current Business Unit",
             PendingOnCode = "EMSSecondManagerN2"
             },
             new RequestPendingOn
@@ -5405,6 +5450,42 @@ namespace SelfService.DAL.DataInitializer
                 NameAr = "وكيل المحافظ",
                 NameEn = "Deputy Governor",
                 PendingOnCode = "DeputyGovernor"
+            },new RequestPendingOn
+             {
+                Id = new Guid("7c5a2ef2-34a4-4bef-a5d7-5e49c20f73d3"),
+                NameAr = "مدير مقدم الطلب",
+                NameEn = "Requester Director",
+                PendingOnCode = "N3Manager"
+            },new RequestPendingOn
+             {
+                Id = new Guid("eeee664e-2727-4f69-b177-9728c9bdb927"),
+                NameAr = "مدير مقدم الطلب",
+                NameEn = "Requester Director",
+                PendingOnCode = "N2Manager"
+            },new RequestPendingOn
+             {
+                Id = new Guid("cff415bb-2ade-4f49-9d3e-f8303eb5b32d"),
+                NameAr = "مدير إدارة الهوية",
+                NameEn = "Brand Director",
+                PendingOnCode = "BrandDirector"
+            },new RequestPendingOn
+             {
+                Id = new Guid("f302be0d-eb06-493b-b927-863d3e85531f"),
+                NameAr = "مدير إدارة المحتوى",
+                NameEn = "Content Director",
+                PendingOnCode = "ContentDirector"
+            },new RequestPendingOn
+             {
+                Id = new Guid("dee475f4-101f-48fa-b755-274aeb1d0009"),
+                NameAr = "فريق إدارة الهوية",
+                NameEn = "Brand Team",
+                PendingOnCode = "BrandTeam"
+            },new RequestPendingOn
+             {
+                Id = new Guid("47d4d814-3795-4419-a74e-a626acc5a1e5"),
+                NameAr = "فريق إدارة المحتوى",
+                NameEn = "Content Team",
+                PendingOnCode = "ContentTeam"
             }
             };
 

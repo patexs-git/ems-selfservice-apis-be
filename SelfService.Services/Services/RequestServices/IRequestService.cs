@@ -27,7 +27,7 @@ namespace SelfService.Services.Services.RequestServices
         /// <param name="lang"></param>
         /// <param name="userEmail"></param>
         /// <returns></returns>
-        Task<ServiceOutput> GetAsync(string id, string platform, Language lang, string userEmail);
+        Task<ServiceOutput> GetAsync(string id, string platform, Language lang, string userEmail, bool isAdmin = false);
 
 
         //Task<ServiceOutput> GetUserRequestsAsync(string statusId, string userEmail);

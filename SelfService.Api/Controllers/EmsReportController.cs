@@ -1,10 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using SelfService.Domain.DTO.EmsReport;
 using SelfService.Services.Services.EMS;
 using SelfService.Services.Services.EMSReport;
 using System.Threading.Tasks;
+using Youxel;
 using Youxel.Responses;
 
 namespace SelfService.Api.Controllers
@@ -12,14 +14,16 @@ namespace SelfService.Api.Controllers
     [Route("api/[controller]")]
     [Authorize]
     [ApiController]
-    public class EmsReportController : ControllerBase
+    public class EmsReportController : IJusoorController
     {
         private readonly IEMSReportService _eMSReportService;
+        private readonly IConfiguration _configuration;
 
         /// <inheritdoc />
-        public EmsReportController(IEMSReportService eMSReportService)
+        public EmsReportController(IEMSReportService eMSReportService, IConfiguration configuration)
         {
             _eMSReportService = eMSReportService;
+            _configuration = configuration;
         }
 
         /// <summary>
@@ -92,6 +96,8 @@ namespace SelfService.Api.Controllers
         [HttpPost("get-requests-for-fill-vacancy")]
         public async Task<IActionResult> GetRequestsForFillVacancy(EMSReportFillVacancyRequest dto)
         {
+            //var userEmail = GetUserClaimByValue("user");
+            //dto.UserEmail = userEmail + _configuration["MailDomainName"];
             var Response = await _eMSReportService.GetRequestsForLogReportFillVacancy(dto);
             return Ok(new ApiResponse(Response));
         }

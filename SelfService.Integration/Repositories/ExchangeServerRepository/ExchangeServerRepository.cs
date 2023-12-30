@@ -82,6 +82,11 @@ namespace SelfService.Integration.Repositories.ExchangeServerRepository
                     DateTimeCreated = DateTime.Now,
                     DateTimeReceived = DateTime.Now,
                     DateTimeSent = DateTime.Now,
+                    Body = new BodyType
+                    {
+                        Value = mailDto.Body,
+                        BodyType1 = BodyTypeType.HTML
+                    }
                 };
 
                 int indexOfRequireAttendees = 0;

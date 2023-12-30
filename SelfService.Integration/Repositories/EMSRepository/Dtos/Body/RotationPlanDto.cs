@@ -85,7 +85,9 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Body
         [JsonProperty("allowRotationForSameJobFamily")]
         public bool? AllowRotationForSameJobFamily { get; set; }
         [JsonProperty("noOfEmployees")]
-        public int? NoOfEmployees { get; set; } 
+        public int? NoOfEmployees { get; set; }
+        [JsonProperty("demographic_sheet")]
+        public List<MobilityEngineViolationDto> DemographicSheet { get; set; }
     }
 
     public class SeizureEmployeeScore
@@ -94,5 +96,13 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Body
         public string EmployeeId { get; set; }
         [JsonProperty("score")]
         public decimal Score { get; set; }
+    }
+
+    public class MobilityEngineViolationDto
+    {
+        [JsonProperty("EmployeeID")]
+        public string EmployeeId { get; set; }
+        [JsonProperty("LocationID")]
+        public string LocationId { get; set; }
     }
 }

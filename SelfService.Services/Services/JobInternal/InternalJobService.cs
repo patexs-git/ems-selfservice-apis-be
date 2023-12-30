@@ -60,6 +60,7 @@ namespace SelfService.Services.Services.JobInternal
         private readonly ISpecialCircuTransferRequestInternalServices _specialCircuTransferRequestInternalServices;
         private readonly ITaskRepository _taskRepository;
         private readonly IBpmRepository _bpmRepository;
+        private readonly IRepository<ParamAppliedDuringSmartMatchJobConfigurations> _paramAppliedDuringSmartMatchJobConfigurations;
 
         public InternalJobService(IMapper mapper, IUnitOfWork uow, IConfiguration configuration,
             IDelegationsRepository delegationsRepository, IJobApplicationRepository jobApplicationRepository,
@@ -91,6 +92,7 @@ namespace SelfService.Services.Services.JobInternal
             _specialCircuTransferRequestInternalServices = specialCircuTransferRequestInternalServices;
             _taskRepository = taskRepository;
             _bpmRepository = bpmRepository;
+            _paramAppliedDuringSmartMatchJobConfigurations = uow.GetRepository<IRepository<ParamAppliedDuringSmartMatchJobConfigurations>>();
         }
 
 
@@ -210,7 +212,10 @@ namespace SelfService.Services.Services.JobInternal
                 (filter.DateRelaseFrom == null || filter.DateRelaseTo == null || (x.Request != null && x.Request.CreatedDate.Date <= filter.DateRelaseTo.Value.Date)) &&
                 //(filter.EducationList == null || !filter.EducationList.Any() || filter.EducationList.Select(x => x.Id).Contains(x.EducationLevelId)) &&
                 (filter.JobTitleList == null || !filter.JobTitleList.Any() || filter.JobTitleList.Select(x => x.Id).Contains(x.Code)) &&
-                (filter.MatchStatus == null || (x.EmployeesJobVacancies.Any(v => v.EmployeeEmail.ToLower() == userEmail.ToLower() && v.JobVacancyId == x.Id && v.IsMatching == filter.MatchStatus))) &&
+
+                (filter.MatchStatus == null && (x.EmployeesJobVacancies.Any(v => v.EmployeeEmail.ToLower() == userEmail.ToLower() && v.JobVacancyId == x.Id)) ||
+                (filter.MatchStatus != null && (x.EmployeesJobVacancies.Any(v => v.EmployeeEmail.ToLower() == userEmail.ToLower() && v.JobVacancyId == x.Id && v.IsMatching == filter.MatchStatus)))) &&
+                
                 (x.RequestStatusId == (int)Status.InProgress) &&
                 (x.StartDatePosting <= DateTime.Now && DateTime.Now.Date <= x.EndDatePosting),
                 //(filter.MyApplication == false || (x.RequestId != null && x.Request.CreatedByEmail == userEmail)),
@@ -258,10 +263,14 @@ namespace SelfService.Services.Services.JobInternal
             return GetResponse(data);
         }
 
-        public async Task<ServiceOutput> GetJobVacancyInterviewQuestions(string requestOrder, string userEmail)
+        public async Task<ServiceOutput> GetJobVacancyInterviewQuestions(GetInterviewEvaluationTemplateRequest request)
         {
-            var jobVacancy = await _jobVacancyRepository.GetAsync(j => j.RequestOrder == requestOrder,
-                j => j.InterviewEvaluationTemplateConfigurations);
+            var task = await _taskRepository.FirstOrDefaultAsync(t => t.BpmTaskId == request.BpmTaskId, include: src => src.Include(t => t.RequestPendingOn));
+            if (task == null)
+                throw new EntityNotFoundException();
+
+            var jobVacancy = await _jobVacancyRepository.FirstOrDefaultAsync(j => j.RequestOrder == request.JobVacancyRequestOrder, include:
+                src => src.Include(j => j.InterviewEvaluationTemplateConfigurations));
 
             if (jobVacancy.InterviewEvaluationTemplateConfigurations == null)
                 return GetResponse(null, null, false);
@@ -269,14 +278,7 @@ namespace SelfService.Services.Services.JobInternal
             var data = JsonConvert.DeserializeObject<GetInterviewEvaluationTemplateDto>
                 (jobVacancy.InterviewEvaluationTemplateConfigurations.InterviewTempDetails);
 
-            var usersDelegate = (await _delegationsRepository.GetDelegatesUser(userEmail))
-                .Select(d => Regex.GetUserId(d.DelegateFrom)).ToList();
-
-            var hrbpEmail = jobVacancy.HRBPEmail;
-            if (!hrbpEmail.Contains("@"))
-                hrbpEmail = jobVacancy.HRBPEmail + _configuration["MailDomainName"];
-
-            if (hrbpEmail == userEmail || usersDelegate.Contains(hrbpEmail))
+            if(task.RequestPendingOn.PendingOnCode == PendingOn.EMSHRBusinessPartner)
                 data.InterviewQuestions.RemoveAll(q => q.IsTechnical);
 
             return GetResponse(data.InterviewQuestions);
@@ -390,6 +392,8 @@ namespace SelfService.Services.Services.JobInternal
 
                 if (jobVacancData == null) // NEW
                 {
+                    jobVacancAddOrUpdateEntity.ParamAppliedDuringSmartMatchJobConfigurationsId = (await _paramAppliedDuringSmartMatchJobConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
+                    jobVacancAddOrUpdateEntity.CreatedDate = DateTime.UtcNow;
                     await _jobVacancyRepository.AddAsync(jobVacancAddOrUpdateEntity);
                 }
                 else // OLD
@@ -430,6 +434,7 @@ namespace SelfService.Services.Services.JobInternal
                     jobVacancAddOrUpdateEntity.EffictiveDate = jobVacancData.EffictiveDate;
                     jobVacancAddOrUpdateEntity.EndDate = jobVacancData.EndDate;
                     jobVacancAddOrUpdateEntity.TotalYearsOfExperience = jobVacancData.TotalYearsOfExperience;
+                    jobVacancAddOrUpdateEntity.ModifiedDate = DateTime.UtcNow;
 
                     await _jobVacancyRepository.UpdateAsync(jobVacancAddOrUpdateEntity);
                 }

@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Youxel.BaseServices.Models;
 using SelfService.Domain.DTO.JobVacancy;
 using System;
+using SelfService.Services.Services.InterviewEvaluationTemplateService.Dto;
 
 namespace SelfService.Services.Services.JobInternal
 {
@@ -12,7 +13,7 @@ namespace SelfService.Services.Services.JobInternal
         Task<ServiceOutput> GetJobVacancyByCode(string JobCode);
         Task<ServiceOutput> GetEmployeeJobVacancies(EmployeeJobVacencyFilterRequest filter, string userEmail);
         Task<ServiceOutput> GetJobVacancyInterviewPanel(string requestOrder);
-        Task<ServiceOutput> GetJobVacancyInterviewQuestions(string requestOrder, string userEmail);
+        Task<ServiceOutput> GetJobVacancyInterviewQuestions(GetInterviewEvaluationTemplateRequest request);
         Task<ServiceOutput> GetJobVacancyByRequestOrder(string requestOrder);
         Task<ServiceOutput> AddOrEditJobVacancy(JobVacacnyDataBPMModel jobVacancAddOrUpdateDto);
         Task<ServiceOutput> DeleteJobVacancy(string jobCode);

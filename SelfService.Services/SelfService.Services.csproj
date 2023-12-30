@@ -16,6 +16,8 @@
   <ItemGroup>
 	  <PackageReference Include="ClosedXML" Version="0.97.0" />
 	  <PackageReference Include="Dapper" Version="2.0.151" />
+	  <PackageReference Include="FluentValidation" Version="11.8.1" />
+	  <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.0" />
 	  <PackageReference Include="MediatR" Version="11.0.0" />
     <PackageReference Include="morelinq" Version="3.3.2" />
     <PackageReference Include="System.Json" Version="4.7.1" />

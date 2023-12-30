@@ -725,7 +725,7 @@
             Constructor
             </summary>
         </member>
-        <member name="M:SelfService.Api.Controllers.EmsReportController.#ctor(SelfService.Services.Services.EMSReport.IEMSReportService)">
+        <member name="M:SelfService.Api.Controllers.EmsReportController.#ctor(SelfService.Services.Services.EMSReport.IEMSReportService,Microsoft.Extensions.Configuration.IConfiguration)">
             <inheritdoc />
         </member>
         <member name="M:SelfService.Api.Controllers.EmsReportController.GetRequestsForInternalJobPosting(SelfService.Domain.DTO.EmsReport.InternalJobPostingDto)">
@@ -885,11 +885,11 @@
             <param name="requestOrder"></param>
             <returns></returns>
         </member>
-        <member name="M:SelfService.Api.Controllers.InternalJobController.GetJobVacancyInterviewQuestions(System.String)">
+        <member name="M:SelfService.Api.Controllers.InternalJobController.GetJobVacancyInterviewQuestions(SelfService.Services.Services.InterviewEvaluationTemplateService.Dto.GetInterviewEvaluationTemplateRequest)">
             <summary>
             Get Job Vacancy Interview Questions For HR (non tec ques) and Committees (all ques)
             </summary>
-            <param name="requestOrder"></param>
+            <param name="request"></param>
             <returns></returns>
         </member>
         <member name="M:SelfService.Api.Controllers.InternalJobController.GetJobVacancyDetails(System.String)">
@@ -1259,7 +1259,7 @@
             Request Controller
             </summary>
         </member>
-        <member name="M:SelfService.Api.Controllers.RequestController.#ctor(SelfService.Services.Services.RequestServices.IRequestService,Microsoft.Extensions.Logging.ILogger{SelfService.Api.Controllers.RequestController},Microsoft.Extensions.Configuration.IConfiguration)">
+        <member name="M:SelfService.Api.Controllers.RequestController.#ctor(SelfService.Services.Services.RequestServices.IRequestService,SelfService.Services.Services.SelfServicesService.ISelfServicesService,Microsoft.Extensions.Logging.ILogger{SelfService.Api.Controllers.RequestController},Microsoft.Extensions.Configuration.IConfiguration)">
             <summary>
             Constructor
             </summary>

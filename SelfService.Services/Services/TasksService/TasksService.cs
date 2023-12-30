@@ -830,8 +830,8 @@ namespace SelfService.Services.Services.TasksService
             //Get Delegated Tasks
             var delegationsUsers = await _delegationsService.GetUsersDelegateUSerAsync(userEmail);
             List<string> userList = new List<string>();
-            userList.Add(userEmail);
-            userList.AddRange(delegationsUsers.Select(e => e.UserName));
+            userList.Add(userEmail.ToLower());
+            userList.AddRange(delegationsUsers.Select(e => e.UserName.ToLower()));
             //Check BPM for users validity
             ValidateTaskOwnerBody input = new ValidateTaskOwnerBody()
             {
@@ -4176,7 +4176,7 @@ namespace SelfService.Services.Services.TasksService
                     job.TieBreakCriteriaConfigurationsId = (await _tieBreakCriteriaConfigRepository.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
                     job.ScoringEngineConfigurationsId = (await _scoringEngineConfigRepository.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
                     job.InterviewEvaluationTemplateConfigurationsId = (await _interviewEvaluationTemplateConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
-                    job.ParamAppliedDuringSmartMatchJobConfigurationsId = (await _paramAppliedDuringSmartMatchJobConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
+                    //job.ParamAppliedDuringSmartMatchJobConfigurationsId = (await _paramAppliedDuringSmartMatchJobConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id; //added when add vacancy
                     job.SLARequirementsConfigurationsId = (await _sLARequirementsConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
                     job.SmartJobMatchingNotificationsConfigurationsId = (await _smartJobMatchingNotificationsConfigurations.FirstOrDefaultAsync(s => s.IsDeleted == false)).Id;
 

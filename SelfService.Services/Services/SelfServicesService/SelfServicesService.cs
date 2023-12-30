@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using LinqKit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -495,17 +496,27 @@ namespace SelfService.Services.Services.SelfServicesService
         public async Task<ServiceOutput> GetServiceForm(string userEmail, Guid serviceId, bool isEditMode)
         {
             var service = await Repository.FirstOrDefaultAsync(x => x.Id == serviceId,
-             include: x => x.Include(a => a.Category).ThenInclude(a => a.Parent));
+             include: x => x.Include(a=>a.VisibilityManagements).Include(a => a.Category).ThenInclude(a => a.Parent));
             if (service == null)
             {
                 throw new EntityNotFoundException(serviceId.ToString());
             }
-
             if (!service.IsActive)
             {
                 if (!isEditMode || !service.IsEditActive)
                     return GetResponse(null, "ERR_Internal_21", false);
             }
+            if (service.FormCode == null)
+            {
+                return GetResponse(null, "ERR_Internal_22", false);
+            }
+            var userDetails =
+               await _userCacheService.RestoreUserFromCache(userEmail,
+                   Language.En);
+            
+            var visibility = await _selfServiceValidation.ValidateServicesVisibility(userDetails, new[] { service });
+            if (!visibility.Any())
+                return GetResponse(null, "ERR_Internal_028", false);
 
             //Warning : Don't Removing these commented lines
             //var validatedService = await _selfServiceValidation.ValidateServicesVisibility(userEmail, languageCode, service);
@@ -515,10 +526,7 @@ namespace SelfService.Services.Services.SelfServicesService
             //   throw new BusinessException("ERR_Internal_027");
             //}
 
-            if (service.FormCode == null)
-            {
-                return GetResponse(null, "ERR_Internal_22", false);
-            }
+
 
             var form = await _formRepository.GetForm(service.FormCode);
 

@@ -29,6 +29,6 @@ namespace SelfService.Services.Services.EMSExpireEmpWorkingPeriodService.DTO
         public string JobCode { get; set; }
         public string JobTitleAr { get; set; }
         public string JobTitleEn { get; set; }
-        public DateTime? TenureEndDate { get; set; }
+        public string TenureEndDate { get; set; }
     }//
 }

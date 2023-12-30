@@ -40,10 +40,12 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
         private readonly IEMSRepository _emsRepository;
         private readonly IFileRepository _fileRepository;
         private readonly IEMSScoreCriteriaEmployeeConfigurationRepository _emsScoreCriteriaEmployeeConfigurationRepository;
+        private readonly IEMSMobilityEngineViolationsRepository _emsMobilityEngineViolationsRepository;
 
         public EMSRotationPlanPreparationService(IUnitOfWork unitOfWork, IEMSRotationPlanPreparationRepository emsRotationPlanPreparationRepository, IEmployeeExemptionRepository employeeExemptionRepository,
             IMobilityEngineConfigurationRepository emsMobilityEngineConfigurationRepository, IEMSMobIndexConfigRepository emsMobilityIndexConfigurationRepository, IEMSGeneralConfigurationRepository emsGeneralConfigurationRepository,
-            IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IEMSRepository emsRepository, IFileRepository fileRepository, IEMSScoreCriteriaEmployeeConfigurationRepository emsScoreCriteriaEmployeeConfigurationRepository)
+            IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IEMSRepository emsRepository, IFileRepository fileRepository, IEMSScoreCriteriaEmployeeConfigurationRepository emsScoreCriteriaEmployeeConfigurationRepository,
+            IEMSMobilityEngineViolationsRepository emsMobilityEngineViolationsRepository)
         {
             _unitOfWork = unitOfWork;
             _emsRotationPlanPreparationRepository = emsRotationPlanPreparationRepository;
@@ -57,6 +59,7 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
             _emsRepository = emsRepository;
             _fileRepository = fileRepository;
             _emsScoreCriteriaEmployeeConfigurationRepository = emsScoreCriteriaEmployeeConfigurationRepository;
+            _emsMobilityEngineViolationsRepository = emsMobilityEngineViolationsRepository;
         }
 
         public async Task<ServiceOutput> AddAsync(AddPlanPreparationDto dto)
@@ -72,6 +75,10 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
 
                 case PlanType.Swapping:
                     swappingPlanPreparation = JsonConvert.DeserializeObject<SwappingPlanPreparationDto>(dto.PlanPreparationDetails);
+                    var employee = await _emsRepository.GetEmployeeInfoById(swappingPlanPreparation.EmployeeId);
+                    swappingPlanPreparation.Sector = new PlanPreparationDDLDto(employee?.SectorId, employee?.SectorEn, employee?.SectorAr);
+                    swappingPlanPreparation.Location = new PlanPreparationDDLDto(employee?.LocationId, employee?.LocationEn, employee?.LocationAr);
+                    swappingPlanPreparation.Jobtitle = new PlanPreparationDDLDto(employee?.JobCode, employee?.JobTitleEn, employee?.JobTitleAr);
                     break;
 
                 default:
@@ -106,6 +113,14 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
             var employeeSeizureScores = (await _emsScoreCriteriaEmployeeConfigurationRepository.FindAllAsync(s => s.ValidDate >= DateTime.Now,
                                 include: src => src.Include(s => s.EMSScoreCriteriaConfiguration)))
                                 .Select(c => new SeizureEmployeeScore { EmployeeId = c.EmployeeCode, Score = c.EMSScoreCriteriaConfiguration.Score }).ToList();
+            var demographicSheet = new List<MobilityEngineViolationDto>();
+            var mobilityEngineViolations = await _emsMobilityEngineViolationsRepository.FindAllAsync();
+            if (mobilityEngineViolations.Any())
+                demographicSheet = mobilityEngineViolations.Select(c => new MobilityEngineViolationDto
+                {
+                    EmployeeId = c.EmployeeCode,
+                    LocationId = c.Port
+                }).ToList();
             var FillDataForIntegration = new RotationPlanDto()
             {
                 Id = id,
@@ -125,7 +140,7 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
                     LimitOnNoOfSwapsPerEmp = mobilityEngineConfiguration?.LimitOnNoOfSwapsPerEmp,
                     MaxNoOfSwapperEmp = mobilityEngineConfiguration?.MaxNoOfSwapsPerEmp,
                     MaxPerDept = mobilityEngineConfiguration?.MaxPerDept,
-                    Sectors = rotationPlanPreparation == null ? new List<string>() { swappingPlanPreparation.Sector.Id } : new List<string>() { rotationPlanPreparation?.Sector?.Id },
+                    Sectors = dto.PlanType == PlanType.Rotation ? new List<string>() { rotationPlanPreparation?.Sector?.Id } : new List<string>() { swappingPlanPreparation?.Sector?.Id },
                     positionTitles = rotationPlanPreparation?.RotationPlanAutoDetails?.jobTitles == null ? null : rotationPlanPreparation?.RotationPlanAutoDetails?.jobTitles.Select(x => x.NameEn).ToList(),
                     IcPayGradesLookup = new List<string>() { "34", "35" },
                     supervisorPayGradesLookups = new List<string>() { "38", "39", "40" },
@@ -135,7 +150,7 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
                     IcGradeVariation = mobilityEngineConfiguration?.AllowedDiffInGrade,
                     MinGrade = rotationPlanPreparation?.RotationPlanAutoDetails?.Grade == null ? null : rotationPlanPreparation?.RotationPlanAutoDetails?.Grade?.Min.ToString(),
                     MaxGrade = rotationPlanPreparation?.RotationPlanAutoDetails?.Grade == null ? null : rotationPlanPreparation?.RotationPlanAutoDetails?.Grade?.Max.ToString(),
-                    RotationPeriod = rotationPlanPreparation == null ? null : rotationPlanPreparation.RotationPeriod.ToString(),
+                    RotationPeriod = dto.PlanType == PlanType.Rotation ? rotationPlanPreparation.RotationPeriod.ToString() : null,
                     BR_selected_candidtes = rotationPlanPreparation?.EmployeesToBeRotated == EmployeesToBeRotatedType.Upload,
                     //Candidates =  null,
                     Candidates = rotationPlanPreparation?.EmployeesToBeRotated == EmployeesToBeRotatedType.Upload ? await GetRotationPlanEmployeesUploaded(rotationPlanPreparation.RotationPlanFileUpload.Id) : null,
@@ -147,7 +162,8 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
                     //MaxNoAssignmentsPerYear = // pending
                     //MaxPercentagePerDept = mobilityEngineConfiguration.MaxPerDept,  // duplicated
                     AllowRotationForSameJobFamily = mobilityEngineConfiguration.MobilityIndex,
-                    NoOfEmployees = rotationPlanPreparation.NumOfEmployees
+                    NoOfEmployees = rotationPlanPreparation.NumOfEmployees,
+                    DemographicSheet = demographicSheet
                 }
             };
             #endregion
