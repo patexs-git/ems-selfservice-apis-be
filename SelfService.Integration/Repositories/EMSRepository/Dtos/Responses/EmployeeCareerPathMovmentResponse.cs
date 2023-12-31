@@ -98,9 +98,9 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
         public string JobNameEn { get; set; }
         [JsonProperty("jobGrade")]
         public string JobGrade { get; set; }
-        [JsonProperty("jobFamiyNameAr")]
+        [JsonProperty("jobFamilyNameAR")]
         public string JobFamilyNameAr { get; set; }
-        [JsonProperty("jobFamiyNameEn")]
+        [JsonProperty("jobFamilyNameEN")]
         public string JobFamilyNameEn { get; set; }
     }
 
