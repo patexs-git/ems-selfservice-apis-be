@@ -106,5 +106,6 @@ namespace SelfService.Domain.IntegrationUrls
         public string ConfigurationSLAForProcess => "http://10.55.72.82:5555" + _configuration["ExternalServicesEndPoints:EMS:configureSLAForProcess"];
         public string RotationEnginePlanPreparation => _configuration["ExternalServicesEndPoints:EMS:RotationEnginePlanPreparation"];
         public string NotExtendRotation => _emsNotExtendRotation + _configuration["ExternalServicesEndPoints:EMS:NotExtendRotation"];
+        public string EmpCareerPath => _emsBpmBaseUrl + _configuration["ExternalServicesEndPoints:EMS:EmpCareerPathURL"];
     }
 }

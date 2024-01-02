@@ -83,7 +83,7 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
     public class EmployeeCareerPathMovementJobInfo : BaseCareerPathMovementJobInfo
     {
 
-        [JsonProperty("techCompetencies")]
+        [JsonProperty("technicalCompetencies")]
         public List<BaseCareerPathMovementJobCompetency> Competencies { get; set; }
     }
 
@@ -98,9 +98,9 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
         public string JobNameEn { get; set; }
         [JsonProperty("jobGrade")]
         public string JobGrade { get; set; }
-        [JsonProperty("jobFamiyNameAr")]
+        [JsonProperty("jobFamilyAR")]
         public string JobFamilyNameAr { get; set; }
-        [JsonProperty("jobFamiyNameEn")]
+        [JsonProperty("jobFamilyEN")]
         public string JobFamilyNameEn { get; set; }
     }
 
@@ -108,9 +108,9 @@ namespace SelfService.Integration.Repositories.EMSRepository.Dtos.Responses
     {
         [JsonProperty("code")]
         public string Code { get; set; }
-        [JsonProperty("nameAr")]
+        [JsonProperty("nameAR")]
         public string CompNameAr { get; set; }
-        [JsonProperty("nameEn")]
+        [JsonProperty("nameEN")]
         public string CompNameEn { get; set; }
     }
 }

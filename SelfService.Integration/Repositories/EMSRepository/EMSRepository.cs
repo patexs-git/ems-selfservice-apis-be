@@ -438,14 +438,16 @@ namespace SelfService.Integration.Repositories.EMSRepository
             }
         }
 
-        public async Task<EmployeeCareerPathMovmentResponse> GetEmployeeCareerPathMovement(EmployeeCareerPathMovmentRequest reqModel)
+        public async Task<EmployeeCareerPathMovmentBPMRespone> GetEmployeeCareerPathMovement(EmployeeCareerPathMovmentRequest reqModel)
         {
-            var url = string.Concat(_emsSpecialCaseBaseUrl, "Employee/getEmpCareerPathRs");
-            var result = await _restSharpContainer.SendBasicRequestWithCredentials<EMSResponse<EmployeeCareerPathMovmentBPMRespone>>(url, Method.POST, _userName, _password, reqModel);
-            if (!IsValidResponse(result))
+            //var urlTest = string.Concat("http://tstemswmbpm01.myzatca.gov.sa:5555/rest/diwanOnlineLayer.diwanPortal.restful.getEmpCareerPath");
+            //var url = string.Concat(_emsSpecialCaseBaseUrl, "Employee/getEmpCareerPathRs");
+            var url = _externalServicesUrls.EmpCareerPath;
+            var result = await _restSharpContainer.SendBasicRequestWithCredentials<EmployeeCareerPathMovmentBPMRespone>(url, Method.POST, _userName, _password, reqModel);
+            if (result == null)
                 return null;
 
-            return result.Response.BPMResponse;
+            return result;
         }
     }
 }

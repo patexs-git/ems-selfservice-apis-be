@@ -572,77 +572,80 @@ namespace SelfService.Services.Services.EMS
         {
             try
             {
-                //var empCareerPath = await _emsRepository.GetEmployeeCareerPathMovement(reqModel);
+                var empCareerPath = await _emsRepository.GetEmployeeCareerPathMovement(reqModel);
 
-                var comp = new List<BaseCareerPathMovementJobCompetency>();
-                comp.Add(new BaseCareerPathMovementJobCompetency
-                {
-                    Code = "c1",
-                    CompNameAr = "c1 name ar",
-                    CompNameEn = "c1 name en"
-                });
-                comp.Add(new BaseCareerPathMovementJobCompetency
-                {
-                    Code = "c2",
-                    CompNameAr = "c2 name ar",
-                    CompNameEn = "c2 name en"
-                });
+                //var comp = new List<BaseCareerPathMovementJobCompetency>();
+                //comp.Add(new BaseCareerPathMovementJobCompetency
+                //{
+                //    Code = "c1",
+                //    CompNameAr = "c1 name ar",
+                //    CompNameEn = "c1 name en"
+                //});
+                //comp.Add(new BaseCareerPathMovementJobCompetency
+                //{
+                //    Code = "c2",
+                //    CompNameAr = "c2 name ar",
+                //    CompNameEn = "c2 name en"
+                //});
 
-                var empCareerPath = new EmployeeCareerPathMovmentBPMRespone()
-                {
-                    BPMResponse = new EmployeeCareerPathMovmentResponse() {
-                        EmployeeJobInfo = new EmployeeCareerPathEmpJobInfo()
-                        {
-                            JobFamilyNameEn = "job fam",
-                            JobFamilyNameAr = "وظيفة ع",
-                            JobGrade = "30",
-                            JobId = "12344",
-                            JobNameAr = "وظيفة",
-                            JobNameEn = "job"
-                        },
-                        CareerPathVerticalMovment = new List<EmployeeCareerPathVerticalMovement>(),
-                        CareerPathHorizontalMovment = new List<EmployeeCareerPathHorizontalMovement>(),
-                        CareerPathWideRangeMovment = new List<EmployeeCareerPathWideRangeMovement>()
-                    }
-                };
+                //var empCareerPath = new EmployeeCareerPathMovmentBPMRespone()
+                //{
+                //    BPMResponse = new EmployeeCareerPathMovmentResponse() {
+                //        EmployeeJobInfo = new EmployeeCareerPathEmpJobInfo()
+                //        {
+                //            JobFamilyNameEn = "job fam",
+                //            JobFamilyNameAr = "وظيفة ع",
+                //            JobGrade = "30",
+                //            JobId = "12344",
+                //            JobNameAr = "وظيفة",
+                //            JobNameEn = "job"
+                //        },
+                //        CareerPathVerticalMovment = new List<EmployeeCareerPathVerticalMovement>(),
+                //        CareerPathHorizontalMovment = new List<EmployeeCareerPathHorizontalMovement>(),
+                //        CareerPathWideRangeMovment = new List<EmployeeCareerPathWideRangeMovement>()
+                //    }
+                //};
 
-                empCareerPath.BPMResponse.CareerPathVerticalMovment.Add(new EmployeeCareerPathVerticalMovement
-                {
-                    JobFamilyNameEn = "v job fam",
-                    JobFamilyNameAr = "وظيفة ع",
-                    JobGrade = "30",
-                    JobId = "12344",
-                    JobNameAr = "وظيفة",
-                    JobNameEn = "v job",
-                    Competencies = comp
-                });
+                //empCareerPath.BPMResponse.CareerPathVerticalMovment.Add(new EmployeeCareerPathVerticalMovement
+                //{
+                //    JobFamilyNameEn = "v job fam",
+                //    JobFamilyNameAr = "وظيفة ع",
+                //    JobGrade = "30",
+                //    JobId = "12344",
+                //    JobNameAr = "وظيفة",
+                //    JobNameEn = "v job",
+                //    Competencies = comp
+                //});
 
-                empCareerPath.BPMResponse.CareerPathHorizontalMovment.Add(new EmployeeCareerPathHorizontalMovement
+                //empCareerPath.BPMResponse.CareerPathHorizontalMovment.Add(new EmployeeCareerPathHorizontalMovement
 
-                {
-                    JobFamilyNameEn = "h job fam",
-                    JobFamilyNameAr = "وظيفة ع",
-                    JobGrade = "30",
-                    JobId = "12344",
-                    JobNameAr = "وظيفة",
-                    JobNameEn = "h job",
-                    Competencies = comp
-                });
+                //{
+                //    JobFamilyNameEn = "h job fam",
+                //    JobFamilyNameAr = "وظيفة ع",
+                //    JobGrade = "30",
+                //    JobId = "12344",
+                //    JobNameAr = "وظيفة",
+                //    JobNameEn = "h job",
+                //    Competencies = comp
+                //});
 
-                empCareerPath.BPMResponse.CareerPathWideRangeMovment.Add(new EmployeeCareerPathWideRangeMovement
-                {
-                    JobFamilyNameEn = "w job fam",
-                    JobFamilyNameAr = "وظيفة ع",
-                    JobGrade = "30",
-                    JobId = "12344",
-                    JobNameAr = "وظيفة",
-                    JobNameEn = "w job",
-                    Competencies = comp
-                });
+                //empCareerPath.BPMResponse.CareerPathWideRangeMovment.Add(new EmployeeCareerPathWideRangeMovement
+                //{
+                //    JobFamilyNameEn = "w job fam",
+                //    JobFamilyNameAr = "وظيفة ع",
+                //    JobGrade = "30",
+                //    JobId = "12344",
+                //    JobNameAr = "وظيفة",
+                //    JobNameEn = "w job",
+                //    Competencies = comp
+                //});
 
+                //if (empCareerPath == null)
+                //    return GetResponse(null, "EMS_ERR_INT_BPM_CAREERPATH", false);
+                //var data = _mapper.Map<EmployeeCareerPathMovmentResponse, GetEmployeeInfoDto>(empCareerPath);
+                
                 if (empCareerPath == null)
                     return GetResponse(null, "EMS_ERR_INT_BPM_CAREERPATH", false);
-                //var data = _mapper.Map<EmployeeCareerPathMovmentResponse, GetEmployeeInfoDto>(empCareerPath);
                 return GetResponse(empCareerPath);
             }
             catch(Exception ex)
