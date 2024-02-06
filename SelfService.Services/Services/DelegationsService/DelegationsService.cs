@@ -9,10 +9,13 @@ using AutoMapper;
 using DocumentFormat.OpenXml.Wordprocessing;
 using LinqKit;
 using Microsoft.Extensions.Configuration;
+using RestSharp;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO;
 using SelfService.Domain.DTO.UserDetails;
 using SelfService.Domain.IntegrationUrls;
 using SelfService.Entities.Entities;
+using SelfService.Integration.Helpers.RestSharp;
 using SelfService.Integration.Repositories.BpmRepository;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.DelegateTask;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.GetDelegatedTasks;
@@ -26,6 +29,7 @@ using SelfService.Services.Services.UserServices;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.Dtos;
+using Youxel.Dtos.RequestAndResponse;
 using Youxel.EntityFramework;
 using Youxel.Helpers.Regex;
 
@@ -46,6 +50,7 @@ namespace SelfService.Services.Services.DelegationsService
         private readonly IPublisher _publisher; 
         private readonly IUserCacheService _userCacheService;
         private readonly IConfiguration _configuration;
+        private readonly IRestSharpContainer _restSharpContainer;
         #endregion fields
 
         #region Constructors
@@ -53,7 +58,7 @@ namespace SelfService.Services.Services.DelegationsService
 
         public DelegationsService(IConfiguration configuration, IUnitOfWork uow, IPublisher publisher, IUserRepository userRepository, INotificationRepository notificationRepository, IMapper mapper,
             IServiceBaseParameter<Delegations, Guid?> businessBaseParameter, MicroServicesUrls microServicesUrls, IUserCacheService userCacheService,
-            IBpmRepository bpmRepository) : base(businessBaseParameter)
+            IBpmRepository bpmRepository , IRestSharpContainer restSharpContainer) : base(businessBaseParameter)
         {
             _uow = uow;
             _microServicesUrls = microServicesUrls;
@@ -66,6 +71,7 @@ namespace SelfService.Services.Services.DelegationsService
             _taskRepository = _uow.GetRepository<IRepository<Entities.Entities.Task>>();
             _actionRepository = _uow.GetRepository<IRepository<Entities.Entities.Action>>();
             _userCacheService = userCacheService;
+            _restSharpContainer = restSharpContainer;
 
         }
 
@@ -77,7 +83,12 @@ namespace SelfService.Services.Services.DelegationsService
         public async Task<ServiceOutput> AddDelegatePortalAsync(AddDelegationDto delegationDto, string userName)
         {
             //Check if the current user is the allowed user to add delegation
-            if((delegationDto.DelegateFrom.ToLower() != userName.ToLower() + "@zatca.gov.sa") || delegationDto.DelegateFromName.ToLower() != userName.ToLower())
+            var user = delegationDto.DelegateFrom.Split("@").FirstOrDefault();
+            if (user == null)
+            {
+                throw new Exception("DelegateFrom is invalid.");
+            }
+            if (user.ToLower() != userName.ToLower())
             {
                 throw new Exception("You are not allowed to perform this task.");
             }
@@ -117,7 +128,12 @@ namespace SelfService.Services.Services.DelegationsService
 
         public async Task<ServiceOutput> UpdateDelegatePortalAsync(AddDelegationDto delegationDto, string userName)
         {
-            if ((delegationDto.DelegateFrom.ToLower() != userName.ToLower() + "@zatca.gov.sa") || delegationDto.DelegateFromName.ToLower() != userName.ToLower())
+            var user = delegationDto.DelegateFrom.Split("@").FirstOrDefault();
+            if (user == null)
+            {
+                throw new Exception("DelegateFrom is invalid.");
+            }
+            if (user != userName.ToLower())
             {
                 throw new Exception("You are not allowed to perform this task.");
             }
@@ -257,7 +273,10 @@ namespace SelfService.Services.Services.DelegationsService
             await _taskRepository.AddAsync(task);
             var affectedRows = await _uow.CommitAsync();
             GetResponse(affectedRows>0);
-            
+
+            // Update Request Status in Report Micro-Service
+            if(affectedRows > 0) UpdateRequestInReport(oldTask, employee.MailNickname);
+
             return GetResponse(result);
         }
         /// <summary>
@@ -460,6 +479,22 @@ namespace SelfService.Services.Services.DelegationsService
             return requestEmployeeDto;
         }
 
+        private void UpdateRequestInReport(Entities.Entities.Task taskEntity , string currentApprover = "")
+        {
+           
+            if (taskEntity.Request.ServiceId.ToString() == "ea6343c2-d85b-4ff0-98fe-a7b99a95e5f3" && _configuration["EnvironmentSS:Environment"] == "NonProduction")
+            {
+                var root = new UpdateRequestStatusDto
+                {
+                    RequestOrder = taskEntity.Request.RequestOrder,
+                    CurrentApprover = currentApprover,
+                    Comment = DateTime.UtcNow.ToString()
+                };
+
+                var initiateNewProjectURL = _microServicesUrls.UpdateRequest + "?reportType=Create/CancelCustomInvoicesreport";
+                _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(initiateNewProjectURL, Method.PUT, root).Result;
+            }
+        }
         #endregion Private Methods
 
     }

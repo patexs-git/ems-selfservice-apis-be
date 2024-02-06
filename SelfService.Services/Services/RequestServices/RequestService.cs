@@ -111,6 +111,8 @@ using System.Net.Mail;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.ValidateTaskOwner;
 using SelfService.Services.Services.DelegationsService;
 using FluentValidation.Results;
+using MediatR.Pipeline;
+using SelfService.Services.Services.SeizureService;
 
 namespace SelfService.Services.Services.RequestServices
 {
@@ -128,7 +130,7 @@ namespace SelfService.Services.Services.RequestServices
             , ITrainingBudgetService trainingBudgetService, ISavingDeductionService savingDeductionService, ISavingDeductionActionService savingDeductionActionService, INotificationRepository notificationRepository, IExternalDataSharingService externalDataSharingService,
             IEMSReportService eMSReportService, IDelegationsService delegationsService,
             ITemporaryAssignmentInternalService temporaryAssignmentInternalService,
-            IEMSFillVacancyService fillVacancyService,
+            IEMSFillVacancyService fillVacancyService, ISeizureService seizureService,
             IEMSTransferProcessDashboardRepositoy eMSTransferProcessDashboardRepositoy,
             IEMSExceptionalTransferRequestsDashboardsRepository eMSExceptionalTransferRequestsDashboardsRepository,
             IEMSRotationRequestInternalService emsRotationRequestInternalService, IGSTCService gstcService, IFireForgetRepositoryHandler fireForgetRepositoryHandler, IEMSRotationRequestRepository emsRotationRequestRepository
@@ -145,6 +147,7 @@ namespace SelfService.Services.Services.RequestServices
             this.selfServiceValidation = selfServiceValidation;
             _serviceRepository = _uow.GetRepository<IServiceRepository>();
             _requestRepository = _uow.GetRepository<IIRequestRepository>();
+            _seizureRepository = _uow.GetRepository<ISeizureRepository>();
             _requestMonitorRepository = _uow.GetRepository<IRequestMonitorRepository>();
             _taskRepository = _uow.GetRepository<ITaskRepository>();
             _statusRepository = _uow.GetRepository<IStatusRepository>();
@@ -185,12 +188,15 @@ namespace SelfService.Services.Services.RequestServices
             _emsRotationCandidateDestinationRepository = emsRotationCandidateDestinationRepository;
             _employeeProfileRepository = employeeProfileRepository;
             _delegationsService = delegationsService;
+            _seizureService = seizureService;
         }
 
         #region private fields
 
         private readonly ITaskRepository _taskRepository;
         private readonly IIRequestRepository _requestRepository;
+        private readonly ISeizureRepository _seizureRepository;
+        private readonly ISeizureService _seizureService;
         private readonly IRequestMonitorRepository _requestMonitorRepository;
         private readonly IStatusRepository _statusRepository;
         private readonly IPendingOnRepository _pendingOnRepository;
@@ -357,7 +363,6 @@ namespace SelfService.Services.Services.RequestServices
                     parameters.Add("@page", offset);
                     parameters.Add("@limit", limit);
                     parameters.Add("@username", userId);
-                    parameters.Add("@email", userEmail);
                     parameters.Add("@lang", lang);
                     parameters.Add("@serviceId", filter.Filter.ServiceId);
                     parameters.Add("@employeeName", filter.Filter.EmployeeName);
@@ -450,7 +455,6 @@ namespace SelfService.Services.Services.RequestServices
                               FROM [Requests] AS [r]
                               WHERE
                            ((@username IS NULL OR @username='')  OR (LOWER([r].[UserId]) = @username))
-						   AND ((@email IS NULL OR @email='')  OR (LOWER([r].[CreatedByEmail]) = @email))
                            AND ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
                            AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
                            AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
@@ -563,7 +567,6 @@ namespace SelfService.Services.Services.RequestServices
                               WHERE 
                               ((@serviceId IS NULL ) OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))	
                            AND ((@username IS NULL OR @username='')  OR (LOWER([r].[UserId]) = @username))
-						   AND ((@email IS NULL OR @email='')  OR (LOWER([r].[CreatedByEmail]) = @email))
                            AND ((@isServiceParent=CAST(1 AS bit) OR @serviceId IS NULL)  OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
                            AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameEn] =@employeeName)
                            AND ((@employeeName IS NULL OR @employeeName='') OR [r].[CreatedByNameAr] =@employeeName)
@@ -1552,6 +1555,40 @@ namespace SelfService.Services.Services.RequestServices
                         };
                 }
 
+              
+
+                if (service.Id.ToString() == "5bb23530-e291-4206-a3e7-72541f343451" && _configuration["EnvironmentSS:Environment"] == "NonProduction")
+                {
+                    var User_Id = userEmail.Split('@')[0];
+                    var list = await GetListOfPreviousRequestsForEducationAllowance(User_Id , payload);
+                    var Submited_Row = (SubmittedRowDataJsonValueDto)JsonConvert.DeserializeObject<SubmittedRowDataJsonValueDto>(payload.Payload[1].value[0].ToString());
+
+
+                    var list_grouped = list.GroupBy(x => x.AcademicYear).ToList();
+                    var list_grouped_keys = new List<string>();
+                    list_grouped.ForEach(x => list_grouped_keys.Add(x.Key));
+
+                    if (list_grouped_keys.Contains(Submited_Row.AcademicYear.Key))
+                    {
+                        var Dependent_National_IDs = new List<string>();
+                        var dataForRequestedAcademicYear = list_grouped.FirstOrDefault(x => x.Key == Submited_Row.AcademicYear.Key);
+                        foreach (var item in dataForRequestedAcademicYear)
+                        {
+                            item.DependentNames.ForEach(x => Dependent_National_IDs.Add(x.NationalId.ToString()));
+                        }
+                        var Dependent_Count = Dependent_National_IDs.Distinct().Count();
+                        if (Dependent_Count > 3)
+                        {
+                            return new ServiceOutput()
+                            {
+                                Success = false,
+                                MessageCode = "ViolatingPolicy",
+                                Result = new Youxel.BaseServices.Models.Result { Data = "ViolatingPolicy" }
+                            };
+                        }
+                    }
+                }
+
                 
                 //Sent request on behalf with selected user details as a creator
                 if ((payload.OnBehalfReplace != null && payload.OnBehalfReplace == true) || (payload.OnBehalf != null && payload.OnBehalf == true) || payload.OnBehalfType != null)
@@ -1624,8 +1661,29 @@ namespace SelfService.Services.Services.RequestServices
                 request.LeaveRequestId = leaveRequestId;
                 request.ServiceVersionNumber = service.VersionNumber;
                 OnBehalf onGstcBehalf = null;
-                if (request.OnBehalfType != null && request.OnBehalfType == Entities.Enum.OnBehalfType.GSTC)
+                if (service.BusinessServiceName == "OfficersRewards")
                 {
+                    SeizureRequestDto form = JsonConvert.DeserializeObject<SeizureRequestDto>(payload.Payload[1].value[0].ToString());
+                    if (form == null)
+                        throw new YouxelException("Input is invalid");
+
+                    var speicalSeizureNumber =  _seizureService.SeizureMainViolationPrefix(form.MainViolationType?.key) + "-" + form.SeizureReportNumber;
+                    
+                    if (!(await _seizureService.CheckForSeizureNotRepeatedReport(speicalSeizureNumber)))
+                        throw new YouxelException("Can't submit This seizre report again.");
+                    var seizureEntity = _mapper.Map<SeizureRequest>(form);
+                    seizureEntity.SeizureSpecialNumber = speicalSeizureNumber;
+                    seizureEntity.status = 0;
+                    seizureEntity.RequestOrder =request.RequestOrder;
+                    seizureEntity = _seizureService.CalculatSeizureReward(seizureEntity);
+                    seizureEntity = _seizureService.CalculatSeizureOfficersReward(seizureEntity, seizureEntity.TotalReward);
+                    seizureEntity.TotalUpdatedReward = seizureEntity.TotalReward;
+                    seizureEntity.RequestId = request.Id;
+                    await _seizureRepository.AddAsync(seizureEntity); 
+
+                }
+                if (request.OnBehalfType != null && request.OnBehalfType == Entities.Enum.OnBehalfType.GSTC)
+                { 
                     onGstcBehalf = new OnBehalf
                     {
                         RequestBy = requestedBy,
@@ -2105,7 +2163,9 @@ namespace SelfService.Services.Services.RequestServices
                 if (employeeProfile == null)
                     return GetResponse(null, "ERR_EMS_Internal_42", false);
 
-                if (DateTime.Now.Year - employeeProfile.PositionStartDate.Year < 1)
+                int days = Math.Abs((DateTime.Now - employeeProfile.PositionStartDate).Days);
+                double years = days / 365.25;
+                if (years < 1)
                     return GetResponse(null, "ERR_EMS_Internal_45", false);
 
                 var jobApplications = await _jobApplicationRepository.GetAllAsync(j => j.CreatedByUserId.ToLower() == userId);
@@ -2246,13 +2306,6 @@ namespace SelfService.Services.Services.RequestServices
         {
             try
             {
-                if (!string.IsNullOrEmpty(userEmail))
-                {
-                    var userId = Regex.GetUserId(userEmail).ToLower();
-                    var userRequest = await _requestRepository.GetAsync(r => r.ServiceId == serviceId && r.IsCompleted != true && (r.UserId.ToLower() == userId || r.CreatedByEmail.ToLower() == userEmail.ToLower()));
-                    if (userRequest != null)
-                        return GetResponse(null, "ERR_EMS_Internal_39", false);
-                }
                 var service = await _serviceRepository.GetAsync(a => a.Id == serviceId);
                 var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
                 _logger.LogError("requester data At initiating Request" + JsonConvert.SerializeObject(createdUserDetails));
@@ -2351,7 +2404,7 @@ namespace SelfService.Services.Services.RequestServices
         {
             if (_configuration["EnvironmentSS:Environment"] == "NonProduction")
             {                
-                if (!isAdmin && !(await ValidateUser(id, userEmail)))
+                if (!isAdmin && !(await ValidateUser(id, userEmail?.Split('@').FirstOrDefault())))
                     throw new YouxelException(_language == Language.En
                                                   ? "You don't have permission to retrive this request comments."
                                                   : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
@@ -2772,8 +2825,8 @@ namespace SelfService.Services.Services.RequestServices
 
             return GetResponse(requestsNo);
         }
-
-
+        
+      
         public async Task<ServiceOutput> GetChangeHRPolicyRequestsAsync(int pageNum, int pagesize, string keyWord)
         {
             var changeHRPolicyServiceId = _configuration["ChangeHRPolicyServiceId"];
@@ -3235,9 +3288,7 @@ namespace SelfService.Services.Services.RequestServices
             request.ModifiedDate = DateTime.UtcNow;
             await _requestRepository.UpdateAsync(request);
             var affectedRows = await _uow.CommitAsync();
-            if (affectedRows > 0) return GetResponse(true);
-
-            return GetResponse(false);
+            return GetResponse(affectedRows > 0);
         }
 
         /// <summary>
@@ -3303,6 +3354,13 @@ namespace SelfService.Services.Services.RequestServices
             if (requestEntity.Service.BusinessServiceName == "OvertimeRequest")
             {
                 var initiateNewProjectURL = _microServicesUrls.UpdateRequest + "?reportType=OvertimeRequest";
+
+                _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(initiateNewProjectURL, Method.PUT, root).Result;
+            }
+            if (requestEntity.Service.BusinessServiceName == "CreateCancelCustomsInvoice")
+            {
+                root.Comment = DateTime.UtcNow.ToString();
+                var initiateNewProjectURL = _microServicesUrls.UpdateRequest + "?reportType=Create/CancelCustomInvoicesreport";
 
                 _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(initiateNewProjectURL, Method.PUT, root).Result;
             }
@@ -3391,13 +3449,25 @@ namespace SelfService.Services.Services.RequestServices
             }
             if (_configuration["EnvironmentSS:Environment"] == "NonProduction")
             { 
-                if(userEmail != entity.CreatedByEmail)
+                if(userEmail?.ToLower() != entity.CreatedByEmail?.ToLower())
                     throw new YouxelException(_language == Language.En
                                                      ? "You don't have permission to resubmit this request comments."
                                                      : "ليس لديك الصلاحيه لإعادة إرسال هذا الطلب");
             }
         
             var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, _language);
+
+           /* Add validation "user can't Resubmit more than 1 requests in a minute per service" */
+            string userId = userEmail.Split('@')[0];
+            var lastRequest = await _requestRepository.FirstOrDefaultAsync(x => x.ServiceId == service.Id && x.UserId == userId && x.ModifiedDate.Date == DateTime.UtcNow.Date && x.ModifiedDate.Hour == DateTime.UtcNow.Hour, a=>a.OrderByDescending(a=>a.ModifiedDate));
+            if (lastRequest != null)
+            {
+                var minuteDiffernaceNow = (DateTime.UtcNow - lastRequest.ModifiedDate).Minutes;
+                if (minuteDiffernaceNow == 0)
+                {
+                    throw new YouxelException("Can't Resubmit more than 1 request in a minute");
+                }
+            }
             if (service.Id.ToString() == "33e4ec3a-a114-4009-a3d0-34b163274e45")
             {
                 var visibilityKeys = service?.VisibilityManagements?.ToList();
@@ -3408,6 +3478,38 @@ namespace SelfService.Services.Services.RequestServices
                     throw new YouxelException(message);
                 }
             }
+            if (service.Id.ToString() == "5bb23530-e291-4206-a3e7-72541f343451" && _configuration["EnvironmentSS:Environment"] == "NonProduction")
+            {
+                var User_Id = userEmail.Split('@')[0];
+                var list = await GetListOfPreviousRequestsForEducationAllowance(User_Id, payload);
+                var Submited_Row = (SubmittedRowDataJsonValueDto)JsonConvert.DeserializeObject<SubmittedRowDataJsonValueDto>(payload.Payload[1].value[0].ToString());
+
+
+                var list_grouped = list.GroupBy(x => x.AcademicYear).ToList();
+                var list_grouped_keys = new List<string>();
+                list_grouped.ForEach(x => list_grouped_keys.Add(x.Key));
+
+                if (list_grouped_keys.Contains(Submited_Row.AcademicYear.Key))
+                {
+                    var Dependent_National_IDs = new List<string>();
+                    var dataForRequestedAcademicYear = list_grouped.FirstOrDefault(x => x.Key == Submited_Row.AcademicYear.Key);
+                    foreach (var item in dataForRequestedAcademicYear)
+                    {
+                        item.DependentNames.ForEach(x => Dependent_National_IDs.Add(x.NationalId.ToString()));
+                    }
+                    var Dependent_Count = Dependent_National_IDs.Distinct().Count();
+                    if (Dependent_Count > 3)
+                    {
+                        return new ServiceOutput()
+                        {
+                            Success = false,
+                            MessageCode = "ViolatingPolicy",
+                            Result = new Youxel.BaseServices.Models.Result { Data = "ViolatingPolicy" }
+                        };
+                    }
+                }
+            }
+
             var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
             var employee = GetEmployeeData(createdUserDetails);
 
@@ -3563,7 +3665,7 @@ namespace SelfService.Services.Services.RequestServices
             var createdUserDetails = await _userCacheService.RestoreUserFromCache(request.CreatedByEmail, language);
 
             var createdForUserDetails = await _userCacheService.RestoreUserFromCache(request.CreatedByEmail, language);
-
+           
             var userProfileDetails = ManualMapperConfig.UserProfile(createdUserDetails);
             var dto = _bpmRepository.PrepareInitiateBpmRequestDto(p, request.Service, userProfileDetails, _language, request.RequestOrder, false, string.Empty);
 
@@ -3906,16 +4008,16 @@ namespace SelfService.Services.Services.RequestServices
                 var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, deserilized).Result;
             }
 
-            if (request.FormCode == "newCreateOrCancelCustomsInvoiceForm")
-            {
-                var res = JsonConvert.DeserializeObject<InitiateRequestDto[]>(requestSubmittedForm.SubmittedRowDataJson);
-                var deserilized = PrepareForm(JsonConvert.DeserializeObject<InitiateRequestDto[]>(JsonConvert.SerializeObject(res[1].value)));
+            //if (request.FormCode == "newCreateOrCancelCustomsInvoiceForm")
+            //{
+            //    var res = JsonConvert.DeserializeObject<InitiateRequestDto[]>(requestSubmittedForm.SubmittedRowDataJson);
+            //    var deserilized = PrepareForm(JsonConvert.DeserializeObject<InitiateRequestDto[]>(JsonConvert.SerializeObject(res[1].value)));
 
 
-                var url = _microServicesUrls.SetAdditionalFormData + "/" + "CreateCancelCustomsInvoice" + "/" + payload.RequestId;
+            //    var url = _microServicesUrls.SetAdditionalFormData + "/" + "CreateCancelCustomsInvoice" + "/" + payload.RequestId;
 
-                var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, deserilized).Result;
-            }
+            //    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, deserilized).Result;
+            //}
 
             if (request.FormCode == "TrainingRequestForm")
             {
@@ -5748,7 +5850,7 @@ namespace SelfService.Services.Services.RequestServices
         public async Task<ServiceOutput> GetPreviousRequestsForEducationAllowance(string RequestID, string UserId)
         {
             var entities = await _requestRepository.GetAllAsync(x => x.RequestOrder != RequestID && x.ServiceId == new Guid("5bb23530-e291-4206-a3e7-72541f343451")
-            && x.CreatedByNameEn == UserId && x.IsCompleted == true && x.StatusId == 4);
+            && x.UserId == UserId && x.IsCompleted == true && x.StatusId == 4);
             if (entities.Count() == 0) return new ServiceOutput();
 
             var list = new List<EducationAllowanceDto>();
@@ -5756,11 +5858,25 @@ namespace SelfService.Services.Services.RequestServices
             {
                 var dependentNumber = 1;
                 int? totalAmount = 0;
+                
+                var DependentNames = new List<DependentNameDto>();
+
                 var row = JsonConvert.DeserializeObject<List<SubmittedRowDataJsonDto>>(item.SubmittedRowDataJson.ToString());
+                
+                DependentNames.Add(row[1].Value.FirstNonDefault().DependentName);
+
                 if (row[1].Value.FirstNonDefault().DependentName2 != null)
+                {
                     dependentNumber = 2;
+                    DependentNames.Add(row[1].Value.FirstNonDefault().DependentName2);
+                }
+                    
                 if (row[1].Value.FirstNonDefault().DependentName3 != null)
+                {
                     dependentNumber = 3;
+                    DependentNames.Add(row[1].Value.FirstNonDefault().DependentName3);
+                }
+
                 var RequestSubmittedForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
                     .GetAsync(a => a.RequestId == item.Id);
                 if (RequestSubmittedForm != null)
@@ -5834,14 +5950,110 @@ namespace SelfService.Services.Services.RequestServices
                     RequestDate = item.CreatedDate,
                     RequestOrder = item.RequestOrder,
                     AcademicTerm = row[1].Value.FirstNonDefault().AcademicTerm?.Text,
+                    AcademicTermKey = row[1].Value.FirstNonDefault().AcademicTerm?.Key,
                     AcademicYear = row[1].Value.FirstNonDefault().AcademicYear?.Text,
                     DependentNumber = dependentNumber,
-                    TotalAmount = totalAmount.ToString()
-
+                    TotalAmount = totalAmount.ToString(),
+                    DependentNames = DependentNames
                 });
             }
             return GetResponse(list);
         }
+        
+        public async Task<List<EducationAllowanceDto>> GetListOfPreviousRequestsForEducationAllowance(string UserId , InitiateRequestDtoRoot payload)
+        {
+
+            var entities = await _requestRepository.GetAllAsync(x => x.RequestOrder != null && x.ServiceId == new Guid("5bb23530-e291-4206-a3e7-72541f343451")
+                                                                        && x.UserId == UserId && x.IsCompleted == true && x.StatusId == 4);
+            if (entities.Count() == 0) return new List<EducationAllowanceDto>();
+
+            var entities_List = entities.ToList();
+            entities_List.Add(new Request { SubmittedRowDataJson = JsonConvert.SerializeObject(payload.Payload) });
+
+            var list = new List<EducationAllowanceDto>();
+            foreach (var item in entities_List)
+            {
+                var dependentNumber = 1;
+                int? totalAmount = 0;
+
+                var DependentNames = new List<DependentNameDto>();
+
+                var row = JsonConvert.DeserializeObject<List<SubmittedRowDataJsonDto>>(item.SubmittedRowDataJson.ToString());
+
+                DependentNames.Add(row[1].Value.FirstNonDefault().DependentName);
+
+                if (row[1].Value.FirstNonDefault().DependentName2 != null)
+                {
+                    dependentNumber = 2;
+                    DependentNames.Add(row[1].Value.FirstNonDefault().DependentName2);
+                }
+
+                if (row[1].Value.FirstNonDefault().DependentName3 != null)
+                {
+                    dependentNumber = 3;
+                    DependentNames.Add(row[1].Value.FirstNonDefault().DependentName3);
+                }
+
+                var RequestSubmittedForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
+                    .GetAsync(a => a.RequestId == item.Id);
+                if (RequestSubmittedForm != null)
+                {
+                    var additonalData = JsonConvert.DeserializeObject<List<SubmittedAdditonalDataJsonDto>>(RequestSubmittedForm.SubmittedRowDataJson.ToString());
+
+
+                    if (additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount2").Value.Count() == 0)
+                    {
+                        additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount2").Value.Add(0);
+                    }
+
+                    if (additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount3").Value.Count() == 0)
+                    {
+                        additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount3").Value.Add(0);
+                    }
+
+                    totalAmount = additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount1").Value[0]
+                        + additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount2").Value[0]
+                        + additonalData[1].Value.FirstOrDefault(a => a.Name == "ApprovedAmount3").Value[0];
+                }
+                else
+                {
+                    var amount1 = 0;
+                    var amount2 = 0;
+                    var amount3 = 0;
+
+                    if (row[1].Value.FirstNonDefault().Amount2 == null)
+                    {
+                        row[1].Value.FirstNonDefault().Amount2 = 0;
+                    }
+                   
+                    if (row[1].Value.FirstNonDefault().Amount3 == null)
+                    {
+                        row[1].Value.FirstNonDefault().Amount3 = 0;
+                    }
+                  
+                    totalAmount = row[1].Value.FirstNonDefault().Amount + row[1].Value.FirstNonDefault().Amount2 + row[1].Value.FirstNonDefault().Amount3;
+
+                }
+
+
+                list.Add(new EducationAllowanceDto
+                {
+                    RequestDate = item.CreatedDate,
+                    RequestOrder = item.RequestOrder,
+                    AcademicTerm = row[1].Value.FirstNonDefault().AcademicTerm?.Text,
+                    AcademicTermKey = row[1].Value.FirstNonDefault().AcademicTerm?.Key,
+                    AcademicYear = row[1].Value.FirstNonDefault().AcademicYear?.Text,
+                    DependentNumber = dependentNumber,
+                    TotalAmount = totalAmount.ToString(),
+                    DependentNames = DependentNames
+                });
+            }
+
+            return list;
+
+        }
+
+
 
         #endregion
 
@@ -6920,14 +7132,6 @@ namespace SelfService.Services.Services.RequestServices
             }
         }
 
-        public Task<ServiceOutput> GetPreviousRequestsForEducationAllowance(Guid ServiceId, string UserId)
-        {
-            throw new NotImplementedException();
-        }
-
-
-
-
 
         /// <summary>
         ///     Initiate Transfer Process Request
@@ -7774,6 +7978,14 @@ namespace SelfService.Services.Services.RequestServices
         {
             try
             {
+                if (!string.IsNullOrEmpty(userEmail))
+                {
+                    var userId = Regex.GetUserId(userEmail).ToLower();
+                    var userRequest = await _requestRepository.GetAsync(r => r.ServiceId == serviceId && r.IsCompleted != true && (r.UserId.ToLower() == userId || r.CreatedByEmail.ToLower() == userEmail.ToLower()));
+                    if (userRequest != null)
+                        return GetResponse(null, "ERR_EMS_Internal_39", false);
+                }
+
                 var service = await _serviceRepository.GetAsync(a => a.Id == serviceId, x => x.VisibilityManagements);
                 var validate = await _serviceValidator.Validate(service);
                 string requestedBy = string.Empty;
@@ -7919,7 +8131,7 @@ namespace SelfService.Services.Services.RequestServices
                 await connection.CloseAsync();
                 if (entity == null)
                     throw new EntityNotFoundException(requestId);
-                if (entity.UserId == userName)
+                if (entity.UserId?.ToLower() == userName?.ToLower())
                     return true;
                 await connection.OpenAsync();
                 var tasks = await connection.QueryAsync<Entities.Entities.Task>(
@@ -7928,7 +8140,7 @@ namespace SelfService.Services.Services.RequestServices
                 await connection.CloseAsync();
                 if (tasks == null || !tasks.Any())
                     return false;
-                if (tasks.Any(a => a.TaskOnUserId == userName))
+                if (tasks.Any(a => a.TaskOnUserId?.ToLower() == userName?.ToLower()))
                     return true;                            
             }
             return false;

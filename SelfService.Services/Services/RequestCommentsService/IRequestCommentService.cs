@@ -11,6 +11,7 @@ namespace SelfService.Services.Services.RequestCommentsService
         Task<ServiceOutput> GetByRequestIdAsync(string requestId, string userName,bool isAdmin);
         Task<ServiceOutput> AddBpmCommentAsync(AddBpmRequestCommentDto model);
 
-        Task<ServiceOutput> AddCommentAsync(AddRequestCommentDto model, string userEmail);
+        Task<ServiceOutput> AddCommentAsync(AddRequestCommentDto model, string userEmail, bool isAdmin);
+        Task<ServiceOutput> UpdateCommentAsync(AddRequestCommentDto model, string userEmail, bool isAdmin);
     }
 }

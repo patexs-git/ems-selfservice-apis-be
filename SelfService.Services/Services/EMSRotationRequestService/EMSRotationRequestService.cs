@@ -8,6 +8,7 @@ using SelfService.Domain.DTO.EmsHandover;
 using SelfService.Domain.DTO.RotationRequest;
 using SelfService.Domain.IntegrationUrls;
 using SelfService.Integration.Repositories.EMSRepository;
+using SelfService.Services.InternalServices.CompensationInternalService.Dto;
 using SelfService.Services.InternalServices.EMSRotationRequestInternalService.Dto;
 using SelfService.Services.Services.EMSRotationRequestService.Dto;
 using SelfService.Services.Services.UserServices;
@@ -266,10 +267,10 @@ namespace SelfService.Services.Services.EMSRotationRequestService
                 {
                     RotationRequest = _mapper.Map<BpmRotationRequest>(rotationCandidate),
                     RotationCandidateOriginal = _mapper.Map<BpmRotationCandidateOriginal>(rotationCandidate),
-                    RotationCandidateDestination = _mapper.Map<BpmRotationCandidateDestination>(rotationCandidate.EMSRotationCandidateDestination)
+                    RotationCandidateDestination = _mapper.Map<BpmRotationCandidateDestination>(rotationCandidate.EMSRotationCandidateDestination),
+                    FutureCompensation = rotationCandidate.EMSRotationCandidateDestination.LastCompensationData != null ? rotationCandidate.EMSRotationCandidateDestination.LastCompensationData.FromJson<AutoFutureEmployeeCompensationDto>() : rotationCandidate.EMSRotationCandidateDestination.AutoCompensationData.FromJson<AutoFutureEmployeeCompensationDto>(),
                 });
             }
-
             return GetResponse(data);
         }
 

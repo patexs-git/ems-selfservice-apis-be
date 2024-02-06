@@ -1,10 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
-using SelfService.Integration.Repositories.EMSRepository.Dtos.Responses;
 using SelfService.Services.Services.EMSRotationPlanPreparation;
 using SelfService.Services.Services.EMSRotationPlanPreparationService.Dto;
-using System.Configuration;
 using System.Threading.Tasks;
 using Youxel;
 using Youxel.Responses;
@@ -48,6 +46,19 @@ namespace SelfService.Api.Controllers
             filter.Language = Language;
             var result = await _emsRotationPlanPreparationervice.GetAsync(filter);
 
+            return Ok(new ApiResponse(result));
+        }
+
+        /// <summary>
+        /// Update Rotation Plan File Id (calling from rotation engine)
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost("update-rotation-plan-file-id")]
+        public async Task<IActionResult> UpdateRotationPlanFileId(UpdateRotationPlanFileIdDto dto)
+        {
+            var result = await _emsRotationPlanPreparationervice.UpdateRotationPlanFileId(dto);
             return Ok(new ApiResponse(result));
         }
     }

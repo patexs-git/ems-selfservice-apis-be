@@ -19,6 +19,7 @@ namespace SelfService.Services.Services.TasksService
         Task<ServiceOutput> ExecuteActionFromBpm(ExecuteActionFromBpmDto dto, string userEmail, Language languageCode);
 
         Task<ServiceOutput> ExecuteMultipleAction(ExecuteMultipleActionDto dto, string userEmail,  Language languageCode);
+        Task<ServiceOutput> ExecuteMultipleActionsWithComments(ExecuteMultipleActionswithCommentDto dto, string userEmail, Language languageCode);
         Task<bool> AddTask(BpmAddTaskDto dto);
         Task<object> AddSystemTask(BpmAddSystemTaskDto dto);
         Task<ServiceOutput> GetTaskAssignee(string bpmTaskId, string userEmail);

@@ -128,9 +128,10 @@ namespace SelfService.Api.Controllers
             return Ok(new ApiResponse(result));
         } 
         
-        [HttpGet("GetUserAssets/{userName}")]
-        public async Task<IActionResult> GetUserAssets(string userName)
+        [HttpGet("GetUserAssets")]
+        public async Task<IActionResult> GetUserAssets()
         {
+            var userName = GetUserClaimByValue("user");
             var result = await _dashboardService.GetUserAssets(userName);
             return Ok(new ApiResponse(result));
         }

@@ -77,7 +77,9 @@ namespace SelfService.Api.Controllers
         {
             var userEmail = GetUserClaimByValue("user");
             userEmail = userEmail + _configuration["MailDomainName"];
-            var result = await _requestCommentService.AddCommentAsync(dto, userEmail);
+            var role = GetUserClaimByValue("http://schemas.microsoft.com/ws/2008/06/identity/claims/role");
+            var isAdmin = !string.IsNullOrEmpty(role) && role.Equals("Admin");
+            var result = await _requestCommentService.AddCommentAsync(dto, userEmail,isAdmin);
             return Ok(new ApiResponse(result));
         }
 
@@ -103,8 +105,12 @@ namespace SelfService.Api.Controllers
         [HttpPut]
         public async Task<IActionResult> UpdateAsync(AddRequestCommentDto model)
         {
-            var result = await _requestCommentService.UpdateAsync(model);
+            var userName = GetUserClaimByValue("user");
+            var role = GetUserClaimByValue("http://schemas.microsoft.com/ws/2008/06/identity/claims/role");
+            var isAdmin = !string.IsNullOrEmpty(role) && role.Equals("Admin");
+            var result = await _requestCommentService.UpdateCommentAsync(model, userName, isAdmin);
             return Ok(new ApiResponse(result));
+          
         }
         /// <summary>
         /// Remove  by id  (Portal JWT)

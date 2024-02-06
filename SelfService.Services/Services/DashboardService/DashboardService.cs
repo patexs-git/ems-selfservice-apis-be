@@ -38,6 +38,10 @@ using RequestSearchDto = SelfService.Services.Services.DashboardService.Dto.Requ
 using MainServiceSummaryDto = SelfService.Services.Services.DashboardService.Dto.MainServiceSummaryDto;
 using MainServiceSummaryResponseDto = SelfService.Services.Services.DashboardService.Dto.MainServiceSummaryResponseDto;
 using SelfService.Integration.Repositories.AssetsRepository;
+using Dapper;
+using Microsoft.Data.SqlClient;
+using System.Data;
+using Microsoft.Extensions.Configuration;
 
 namespace SelfService.Services.Services.DashboardService
 {
@@ -54,9 +58,9 @@ namespace SelfService.Services.Services.DashboardService
         private readonly IUnitOfWork _uow;
         private readonly IRepository<Request> _requestRepository;
         private readonly IAssetsRepository _assetsRepository;
+        private readonly IConfiguration _configuration;
 
-
-        public DashboardService(IRepository<Request> requestRepository, IRepository<Service> serviceRepository, IRepository<Category, Guid> categoryRepository, IMapper mapper, MicroServicesUrls microServicesUrls, IRestSharpContainer restSharpContainer, IBpmRepository bpmRepository, ILogger<DashboardService> logger , IAssetsRepository assetsRepository)
+        public DashboardService(IRepository<Request> requestRepository, IConfiguration configuration, IRepository<Service> serviceRepository, IRepository<Category, Guid> categoryRepository, IMapper mapper, MicroServicesUrls microServicesUrls, IRestSharpContainer restSharpContainer, IBpmRepository bpmRepository, ILogger<DashboardService> logger , IAssetsRepository assetsRepository)
         {
             _microServicesUrls = microServicesUrls;
             _restSharpContainer = restSharpContainer;
@@ -70,6 +74,7 @@ namespace SelfService.Services.Services.DashboardService
             this._serviceRepository = serviceRepository;
             _requestRepository = requestRepository;
             _assetsRepository = assetsRepository;
+            _configuration = configuration;
             _language = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "en"
                 ? Language.En
                 : Language.Ar;
@@ -390,39 +395,244 @@ namespace SelfService.Services.Services.DashboardService
         {
             var limit = input.PageSize;
             var offset = --input.PageNumber * input.PageSize;
-            var predicate = PredicateBuilderFunction(input.Filter);
-
-            var query = await _requestRepository.FindPagedSelectAsync(x => new RequestResultList
+            if (_configuration["EnvironmentSS:Environment"] != "NonProduction")
             {
-                RequestId = x.Id,
-                TicketNo = x.RequestOrder,
-                CreatedDate = x.CreatedDate,
-                ModifiedDate = x.ModifiedDate,
-                ActionDate = x.Tasks.Where(a => !a.IsCompleted).Select(e => e.CreatedDate).FirstOrDefault(),
-                ServiceName = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName ==
-                                 Language.En.ToString().ToLower()
-                       ? x.Service.NameEn
-                       : x.Service.NameAr,
-                DisplayServiceName = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName ==
-                                        Language.En.ToString().ToLower()
-                       ? x.Service.DisplayNameEn
-                       : x.Service.DisplayNameAr,
-                RequestPendingOn = _mapper.Map<PendingOnDto>(x.RequestPendingOn),
-                StatusId = x.StatusId,
-                Requester = _mapper.Map<Employee>(x),
-                Status = _mapper.Map<Common.Dtos.StatusDto>(x.Status),
-                Service = _mapper.Map<ServiceDto>(x.Service),
-                ActiveBpmTaskId = x.Tasks.Where(a => !a.IsCompleted).Select(e => e.BpmTaskId).FirstOrDefault(),
-            },
-              predicate, offset, limit, input.OrderByValue, include: src =>
-                    src.Include(s => s.Service).ThenInclude(s => s.Category)
-                    .ThenInclude(s => s.Parent)
-                     .Include(st => st.Tasks)
-                     .Include(st => st.Status)
-                     .Include(st => st.RequestPendingOn));
-            return GetPaginatedResponse(query.Item2, query.Item1, Convert.ToInt32(Math.Ceiling((double)query.Item1 / limit)));
+                
+                var predicate = PredicateBuilderFunction(input.Filter);
 
+                var query = await _requestRepository.FindPagedSelectAsync(x => new RequestResultList
+                {
+                    RequestId = x.Id,
+                    TicketNo = x.RequestOrder,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    ActionDate = x.Tasks.Where(a => !a.IsCompleted).Select(e => e.CreatedDate).FirstOrDefault(),
+                    ServiceName = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName ==
+                                     Language.En.ToString().ToLower()
+                           ? x.Service.NameEn
+                           : x.Service.NameAr,
+                    DisplayServiceName = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName ==
+                                            Language.En.ToString().ToLower()
+                           ? x.Service.DisplayNameEn
+                           : x.Service.DisplayNameAr,
+                    RequestPendingOn = _mapper.Map<PendingOnDto>(x.RequestPendingOn),
+                    StatusId = x.StatusId,
+                    Requester = _mapper.Map<Employee>(x),
+                    Status = _mapper.Map<Common.Dtos.StatusDto>(x.Status),
+                    Service = _mapper.Map<ServiceDto>(x.Service),
+                    ActiveBpmTaskId = x.Tasks.Where(a => !a.IsCompleted).Select(e => e.BpmTaskId).FirstOrDefault(),
+                },
+                  predicate, offset, limit, input.OrderByValue, include: src =>
+                        src.Include(s => s.Service).ThenInclude(s => s.Category)
+                        .ThenInclude(s => s.Parent)
+                         .Include(st => st.Tasks)
+                         .Include(st => st.Status)
+                         .Include(st => st.RequestPendingOn));
+                return GetPaginatedResponse(query.Item2, query.Item1, Convert.ToInt32(Math.Ceiling((double)query.Item1 / limit)));
+            }
+  
+            try
+            {
+                var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
+                using (var connection = new SqlConnection(connectionString))
+                {
+
+                    var lang = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName.ToLower();
+
+                    var parameters = new DynamicParameters();
+                    if (input.Filter.StatusId == 0)
+                    {
+                        parameters.Add("@otherStatus", "true");
+                        input.Filter.StatusId = null;
+                    }
+                    else
+                        parameters.Add("@otherStatus", "false");
+
+                    parameters.Add("@statusId", input.Filter.StatusId);
+                    if (input.Filter.StatusId == 4)//Approve
+                        parameters.Add("@statusId2", 8);
+                    else if (input.Filter.StatusId == 5)//Reject
+                        parameters.Add("@statusId2", 7);
+                    else
+                        parameters.Add("@statusId2", input.Filter.StatusId);
+
+                    parameters.Add("@requestId", input.Filter.RequestId);
+                    parameters.Add("@employeeId", input.Filter.EmployeeId);
+                    parameters.Add("@subCategoryId", input.Filter.SubCategoryId);
+                    parameters.Add("@mainCategoryId", input.Filter.MainCategoryId);
+                    parameters.Add("@serviceId", input.Filter.ServiceId);
+                    parameters.Add("@pendingDays", input.Filter.PendingDays);
+                    parameters.Add("@fromDate", input.Filter.FromDate.ToShortDateString() + " 00:00:01");
+                    parameters.Add("@toDate", input.Filter.ToDate.ToShortDateString() + " 23:59:59");
+                    parameters.Add("@requestPendingOnId", input.Filter.PendingOnId);
+                    parameters.Add("@page", offset);
+                    parameters.Add("@limit", limit);
+                    parameters.Add("@lang", lang);
+
+                    await connection.OpenAsync();
+                    var sqlQuery = generateSqlQuery(input);
+                    var query = await connection.QueryAsync<RequestResultList, PendingOnDto, Employee, Common.Dtos.StatusDto, RequestResultList>(sqlQuery,
+                    map: (RequestResultList, RequestPendingOn, Requester, Status) =>
+                    {
+                        var requestEntry = RequestResultList;
+                        requestEntry.RequestPendingOn = RequestPendingOn;
+                        if (Requester != null)
+                        {
+                            Requester.Photo = _microServicesUrls.GetUserImageByMail + "/?userMail=" + Requester.Email + "&domain=" + Requester.Domain;
+                            requestEntry.Requester = Requester;
+                        }
+                        else
+                            requestEntry.Requester = new Employee();
+                        requestEntry.Status = Status;
+                        return requestEntry;
+                    }, param: parameters, splitOn: "Id,Id,Id", commandType: CommandType.Text);
+                    var sqlQueryCount = generateSqlCountQuery();
+                    var countQuery = await connection.QueryAsync<Guid>(
+                       sqlQueryCount, parameters,
+                       commandType: CommandType.Text);
+                    await connection.CloseAsync();
+                    var totalCount = countQuery.Count();
+                    return GetPaginatedResponse(query.ToList(), totalCount, Convert.ToInt32(Math.Ceiling((double)totalCount / limit)));
+                }
+            }
+            catch (Exception ex)
+            {
+                return GetResponse(false, "ERR_INT_01", false);
+            } 
         }
+        private string generateSqlCountQuery()
+        {
+            var sqlQuery = $@"
+                        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                        SELECT [t].[Id] 
+                        FROM (
+                            SELECT 
+                            [r].[Id],
+                            [r].[ServiceId],
+                            [r].[ModifiedDate], 
+	                        [r].[LeaveRequestId],
+	                        [r].[ItRequestId],
+	                        [r].[RequestPendingOnId], 
+	                        [r].[StatusId], 
+	                        [r].[CreatedDate]
+                            FROM [Requests] AS [r]
+                            WHERE 
+                              ((@statusId IS NULL OR @statusId ='') OR (LOWER([r].[StatusId]) =@statusId OR LOWER([r].[StatusId]) =@statusId2) )                            
+                            And ((@otherStatus IS NULL OR @otherStatus ='false') OR (LOWER([r].[StatusId]) not in (4,5,2,8,7)) )                            
+	                        AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
+                            AND ((@serviceId IS NULL) OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
+	                        AND ((@fromDate IS NULL OR @fromDate ='') OR ([r].[CreatedDate] >= @fromDate))
+	                        AND ((@toDate IS NULL OR @toDate ='') OR ([r].[CreatedDate] <= @toDate))
+	                        AND ((@requestPendingOnId IS NULL) OR ([r].[RequestPendingOnId] = CAST(@requestPendingOnId AS UNIQUEIDENTIFIER)))
+                        ) AS [t]
+                        LEFT JOIN [Services] AS [s] ON [t].[ServiceId] = [s].[Id]
+                        LEFT JOIN [Categories] AS [c] ON [s].[CategoryId] = [c].[Id]
+                        WHERE
+                        ((@subCategoryId IS NULL) OR [c].[Id] = CAST(@subCategoryId AS UNIQUEIDENTIFIER))
+                         AND ((@mainCategoryId IS NULL) OR [c].[ParentId] = CAST(@mainCategoryId AS UNIQUEIDENTIFIER)) " +
+                        "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+            return sqlQuery;
+        }
+        private string generateSqlQuery(BaseParam<RequestSearchDto> filter)
+        {
+            var sqlQuery = $@"
+                        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                        SELECT 
+                        [t].[Id] as RequestId,
+                        [t].[RequestOrder] as TicketNo,  
+                        [t].[IsCompleted], 
+                        [t].[CreatedDate], 
+                        [t].[ModifiedDate],
+                        [t].[StatusId],
+                        (
+                            SELECT TOP(1) [t0].[BpmTaskId]
+                            FROM [Tasks] AS [t0]
+                            WHERE [t].[Id] = [t0].[RequestId] AND [t0].[IsCompleted] = CAST(0 AS bit)
+                        ) AS ActiveBpmTaskId,
+                        (
+                            SELECT TOP(1) [t0].[CreatedDate]
+                            FROM [Tasks] AS [t0]
+                            WHERE [t].[Id] = [t0].[RequestId] AND [t0].[IsCompleted] = CAST(0 AS bit)
+                        ) AS ActionDate,
+                        CASE
+							WHEN @lang='en' THEN [s].[DisplayNameEn]
+							ELSE [s].[DisplayNameAr]
+						END as DisplayServiceName,
+                        CASE
+							WHEN @lang='en' THEN [s].[NameEn]
+							ELSE [s].[NameAr]
+						END as ServiceName,
+                       
+
+                        [r0].[Id] as Id, 
+                        CASE
+							WHEN @lang='en' THEN [r0].[NameEn]
+							ELSE [r0].[NameAr]
+						END as Name,                        
+
+                        [t].[CreatedByEmpId] as Id,
+                        CASE 
+	                        WHEN @lang='en' THEN [t].[CreatedByNameEn]
+	                        ELSE [t].[CreatedByNameAr]
+                        END as Name,
+                        [t].[CreatedByEmail] as Email,
+                        [t].[CreatedByEmpDomain] as Domain,
+
+
+                        [r1].[Id] as Id,  
+                        CASE 
+	                        WHEN @lang='en' THEN  [r1].[NameEn]
+	                        ELSE [r1].[NameAr]
+                        END as Name
+
+
+                        FROM (
+                            SELECT [r].[Id], 
+	                        [r].[ServiceId], 
+	                        [r].[RequestOrder], 
+	                        [r].[RequestPendingOnId], 
+	                        [r].[StatusId], 
+	                        [r].[ModifiedDate], 
+	                        [r].[CreatedDate], 
+	                        [r].[CreatedByEmpId], 
+	                        [r].[CreatedByPersonId], 
+	                        [r].[CreatedByNameEn],
+	                        [r].[CreatedByNameAr],
+	                        [r].[CreatedByEmail],
+	                        [r].[CreatedByDepartmentNameEn],
+	                        [r].[CreatedByDepartmentNameAr],
+	                        [r].[CreatedByJobTitleEn],
+	                        [r].[CreatedByJobTitleAr],
+	                        [r].[CreatedByEmpDomain],
+	                        [r].[RequestedBy],
+                            [r].[IsCompleted],
+	                        [r].[UserId]
+                            FROM [Requests] AS [r]
+                            WHERE
+                             ((@statusId IS NULL OR @statusId ='') OR (LOWER([r].[StatusId]) =@statusId OR LOWER([r].[StatusId]) =@statusId2) )                            
+                            And ((@otherStatus IS NULL OR @otherStatus ='false') OR (LOWER([r].[StatusId]) not in (4,5,2,8,7)) )                            
+	                        AND ((@requestId IS NULL OR @requestId ='') OR (LOWER([r].[RequestOrder]) LIKE '%'+LOWER(@requestId)+'%') OR (LOWER([r].[ItRequestId]) LIKE '%'+LOWER(@requestId)+'%'))
+                            AND ((@serviceId IS NULL ) OR [r].[ServiceId] = CAST(@serviceId AS UNIQUEIDENTIFIER))
+	                        AND ((@fromDate IS NULL OR @fromDate ='') OR ([r].[CreatedDate] >= @fromDate))
+	                        AND ((@toDate IS NULL OR @toDate ='') OR ([r].[CreatedDate] <= @toDate))
+	                        AND ((@requestPendingOnId IS NULL) OR ([r].[RequestPendingOnId] = CAST(@requestPendingOnId AS UNIQUEIDENTIFIER)))                      
+                        ) AS [t]
+                        LEFT JOIN [Services] AS [s] ON [t].[ServiceId] = [s].[Id]
+                        LEFT JOIN [Categories] AS [c] ON [s].[CategoryId] = [c].[Id]
+                        LEFT JOIN [RequestPendingOns] AS [r0] ON [t].[RequestPendingOnId] = [r0].[Id]
+                        LEFT JOIN [RequestStatuses] AS [r1] ON [t].[StatusId] = [r1].[Id]
+                        WHERE
+                         ((@subCategoryId IS NULL) OR [c].[Id] = CAST(@subCategoryId AS UNIQUEIDENTIFIER))
+                         AND ((@mainCategoryId IS NULL) OR [c].[ParentId] = CAST(@mainCategoryId AS UNIQUEIDENTIFIER)) ";
+            if (filter.OrderByValue != null && filter.OrderByValue.Any())
+                sqlQuery += @"ORDER BY " + filter.OrderByValue.FirstOrDefault().ColId + " " + filter.OrderByValue.FirstOrDefault().Sort;
+            else
+                sqlQuery += @"order by CreatedDate desc ";
+            sqlQuery += @"  OFFSET @page ROWS FETCH NEXT @limit ROWS ONLY "
+                         + "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;";
+            return sqlQuery;
+        }
+
 
 
         private async System.Threading.Tasks.Task<GetTaskAssigneeResponse> GetRequestPendingOnUser(string taskId, string requesterEmail)

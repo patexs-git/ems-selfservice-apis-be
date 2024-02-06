@@ -12,5 +12,6 @@ namespace SelfService.Entities.Entities
         public string Description { get; set; }
         public Guid JobApplicationId { get; set; }
         public virtual JobApplication JobApplication { get; set; }
+        public string MeetingId { get; set; }
     }
 }

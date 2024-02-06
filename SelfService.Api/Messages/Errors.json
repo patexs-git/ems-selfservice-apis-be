@@ -400,6 +400,16 @@
     "Message_ID": "EMS_ERR_INT_BPM_CAREERPATH",
     "Message_Description_EN": "Error BPM Connection",
     "Message_Description_AR": "فشل تحديد نقطة الاتصال ب BPM"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_Job_App_Add_Interview",
+    "Message_Description_EN": "Error in creating the interview date",
+    "Message_Description_AR": "خطأ في أنشاء موعد المقابلة الشخصية"
+  },
+  {
+    "Message_ID": "ERR_EMS_Internal_Job_App_Update_Interview",
+    "Message_Description_EN": "Error in updating the interview date",
+    "Message_Description_AR": "خطأ في تحديث موعد المقابلة الشخصية"
   }
 
 ]

@@ -21,7 +21,7 @@ namespace SelfService.Services.Services.JobInternal.DTO
         public string JobfamilyEN { get; set; }
         public string JobfamilyAR { get; set; }
         public int Yearsofexperience { get; set; }
-        [JsonProperty("Education")]
+        [JsonProperty("education")]
         public List<EducationAndExperience> Education { get; set; }
         public string JobStatusEn { get; set; }//++
         public string JobStatusAr { get; set; }//++

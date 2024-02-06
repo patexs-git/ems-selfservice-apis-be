@@ -20,12 +20,19 @@ namespace SelfService.Services.Services.RequestServices.validators
 
             RuleFor(x => x).Must(x=> assets != null  && assets.Any()).WithMessage("User have no assets");
 
+            RuleFor(x => x.employeeName).NotEmpty().NotNull().When(x => empInfo.GivenName != null).WithMessage("employeeName is not correct");
             RuleFor(x => x.employeeName).Must(x => x.ToLower().Equals(empInfo.GivenName?.ToLower())).WithMessage("employeeName is not correct");
+            RuleFor(x => x.employeeNumber).NotEmpty().NotNull().When(x=> empInfo.EmployeeId != null).WithMessage("employeeNumber is not correct");
             RuleFor(x => x.employeeNumber).Must(x => x.ToLower().Equals(empInfo.EmployeeId?.ToLower())).WithMessage("employeeNumber is not correct");
+            RuleFor(x => x.division).NotEmpty().NotNull().When(x=>empInfo.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.division?.name!= null).WithMessage("division is not correct");
             RuleFor(x => x.division).Must(x => x.ToLower().Equals(empInfo.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.division?.name?.ToLower())).When(x=>x.division != null).WithMessage("division is not correct");
+            RuleFor(x => x.businessUnit).NotEmpty().NotNull().When(x => empInfo.BusinessUnit != null).WithMessage("businessUnit is not correct");
             RuleFor(x => x.businessUnit).Must(x => x.ToLower().Equals(empInfo.BusinessUnit?.ToLower())).When(x => x.businessUnit != null).WithMessage("businessUnit is not correct");
-            RuleFor(x => x.department).Must(x => x.ToLower().Equals(empInfo.DepartmentName?.ToLower()) || x.ToLower().Equals(empInfo.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.department?.name?.ToLower())).When(x => x.department != null).WithMessage("department is not correct");
+            RuleFor(x => x.department).NotNull().NotEmpty().When(x => empInfo.DepartmentName != null || empInfo.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.department?.name != null).WithMessage("department is not correct");
+            RuleFor(x => x.department).Must(x => x.ToLower().TrimEnd().Equals(empInfo.DepartmentName?.TrimEnd().ToLower()) || x.ToLower().TrimEnd().Equals(empInfo.UserProfileInfoErp?.data?.genericProfile?.jobInfo?.department?.name?.ToLower().TrimEnd())).When(x => x.department != null).WithMessage("department is not correct");
+            RuleFor(x => x.mobileNumber).NotEmpty().NotNull().When(x => empInfo.UserProfileInfoAd?.Phone != null).WithMessage("mobileNumber is not correct");
             RuleFor(x => x.mobileNumber).Must(x => x.ToLower().Equals(empInfo.UserProfileInfoAd?.Phone?.ToLower())).When(x => x.mobileNumber != null).WithMessage("mobileNumber is not correct");
+            RuleFor(x => x.employeePhoneExt).NotEmpty().NotNull().When(x => empInfo.UserProfileInfoAd?.Phone != null).WithMessage("employeePhoneExt is not correct");
             RuleFor(x => x.employeePhoneExt).Must(x => x.ToLower().Equals(empInfo.UserProfileInfoAd?.Phone?.ToLower())).When(x => x.employeePhoneExt != null).WithMessage("employeePhoneExt is not correct");
 
             RuleFor(x => x.location).NotEmpty().NotNull().WithMessage("Location is required");

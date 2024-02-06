@@ -254,12 +254,16 @@ namespace SelfService.Services.Services.JobInternal
             if (jobVacancy == null)
                 return GetResponse(null, "ERR_Internal_23", false);
 
+            var committeeEmails = jobVacancy.InterviewPanel.Split(',').ToList();
+            var committeeUsernames = new List<string>();
+            foreach (var committeeUsername in committeeEmails)
+                committeeUsernames.Add(Regex.GetUserId(committeeUsername));
+
             var data = new GetInterviewPanelDto
             {
-                CommitteeUsernames = jobVacancy.InterviewPanel.Split(',').ToList(),
+                CommitteeUsernames = committeeUsernames,
                 HRUsername = jobVacancy.HRBPEmail.Contains("@") ? Regex.GetUserId(jobVacancy.HRBPEmail) : jobVacancy.HRBPEmail
             };
-            data.CommitteeUsernames.ForEach(c => c = Regex.GetUserId(c));
             return GetResponse(data);
         }
 

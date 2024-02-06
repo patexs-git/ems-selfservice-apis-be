@@ -54,8 +54,8 @@ namespace SelfService.Integration.Repositories.UserRepository
                 {"platForm","Web"}
             };
 
-            var result = await _restSharpContainer.SendBasicRequest<GenericGlobalResponse<IEnumerable<UserProfileInfoADDto>>>(url, Method.POST, new EmployeeIds { Ids = employeeIds }, headers);
-
+            var result = await _restSharpContainer.SendBasicRequestWithCredentials<GenericGlobalResponse<IEnumerable<UserProfileInfoADDto>>>(url, Method.POST, _configuration["BasicAuth:UserName"], _configuration["BasicAuth:Password"], new EmployeeIds { Ids = employeeIds }, headers: headers);
+          
             return result.Result.Data;
         }
 

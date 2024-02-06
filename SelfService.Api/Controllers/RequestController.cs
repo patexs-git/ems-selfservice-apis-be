@@ -860,7 +860,6 @@ namespace SelfService.Api.Controllers
             var platform = Request.Headers["Platform"].ToString();
             var result = await _requestService.InitiateHandoverRequest(serviceId, userEmail, payload, Language, platform);
             return Ok(new ApiResponse(result));
-        }
-
+        }        
     }
 }

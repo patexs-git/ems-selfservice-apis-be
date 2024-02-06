@@ -136,6 +136,15 @@ namespace SelfService.DAL.DataContext
         public virtual DbSet<EMSScoreCriteriaConfiguration> EMSScoreCriteriaConfigurations { get; set; }
         public virtual DbSet<EMSScoreCriteriaEmployeeConfiguration> EMSScoreCriteriaEmployeeConfigurations { get; set; }
 
+        public virtual DbSet<SeizureCategory> SeizureCategory { get; set; }
+        public virtual DbSet<OutsideOfficer> OutsideOfficer { get; set; }
+        public virtual DbSet<InsideOfficer> InsideOfficer { get; set; }
+        public virtual DbSet<SeizureRequest> SeizureRequest { get; set; }
+        public virtual DbSet<SeizureRequestHistory> SeizureRequestHistory { get; set; }
+        public virtual DbSet<SeizureUsersRoles> SeizureUsersRole { get; set; }
+        public virtual DbSet<ServiceFieldsVisibilityManagement> ServiceFieldsVisibilityManagements { get; set; }
+        public virtual DbSet<ServiceAvailability> ServiceAvailability { get; set; }
+
         //#region Internal Job live dashboard
         //public virtual DbSet<OpenedVacanciesList> OpenedVacancies { get; set; }
         //public virtual DbSet<VacanciesRequestedForHiringList> VacanciesRequestedForHiring { get; set; }

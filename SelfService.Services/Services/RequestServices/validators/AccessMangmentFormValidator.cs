@@ -24,15 +24,20 @@ namespace SelfService.Services.Services.RequestServices.validators
         public AccessMangmentFormValidator(EmployeeInfoDto empInfo, SystemConfigurations policyAcknowledgment)
         {
 
-
-            RuleFor(x => x.EmpName).Must(x => x.ToLower().Equals(empInfo.DisplayNameErp?.ToLower())|| x.ToLower().Equals(empInfo.Name?.ToLower())).WithMessage("employeeName is not correct");
-            RuleFor(x => x.EmpEmail).Must(x => x.ToLower().Equals(empInfo.Mail?.ToLower())).WithMessage("email is not correct");
-            RuleFor(x => x.EmpPhone).Must(x => x.ToLower().Equals(empInfo.UserProfileInfoAd?.Phone?.ToLower()) || x.ToLower().Equals(empInfo.Phone?.ToLower())).WithMessage("phone is not correct");
+            RuleFor(x => x.EmpName).NotEmpty().NotNull().WithMessage("employeeName is required");
+            RuleFor(x => x.EmpName).Must(x => x.ToLower().Equals(empInfo.DisplayNameErp?.ToLower())|| x.ToLower().Equals(empInfo.Name?.ToLower())).When(x=>x.EmpName != null).WithMessage("employeeName is not correct");
+            RuleFor(x => x.EmpEmail).NotEmpty().NotNull().WithMessage("email is required");
+            RuleFor(x => x.EmpEmail).Must(x => x.ToLower().Equals(empInfo.Mail?.ToLower())).When(x => x.EmpEmail != null).WithMessage("email is not correct");
+            RuleFor(x => x.EmpPhone).NotEmpty().NotNull().WithMessage("EmpPhone is required");
+            RuleFor(x => x.EmpPhone).Must(x => x.ToLower().Equals(empInfo.UserProfileInfoAd?.Phone?.ToLower()) || x.ToLower().Equals(empInfo.Phone?.ToLower())).When(x => x.EmpPhone != null && (empInfo.UserProfileInfoAd?.Phone != null || empInfo.Phone != null)).WithMessage("phone is not correct");
+            RuleFor(x => x.DirectManager).NotEmpty().NotNull().WithMessage("DirectManager is required");
             RuleFor(x => x.DirectManager).Must(x => x.ToLower().Equals(empInfo.UserProfileInfoErp?.data?.genericProfile?.managerInfo?.name.ToLower()) ||
-            x.ToLower().Equals(empInfo.UserProfileInfoAd?.Manager?.Name?.ToLower())            
-            ).WithMessage("Direct Manager is not correct");
-            RuleFor(x => x.BusinessUnit).Must(x => x.ToLower().Equals(empInfo.BusinessUnit?.ToLower())).WithMessage("BusinessUnit is not correct");
-            RuleFor(x => x.JobTitle).Must(x => x.ToLower().Equals(empInfo.JobTitle?.ToLower())).WithMessage("JobTitle is not correct");
+            x.ToLower().Equals(empInfo.UserProfileInfoAd?.Manager?.Name?.ToLower())).When(x => x.DirectManager != null)
+            .WithMessage("Direct Manager is not correct");
+            RuleFor(x => x.BusinessUnit).NotEmpty().NotNull().WithMessage("BusinessUnit is required");
+            RuleFor(x => x.BusinessUnit).Must(x => x.ToLower().TrimEnd().Equals(empInfo.BusinessUnit?.ToLower().TrimEnd())).When(x => x.BusinessUnit != null).WithMessage("BusinessUnit is not correct");
+            RuleFor(x => x.JobTitle).NotEmpty().NotNull().WithMessage("JobTitle is required");
+            RuleFor(x => x.JobTitle).Must(x => x.ToLower().TrimEnd().Equals(empInfo.JobTitle?.ToLower().TrimEnd())).When(x => x.JobTitle != null).WithMessage("JobTitle is not correct");
 
             RuleFor(x => x.ApplicationType).NotEmpty().NotNull().WithMessage("ApplicationType is required");
             RuleFor(x => x.ApplicationType.key).NotEmpty().NotNull().When(x => x.ApplicationType != null).WithMessage("ApplicationType is required");

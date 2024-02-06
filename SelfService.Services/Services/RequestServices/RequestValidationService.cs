@@ -59,6 +59,38 @@ namespace SelfService.Services.Services.RequestServices
                         result = validator.Validate(Form);
                         break;
                     }
+                case "trs":
+                    {
+                        TRSDto Form = new TRSDto();
+                        //Call FillObject In case of dynamic service
+                        ValidationGenerator.FillObject<TRSDto>(Form, formPayLoad);
+                        TRSRequestValidator validator = new TRSRequestValidator();
+                        result = validator.Validate(Form);
+                        break;
+                    }
+                case "re-opencaserequestform":
+                    {
+                        ReOpenCaseRequestDto Form = new ReOpenCaseRequestDto();
+                        //Call FillObject In case of dynamic service
+                        ValidationGenerator.FillObject<ReOpenCaseRequestDto>(Form, formPayLoad);
+                        ReOpenCaseRequestValidator validator = new ReOpenCaseRequestValidator(empInfo);
+                        result = validator.Validate(Form);
+                        break;
+                    }
+                case "contentrequestform":
+                    {
+                        BrandingFormDto Form = JsonConvert.DeserializeObject<BrandingFormDto>(formPayLoad[1].value[0].ToString());
+                        BrandingFormValidator validator = new BrandingFormValidator();
+                        result = validator.Validate(Form);
+                        break;
+                    }
+                case "designrequestform":
+                    {
+                        BrandingFormDto Form = JsonConvert.DeserializeObject<BrandingFormDto>(formPayLoad[1].value[0].ToString());
+                        BrandingFormValidator validator = new BrandingFormValidator();
+                        result = validator.Validate(Form);
+                        break;
+                    }
                 case "reportingviolationform":                    
                     {
                         //Direct deserialization In case of custom service
@@ -115,9 +147,18 @@ namespace SelfService.Services.Services.RequestServices
                         result = validator.Validate(Form);
                         break;
                     }
+                case "requestcarrepairform":
+                    {
+                        RequestCarRepairFormDto Form = JsonConvert.DeserializeObject<RequestCarRepairFormDto>(formPayLoad[1].value[0].ToString());
+                        RequestCarRepairFormValidator validator = new RequestCarRepairFormValidator(empInfo);
+                        result = validator.Validate(Form);
+                        break;
+                    }
                 case "datacenteraccessform":
                     {
-                       
+                        DataCenterAccessFormDto Form = JsonConvert.DeserializeObject<DataCenterAccessFormDto>(formPayLoad[1].value[0].ToString());
+                        DataCenterAccessFormValidator validator = new DataCenterAccessFormValidator(empInfo,empForInfo);
+                        result = validator.Validate(Form);
                         break;
                     }
                 default:

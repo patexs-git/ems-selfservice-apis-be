@@ -1,10 +1,12 @@
 ﻿using AutoMapper;
-using DocumentFormat.OpenXml.Office2010.Excel;
+using Dapper;
 using LinqKit;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using MoreLinq;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO.Service.ServiceAvailability;
 using SelfService.Domain.Helpers;
 using SelfService.Domain.IntegrationUrls;
 using SelfService.Entities.Entities;
@@ -876,6 +878,38 @@ namespace SelfService.Services.Services.SelfServicesService
                 return GetResponse(null, "ERR_Internal_20", false);
             return GetResponse(new { RoleMembers = response.RoleMembers });
         }
+
+        /// <summary>
+        /// check Services availability
+        /// </summary>
+        /// <param name="serviceId"></param>
+        /// <returns></returns>
+        public async Task<ServiceOutput> CheckServiceAvailabilityAsync(Guid serviceId)
+        {
+            var connectionString = _configuration["ConnectionStrings:SelfServiceDatabase"];
+            using (var connection = new SqlConnection(connectionString))
+            {
+                await connection.OpenAsync();
+                string commentsQuery = @"SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+                                         select * from ServiceAvailability WHERE ServiceId=@serviceId;
+                                         SET TRANSACTION ISOLATION LEVEL READ COMMITTED";
+                var serviceAvailabillity = await connection.QueryFirstOrDefaultAsync<ServiceAvailability>(commentsQuery, new { serviceId = serviceId });
+                await connection.CloseAsync();
+
+                if (serviceAvailabillity == null)
+                    return GetResponse(new ServiceAvailabilityResponseDto() { Available = true });
+
+                if (DateTime.UtcNow.AddHours(3).Date >= serviceAvailabillity.From.Date && DateTime.UtcNow.AddHours(3).Date <= serviceAvailabillity.To.Date)
+                    return GetResponse(new ServiceAvailabilityResponseDto()
+                    {
+                        Available = false,
+                        Image = _urls.GetAttachmentById + "/" + serviceAvailabillity.Image,
+                        Message = _language == "en" ? serviceAvailabillity.MessageEn : serviceAvailabillity.MessageAr
+                    });
+            }
+            return GetResponse(new ServiceAvailabilityResponseDto() { Available = true });
+        }
+
         #endregion
 
 
@@ -1047,7 +1081,7 @@ namespace SelfService.Services.Services.SelfServicesService
                 rejectedRequests.StatusBreakDown.Add(statusBreakdown);
             }
         }
-
+        
         #endregion Private Methods
     }
 }

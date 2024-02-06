@@ -1014,14 +1014,14 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("5f45b52c-8b93-4bb9-a0e6-b0e09bf56090"),
                             ActionCode = "CONSULT",
-                            ActionTakenLabelAr = "تمت المشاورة",
+                            ActionTakenLabelAr = "تمت الاستشارة",
                             ActionTakenLabelEn = "Consulted",
                             ButtonStyleCode = "PRIMARY",
                             IsAttachmentRequired = false,
                             IsCommentRequired = true,
                             IsFormValidateBeforeExecuteActionRequired = true,
                             IsLocalAction = false,
-                            LabelAr = "مشاورة",
+                            LabelAr = "استشارة",
                             LabelEn = "Consult",
                             Name = "Consult",
                             StyleCode = "GREEN"
@@ -1174,8 +1174,8 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("29209be5-164c-4af3-9624-628176b62680"),
                             ActionCode = "CLEAR",
-                            ActionTakenLabelAr = "لائق",
-                            ActionTakenLabelEn = "Clear",
+                            ActionTakenLabelAr = "تمت معالجتها",
+                            ActionTakenLabelEn = "Processed",
                             ButtonStyleCode = "PRIMARY",
                             IsAttachmentRequired = false,
                             IsCommentRequired = false,
@@ -1190,8 +1190,8 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("3ad1b789-fe2e-4b0f-b3a0-85a47f9b1065"),
                             ActionCode = "NOT_CLEAR",
-                            ActionTakenLabelAr = "غير لائق",
-                            ActionTakenLabelEn = "Not Clear",
+                            ActionTakenLabelAr = "تمت معالجتها",
+                            ActionTakenLabelEn = "Processed",
                             ButtonStyleCode = "SECONDARY",
                             IsAttachmentRequired = false,
                             IsCommentRequired = false,
@@ -1302,6 +1302,22 @@ namespace SelfService.DAL.Migrations
                         {
                             Id = new Guid("68aa5c16-ce4b-456b-a222-effb789a0b07"),
                             ActionCode = "COMPLETE_TASK",
+                            ActionTakenLabelAr = "تم إكتمال الطلب",
+                            ActionTakenLabelEn = "Completed",
+                            ButtonStyleCode = "PRIMARY",
+                            IsAttachmentRequired = false,
+                            IsCommentRequired = false,
+                            IsFormValidateBeforeExecuteActionRequired = false,
+                            IsLocalAction = false,
+                            LabelAr = "تم إكتمال الطلب",
+                            LabelEn = "Complete",
+                            Name = "Complete",
+                            StyleCode = "GREEN"
+                        },
+                        new
+                        {
+                            Id = new Guid("8d82d209-2788-40ca-8af3-9293555ca0de"),
+                            ActionCode = "COMPLETEJIRA",
                             ActionTakenLabelAr = "تم إكتمال الطلب",
                             ActionTakenLabelEn = "Completed",
                             ButtonStyleCode = "PRIMARY",
@@ -4014,6 +4030,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<string>("EmployeeExemptionIds")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("FileId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("FileName")
                         .HasColumnType("nvarchar(max)");
 
@@ -5611,6 +5630,49 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("ITReceiveRequestConfigurations");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.InsideOfficer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Department")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobRole")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NationalID")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Reward")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("RoleInSeizure")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RoleInSeizureText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("SeizureRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeizureRequestId");
+
+                    b.ToTable("InsideOfficer");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.InterviewAssessmentWeightageConfigurations", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6145,6 +6207,9 @@ namespace SelfService.DAL.Migrations
                     b.Property<Guid>("JobApplicationId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("MeetingId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<TimeSpan>("ToTime")
                         .HasColumnType("time");
 
@@ -6165,6 +6230,9 @@ namespace SelfService.DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWID()");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CreatedByNameAr")
                         .HasColumnType("nvarchar(max)");
@@ -6737,6 +6805,40 @@ namespace SelfService.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("OnboardingChecklistConfigurations");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.OutsideOfficer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("IbanNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IqamaNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PlaceOfWork")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReporterName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Reward")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("RoleInSeizure")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("SeizureRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeizureRequestId");
+
+                    b.ToTable("OutsideOfficer");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.ParamAppliedDuringSmartMatchJobConfigurations", b =>
@@ -8768,7 +8870,7 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("2a554125-4f56-4b5a-b616-4770f51bc7c4"),
-                            NameAr = "المدير العام لخبرة الموظف",
+                            NameAr = "المدير العام لإدارة تجربة الموظف",
                             NameEn = "Employee Experience GM",
                             PendingOnCode = "EmployeeExperienceGM"
                         },
@@ -8901,7 +9003,7 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("1f116480-f475-4055-8f3a-17282bb12b57"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "ITApplicationOwner"
                         },
@@ -9895,21 +9997,21 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("490b22b4-ecab-4a71-a998-a8b5b2c8d7cd"),
-                            NameAr = "وحدة التحري الأمني",
+                            NameAr = "المسح الأمني",
                             NameEn = "Security Unit",
                             PendingOnCode = "SecurityUnit"
                         },
                         new
                         {
                             Id = new Guid("bb916ef8-799a-4314-ac4e-4bb0e39dd754"),
-                            NameAr = "فريق التعويضات",
+                            NameAr = "فريق المكافآت الشاملة",
                             NameEn = "Compensation Team",
                             PendingOnCode = "EMSCompensation"
                         },
                         new
                         {
                             Id = new Guid("66466cef-764b-4e52-916a-818fae15fe4b"),
-                            NameAr = "مدير التعويضات",
+                            NameAr = "مدير المكافآت الشاملة",
                             NameEn = "Compensation Manager",
                             PendingOnCode = "EMSCompensationTeamManager"
                         },
@@ -10882,210 +10984,210 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("1e7fa7e0-ac84-42c6-a03a-0866ba2681b5"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "GREETERITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("782d77c8-e23d-4981-bd20-1c8968541af9"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "DIWANITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("b6a5db00-40be-4b50-b2b9-674f707e3ecf"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "SAPERPITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("5bcd10bc-00ae-4a55-a10d-4b41528515d7"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "OPENTEXTITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("48675ee6-5448-4dd6-9385-0c3518fbcdb0"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "CHATBOTITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("9f26838d-c8e5-4334-aa8e-92df5af35a68"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "FATCAITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("ab073ad7-e873-41cd-97a2-697a1a23d1bf"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "INQUIRYPORTALITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("b2b3fb28-4140-48cf-aac1-313d9804a0cc"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "MLSDITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("604df127-d6e4-4620-95b6-8992b27acb72"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "SAMAINQUIRYITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("0c4b83d7-861b-4a1b-b514-e5e1a2195742"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "RETTITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("910112e7-bfbb-48ba-9e36-ff04b1bf5843"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "LIVECHATITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("478db17d-f69c-4ca4-a005-927fac610697"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "SASSMARTCONTRACTITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("1e0cff1a-b9c8-476b-bb5a-1475b3fdcfe7"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "SAHLITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("a98375c4-0dca-47b4-8ab0-237bd19e2cbf"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "DPPITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("84251017-4e44-4534-9308-d44351747b5c"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "SMSITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("4ffe1f80-f6c4-49dd-ae03-71dd98b0a358"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "BPMITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("48418bdd-3491-4010-a85c-de3dfba89aae"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "GSTCITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("a54b03ca-ed94-40ea-a846-3550729b2f08"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "NEBRASITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("41fa2347-22c1-408b-b0fc-ae80e56f1d9d"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "ERADITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("d3014070-2e48-4b78-a244-8dffd8b25648"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "EINVOICEITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("b1190d51-9171-4416-a948-671ccb3e6990"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "MURASALATITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("b7bef024-d307-40d9-a41a-da5776b279f9"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "ZAKATYITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("3e6a05e2-bddc-4f10-a23b-ed7206021810"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "DIDITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("c18f713e-7ce1-416b-a15f-da6653a87e08"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "REMEDYITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("d40ab1e4-e2f7-430b-8a72-a27f918ec550"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "CRMITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("bf42ed0c-8f41-4d64-b7b6-e9ee342a7949"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "JIRAITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("9a41c71f-79a4-4010-a985-a7786f70b499"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "LIJANITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("a1372955-f836-4946-a784-542ddde8b9ed"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "MOJITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("92e50825-0177-4314-b791-c5a5a26d1eda"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "PEGAITApplicationOwner"
                         },
                         new
                         {
                             Id = new Guid("3e338049-4c48-4b42-b810-670693253273"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "SAMASERVICESITApplicationOwner"
                         },
@@ -11316,7 +11418,7 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("31d659ee-6648-47ad-a12c-9bcf5e60cfb5"),
-                            NameAr = "المالك التقنى للتطبيق",
+                            NameAr = "المالك التقني للتطبيق",
                             NameEn = "IT Application Owner",
                             PendingOnCode = "NEBRASITApplicationOwner"
                         },
@@ -11330,7 +11432,7 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("5daef414-f55a-4bdd-a776-78659900fd9d"),
-                            NameAr = "مدير المجلس الاستشاري للتغيير",
+                            NameAr = "مدير لجنة التغيير CAB",
                             NameEn = "CAB Chairman",
                             PendingOnCode = "CABChairman"
                         },
@@ -11372,7 +11474,7 @@ namespace SelfService.DAL.Migrations
                         new
                         {
                             Id = new Guid("109e55c0-7944-49a8-bdac-459d34970c34"),
-                            NameAr = "عضو المجلس الاستشاري",
+                            NameAr = "عضو لجنة التغيير CAB",
                             NameEn = "CAB Member",
                             PendingOnCode = "CABMember"
                         },
@@ -11431,6 +11533,202 @@ namespace SelfService.DAL.Migrations
                             NameAr = "فريق إدارة المحتوى",
                             NameEn = "Content Team",
                             PendingOnCode = "ContentTeam"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589967"),
+                            NameAr = "مدقق تطوير المواهب",
+                            NameEn = "Talent Development Auditor",
+                            PendingOnCode = "TalentDevelopmentAuditor"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589963"),
+                            NameAr = "مراجع تطوير المواهب",
+                            NameEn = "Talent Development Reviewer",
+                            PendingOnCode = "TalentDevelopmentReviewer"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589964"),
+                            NameAr = "مراجع الشئوون المالية",
+                            NameEn = "Financial Affairs Auditor",
+                            PendingOnCode = "FinancialAffairsAuditor"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589965"),
+                            NameAr = "مدير إدارة تطوير المواهب",
+                            NameEn = "Talent Development Manager",
+                            PendingOnCode = "TalentDevelopmentManager"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589966"),
+                            NameAr = "قائد فريق تطوير المواهب",
+                            NameEn = "Talent Development Team Leader",
+                            PendingOnCode = "TalentDevelopmentTeamLeader"
+                        },
+                        new
+                        {
+                            Id = new Guid("bddb5fa8-3d6b-484c-a787-e757dd224c8f"),
+                            NameAr = "الشؤون الأمنية",
+                            NameEn = "Security Affairs",
+                            PendingOnCode = "SecurityAffairs"
+                        },
+                        new
+                        {
+                            Id = new Guid("75960604-ce2a-4ced-8df0-2f4cf271b612"),
+                            NameAr = "العمليات – التحصيل",
+                            NameEn = "Collection Operation",
+                            PendingOnCode = "CollectionOperation"
+                        },
+                        new
+                        {
+                            Id = new Guid("8d61e61b-4178-42c1-8ef1-4e91fa7505ab"),
+                            NameAr = "نائب الشؤون الأمنية",
+                            NameEn = "Deputy Security Affairs",
+                            PendingOnCode = "DeputySecurityAffairsEmpty"
+                        },
+                        new
+                        {
+                            Id = new Guid("ffc3ee2d-ebb3-46bf-b7d1-92a8781f05a9"),
+                            NameAr = "أنظمة رأس المال البشري وضمان الجودة",
+                            NameEn = "HRIS",
+                            PendingOnCode = "HRIS"
+                        },
+                        new
+                        {
+                            Id = new Guid("2253605f-29fe-4e2b-9a68-d6840044fc67"),
+                            NameAr = "مدير عام الإدارة العامة للشركات الإستراتيجية",
+                            NameEn = "Strategic Partnership General Manager",
+                            PendingOnCode = "StPartnershipGM"
+                        },
+                        new
+                        {
+                            Id = new Guid("6ebd0078-e25a-4b36-84a1-7382786974f8"),
+                            NameAr = "مدير إدارة الشركات الحكومية",
+                            NameEn = "Strategic Partnership Government Director",
+                            PendingOnCode = "StPartnershipGovernmentDirector"
+                        },
+                        new
+                        {
+                            Id = new Guid("306241d3-1f06-4fa7-bd01-689ac0f86b2e"),
+                            NameAr = "مدير إدارة الشركات الخاصة",
+                            NameEn = "Strategic Partnership Private Director",
+                            PendingOnCode = "StPartnershipPrivateDirector"
+                        },
+                        new
+                        {
+                            Id = new Guid("b600cab2-114d-479e-96e4-65a48b0942ad"),
+                            NameAr = "مديرالشركات الخاصة",
+                            NameEn = "Strategic Partnership Private Manager",
+                            PendingOnCode = "StPartnershipPrivateManager"
+                        },
+                        new
+                        {
+                            Id = new Guid("ee58dd27-d6b6-4690-bd53-a86d6dd22cd0"),
+                            NameAr = "مديرالشركات الحكومية",
+                            NameEn = "Strategic Partnership Government Manager",
+                            PendingOnCode = "StPartnershipGovernmentManager"
+                        },
+                        new
+                        {
+                            Id = new Guid("90b1a3bb-a961-4d03-9fd5-942768716ea1"),
+                            NameAr = "إدارة مراقبة الشركات وتطويرها",
+                            NameEn = "Partnerships Monitoring and Improvement Department",
+                            PendingOnCode = "PartnershipsMonitoringAndImprovementDepartment"
+                        },
+                        new
+                        {
+                            Id = new Guid("ab69c944-d9ac-4d85-8b21-18b954e4e200"),
+                            NameAr = "قطاع الشئون الأمنية",
+                            NameEn = "Security Affairs",
+                            PendingOnCode = "SecurityAffairUnit"
+                        },
+                        new
+                        {
+                            Id = new Guid("ca459cf9-da46-4e1f-8224-1e338a5f7c46"),
+                            NameAr = "قطاع الشئون القانونية والإلتزام",
+                            NameEn = "Legal & Enforcement",
+                            PendingOnCode = "LegalEnforcementUnit"
+                        },
+                        new
+                        {
+                            Id = new Guid("804d0485-b865-4703-a4cd-3bf1a060ded1"),
+                            NameAr = "قطاع الشئون الأمنية",
+                            NameEn = "Risk & Analytics",
+                            PendingOnCode = "RistAndAnalyticsUnit"
+                        },
+                        new
+                        {
+                            Id = new Guid("90768f4e-2e6a-4950-89d2-4dcb55625fb1"),
+                            NameAr = "قطاع العمليات",
+                            NameEn = "Operations",
+                            PendingOnCode = "OperationsUnit"
+                        },
+                        new
+                        {
+                            Id = new Guid("a307c607-e211-4987-a7bc-31921f9deb7d"),
+                            NameAr = "قطاع الأنظمة التقنية والرقمنه",
+                            NameEn = "IT & Digitization",
+                            PendingOnCode = "ItDigitizationUnit"
+                        },
+                        new
+                        {
+                            Id = new Guid("026132dd-8a5c-4ae0-b074-d08156c7b849"),
+                            NameAr = "وكالة الشئون الهندسية",
+                            NameEn = "Engineering Affairs",
+                            PendingOnCode = "EngineeringAffairsUnit"
+                        },
+                        new
+                        {
+                            Id = new Guid("dc7ec85d-29f8-47ab-a2b5-5a488912baff"),
+                            NameAr = "وكالة البحوث والإستشارات الزكوية",
+                            NameEn = "Resaerch & Zatca Advisory",
+                            PendingOnCode = "ResearchAnZatcaAdvisoryUnit"
+                        },
+                        new
+                        {
+                            Id = new Guid("50e160f1-1757-4e66-9636-f196ce849315"),
+                            NameAr = "وكالة رأس المال البشري",
+                            NameEn = "Human Capital",
+                            PendingOnCode = "HumanCapitalUnit"
+                        },
+                        new
+                        {
+                            Id = new Guid("699aec8d-bf0d-4047-b56c-c5c2f1cc8042"),
+                            NameAr = "وكالة الشئون المالية والإدارية",
+                            NameEn = "Finance & Administration",
+                            PendingOnCode = "FinanceAndAdministrationUnit"
+                        },
+                        new
+                        {
+                            Id = new Guid("4d8a3cb6-9374-4a69-9710-94d972c85c21"),
+                            NameAr = "وكالة التواصل المؤسسي و التوعية",
+                            NameEn = "Corporate Communications & awareness",
+                            PendingOnCode = "CorporateCommunicationsAndawarenessUnit"
+                        },
+                        new
+                        {
+                            Id = new Guid("e8986a2c-d0ac-4500-936e-2f4d5c1c4068"),
+                            NameAr = "قطاع الإستراتيجية وتيسير التجارة",
+                            NameEn = "Strategy And Trade Facilitation",
+                            PendingOnCode = "StrategyAndTradeFacilitationUnit"
+                        },
+                        new
+                        {
+                            Id = new Guid("d3c7fa93-4c75-4cbf-a79a-eec646eff5a8"),
+                            NameAr = "التواصل المؤسسي",
+                            NameEn = "Communication department",
+                            PendingOnCode = "Communicationdepartment"
+                        },
+                        new
+                        {
+                            Id = new Guid("4980104c-bb09-437b-98c3-93d561421942"),
+                            NameAr = "المعين للموافقة",
+                            NameEn = "Approval List",
+                            PendingOnCode = "IRApprovalList"
                         });
                 });
 
@@ -11953,6 +12251,227 @@ namespace SelfService.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.SeizureCategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Reward")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("SeizureMainCategory")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeizureMainCategoryText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("SeizureRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SeizureSubCategory")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeizureSubCategoryText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("SellingPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Unit")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("UpdatedReward")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeizureRequestId");
+
+                    b.ToTable("SeizureCategory");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.SeizureRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BPMActiveTask")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("CommercialFraudViolation")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ContainProhibitedItems")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContainProhibitedItemsText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("CustomsFundReward")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExternalOfficerInformation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HijriDate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MainViolationType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MainViolationTypeText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifidDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PendingOnId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PortName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("PortReward")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("PositiveForensicChemicalReport")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReasonForSeizure")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ReportDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestOrder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RequesterEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RequesterName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("SadadAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("SadadConfirmation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SadadConfirmationAttachment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecondaryViolationType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecondaryViolationTypeText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeizureCategory")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeizureCategoryText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeizureIncidentDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeizureRecordAttachments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeizureReportNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeizureReportType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeizureSpecialNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SellingInvoice")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TotalReward")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalUpdatedReward")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("TransportationMethod")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpdatedRewardsNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("ViolationAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PendingOnId");
+
+                    b.ToTable("SeizureRequest");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.SeizureRequestHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Action")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("userName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("SeizureRequestHistory");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.SeizureUsersRoles", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("SeizureRole")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SeizureUsersRole");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.Service", b =>
                 {
                     b.Property<Guid>("Id")
@@ -12130,6 +12649,35 @@ namespace SelfService.DAL.Migrations
                     b.ToTable("Services");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.ServiceAvailability", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("From")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Image")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MessageAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MessageEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("ServiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("To")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ServiceAvailability");
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.ServiceCategory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -12216,6 +12764,37 @@ namespace SelfService.DAL.Migrations
                             NameAr = "إدارة  المرافق",
                             NameEn = "Facilities Management"
                         });
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.ServiceFieldsVisibilityManagement", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("FieldId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("ServiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("VisibilityCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VisibilityManagementId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("VisibilityValue")
+                        .HasColumnType("nvarchar(MAX)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceId");
+
+                    b.HasIndex("VisibilityManagementId");
+
+                    b.ToTable("ServiceFieldsVisibilityManagements");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.ServiceMetaDataKeys", b =>
@@ -13755,6 +14334,15 @@ namespace SelfService.DAL.Migrations
                         .HasForeignKey("StatusId");
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.InsideOfficer", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.SeizureRequest", "SeizureRequest")
+                        .WithMany("InsideOfficerTable")
+                        .HasForeignKey("SeizureRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.JobApplication", b =>
                 {
                     b.HasOne("SelfService.Entities.Entities.EmployeeProfile", "EmployeeProfile")
@@ -13867,6 +14455,15 @@ namespace SelfService.DAL.Migrations
                     b.HasOne("SelfService.Entities.Entities.TieBreakCriteriaConfigurations", "TieBreakCriteriaConfigurations")
                         .WithMany("JobVacancy")
                         .HasForeignKey("TieBreakCriteriaConfigurationsId");
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.OutsideOfficer", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.SeizureRequest", "SeizureRequest")
+                        .WithMany("OutsideOfficerTable")
+                        .HasForeignKey("SeizureRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.PoDetail", b =>
@@ -14000,6 +14597,33 @@ namespace SelfService.DAL.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SelfService.Entities.Entities.SeizureCategory", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.SeizureRequest", "SeizureRequest")
+                        .WithMany("SeizureCategoryTable")
+                        .HasForeignKey("SeizureRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.SeizureRequest", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.RequestPendingOn", "PendingOn")
+                        .WithMany()
+                        .HasForeignKey("PendingOnId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.SeizureRequestHistory", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.SeizureRequest", "Request")
+                        .WithMany("ActionsHistory")
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SelfService.Entities.Entities.Service", b =>
                 {
                     b.HasOne("SelfService.Entities.Entities.Category", "Category")
@@ -14025,6 +14649,19 @@ namespace SelfService.DAL.Migrations
                         .HasForeignKey("SelfService.Entities.Entities.ServiceCategory", "CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("SelfService.Entities.Entities.ServiceFieldsVisibilityManagement", b =>
+                {
+                    b.HasOne("SelfService.Entities.Entities.Service", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SelfService.Entities.Entities.VisibilityManagement", "VisibilityManagement")
+                        .WithMany()
+                        .HasForeignKey("VisibilityManagementId");
                 });
 
             modelBuilder.Entity("SelfService.Entities.Entities.ServiceVisibilityManagement", b =>

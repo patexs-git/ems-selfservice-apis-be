@@ -1,13 +1,17 @@
-﻿using AutoMapper;
+﻿using Audit.Core;
+using AutoMapper;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using SelfService.Domain.Abstraction;
+using SelfService.Domain.DTO;
 using SelfService.Domain.DTO.AdminDashboard;
+using SelfService.Domain.DTO.BpmDto.Request.RequestDtos;
 using SelfService.Domain.Enum;
 using SelfService.Domain.IntegrationUrls;
 using SelfService.Entities.Entities;
 using SelfService.Integration.Repositories.OracleRepository;
 using SelfService.Integration.Repositories.OracleRepository.Dtos.SpecialCircumstancesTransferRequest;
-using SelfService.Entities.Enum;
 using SelfService.Services.Services.AdminDashboard.Dto;
 using SelfService.Services.Services.AdminDashboard.Enum;
 using SelfService.Services.Services.UserServices;
@@ -23,12 +27,6 @@ using Youxel.BaseServices.Models;
 using Youxel.Dtos;
 using Youxel.EntityFramework;
 using Youxel.Exceptions;
-using SelfService.Domain.DTO.JobApplication;
-using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
-using SelfService.Domain.DTO;
-using SelfService.Domain.DTO.BpmDto.Request.RequestDtos;
-using Microsoft.Extensions.Logging;
 
 namespace SelfService.Services.Services.AdminDashboard
 {
@@ -72,50 +70,59 @@ namespace SelfService.Services.Services.AdminDashboard
 
         public async Task<ServiceOutput> AddAdminDashboardRequestAsync(AddAdminDashboardRequestListDto model, string userEmail, Language languageCode)
         {
-            var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
-            if(createdUserDetails == null)
+            try
             {
-                _logger.LogError($"----- EMS: USER INFO {userEmail} FOR ADMIN DASHBOARD (SPECIAL CIRC) IS NOT FOUND!");
-            }
-            _logger.LogInformation($"----- EMS: USER INFO FOR ADMIN DASHBOARD (SPECIAL CIRC) REQUEST ORDER {model.RequestOrder} -------- : {JsonConvert.SerializeObject(createdUserDetails)}");
+                var createdUserDetails = await _userCacheService.RestoreUserFromCache(userEmail, languageCode);
+                if (createdUserDetails == null)
+                {
+                    _logger.LogError($"----- EMS: USER INFO {userEmail} FOR ADMIN DASHBOARD (SPECIAL CIRC) IS NOT FOUND!");
+                }
+                _logger.LogInformation($"----- EMS: USER INFO FOR ADMIN DASHBOARD (SPECIAL CIRC) REQUEST ORDER {model.RequestOrder} -------- : {JsonConvert.SerializeObject(createdUserDetails)}");
 
-            var request = _mapper.Map<AdminDashboardRequestList>(model);
-            request.EmployeeName = createdUserDetails.Name;
-            request.CreatedDate = DateTime.Now;
-            request.EmployeeName = createdUserDetails.UserProfileInfoErp.data.genericProfile.personalInfo.nameArabic.fullName;
-            request.CreatedByUserId = createdUserDetails?.UserProfileInfoAd?.MailNickname;
-            request.CreatedByEmail = createdUserDetails?.Mail;
-            request.CreatedByNameEn = createdUserDetails.UserProfileInfoErp.data.genericProfile.personalInfo.name.fullName;
-            request.CreatedByNameAr = createdUserDetails.UserProfileInfoErp.data.genericProfile.personalInfo.nameArabic.fullName;
-            request.Gender = createdUserDetails?.UserProfileInfoErp?.data.genericProfile?.personalInfo?.gender;
-            request.JobDegree = model.Grade;
-            request.JobNumber = createdUserDetails?.EmployeeId.ToString();
-            request.ContractType = ((bool)createdUserDetails?.UserProfileInfoErp?.data.genericProfile?.jobInfo?.isFulltimeEmployee)?"FullTime":"PartTime";
-            request.ResidenceNumber = createdUserDetails?.UserProfileInfoErp?.data.genericProfile?.personalInfo?.nationalId;
+                var request = _mapper.Map<AdminDashboardRequestList>(model);
+                request.EmployeeName = createdUserDetails.Name;
+                request.CreatedDate = DateTime.Now;
+                request.EmployeeName = createdUserDetails.UserProfileInfoErp.data.genericProfile.personalInfo.nameArabic.fullName;
+                request.CreatedByUserId = createdUserDetails?.UserProfileInfoAd?.MailNickname;
+                request.CreatedByEmail = createdUserDetails?.Mail;
+                request.CreatedByNameEn = createdUserDetails.UserProfileInfoErp.data.genericProfile.personalInfo.name.fullName;
+                request.CreatedByNameAr = createdUserDetails.UserProfileInfoErp.data.genericProfile.personalInfo.nameArabic.fullName;
+                request.Gender = createdUserDetails?.UserProfileInfoErp?.data.genericProfile?.personalInfo?.gender;
+                request.JobDegree = model.Grade;
+                request.JobNumber = createdUserDetails?.EmployeeId.ToString();
+                request.ContractType = ((bool)createdUserDetails?.UserProfileInfoErp?.data.genericProfile?.jobInfo?.isFulltimeEmployee) ? "FullTime" : "PartTime";
+                request.ResidenceNumber = createdUserDetails?.UserProfileInfoErp?.data.genericProfile?.personalInfo?.nationalId;
 
-            await _adminDashboardRequestRepository.AddAsync(request);
+                await _adminDashboardRequestRepository.AddAsync(request);
 
-            var affectedRows = await _unitOfWork.CommitAsync();
+                var affectedRows = await _unitOfWork.CommitAsync();
 
-            if (affectedRows <= 0)
-                throw new YouxelException("Error Adding Transfer Request For Special Circumstances");
-            var requestEntity = await _requestRepository.GetAsync(x => x.RequestOrder == request.RequestOrder);
-            if (requestEntity.StatusId != null&& requestEntity.RequestPendingOnId!=null)
-            {
+                if (affectedRows <= 0)
+                    throw new YouxelException("Error Adding Transfer Request For Special Circumstances");
+
+                var requestEntity = await _requestRepository.FirstOrDefaultAsync(x => x.RequestOrder == request.RequestOrder);
+                if (requestEntity is null)
+                    throw new EntityNotFoundException(request.RequestOrder);
+
                 request.RequestPendingOnId = requestEntity.RequestPendingOnId;
                 request.StatusId = requestEntity.StatusId;
                 await _adminDashboardRequestRepository.UpdateAsync(request);
-               await _unitOfWork.CommitAsync();
+                await _unitOfWork.CommitAsync();
+
+                var addSpecialCircumstancesTransferRequestDto = _mapper.Map<AddSpecialCircumstancesTransferRequestDto>(request);
+                addSpecialCircumstancesTransferRequestDto.ServiceId = requestEntity.ServiceId;
+                addSpecialCircumstancesTransferRequestDto.Email = createdUserDetails?.Mail;
+                var result = await _oracleRepository.AddSpecialCircumstancesTransferRequest(addSpecialCircumstancesTransferRequestDto);
+                if (!result)
+                    return GetResponse(false, "ERR_INT_01", false);
+
+                return GetResponse(true, "SUCCESS_09");
             }
-
-            var addSpecialCircumstancesTransferRequestDto = _mapper.Map<AddSpecialCircumstancesTransferRequestDto>(request);
-            addSpecialCircumstancesTransferRequestDto.ServiceId =
-                (await _requestRepository.GetAsync(r => r.Id == request.RequestId)).ServiceId;
-            addSpecialCircumstancesTransferRequestDto.Email= createdUserDetails?.Mail;
-            var result = await _oracleRepository.AddSpecialCircumstancesTransferRequest(addSpecialCircumstancesTransferRequestDto);
-            return GetResponse(true, "SUCCESS_09");
+            catch (Exception e)
+            {
+                return GetResponse(false, "ERR_INT_01", false);
+            }
         }
-
         public async Task<ServiceOutput> EditAdminDashboardRequestAsync(EditAdminDashboardRequestListDto model)
         {
             var transferRequest = await _adminDashboardRequestRepository.GetAsync(r => r.RequestId == model.RequestId);
@@ -396,7 +403,7 @@ namespace SelfService.Services.Services.AdminDashboard
             //var data = _mapper.Map<IEnumerable<AdminDashboardRequestList>, IEnumerable<ExcelAdminDashboardDto>>(query);
             //    return GetResponse(data);
             //}
-           
+
         }
         public async Task<ServiceOutput> GovExcelExportWithFilter(AdminDashboardGovernorRequestFilterDto filter)
         {
@@ -426,12 +433,12 @@ namespace SelfService.Services.Services.AdminDashboard
                 if (result != null && result.Any())
                 {
                     // need to refactor code
-                   
+
                     foreach (var item in result)
                     {
-                        
-                      var ExportDto = _mapper.Map<GovExcelExportDto>(item);
-                        
+
+                        var ExportDto = _mapper.Map<GovExcelExportDto>(item);
+
                         ExportDto.StatusEn = item.Request.Status.NameEn;
                         ExportDto.StatusAr = item.Request.Status.NameAr;
                         ExportDto.PendingOnAr = item.Request.RequestPendingOn.NameAr;
@@ -439,7 +446,7 @@ namespace SelfService.Services.Services.AdminDashboard
                         ExportDto.Email = item.Request.CreatedByEmail;
 
                         var orderTask = item.Request.Tasks.OrderByDescending(x => x.CreatedDate);
-                        var mobility = orderTask.FirstOrDefault(x => x.RequestPendingOn!=null&& x.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityTeam);
+                        var mobility = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityTeam);
                         if (mobility != null)
                         {
                             ExportDto.ActionMobilityAr = mobility.TakenAction?.ActionTakenLabelAr;
@@ -447,7 +454,7 @@ namespace SelfService.Services.Services.AdminDashboard
                             ExportDto.ActionMobilityNote = mobility?.Comment;
                             ExportDto.ActionMobilityDate = mobility?.CompletionDate;
                         }
-                        
+
                         var Medical = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.EMSMedicalInsurance);
                         if (Medical != null)
                         {
@@ -513,8 +520,8 @@ namespace SelfService.Services.Services.AdminDashboard
                             ExportDto.ActionPayrollAr = Payroll.TakenAction?.ActionTakenLabelAr;
                             ExportDto.ActionPayrollEn = Payroll.TakenAction?.ActionTakenLabelEn;
                             ExportDto.ActionPayrollDate = Payroll.CompletionDate;
-                        ExportDto.ActionPayrollNote = Payroll.Comment;
-                            }
+                            ExportDto.ActionPayrollNote = Payroll.Comment;
+                        }
 
 
                         var MobilityDirector = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.EMSMobilityDirector);
@@ -525,7 +532,7 @@ namespace SelfService.Services.Services.AdminDashboard
                             ExportDto.ActionMobilityDirectorEn = MobilityDirector.TakenAction?.ActionTakenLabelEn;
                             ExportDto.ActionMobilityDirectorDate = MobilityDirector.CompletionDate;
                             ExportDto.ActionMobilityDirectorNote = MobilityDirector.Comment;
-                           
+
 
                         }
 
@@ -536,8 +543,8 @@ namespace SelfService.Services.Services.AdminDashboard
                             ExportDto.ActionGMTalentManagementAr = GMTalentManagement.TakenAction?.ActionTakenLabelAr;
                             ExportDto.ActionGMTalentManagementEn = GMTalentManagement.TakenAction?.ActionTakenLabelEn;
                             ExportDto.ActionGMTalentManagementNote = GMTalentManagement.Comment;
-                           ExportDto.ActionGMTalentManagementDate = GMTalentManagement.CompletionDate;
-}
+                            ExportDto.ActionGMTalentManagementDate = GMTalentManagement.CompletionDate;
+                        }
 
 
                         var DeputyGovernor = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.EMSDeputyGovernorHR);
@@ -547,7 +554,7 @@ namespace SelfService.Services.Services.AdminDashboard
                             ExportDto.ActionDeputyGovernorHREn = DeputyGovernor.TakenAction?.ActionTakenLabelEn;
                             ExportDto.ActionDeputyGovernorHRDate = DeputyGovernor.CompletionDate;
                             ExportDto.ActionDeputyGovernorHRNote = DeputyGovernor.Comment;
-                           }
+                        }
 
 
                         var Gaverner = orderTask.FirstOrDefault(x => x.RequestPendingOn != null && x.RequestPendingOn.PendingOnCode == PendingOn.Governor);
@@ -557,7 +564,7 @@ namespace SelfService.Services.Services.AdminDashboard
                             ExportDto.ActionGavernerEn = Gaverner.TakenAction?.ActionTakenLabelEn;
                             ExportDto.ActionGavernerDate = Gaverner.CompletionDate;
                             ExportDto.ActionGavernerNote = Gaverner.Comment;
-}
+                        }
 
 
 
@@ -566,7 +573,7 @@ namespace SelfService.Services.Services.AdminDashboard
 
 
 
-                     
+
                     }
 
                     return GetResponse(Requests);
@@ -592,7 +599,7 @@ namespace SelfService.Services.Services.AdminDashboard
                 throw new YouxelException("Error Updating Transfer Request For Special Circumstances");
 
             var result = await _oracleRepository.UpdateScoreForSpecialCircumstancesTransferRequest(dto);
-            if(!result)
+            if (!result)
                 throw new YouxelException("Error Updating Transfer Request For Special Circumstances");
 
             return GetResponse(true);

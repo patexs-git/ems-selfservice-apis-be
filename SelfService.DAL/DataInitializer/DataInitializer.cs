@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml.Office2010.Excel;
+﻿using DocumentFormat.OpenXml.EMMA;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using SelfService.DAL.Migrations;
 using SelfService.Entities.Entities;
 using SelfService.Entities.Enum;
@@ -1127,8 +1128,8 @@ namespace SelfService.DAL.DataInitializer
                     Id = new Guid("5f45b52c-8b93-4bb9-a0e6-b0e09bf56090"),
                     Name = "Consult",
                     LabelEn = "Consult",
-                    LabelAr = "مشاورة",
-                    ActionTakenLabelAr = "تمت المشاورة",
+                    LabelAr = "استشارة",
+                    ActionTakenLabelAr = "تمت الاستشارة",
                     ActionTakenLabelEn = "Consulted",
                     IsCommentRequired = true,
                     IsFormValidateBeforeExecuteActionRequired = true,
@@ -1277,8 +1278,8 @@ namespace SelfService.DAL.DataInitializer
                     Name = "Clear",
                     LabelAr = "لائق",
                     LabelEn = "Clear",
-                    ActionTakenLabelAr = "لائق",
-                    ActionTakenLabelEn = "Clear",
+                    ActionTakenLabelAr = "تمت معالجتها",
+                    ActionTakenLabelEn = "Processed",
                     IsCommentRequired = false,
                     IsFormValidateBeforeExecuteActionRequired = false,
                     ActionCode = "CLEAR",
@@ -1292,8 +1293,8 @@ namespace SelfService.DAL.DataInitializer
                     Name = "Not Clear",
                     LabelAr = "غير لائق",
                     LabelEn = "Not Clear",
-                    ActionTakenLabelAr = "غير لائق",
-                    ActionTakenLabelEn = "Not Clear",
+                    ActionTakenLabelAr = "تمت معالجتها",
+                    ActionTakenLabelEn = "Processed",
                     IsCommentRequired = false,
                     IsFormValidateBeforeExecuteActionRequired = false,
                     ActionCode = "NOT_CLEAR",
@@ -1403,6 +1404,21 @@ namespace SelfService.DAL.DataInitializer
                     IsCommentRequired = false,
                     IsFormValidateBeforeExecuteActionRequired = false,
                     ActionCode = "COMPLETE_TASK",
+                    StyleCode = "GREEN",
+                    ButtonStyleCode = "PRIMARY",
+                    IsLocalAction = false
+                },
+                new Action
+                {
+                    Id = new Guid("8d82d209-2788-40ca-8af3-9293555ca0de"),
+                    Name = "Complete",
+                    LabelAr = "تم إكتمال الطلب",
+                    LabelEn = "Complete",
+                    ActionTakenLabelAr = "تم إكتمال الطلب",
+                    ActionTakenLabelEn = "Completed",
+                    IsCommentRequired = false,
+                    IsFormValidateBeforeExecuteActionRequired = false,
+                    ActionCode = "COMPLETEJIRA",
                     StyleCode = "GREEN",
                     ButtonStyleCode = "PRIMARY",
                     IsLocalAction = false
@@ -2918,7 +2934,7 @@ namespace SelfService.DAL.DataInitializer
 
                       NameEn= "Employee Experience GM",
 
-                      NameAr="المدير العام لخبرة الموظف",
+                      NameAr="المدير العام لإدارة تجربة الموظف",
 
                       PendingOnCode="EmployeeExperienceGM"
 
@@ -3053,7 +3069,7 @@ namespace SelfService.DAL.DataInitializer
                 new RequestPendingOn
                 {
                     Id=new Guid("1f116480-f475-4055-8f3a-17282bb12b57"),
-                    NameAr = "المالك التقنى للتطبيق",
+                    NameAr = "المالك التقني للتطبيق",
                     NameEn = "IT Application Owner",
                     PendingOnCode = "ITApplicationOwner"
                 },
@@ -4043,19 +4059,19 @@ namespace SelfService.DAL.DataInitializer
             }, new RequestPendingOn
             {
               Id=new Guid("490b22b4-ecab-4a71-a998-a8b5b2c8d7cd"),
-              NameAr = "وحدة التحري الأمني",
+              NameAr = "المسح الأمني",
               NameEn = "Security Unit",
               PendingOnCode = "SecurityUnit"
             }, new RequestPendingOn
             {
               Id=new Guid("bb916ef8-799a-4314-ac4e-4bb0e39dd754"),
-              NameAr = "فريق التعويضات",
+              NameAr = "فريق المكافآت الشاملة",
               NameEn = "Compensation Team",
               PendingOnCode = "EMSCompensation"
             }, new RequestPendingOn
             {
               Id=new Guid("66466cef-764b-4e52-916a-818fae15fe4b"),
-              NameAr = "مدير التعويضات",
+              NameAr = "مدير المكافآت الشاملة",
               NameEn = "Compensation Manager",
               PendingOnCode = "EMSCompensationTeamManager"
             }, new RequestPendingOn
@@ -5015,181 +5031,181 @@ namespace SelfService.DAL.DataInitializer
             }, new RequestPendingOn
             {
               Id=new Guid("1e7fa7e0-ac84-42c6-a03a-0866ba2681b5"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "GREETERITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("782d77c8-e23d-4981-bd20-1c8968541af9"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "DIWANITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("b6a5db00-40be-4b50-b2b9-674f707e3ecf"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "SAPERPITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("5bcd10bc-00ae-4a55-a10d-4b41528515d7"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "OPENTEXTITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("48675ee6-5448-4dd6-9385-0c3518fbcdb0"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "CHATBOTITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("9f26838d-c8e5-4334-aa8e-92df5af35a68"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "FATCAITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("ab073ad7-e873-41cd-97a2-697a1a23d1bf"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "INQUIRYPORTALITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("b2b3fb28-4140-48cf-aac1-313d9804a0cc"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "MLSDITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("604df127-d6e4-4620-95b6-8992b27acb72"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "SAMAINQUIRYITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("0c4b83d7-861b-4a1b-b514-e5e1a2195742"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "RETTITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("910112e7-bfbb-48ba-9e36-ff04b1bf5843"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "LIVECHATITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("478db17d-f69c-4ca4-a005-927fac610697"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "SASSMARTCONTRACTITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("1e0cff1a-b9c8-476b-bb5a-1475b3fdcfe7"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "SAHLITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("a98375c4-0dca-47b4-8ab0-237bd19e2cbf"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "DPPITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("84251017-4e44-4534-9308-d44351747b5c"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "SMSITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("4ffe1f80-f6c4-49dd-ae03-71dd98b0a358"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "BPMITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("48418bdd-3491-4010-a85c-de3dfba89aae"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "GSTCITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("a54b03ca-ed94-40ea-a846-3550729b2f08"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "NEBRASITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("41fa2347-22c1-408b-b0fc-ae80e56f1d9d"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "ERADITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("d3014070-2e48-4b78-a244-8dffd8b25648"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "EINVOICEITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("b1190d51-9171-4416-a948-671ccb3e6990"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "MURASALATITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("b7bef024-d307-40d9-a41a-da5776b279f9"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "ZAKATYITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("3e6a05e2-bddc-4f10-a23b-ed7206021810"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "DIDITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("c18f713e-7ce1-416b-a15f-da6653a87e08"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "REMEDYITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("d40ab1e4-e2f7-430b-8a72-a27f918ec550"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "CRMITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("bf42ed0c-8f41-4d64-b7b6-e9ee342a7949"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "JIRAITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("9a41c71f-79a4-4010-a985-a7786f70b499"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "LIJANITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("a1372955-f836-4946-a784-542ddde8b9ed"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "MOJITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("92e50825-0177-4314-b791-c5a5a26d1eda"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "PEGAITApplicationOwner"
             }, new RequestPendingOn
             {
               Id=new Guid("3e338049-4c48-4b42-b810-670693253273"),
-              NameAr = "المالك التقنى للتطبيق",
+              NameAr = "المالك التقني للتطبيق",
               NameEn = "IT Application Owner",
               PendingOnCode = "SAMASERVICESITApplicationOwner"
             }, new RequestPendingOn
@@ -5387,7 +5403,7 @@ namespace SelfService.DAL.DataInitializer
             },new RequestPendingOn
              {
                 Id = new Guid("31d659ee-6648-47ad-a12c-9bcf5e60cfb5"),
-                NameAr = "المالك التقنى للتطبيق",
+                NameAr = "المالك التقني للتطبيق",
                 NameEn = "IT Application Owner",
                 PendingOnCode = "NEBRASITApplicationOwner"
             },new RequestPendingOn
@@ -5399,7 +5415,7 @@ namespace SelfService.DAL.DataInitializer
             },new RequestPendingOn
              {
                 Id = new Guid("5daef414-f55a-4bdd-a776-78659900fd9d"),
-                NameAr = "مدير المجلس الاستشاري للتغيير",
+                NameAr = "مدير لجنة التغيير CAB",
                 NameEn = "CAB Chairman",
                 PendingOnCode = "CABChairman"
             },new RequestPendingOn
@@ -5435,7 +5451,7 @@ namespace SelfService.DAL.DataInitializer
             },new RequestPendingOn
              {
                 Id = new Guid("109e55c0-7944-49a8-bdac-459d34970c34"),
-                NameAr = "عضو المجلس الاستشاري",
+                NameAr = "عضو لجنة التغيير CAB",
                 NameEn = "CAB Member",
                 PendingOnCode = "CABMember"
             },new RequestPendingOn
@@ -5486,6 +5502,193 @@ namespace SelfService.DAL.DataInitializer
                 NameAr = "فريق إدارة المحتوى",
                 NameEn = "Content Team",
                 PendingOnCode = "ContentTeam"
+            },new RequestPendingOn
+            {
+                Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589967"),
+                NameAr = "مدقق تطوير المواهب",
+                NameEn = "Talent Development Auditor",
+                PendingOnCode = "TalentDevelopmentAuditor"
+            },new RequestPendingOn
+            {
+                Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589963"),
+                NameAr = "مراجع تطوير المواهب",
+                NameEn = "Talent Development Reviewer",
+                PendingOnCode = "TalentDevelopmentReviewer"
+            },new RequestPendingOn
+            {
+                Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589964"),
+                NameAr = "مراجع الشئوون المالية",
+                NameEn = "Financial Affairs Auditor",
+                PendingOnCode = "FinancialAffairsAuditor"
+            },new RequestPendingOn
+            {
+                Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589965"),
+                NameAr = "مدير إدارة تطوير المواهب",
+                NameEn = "Talent Development Manager",
+                PendingOnCode = "TalentDevelopmentManager"
+            },new RequestPendingOn
+            {
+                Id = new Guid("6d22d3c3-fae0-4d2d-8d65-52d91e589966"),
+                NameAr = "قائد فريق تطوير المواهب",
+                NameEn = "Talent Development Team Leader",
+                PendingOnCode = "TalentDevelopmentTeamLeader"
+            },new RequestPendingOn
+             {
+                Id = new Guid("bddb5fa8-3d6b-484c-a787-e757dd224c8f"),
+                NameAr = "الشؤون الأمنية",
+                NameEn = "Security Affairs",
+                PendingOnCode = "SecurityAffairs"
+            },new RequestPendingOn
+             {
+                Id = new Guid("75960604-ce2a-4ced-8df0-2f4cf271b612"),
+                NameAr = "العمليات – التحصيل",
+                NameEn = "Collection Operation",
+                PendingOnCode = "CollectionOperation"
+            },new RequestPendingOn
+             {
+                Id = new Guid("8d61e61b-4178-42c1-8ef1-4e91fa7505ab"),
+                NameAr = "نائب الشؤون الأمنية",
+                NameEn = "Deputy Security Affairs",
+                PendingOnCode = "DeputySecurityAffairsEmpty"
+            },new RequestPendingOn
+            {
+                Id = new Guid("ffc3ee2d-ebb3-46bf-b7d1-92a8781f05a9"),
+                NameAr = "أنظمة رأس المال البشري وضمان الجودة",
+                NameEn = "HRIS",
+                PendingOnCode = "HRIS"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("2253605f-29fe-4e2b-9a68-d6840044fc67"),
+                NameAr = "مدير عام الإدارة العامة للشركات الإستراتيجية",
+                NameEn = "Strategic Partnership General Manager",
+                PendingOnCode = "StPartnershipGM"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("6ebd0078-e25a-4b36-84a1-7382786974f8"),
+                NameAr = "مدير إدارة الشركات الحكومية",
+                NameEn = "Strategic Partnership Government Director",
+                PendingOnCode = "StPartnershipGovernmentDirector"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("306241d3-1f06-4fa7-bd01-689ac0f86b2e"),
+                NameAr = "مدير إدارة الشركات الخاصة",
+                NameEn = "Strategic Partnership Private Director",
+                PendingOnCode = "StPartnershipPrivateDirector"
+            }
+             ,new RequestPendingOn
+             {
+                Id = new Guid("b600cab2-114d-479e-96e4-65a48b0942ad"),
+                NameAr = "مديرالشركات الخاصة",
+                NameEn = "Strategic Partnership Private Manager",
+                PendingOnCode = "StPartnershipPrivateManager"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("ee58dd27-d6b6-4690-bd53-a86d6dd22cd0"),
+                NameAr = "مديرالشركات الحكومية",
+                NameEn = "Strategic Partnership Government Manager",
+                PendingOnCode = "StPartnershipGovernmentManager"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("90b1a3bb-a961-4d03-9fd5-942768716ea1"),
+                NameAr = "إدارة مراقبة الشركات وتطويرها",
+                NameEn = "Partnerships Monitoring and Improvement Department",
+                PendingOnCode = "PartnershipsMonitoringAndImprovementDepartment"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("ab69c944-d9ac-4d85-8b21-18b954e4e200"),
+                NameAr = "قطاع الشئون الأمنية",
+                NameEn = "Security Affairs",
+                PendingOnCode = "SecurityAffairUnit"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("ca459cf9-da46-4e1f-8224-1e338a5f7c46"),
+                NameAr = "قطاع الشئون القانونية والإلتزام",
+                NameEn = "Legal & Enforcement",
+                PendingOnCode = "LegalEnforcementUnit"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("804d0485-b865-4703-a4cd-3bf1a060ded1"),
+                NameAr = "قطاع الشئون الأمنية",
+                NameEn = "Risk & Analytics",
+                PendingOnCode = "RistAndAnalyticsUnit"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("90768f4e-2e6a-4950-89d2-4dcb55625fb1"),
+                NameAr = "قطاع العمليات",
+                NameEn = "Operations",
+                PendingOnCode = "OperationsUnit"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("a307c607-e211-4987-a7bc-31921f9deb7d"),
+                NameAr = "قطاع الأنظمة التقنية والرقمنه",
+                NameEn = "IT & Digitization",
+                PendingOnCode = "ItDigitizationUnit"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("026132dd-8a5c-4ae0-b074-d08156c7b849"),
+                NameAr = "وكالة الشئون الهندسية",
+                NameEn = "Engineering Affairs",
+                PendingOnCode = "EngineeringAffairsUnit"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("dc7ec85d-29f8-47ab-a2b5-5a488912baff"),
+                NameAr = "وكالة البحوث والإستشارات الزكوية",
+                NameEn = "Resaerch & Zatca Advisory",
+                PendingOnCode = "ResearchAnZatcaAdvisoryUnit"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("50e160f1-1757-4e66-9636-f196ce849315"),
+                NameAr = "وكالة رأس المال البشري",
+                NameEn = "Human Capital",
+                PendingOnCode = "HumanCapitalUnit"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("699aec8d-bf0d-4047-b56c-c5c2f1cc8042"),
+                NameAr = "وكالة الشئون المالية والإدارية",
+                NameEn = "Finance & Administration",
+                PendingOnCode = "FinanceAndAdministrationUnit"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("4d8a3cb6-9374-4a69-9710-94d972c85c21"),
+                NameAr = "وكالة التواصل المؤسسي و التوعية",
+                NameEn = "Corporate Communications & awareness",
+                PendingOnCode = "CorporateCommunicationsAndawarenessUnit"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("e8986a2c-d0ac-4500-936e-2f4d5c1c4068"),
+                NameAr = "قطاع الإستراتيجية وتيسير التجارة",
+                NameEn = "Strategy And Trade Facilitation",
+                PendingOnCode = "StrategyAndTradeFacilitationUnit"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("d3c7fa93-4c75-4cbf-a79a-eec646eff5a8"),
+                NameAr = "التواصل المؤسسي",
+                NameEn = "Communication department",
+                PendingOnCode = "Communicationdepartment"
+            }
+            ,new RequestPendingOn
+             {
+                Id = new Guid("4980104c-bb09-437b-98c3-93d561421942"),
+                NameAr = "المعين للموافقة",
+                NameEn = "Approval List",
+                PendingOnCode = "IRApprovalList"
             }
             };
 

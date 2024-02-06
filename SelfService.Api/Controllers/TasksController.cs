@@ -328,6 +328,26 @@ namespace SelfService.Api.Controllers
             var ex = await _tasksService.ExecuteMultipleAction(payload, dto.UserMail, Language);
             return Ok(new ApiResponse(ex));
         }
+        
+        /// <summary>
+        /// Execute Multiple Action on Opened Task like (Approve , Reject ,,etc)  (Basic Auth)
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [Authorize(AuthenticationSchemes = "BasicAuthentication")]
+        [HttpPost("ExecuteMultipleTasksWithComment")]
+        public async Task<IActionResult> ExecuteMultipleTasks([FromBody] ExecuteMultipleTasksWithCommentDto dto)
+        {
+            var payload = new ExecuteMultipleActionswithCommentDto()
+            {
+                ActionId = dto.ActionId,
+                IsOwner = dto.IsOwner,
+                Comments = dto.Comments,
+                BpmTaskIds = dto.BpmTaskIds
+            };
+            var ex = await _tasksService.ExecuteMultipleActionsWithComments(payload, dto.UserMail, Language);
+            return Ok(new ApiResponse(ex));
+        }
         /// <summary>
         /// Execute Action on Opened Task like (Approve , Reject ,,etc)  (Portal JWT)
         /// </summary>

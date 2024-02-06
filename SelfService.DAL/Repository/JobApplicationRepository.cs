@@ -93,8 +93,8 @@ namespace SelfService.DAL.Repository
 
             switch (filterEntity.TotalScoresSortType)
             {
-                case Domain.Enum.SortType.ASC: query = query.OrderBy(a => a.InternalJobScoring + a.SpecialCaseScoring).ThenBy(a => a.TieBreakScoring); break;
-                case Domain.Enum.SortType.DESC: query = query.OrderByDescending(a => a.InternalJobScoring + a.SpecialCaseScoring).ThenByDescending(a => a.TieBreakScoring); break;
+                case Domain.Enum.SortType.ASC: query = query.OrderBy(a => (a.InternalJobScoring ?? 0) + (a.SpecialCaseScoring ?? 0)).ThenBy(a => a.TieBreakScoring); break;
+                case Domain.Enum.SortType.DESC: query = query.OrderByDescending(a => (a.InternalJobScoring ?? 0) + (a.SpecialCaseScoring ?? 0)).ThenByDescending(a => a.TieBreakScoring); break;
             }
 
             if (!string.IsNullOrEmpty(filterEntity.EmployeeEmail))
@@ -121,8 +121,8 @@ namespace SelfService.DAL.Repository
 
             switch (filter.TotalScoresSortType)
             {
-                case Domain.Enum.SortType.ASC: query = query.OrderBy(a => a.InternalJobScoring + a.SpecialCaseScoring).ThenBy(a => a.TieBreakScoring); break;
-                case Domain.Enum.SortType.DESC: query = query.OrderByDescending(a => a.InternalJobScoring + a.SpecialCaseScoring).ThenByDescending(a => a.TieBreakScoring); break;
+                case Domain.Enum.SortType.ASC: query = query.OrderBy(a => (a.InternalJobScoring ?? 0) + (a.SpecialCaseScoring ?? 0)).ThenBy(a => a.TieBreakScoring); break;
+                case Domain.Enum.SortType.DESC: query = query.OrderByDescending(a => (a.InternalJobScoring ?? 0) + (a.SpecialCaseScoring ?? 0)).ThenByDescending(a => a.TieBreakScoring); break;
             }
 
             query = query.Include(a => a.JobApplicationInterview)
@@ -152,7 +152,7 @@ namespace SelfService.DAL.Repository
         public async Task<JobApplication> GetFirstJobApplication(string jobVacancyRequestOrder)
         {
             var query = _selfServiceDbContext.JobApplication.Where(a => a.JobVacancyRequestOrder == jobVacancyRequestOrder
-               && a.IsRecruiterSelected == true && a.RequestStatusId != (int)Status.Rejected && a.NewRank != null)
+               && a.IsRecruiterSelected == true && a.NewRank != null)
               .OrderBy(a => a.NewRank).AsQueryable();
 
             return await query.FirstOrDefaultAsync();

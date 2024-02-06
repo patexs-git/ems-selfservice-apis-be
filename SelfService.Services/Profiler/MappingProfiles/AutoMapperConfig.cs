@@ -88,6 +88,7 @@ namespace SelfService.Services.Profiler.MappingProfiles
             MapEMSScoreCriteriaConfigurationProfile();
             MapEMSRotationRequest();
             MapEMSRotationCandidate();
+            MapSeizurey();
         }
     }
 }

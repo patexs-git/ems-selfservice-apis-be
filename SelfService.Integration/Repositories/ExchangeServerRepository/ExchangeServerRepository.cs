@@ -1,13 +1,12 @@
-﻿using ExchangeServerService;
+﻿
+using Audit.Core;
+using Microsoft.Exchange.WebServices.Data;
 using Microsoft.Extensions.Logging;
 using SelfService.Domain.IntegrationUrls;
 using SelfService.Integration.Repositories.ExchangeServerRepository.Dtos;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net;
-using System.ServiceModel;
-using System.Text;
 using System.Threading.Tasks;
 
 
@@ -17,127 +16,101 @@ namespace SelfService.Integration.Repositories.ExchangeServerRepository
     {
         private readonly ExternalServicesUrls _externalServicesUrls;
         private readonly ILogger _logger;
+        private TimeSpan Duration { get; set; }
         public ExchangeServerRepository(ExternalServicesUrls externalServicesUrls, ILogger<ExchangeServerRepository> logger)
         {
-                _externalServicesUrls = externalServicesUrls;
-            _logger= logger;
+            _externalServicesUrls = externalServicesUrls;
+            _logger = logger;
         }
-        public async Task<bool> SendMailAsync(SendMailDto mailDto)
+        public async Task<string> SendMailAsync(SendMailDto mailDto)
         {
+            NetworkCredential credential = new NetworkCredential(_externalServicesUrls.ExchangeServerUserName, _externalServicesUrls.ExchangeServerPassword, _externalServicesUrls.ExchangeServerDomain);
+            ExchangeService service = new ExchangeService(ExchangeVersion.Exchange2013_SP1);
+            service.Credentials = credential;
+            service.Url = new Uri(_externalServicesUrls.ExchangeServerBaseUrl);
+
             try
             {
-                // Create a BasicHttpBinding
-                BasicHttpBinding binding = new BasicHttpBinding();
-                binding.Security.Mode = BasicHttpSecurityMode.TransportCredentialOnly;
-                binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Ntlm;
+                Appointment appointment = new Appointment(service);
+                // Set the properties on the meeting object to create the meeting.
+                appointment.Subject = mailDto.Subject;
+                appointment.Body = new MessageBody(BodyType.HTML, mailDto.Body);
+                appointment.Start = mailDto.StartDate;
+                appointment.End = mailDto.EndDate;
+                appointment.Location = mailDto.Location;
+                appointment.StartTimeZone = TimeZoneInfo.Local;
 
-                // Customize binding settings if needed
-                binding.Security.Mode = BasicHttpSecurityMode.Transport;
-
-                var endpoint = new MyEndpointAddress(_externalServicesUrls.ExchangeServerBaseUrl);
-
-                ExchangeServerService.ExchangeServicePortTypeClient client = new ExchangeServerService.ExchangeServicePortTypeClient(binding, endpoint);
-                client.ClientCredentials.Windows.ClientCredential = new NetworkCredential(_externalServicesUrls.ExchangeServerUserName,_externalServicesUrls.ExchangeServerPassword, _externalServicesUrls.ExchangeServerDomain);
-
-                //#region Test
-                //GetItemType getItemType = new GetItemType();
-                //GetItemRequest getItemRequest = new GetItemRequest();
-                //CalendarItemType mee = new CalendarItemType
-                //{
-                //    Subject = mailDto.Subject,
-                //    Start = mailDto.StartDate,
-                //    End = mailDto.StartDate.AddHours(mailDto.Period),
-                //    Location = mailDto.Location,
-                //    MeetingRequestWasSent = true,
-                //    DateTimeCreated = DateTime.Now,
-                //    DateTimeReceived = DateTime.Now,
-                //    DateTimeSent = DateTime.Now,
-                //};
-                //int indexOfRequireAttendee = 0;
-                //mee.RequiredAttendees = new AttendeeType[mailDto.RequiredAttendees.Count];
-                //foreach (var item in mailDto.RequiredAttendees)
-                //{
-                //    mee.RequiredAttendees[indexOfRequireAttendee] = (new AttendeeType { Mailbox = new EmailAddressType { EmailAddress = item } });
-                //    indexOfRequireAttendee++;
-                //}
-                //mee.OptionalAttendees = new AttendeeType[mailDto.OptionalAttendees.Count];
-                //foreach (var item in mailDto.OptionalAttendees)
-                //    mee.OptionalAttendees.Append(new AttendeeType { Mailbox = new EmailAddressType { EmailAddress = item } });
-                //#endregion
-
-
-
-
-                // Create a new meeting request
-                CreateItemType createItemRequest = new CreateItemType();
-                CreateItemRequest createItemRequestbase = new CreateItemRequest();
-                // Create a new calendar item (meeting)
-                CalendarItemType meeting = new CalendarItemType
+                foreach (var email in mailDto.RequiredAttendees)
                 {
-                    Subject =mailDto.Subject,
-                    Start = mailDto.StartDate,
-                    End = mailDto.StartDate.AddHours(mailDto.Period),
-                    Location = mailDto.Location,
-                    MeetingRequestWasSent = true,
-                    DateTimeCreated = DateTime.Now,
-                    DateTimeReceived = DateTime.Now,
-                    DateTimeSent = DateTime.Now,
-                    Body = new BodyType
-                    {
-                        Value = mailDto.Body,
-                        BodyType1 = BodyTypeType.HTML
-                    }
-                };
-
-                int indexOfRequireAttendees = 0;
-
-                // Add attendees
-                meeting.RequiredAttendees = new AttendeeType[mailDto.RequiredAttendees.Count];
-                foreach (var item in mailDto.RequiredAttendees)
-                {
-                    meeting.RequiredAttendees[indexOfRequireAttendees] = (new AttendeeType { Mailbox = new EmailAddressType { EmailAddress = item } });
-                    indexOfRequireAttendees++;
+                    appointment.RequiredAttendees.Add(new Attendee(email));
                 }
 
-                meeting.OptionalAttendees = new AttendeeType[mailDto.OptionalAttendees.Count];
-                foreach (var item in mailDto.OptionalAttendees)
-                {
-                    meeting.OptionalAttendees.Append(new AttendeeType { Mailbox = new EmailAddressType { EmailAddress = item } });
-                }
-                // Set SendMeetingInvitations to SendToAllAndSaveCopy
-                createItemRequest.Items = new NonEmptyArrayOfAllItemsType
-                {
-                    Items = new ItemType[] { meeting },
-                };
-                createItemRequest.MessageDisposition = MessageDispositionType.SendOnly;
-                createItemRequest.SendMeetingInvitationsSpecified = true;
-                createItemRequest.SendMeetingInvitations = CalendarItemCreateOrDeleteOperationType.SendOnlyToAll;
-                createItemRequestbase.CreateItem = createItemRequest;
-                createItemRequestbase.RequestServerVersion = new RequestServerVersion { Version = ExchangeVersionType.Exchange2007_SP1 };
-                // Send the meeting invitation
-                //CreateItemResponse createItemResponse = client.cre(createItemRequestbase);
-                CreateItemResponseType createItemResponse = new CreateItemResponseType();
-                client.CreateItem(
-                    null, null, new RequestServerVersion { Version = ExchangeVersionType.Exchange2007_SP1 },
-                    null, createItemRequest, out createItemResponse
-                    );
-                // Check if the operation was successful
-                if (createItemResponse.ResponseMessages.Items[0].ResponseClass == ResponseClassType.Success)
-                {
-                    return true;
-                }
-                else
-                {
-                    Console.WriteLine("Error sending meeting invitation: " + createItemResponse.ResponseMessages.Items[0].MessageText);
-                    return false;
-                }
+                appointment.ReminderMinutesBeforeStart = 60;
+                //  ItemId itemId = service.CreateItem(appointment);
+                var timer = DateTime.Now;
+
+                // Save the appointment to your calendar.
+                appointment.Save(SendInvitationsMode.SendToAllAndSaveCopy);
+                Duration = DateTime.Now - timer;
+                await AuditScope.LogAsync(_externalServicesUrls.ExchangeServerBaseUrl, new { Duration = Duration.TotalMilliseconds.ToString(), Request = mailDto, Response = appointment, ControllerName = "ExchangeServer", ActionName = "Add Appointment", Headers = new Dictionary<string, string>(), ResponseStatusCode = HttpStatusCode.OK });
+                return appointment.Id.UniqueId;
+            }
+            catch (ServiceRequestException ex)
+            {
+                await AuditScope.LogAsync(_externalServicesUrls.ExchangeServerBaseUrl, new { Duration = Duration.TotalMilliseconds.ToString(), Request = mailDto, Response = ex.Message, Headers = new Dictionary<string, string>(), ResponseStatusCode = HttpStatusCode.BadRequest, ControllerName = "ExchangeServer", ActionName = "Add Appointment" });
+                return null;
+            }
+            catch (WebException ex)
+            {
+                await AuditScope.LogAsync(_externalServicesUrls.ExchangeServerBaseUrl, new { Duration = Duration.TotalMilliseconds.ToString(), Request = mailDto, Response = ex.Message, Headers = new Dictionary<string, string>(), ResponseStatusCode = HttpStatusCode.BadRequest, ControllerName = "ExchangeServer", ActionName = "Add Appointment" });
+                return null;
             }
             catch (Exception ex)
             {
-
-                _logger.LogError("error occured when integrate with exchange server");
-                throw;
+                await AuditScope.LogAsync(_externalServicesUrls.ExchangeServerBaseUrl, new { Duration = Duration.TotalMilliseconds.ToString(), Request = mailDto, Response = ex.Message, Headers = new Dictionary<string, string>(), ResponseStatusCode = HttpStatusCode.BadRequest, ControllerName = "ExchangeServer", ActionName = "Add Appointment" });
+                return null;
             }
         }
+
+        public async Task<string> ReSendMailAsync(SendMailDto mailDto, string meetingId)
+        {
+            NetworkCredential credential = new NetworkCredential(_externalServicesUrls.ExchangeServerUserName, _externalServicesUrls.ExchangeServerPassword, _externalServicesUrls.ExchangeServerDomain);
+            ExchangeService service = new ExchangeService(ExchangeVersion.Exchange2013_SP1);
+            service.Credentials = credential;
+            service.Url = new Uri(_externalServicesUrls.ExchangeServerBaseUrl);
+            try
+            {
+                ItemId itemId = new ItemId(meetingId);
+                Appointment appointment = Appointment.Bind(service, itemId, new PropertySet(AppointmentSchema.Subject, AppointmentSchema.Start, AppointmentSchema.End));
+                // Update properties on the appointment with a new subject, start time, and end time.
+                appointment.Body = new MessageBody(BodyType.HTML, mailDto.Body);
+                appointment.Start = mailDto.StartDate;
+                appointment.End = mailDto.EndDate;
+                appointment.Location = mailDto.Location;
+                appointment.StartTimeZone = TimeZoneInfo.Local;
+
+                var timer = DateTime.Now;
+                appointment.Update(ConflictResolutionMode.AlwaysOverwrite, true);
+                Duration = DateTime.Now - timer;
+                await AuditScope.LogAsync(_externalServicesUrls.ExchangeServerBaseUrl, new { Duration = Duration.TotalMilliseconds.ToString(), Request = mailDto, Response = appointment, ControllerName = "ExchangeServer", ActionName = "Update Appointment", Headers = new Dictionary<string, string>(), ResponseStatusCode = HttpStatusCode.OK });
+                return appointment.Id.UniqueId;
+            }
+            catch (ServiceRequestException ex)
+            {
+                await AuditScope.LogAsync(_externalServicesUrls.ExchangeServerBaseUrl, new { Duration = Duration.TotalMilliseconds.ToString(), Request = mailDto, Response = ex.Message, Headers = new Dictionary<string, string>(), ResponseStatusCode = HttpStatusCode.BadRequest, ControllerName = "ExchangeServer", ActionName = "Add Appointment" });
+                return null;
+            }
+            catch (WebException ex)
+            {
+                await AuditScope.LogAsync(_externalServicesUrls.ExchangeServerBaseUrl, new { Duration = Duration.TotalMilliseconds.ToString(), Request = mailDto, Response = ex.Message, Headers = new Dictionary<string, string>(), ResponseStatusCode = HttpStatusCode.BadRequest, ControllerName = "ExchangeServer", ActionName = "Add Appointment" });
+                return null;
+            }
+            catch (Exception ex)
+            {
+                await AuditScope.LogAsync(_externalServicesUrls.ExchangeServerBaseUrl, new { Duration = Duration.TotalMilliseconds.ToString(), Request = mailDto, Response = ex.Message, Headers = new Dictionary<string, string>(), ResponseStatusCode = HttpStatusCode.BadRequest, ControllerName = "ExchangeServer", ActionName = "Add Appointment" });
+                return null;
+            }
+        }
+
     }
 }

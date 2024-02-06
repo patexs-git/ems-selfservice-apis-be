@@ -97,6 +97,8 @@ using SelfService.Integration.Repositories.NotificationRepository.Dto;
 using SelfService.Services.InternalServices.CompensationInternalService.Dto;
 using SelfService.Domain.Lookup.EMS;
 using SelfService.Integration.Repositories.BpmRepository.Dtos.ValidateTaskOwner;
+using System.IdentityModel.Tokens.Jwt;
+using SelfService.Services.Services.SeizureService;
 
 namespace SelfService.Services.Services.TasksService
 {
@@ -174,6 +176,7 @@ namespace SelfService.Services.Services.TasksService
             _fillVacancyCandidateRepo = mobilityFillVacancyCandidateRepository;
             _notificationRepository = notificationRepository;
             _mobilityEngineConfigurationRepository = mobilityEngineConfigurationRepository;
+            _seizureRepository = _uow.GetRepository<ISeizureRepository>(); 
         }
 
         #region Private Fields
@@ -232,6 +235,7 @@ namespace SelfService.Services.Services.TasksService
 
         private readonly INotificationRepository _notificationRepository;
         private readonly IMobilityEngineConfigurationRepository _mobilityEngineConfigurationRepository;
+        private readonly ISeizureRepository _seizureRepository;
 
         #endregion
 
@@ -888,6 +892,16 @@ namespace SelfService.Services.Services.TasksService
             if (request.ServiceId == new Guid("1a0914ac-079a-43dc-9dc2-ffcf6b60022b") || request.ServiceId == new Guid("3dd921b5-ad72-4f9d-9075-72aca8f3f2d9"))
             {
                 task.TaskOnUserEmpId = dto.Payload.Payload[dto.Payload.Payload.Length - 1].value[0];
+                var root = new UpdateRequestStatusDto
+                {
+                    RequestOrder = request.RequestOrder,
+                    Comment = dto.Payload.Comment
+                };
+
+                var url = _microServicesUrls.UpdateRequest + "?reportType=DevicesRequest";
+
+                _ = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+
             }
 
             if (action.ActionCode == "HOLD" || action.ActionCode == "RESUME")
@@ -1240,7 +1254,20 @@ namespace SelfService.Services.Services.TasksService
 
                     var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
                 }
+                if (request.FormCode == "PartnershipForm")//Partnership Request Service
+                {
+                  
+                    var root = new UpdateRequestStatusDto
+                    {
+                        RequestOrder = request.RequestOrder,
+                        CurrentApprover = employeeData.CreatedByNameEn,
+                        Comment = action.ActionTakenLabelEn
+                    };
 
+                    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "PartnershipRequest";
+
+                    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+                }
                 if (request.FormCode == "OvertimeRequestForm" && action.ActionCode == "REJECT" && _configuration["EnvironmentSS:Environment"] == "NonProduction")
                 {
                     var root = new UpdateRequestStatusDto
@@ -1486,6 +1513,136 @@ namespace SelfService.Services.Services.TasksService
             }
             return GetResponse(taskActionStatisticsDto);
         }
+        
+        public async Task<ServiceOutput> ExecuteMultipleActionsWithComments(ExecuteMultipleActionswithCommentDto dto, string userEmail, Language languageCode)
+        {
+            var employeeData = await GetEmployeeData(userEmail, languageCode);
+            employeeData.IsOwner = dto.IsOwner;
+            TaskActionStatisticsDto taskActionStatisticsDto = new TaskActionStatisticsDto();
+            foreach (var BpmTask in dto.BpmTaskIds)
+            {
+                var task = await _taskRepository.FirstOrDefaultAsync(a => a.BpmTaskId == BpmTask);
+                if (task != null)
+                {
+                    var request = await _requestRepository.GetAsync(a => a.Id == task.RequestId, r => r.Service);
+                    if (string.IsNullOrEmpty(request.Service.AdditionalFormCode) && request?.Service?.AdditionalFormCode != "DevicesAdditionalForm")
+                    {
+
+                        var action = await _actionRepository.GetAsync(x => x.Id == dto.ActionId);
+                        //var addForm = await _uow.GetEntityRepository<RequestSubmittedForms>()
+                        //    .GetAsync(a => a.RequestId == task.RequestId);
+                        //requestDto.ViewAdditionalForm = JsonConvert.DeserializeObject<object>(addForm?.SubmittedRowDataJson);
+                        var result = await UpdateTask(task, action, dto.Payload,
+                            employeeData);
+                        if (result)
+                        {
+                            if (action.ActionCode == "HOLD" || action.ActionCode == "RESUME")
+                            {
+                                var completeTaskBody = new CompleteTaskBody
+                                {
+                                    TaskId = task.BpmTaskId,
+                                    ProcessId = task.BpmProcessId.ToString(),
+                                    ActionType = action.Name,
+                                    UserComment = dto.Comments.FirstOrDefault(r => r.RequestId == request.RequestOrder)?.UserComment,
+                                    UserAction = action.ActionCode
+                                };
+                                var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, request.RequestOrder, dto.Payload);
+                                if (!bpmResult)
+                                    throw new Exception(languageCode == Language.En
+                                        ? "can't execute action from bpm side'"
+                                        : "لا يمكن تنفيذ هذا الاجراء");
+                            }
+                            else
+                            {
+                                await AddTaskAttachment(dto.Attachments, task.Id);
+                                var completeTaskBody = new CompleteTaskBody
+                                {
+                                    TaskId = BpmTask,
+                                    ProcessId = task.BpmProcessId.ToString(),
+                                    ActionType = "Complete",
+                                    UserAction = action.ActionCode,
+                                    UserComment = dto.Comments.FirstOrDefault(r=> r.RequestId == request.RequestOrder)?.UserComment,
+                                    AssignTo = "",
+                                    CompletedBy = Regex.GetUserId(employeeData.CreatedByEmail),
+                                    NextApproval = dto.NextApproval,
+                                };
+                                if (request?.FormCode == "OvertimeRequestForm" && action.ActionCode == "REJECT" && _configuration["EnvironmentSS:Environment"] == "NonProduction")
+                                {
+                                    completeTaskBody.CompletedBy = "HR – Employee";
+                                }
+                                var bpmResult = await _bpmRepository.CompleteTask(completeTaskBody, request.RequestOrder, dto.Payload);
+                                if (!bpmResult)
+                                    throw new Exception(languageCode == Language.En
+                                        ? "can't execute action from bpm side'"
+                                        : "لا يمكن تنفيذ هذا الاجراء");
+                                task.IsCompleted = true;
+                                task.Comment = dto.Comments.FirstOrDefault(r => r.RequestId == request.RequestOrder)?.UserComment;
+                                task.CompletionDate = DateTime.UtcNow;
+                                await _taskRepository.UpdateAsync(task);
+                                await _uow.CommitAsync();
+                                //requested by tamer
+                                if (action.IsCommentRequired.HasValue && action.IsCommentRequired.Value)
+                                {
+                                    var root = new UpdateRequestStatusDto
+                                    {
+                                        StatusEn = action.ActionTakenLabelEn,
+                                        StatusAr = action.ActionTakenLabelAr,
+                                        RequestOrder = request.RequestOrder,
+                                        Comment = dto.Payload?.Comment
+                                    };
+
+                                    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "RequestForApprovalToPostponeCustomDuties";
+
+                                    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+                                }
+                                // integration with Report micro service for update StatusCategorize with static values
+                                if (action.ActionCode == "INFORMEMPLOYEE" || action.ActionCode == "TRANSFERCUSTOM")
+                                {
+                                    var categorize = action.ActionCode == "INFORMEMPLOYEE" ? "احتساب نقاط" : "تستوجب نقل";
+                                    var root = new UpdateRequestStatusDto
+                                    {
+                                        RequestOrder = request.RequestOrder,
+                                        StatusCategorize = categorize
+                                    };
+                                    var url = _microServicesUrls.UpdateRequest + "?reportType=" + "TransferRequestForSpecialCircumstances";
+                                    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+                                }
+                                if (request?.FormCode == "OvertimeRequestForm" && action.ActionCode == "REJECT" && _configuration["EnvironmentSS:Environment"] == "NonProduction")
+                                {
+                                    var root = new UpdateRequestStatusDto
+                                    {
+                                        RequestOrder = request.RequestOrder,
+                                        Comment = dto.Comments.FirstOrDefault(r => r.RequestId == request.RequestOrder)?.UserComment,
+                                    };
+                                    var url = _microServicesUrls.UpdateRequest + "?reportType=OvertimeRequest";
+                                    var requestDetails = _restSharpContainer.SendBasicRequest<GenericGlobalResponse<bool>>(url, Method.PUT, root).Result;
+                                }
+                            }
+                            taskActionStatisticsDto.ActionDone.Add(request.RequestOrder);
+                            if (request?.FormCode == "OvertimeRequestForm")
+                            {
+                                if (dto.Comments.FirstOrDefault(r => r.RequestId == request.RequestOrder)?.HrUpdate == true)
+                                {
+                                    SendDelegateMailRequest sendEmailTemplate = new SendDelegateMailRequest();
+                                    sendEmailTemplate.PayLoad = new PayLoad
+                                    {
+                                        Subject = "تعديل عدد الساعات الإضافي الخاص بطلبك"
+                                    };
+                                    List<string> emialLst = new List<string>();
+                                    emialLst.Add(request.CreatedByEmail);
+                                    sendEmailTemplate.Emails = emialLst;
+                                    sendEmailTemplate.TemplateCode = "Email_OvertimeUpdated";
+                                    var _res = _notificationRepository.SendEmailWithTemplate(sendEmailTemplate);
+                                }
+                            }
+                        }
+                    }
+                    else
+                        taskActionStatisticsDto.HasAdditionalForm.Add(request.RequestOrder);
+                }
+            }
+            return GetResponse(taskActionStatisticsDto);
+        }
 
 
         /// <summary>
@@ -1518,9 +1675,8 @@ namespace SelfService.Services.Services.TasksService
                 {
                     var taskIdExist = await _taskRepository.GetAsync(task => task.BpmTaskId == dto.TaskId);
                     if (taskIdExist != null)
-                    {
+                    {                        
                         LastApprover = taskIdExist.TaskOnUserId;
-
                         taskIdExist.BpmTaskId = null;
                         taskIdExist.BpmProcessId = null;
                         taskIdExist.IsCompleted = true;
@@ -1606,6 +1762,17 @@ namespace SelfService.Services.Services.TasksService
                 requestEntity.IsAdditionalDataEditable = dto.IsAdditionalDataEditable == "TRUE";
                 requestEntity.IsReopenAllowed = dto.IsReopenAllowed == "TRUE";
                 requestEntity.ModifiedDate = DateTime.UtcNow;
+                if (dto.PendingOn == "DeputySecurityAffairsEmpty" && dto.RequestId.Contains("ORS-"))
+                {
+                    var entity = await _seizureRepository.FirstOrDefaultAsync(a => a.RequestOrder == dto.RequestId);
+                    if (entity == null)
+                        throw new Exception("Error Seizure Request Is Not Found");
+
+                    entity.BPMActiveTask = taskDto.BpmTaskId;
+                    entity.status = 1;
+                    entity.PendingOnId = Guid.Parse("6d22d3c3-fae0-4d2d-8d65-52d91e589967");
+                    await _seizureRepository.UpdateAsync(entity);
+                }
                 await _requestRepository.UpdateAsync(requestEntity);
                 var affectedRows = await _uow.CommitAsync();
                 if (affectedRows > 0)
@@ -1627,7 +1794,7 @@ namespace SelfService.Services.Services.TasksService
                     || requestEntity.FormCode == "ResignationForm" || requestEntity.FormCode == "WithdrawalFromCompetencyProgramForm"
                     || requestEntity.FormCode == "NonRenewalOfAContractForm" || requestEntity.FormCode == "DependentsForm" || requestEntity.FormCode == "DrugTestingForm"
                     || requestEntity.FormCode == "AccessManagementForm" || requestEntity.FormCode == "CybersecurityIncidentForm" || requestEntity.FormCode == "ApprovalToUpdateEPListForm"
-                    || requestEntity.FormCode == "BIDataRequestForm"
+                    || requestEntity.FormCode == "BIDataRequestForm" || requestEntity.FormCode == "newCreateOrCancelCustomsInvoiceForm"
                     || _gstcService.IsBusinessServiceHasGSTC(requestEntity.Service.BusinessServiceName))
                 {
 
@@ -1829,6 +1996,13 @@ namespace SelfService.Services.Services.TasksService
                             if (!String.IsNullOrEmpty(dto.previousApprover))
                                 root.Comment = dto.previousApprover;
                             url = _microServicesUrls.UpdateRequest + "?reportType=BIDataRequest";
+                        }
+                        
+                        else if (requestEntity.FormCode == "newCreateOrCancelCustomsInvoiceForm")
+                        {
+                            if (!String.IsNullOrEmpty(requestEntity.ModifiedDate.ToString()))
+                                root.Comment = requestEntity.ModifiedDate.ToString();
+                            url = _microServicesUrls.UpdateRequest + "?reportType=Create/CancelCustomInvoicesreport";
                         }
 
                         if (!string.IsNullOrEmpty(url))
@@ -4288,8 +4462,8 @@ namespace SelfService.Services.Services.TasksService
                         var tasks = await _taskRepository.FindAllAsync(t => t.RequestId == task.RequestId & t.IsCompleted, null,
                             src => src.Include(ta => ta.RequestPendingOn).Include(ta => ta.TakenAction));
                         var lastTask = tasks.OrderByDescending(t => t.CreatedDate).FirstOrDefault();//Hiring Manager Task
-                        var canRank = lastTask != null && lastTask.RequestPendingOn.PendingOnCode == PendingOn.HiringManager && lastTask.TakenAction.ActionCode == Domain.Enum.Action.SendBack;
-                        await UpdateJobApplicationsRank(job.RequestOrder, canRank);
+                        var initiateRank = lastTask != null && lastTask.RequestPendingOn.PendingOnCode == PendingOn.HiringManager && lastTask.TakenAction.ActionCode == Domain.Enum.Action.SendBack;
+                        await UpdateJobApplicationsRank(job.RequestOrder, initiateRank);
                     }
                     if ((action.ActionCode == Domain.Enum.Action.Clear || action.ActionCode == Domain.Enum.Action.NotClear) && task.RequestPendingOn?.PendingOnCode == PendingOn.SecurityUnit)
                     {
@@ -4680,17 +4854,17 @@ namespace SelfService.Services.Services.TasksService
             return obj;
         }
 
-        private async System.Threading.Tasks.Task UpdateJobApplicationsRank(string jobVacancyRequestOrder, bool canRank)
+        private async System.Threading.Tasks.Task UpdateJobApplicationsRank(string jobVacancyRequestOrder, bool initiateRank)
         {
             var jobApps = await _jobApplicationRepository.GetAllAsync(a => a.JobVacancyRequestOrder == jobVacancyRequestOrder &&
                     a.IsRecruiterSelected == true && !a.IsWithdrawal && a.RequestStatusId != (int)Status.Rejected && a.IsClear != false);
             if (!jobApps.Any())
                 return;
 
-            jobApps = jobApps.OrderByDescending(a => a.InternalJobScoring + a.SpecialCaseScoring +
-                    (a.InterviewResult ?? 0) + (a.AssessmentResult ?? 0)).ThenByDescending(a => a.TieBreakScoring);
+            jobApps = jobApps.OrderByDescending(a => (a.InternalJobScoring ?? 0) + (a.SpecialCaseScoring ?? 0) +
+                    (a.InterviewResult ?? 0) + (a.AssessmentResult ?? 0)).ThenByDescending(a => a.TieBreakScoring).ToList();
 
-            if (canRank || jobApps.Any(a => a.Rank == null))//ordering by rank in the first time
+            if (initiateRank || jobApps.Any(a => a.Rank == null))//ordering by rank in the first time or hiring manager send back to recruiter
             {
                 int initRank = 1, initNewRank = 1;
                 jobApps.ForEach(a =>
@@ -4699,20 +4873,20 @@ namespace SelfService.Services.Services.TasksService
                     a.NewRank = initNewRank++;
                 });
             }
-            else
+            else //in case first candidate not clear or withdraw
             {
                 var firstApplication = await _jobApplicationRepository.GetFirstJobApplication(jobVacancyRequestOrder);
                 if (firstApplication == null)
                     return;
 
-                jobApps = jobApps.Where(a => a.NewRank > firstApplication.NewRank);
+                jobApps = jobApps.Where(a => a.NewRank > firstApplication.NewRank).ToList();
                 if (jobApps.Any())
                     jobApps.ForEach(a => a.NewRank = --a.NewRank);
 
                 firstApplication.NewRank = null;
                 await _jobApplicationRepository.UpdateAsync(firstApplication);
-            }
 
+            }
             _jobApplicationRepository.UpdateRange(jobApps);
         }
         private async Task<bool> ExecuteTaskAction(string BpmTaskId)

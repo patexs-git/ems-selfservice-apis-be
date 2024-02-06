@@ -116,6 +116,9 @@ using SelfService.Services.InternalServices.CompensationInternalService;
 using SelfService.Services.Services.EMSExpireEmpWorkingPeriodService;
 using SelfService.Integration.Repositories.ExchangeServerRepository;
 using SelfService.Services.Services.AuditService;
+using SelfService.Services.Services.SeizureService;
+using SelfService.Services.Services.InquiryService;
+using SelfService.Entities.Entities;
 
 namespace SelfService.Api.Extensions
 {
@@ -301,7 +304,7 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IGeneralSettingsConfigRepository, GeneralSettingsConfigRepository>();
             services.AddScoped<IDelegationsRepository, DelegationsRepository>();
             services.AddScoped<IEducationExpectionsRepository, EducationExpectionsRepository>();
-
+            services.AddScoped<IServiceFieldsVisibilityManagementRepo, ServiceFieldsVisibilityManagementRepo>();
             //services.AddScoped<IEmployeeJobVacanciesMatching, EmployeeJobVacanciesMatching>();
             services.AddScoped<IJobVacancies, JobVacancies>();
             //services.AddScoped<IEmployeeProfile, EmployeeProfile>();
@@ -355,6 +358,8 @@ namespace SelfService.Api.Extensions
             services.AddScoped<IEMSRotationProcessGridRepository, EMSRotationProcessGridRepository>(); 
             services.AddScoped<IAuditReportService, AuditReportService>();
             services.AddScoped<IRequestsValidationIntegRepository, RequestsValidationIntegRepository>();
+            services.AddScoped<ISeizureRepository, SiezureRepository>();
+            services.AddScoped<ISeizureRolesRepository, SeizureRolesRepository>();
         }
 
         /// <summary>
@@ -412,7 +417,7 @@ namespace SelfService.Api.Extensions
             services.AddTransient<IIRRequestService, IRRequestService>();
             services.AddTransient<ISystemConfigurationsService, SystemConfigurationsService>();
             services.AddTransient<ITrainingBudgetService, TrainingBudgetService>();
-            services.AddTransient<IEMSService, EMSService>();
+            services.AddTransient<IEMSService, Services.Services.EMS.EMSService>();
             services.AddTransient<IInternalJobService, InternalJobService>();
             services.AddTransient<IJobApplicationService, JobApplicationService>();
             services.AddTransient<IEmployeeProfileService, EmployeeProfileService>();
@@ -433,6 +438,8 @@ namespace SelfService.Api.Extensions
             services.AddTransient<IEMSFlowsDashboardService, EMSFlowsDashboardService>();
             services.AddTransient<IEMSRotationSpecialDashboardService, EMSRotationSpecialDashboardService>();
             services.AddTransient<IEMSRotationRequestService, EMSRotationRequestService>();
+            services.AddTransient<ISeizureService, SeizureService>();
+            services.AddTransient<IInquiryService, InquiryService>();
 
 
             services.AddTransient<IGSTCService, GSTCService>();

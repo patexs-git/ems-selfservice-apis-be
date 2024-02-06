@@ -16,6 +16,8 @@ using Youxel.Dtos.RequestAndResponse;
 using SelfService.Services.Services.PrintServicesService;
 using SelfService.Services.Services.PrintServicesService.ServiceFactory;
 using Microsoft.Extensions.Configuration;
+using SelfService.Services.Services.ServiceFieldsVisibilityManagement;
+using SelfService.Domain.DTO.Service.ServiceAvailability;
 
 namespace SelfService.Api.Controllers
 {
@@ -30,16 +32,18 @@ namespace SelfService.Api.Controllers
         private readonly ISelfServicesService _selfServices;
         private readonly IServiceFactory _serviceFactory;
         private readonly IConfiguration _configuration;
+        private readonly IServiceFieldsVisibilityManagementService _serviceFieldsVisibilityManagementService;
         /// <summary>
         /// Constructor
         /// </summary>
         /// <param name="selfServices"></param>
         /// <param name="printServicesService"></param>
-        public SelfServicesController(ISelfServicesService selfServices, IServiceFactory serviceFactory, IConfiguration configuration)
+        public SelfServicesController(ISelfServicesService selfServices, IServiceFactory serviceFactory, IConfiguration configuration, IServiceFieldsVisibilityManagementService serviceFieldsVisibilityManagementService)
         {
             _selfServices = selfServices;
             _serviceFactory = serviceFactory;
             _configuration = configuration;
+            _serviceFieldsVisibilityManagementService= serviceFieldsVisibilityManagementService;
         }
 
         /// <summary>
@@ -369,6 +373,51 @@ namespace SelfService.Api.Controllers
         {
             var result = await _selfServices.GetRoleMembers(roleName);
             return Ok(new ApiResponse(result));
+        }
+
+
+        /// <summary>
+        /// Request Service Additional Form (Calling Form builder) (Portal JWT) 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpPost("add_visibility_fields")]
+        public async Task<IActionResult> AddServiceFieldValidation(ServiceFieldVisibilityManagementDto dto)
+        {
+            var data = await _serviceFieldsVisibilityManagementService.AddServiceFieldValidation(dto);
+
+            if(data)return Ok(data);
+            return BadRequest();
+        }
+
+        /// <summary>
+        /// Check Services availability
+        /// </summary>
+        /// <param name="serviceId"></param>
+        /// <returns></returns>      
+        [HttpGet("CheckServiceAvailability/{serviceId}")]
+        [ProducesResponseType(typeof(GenericGlobalResponse<ServiceAvailabilityResponseDto>), 200)]
+        public async Task<IActionResult> CheckServiceAvailability(Guid serviceId)
+        {
+            var result = await _selfServices.CheckServiceAvailabilityAsync(serviceId);
+            return Ok(new ApiResponse(result));
+        }
+
+
+        /// <summary>
+        /// Request Service Additional Form (Calling Form builder) (Portal JWT) 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet("get_visibility_fields")]
+        public async Task<IActionResult> GetServiceFieldValidation(Guid serviceId,string fieldId)
+        {
+            var userId = GetUserClaimByValue("user");
+            var userEmail = userId + _configuration["MailDomainName"];
+            var data = await _serviceFieldsVisibilityManagementService.GetServiceFieldValidation(userEmail, serviceId,fieldId);
+
+            return Ok(data);
+           
         }
     }
 }

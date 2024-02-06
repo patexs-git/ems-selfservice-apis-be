@@ -8,5 +8,6 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparation
     {
         Task<ServiceOutput> AddAsync(AddPlanPreparationDto dto);
         Task<ServiceOutput> GetAsync(GetGridPlanPreparation filter);
+        Task<ServiceOutput> UpdateRotationPlanFileId(UpdateRotationPlanFileIdDto dto);
     }
 }

@@ -3,7 +3,7 @@ using System;
 
 namespace SelfService.Services.Services.JobApplication.Dto
 {
-   public class JobVacancyApplicationsForRecruiterScreeningResponse
+    public class JobVacancyApplicationsForRecruiterScreeningResponse
     {
         public Guid Id { get; set; }
         [JsonProperty("reqOrder")]
@@ -13,18 +13,15 @@ namespace SelfService.Services.Services.JobApplication.Dto
         [JsonProperty("empNameAr")]
         public string EmployeeNameAr { get; set; }
         [JsonProperty("interJobScore")]
-        public double InternalJobScoring { get; set; }
+        public double? InternalJobScoring { get; set; }
         [JsonProperty("spicialCaseScore")]
-        public double SpecialCaseScoring { get; set; }
+        public double? SpecialCaseScoring { get; set; }
         [JsonProperty("tieBreakScore")]
         public double? TieBreakScoring { get; set; }
         [JsonProperty("totalScore")]
-        public double TotalScore
+        public double? TotalScore
         {
-            get
-            {
-                return (InternalJobScoring + SpecialCaseScoring);
-            }
+            get { return Math.Round((InternalJobScoring ?? 0) + (SpecialCaseScoring ?? 0), 3); }
         }
         [JsonProperty("isMatch")]
         public bool? IsMatch { get; set; }

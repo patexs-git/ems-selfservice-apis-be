@@ -7,6 +7,7 @@ namespace SelfService.Domain.DTO
     public class UpdateRequestStatusDto
     {
         public string RequestOrder { get; set; }
+        public string ItRequestId { get; set; }
         public string StatusAr { get; set; }
         public string StatusEn { get; set; }
         public string NextApprover { get; set; }

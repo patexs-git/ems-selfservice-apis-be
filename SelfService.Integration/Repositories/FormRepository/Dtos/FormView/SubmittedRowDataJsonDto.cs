@@ -13,8 +13,11 @@ namespace SelfService.Integration.Repositories.FormRepository.Dtos.FormView
         public int DependentNumber { get; set; }
         public dynamic AcademicYear { get; set; }
         public dynamic AcademicTerm { get; set; }
+        public dynamic AcademicTermKey { get; set; }
         public string TotalAmount { get; set; }
-        
+        public List<DependentNameDto> DependentNames { get; set; }
+
+
     }
     public class SubmittedRowDataJsonDto
     {

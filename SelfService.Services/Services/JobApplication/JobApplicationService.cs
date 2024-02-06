@@ -119,7 +119,9 @@ namespace SelfService.Services.Services.JobApplication
             if (employeeProfile == null)
                 return GetResponse(null, "ERR_EMS_Internal_42", false);
 
-            if (DateTime.Now.Year - employeeProfile.PositionStartDate.Year < 1)
+            int days = Math.Abs((DateTime.Now - employeeProfile.PositionStartDate).Days);
+            double years = days / 365.25;
+            if (years < 1)
                 return GetResponse(null, "ERR_EMS_Internal_45", false);
 
             var jobApplications = await _jobApplicationRepository.GetAllAsync(j => j.CreatedByUserId.ToLower() == userId);
@@ -399,7 +401,7 @@ namespace SelfService.Services.Services.JobApplication
         }
         public async Task<ServiceOutput> UpdateJobApplicationRank(UpdateJobApplicationRankDto dto)
         {
-            var jobApplication = await _jobApplicationRepository.GetAsync(a => a.Id == dto.Id);
+            var jobApplication = await _jobApplicationRepository.FirstOrDefaultAsync(a => a.Id == dto.Id);
             if (jobApplication == null)
                 return GetResponse(null, "ERR_Internal_23", false);
 
@@ -561,7 +563,7 @@ namespace SelfService.Services.Services.JobApplication
                     return GetResponse(null, "ERR_Internal_23", false);
 
                 var data = _mapper.Map<JobApplicationInterview>(dto);
-                await _jobApplicationInterviewRepository.AddAsync(data);
+                jobApplicationInterview = await _jobApplicationInterviewRepository.AddAsync(data);
 
                 var affectedRows = await _unitOfWork.CommitAsync();
                 if (affectedRows <= 0)
@@ -589,15 +591,22 @@ namespace SelfService.Services.Services.JobApplication
                     RequiredAttendees = emails,
                     Period = Convert.ToInt16(subtract.TotalHours),
                     StartDate = dto.Date.Add(dto.FromTime),
+                    EndDate = dto.Date.Add(dto.ToTime),
                     Subject = $"Interview invitation with {jobApplication.CreatedByNameEn}",
                     Location = "Online",
                     OptionalAttendees = lis,
-                    Body = dto.WebexLink + "</br>" + dto.Description
+                    Body = dto.Description + "<br>" + dto.WebexLink,
+                    WebexLink = dto.WebexLink
                 };
 
-                var sendingEmails = await _exchangeServerRepository.SendMailAsync(emailSettings);
+                var meetingId = await _exchangeServerRepository.SendMailAsync(emailSettings);
+                if (meetingId is null)
+                    return GetResponse(null, "ERR_EMS_Internal_Job_App_Add_Interview", false);
 
-                if (sendingEmails is false)
+                jobApplicationInterview.MeetingId = meetingId;
+                await _jobApplicationInterviewRepository.UpdateAsync(jobApplicationInterview);
+                affectedRows = await _unitOfWork.CommitAsync();
+                if (affectedRows <= 0)
                     return GetResponse(null, "ERR_Internal_23", false);
 
                 return GetResponse(true, "SUCCESS_15", true);
@@ -629,38 +638,20 @@ namespace SelfService.Services.Services.JobApplication
                 if (affectedRows <= 0)
                     return GetResponse(null, "ERR_Internal_23", false);
 
-                var jobApplication = await _jobApplicationRepository.FirstOrDefaultAsync(x => x.Id == dto.JobApplicationId,
-                        include: src => src.Include(a => a.Request).Include(a => a.JobVacancy));
-
-                var interviewPanelEmails = jobApplication.JobVacancy.InterviewPanel.Split(",").ToList();
-                var hrbpEmail = jobApplication.JobVacancy.HRBPEmail;
-                if (!hrbpEmail.Contains("@"))
-                    hrbpEmail = hrbpEmail + _configuration["MailDomainName"];
-                var applicantEmail = jobApplication.Request.CreatedByEmail;
-
-                var emails = new List<string>();
-                emails.AddRange(interviewPanelEmails);
-                emails.Add(hrbpEmail);
-                emails.Add(applicantEmail);
-
                 var subtract = dto.ToTime.Subtract(dto.FromTime);
-                var lis = new List<string>();
-
                 var emailSettings = new SendMailDto
                 {
-                    RequiredAttendees = emails,
                     Period = Convert.ToInt16(subtract.TotalHours),
                     StartDate = dto.Date.Add(dto.FromTime),
-                    Subject = $"Interview invitation with {jobApplication.CreatedByNameEn}",
+                    EndDate = dto.Date.Add(dto.ToTime),
                     Location = "Online",
-                    OptionalAttendees = lis,
-                    Body = dto.WebexLink + "</br>" + dto.Description
+                    Body = dto.Description + "<br>" + dto.WebexLink,
+                    WebexLink = dto.WebexLink
                 };
 
-                var sendingEmails = await _exchangeServerRepository.SendMailAsync(emailSettings);
-
-                if (sendingEmails is false)
-                    return GetResponse(null, "ERR_Internal_23", false);
+                var meetingId = await _exchangeServerRepository.ReSendMailAsync(emailSettings, jobApplicationInterview.MeetingId);
+                if (meetingId is null)
+                    return GetResponse(null, "ERR_EMS_Internal_Job_App_Update_Interview", false);
 
                 return GetResponse(true, "SUCCESS_15", true);
             }
@@ -756,24 +747,53 @@ namespace SelfService.Services.Services.JobApplication
             }
             if (application.JobApplicationInterviewResults.Any())
             {
-                var interviewsQuestions = application.JobApplicationInterviewResults.Select(i => i.InterviewQuestionsDetails);
-                if (interviewsQuestions.Any())
+                var interviewsQuestionResultDetails = new List<InterviewQuestionResultDetails>();
+                var interviewComments = new List<InterviewComment>();
+                foreach (var interview in application.JobApplicationInterviewResults)
                 {
-                    var interviewQuestionsResultDtos = new List<InterviewQuestionResultDto>();
-                    foreach (var interviewQuestions in interviewsQuestions)
+                    if (string.IsNullOrEmpty(interview.InterviewQuestionsDetails)) continue;
+                    var interviewQuestionsResult = JsonConvert.DeserializeObject<List<InterviewQuestionResultDto>>(interview.InterviewQuestionsDetails);
+                    foreach (var interviewQuestion in interviewQuestionsResult)
                     {
-                        if (string.IsNullOrEmpty(interviewQuestions)) continue;
-                        var interviewQuestionsResult = JsonConvert.DeserializeObject<List<InterviewQuestionResultDto>>(interviewQuestions);
-                        interviewQuestionsResultDtos.AddRange(interviewQuestionsResult);
+                        interviewsQuestionResultDetails.Add(new InterviewQuestionResultDetails
+                        {
+                            Number = interviewQuestion.Number,
+                            Question = interviewQuestion.Question,
+                            Points = interviewQuestion.Points,
+                            IsTechnical = interviewQuestion.IsTechnical,
+                            Rate = interviewQuestion.Rate,
+                            Note = interviewQuestion.Note,
+                            UserId = interview.CreatedByUserId,
+                            UserNameAr = interview.CreatedByNameAr,
+                            UserNameEn = interview.CreatedByNameEn,
+                        });
                     }
-                    data.InterviewQuestionsResults = interviewQuestionsResultDtos.GroupBy(a => a.Number).Select(i => new GetInterviewQuestionResultDto
+                    interviewComments.Add(new InterviewComment
+                    {
+                        Comment = interview.Comment,
+                        UserId = interview.CreatedByUserId,
+                        UserNameAr = interview.CreatedByNameAr,
+                        UserNameEn = interview.CreatedByNameEn,
+                    });
+                }
+
+                data.InterviewDetails = new InterviewDetails
+                {
+                    QuestionResults = interviewsQuestionResultDetails.GroupBy(a => a.Number).Select(i => new GetInterviewQuestionResultDto
                     {
                         Number = i.FirstOrDefault().Number,
                         Question = i.FirstOrDefault().Question,
-                        Result = i.Average(c => c.Rate * c.Points),
-                        Notes = i.Select(c => c.Note).ToList(),
-                    }).ToList();
-                }
+                        Result = Math.Round(i.Average(c => c.Rate * c.Points), 3),
+                        Notes = i.Select(c => new QuestionNote
+                        {
+                            Note = c.Note,
+                            UserId = c.UserId,
+                            UserNameEn = c.UserNameEn,
+                            UserNameAr = c.UserNameAr,
+                        }).ToList(),
+                    }).ToList(),
+                    Comments = interviewComments
+                };
             }
             return GetResponse(data);
         }
@@ -836,7 +856,7 @@ namespace SelfService.Services.Services.JobApplication
             else
                 jobApplication.InterviewResult = totalPoints * (jobApplication.JobVacancy.InterviewAssessmentWeightageConfigurations.PersonalInterviews / 100);
 
-            jobApplication.InterviewResult = Math.Round((double)jobApplication.InterviewResult, 2);
+            jobApplication.InterviewResult = Math.Round((double)jobApplication.InterviewResult, 3);
             await _jobApplicationRepository.UpdateAsync(jobApplication);
             await _unitOfWork.CommitAsync();
         }
@@ -864,7 +884,7 @@ namespace SelfService.Services.Services.JobApplication
                 jobApplication.AssessmentResult = totalPoints * (jobApplication.JobVacancy.InterviewAssessmentWeightageConfigurations.EvaluationsTechnicalAndBehavioral / 100);
 
             jobApplication.IsAssessmentDone = true;
-            jobApplication.AssessmentResult = Math.Round((double)jobApplication.AssessmentResult, 2);
+            jobApplication.AssessmentResult = Math.Round((double)jobApplication.AssessmentResult, 3);
             await _jobApplicationRepository.UpdateAsync(jobApplication);
             await _unitOfWork.CommitAsync();
         }

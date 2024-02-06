@@ -41,5 +41,6 @@ namespace SelfService.Services.Services.SelfServicesService
         Task<ServiceOutput> ServiceSearch(string keyword, string userEmail);
         Task<ServiceOutput> GetCommonServicesAsync();
         Task<ServiceOutput> GetRoleMembers(string roleName);
+        Task<ServiceOutput> CheckServiceAvailabilityAsync(Guid serviceId);
     }
 }

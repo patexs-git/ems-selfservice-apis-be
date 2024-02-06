@@ -22,6 +22,7 @@ using System.Threading.Tasks;
 using Youxel.BaseServices;
 using Youxel.BaseServices.Models;
 using Youxel.EntityFramework;
+using Youxel.Exceptions;
 
 namespace SelfService.Services.Services.EMSRotationPlanPreparationService
 {
@@ -215,6 +216,7 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
             {
                 Id = x.Id,
                 PlanFileName = x.FileName,
+                FileId = x.FileId,
                 RotationType = x.RotationType,
                 SectorNameEn = x.RotationType == PlanType.Rotation.ToString() ? JsonConvert.DeserializeObject<RotationPlanPreparationDto>(x.EMSRotationPlanPreparationDetails).Sector.NameEn :
                     JsonConvert.DeserializeObject<SwappingPlanPreparationDto>(x.EMSRotationPlanPreparationDetails).Sector?.NameEn,
@@ -224,7 +226,23 @@ namespace SelfService.Services.Services.EMSRotationPlanPreparationService
             });
             return GetResponse(new { count = count, result = Result });
         }
-        
+
+        public async Task<ServiceOutput> UpdateRotationPlanFileId(UpdateRotationPlanFileIdDto dto)
+        {
+            var rotationPlan = await _emsRotationPlanPreparationRepository.GetAsync(p => p.FileName == dto.FileName);
+            if (rotationPlan is null)
+                throw new EntityNotFoundException($"rotation plan with file name: {dto.FileName} not found!");
+
+            rotationPlan.FileId = dto.FileId;
+            await _emsRotationPlanPreparationRepository.UpdateAsync(rotationPlan);
+            var affectedRows = await _unitOfWork.CommitAsync();
+            if (affectedRows <= 0)
+                throw new Exception("Error Updating Rotation Plan Preparation");
+
+            return GetResponse(true);
+        }
+
+
         #region Helper
         private ExcelPackage ConvertBase64ToExcelPackages(string base64String)
         {

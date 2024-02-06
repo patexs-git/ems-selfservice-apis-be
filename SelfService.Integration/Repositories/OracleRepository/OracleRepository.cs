@@ -1,8 +1,10 @@
-﻿using RestSharp;
+﻿using Audit.Core;
+using RestSharp;
 using SelfService.Domain.IntegrationUrls;
 using SelfService.Integration.Helpers.RestSharp;
 using SelfService.Integration.Repositories.OracleRepository.Dtos.Response;
 using SelfService.Integration.Repositories.OracleRepository.Dtos.SpecialCircumstancesTransferRequest;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -23,12 +25,13 @@ namespace SelfService.Integration.Repositories.OracleRepository
 
         public async Task<bool> AddSpecialCircumstancesTransferRequest(AddSpecialCircumstancesTransferRequestDto dto)
         {
+
             var url = _microServicesUrls.AddSpecialCircumstancesTransferRequestUrl;
 
             var headers = new Dictionary<string, string>()
             {
-                {"languageCode",Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName},
-                {"platForm","Web"}
+                 {"languageCode",Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName},
+                 {"platForm","Web"}
             };
 
             var result = await _restSharpContainer.SendRequest<GenericGlobalResponse<object>>(url, Method.POST, dto, null, headers);

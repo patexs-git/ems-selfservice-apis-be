@@ -32,6 +32,8 @@ namespace SelfService.Services.Services.SystemConfigurationsService
         public async Task<ServiceOutput> GetSystemConfigurationByKey(string configurationKey)
         {
             var respone = await _systemConfigurationsRepository.GetSystemConfigurationByKey(configurationKey);
+            if (respone == null)
+                return GetResponse("No Data Found");
             return GetResponse(new SystemConfigurationDto { ValueEn = respone.ValueEn, ValueAr = respone.ValueAr });
         }
     }

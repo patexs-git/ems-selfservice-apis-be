@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using SelfService.Services.InternalServices.CompensationInternalService.Dto;
 using System;
 
 namespace SelfService.Services.Services.EMSRotationRequestService.Dto
@@ -11,6 +12,8 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
         public BpmRotationCandidateOriginal RotationCandidateOriginal { get; set; }
         [JsonProperty("destination")]
         public BpmRotationCandidateDestination RotationCandidateDestination { get; set; }
+        [JsonProperty("compensation")]
+        public AutoFutureEmployeeCompensationDto FutureCompensation { get; set; }
     }
 
     public class BpmRotationRequest
@@ -20,6 +23,7 @@ namespace SelfService.Services.Services.EMSRotationRequestService.Dto
 
     public class BpmRotationCandidateOriginal
     {
+        public string EmployeeId { get; set; }
         public string PositionCode { get; set; }
     }
 

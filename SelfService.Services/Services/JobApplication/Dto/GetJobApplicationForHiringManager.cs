@@ -14,11 +14,11 @@ namespace SelfService.Services.Services.JobApplication.Dto
         [JsonProperty("empNameAr")]
         public string EmployeeNameAr { get; set; }
         [JsonProperty("interJobScore")]
-        public double InternalJobScoring { get; set; }
+        public double? InternalJobScoring { get; set; }
         [JsonProperty("spicialCaseScore")]
-        public double SpecialCaseScoring { get; set; }
+        public double? SpecialCaseScoring { get; set; }
         [JsonProperty("tieBreakScore")]
-        public double TieBreakScoring { get; set; }
+        public double? TieBreakScoring { get; set; }
         [JsonProperty("assessmentResult")]
         public double? AssessmentResult { get; set; }
         [JsonProperty("interviewRes")]
@@ -26,7 +26,7 @@ namespace SelfService.Services.Services.JobApplication.Dto
         [JsonProperty("totalScore")]
         public double? TotalScore
         {
-            get { return ((InternalJobScoring + SpecialCaseScoring + (InterviewResult ?? 0) + (AssessmentResult ?? 0))); }
+            get { return Math.Round((InternalJobScoring ?? 0) + (SpecialCaseScoring ?? 0) + (InterviewResult ?? 0) + (AssessmentResult ?? 0), 3); }
         }
         [JsonProperty("isMatch")]
         public bool? IsMatch { get; set; }

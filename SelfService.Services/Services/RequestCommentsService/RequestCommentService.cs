@@ -61,8 +61,34 @@ namespace SelfService.Services.Services.RequestCommentsService
 
         #region Public Methods
 
-        public async Task<ServiceOutput> AddCommentAsync(AddRequestCommentDto model, string userEmail)
+        public async Task<ServiceOutput> UpdateCommentAsync(AddRequestCommentDto model, string userEmail, bool isAdmin)
         {
+            if (!isAdmin && !(await ValidateUser(model.RequestId, userEmail)))
+                throw new YouxelException(_language == Language.En
+                                              ? "You don't have permission to retrive this request comments."
+                                              : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
+            //var email = ClaimData.Email + _configuration["MailDomainName"];
+            var email = userEmail;
+            var employee = await GetEmployeeData(email);
+            var requestComment = await UnitOfWork.GetRepositoryInstance<RequestComment>().GetAsync(x => x.Id == model.Id && x.CreatedById == employee.CreatedByEmail);
+            if (requestComment == null)
+            {
+                throw new EntityNotFoundException(model.RequestId);
+            }
+            requestComment.Comment = model.Comment;
+            requestComment.IsPrivate = model.IsPrivate;
+            requestComment.Attachments = Mapper.Map<List<AddRequestCommentAttachmentDto>, List<RequestCommentAttachment>>(model.Attachments);
+            requestComment.ModifiedDate = DateTime.UtcNow;
+            await UnitOfWork.GetEntityRepository<RequestComment>().UpdateAsync(requestComment);
+            var affectedRows = await UnitOfWork.CommitAsync();
+            return GetResponse(affectedRows > 0);
+        }
+        public async Task<ServiceOutput> AddCommentAsync(AddRequestCommentDto model, string userEmail, bool isAdmin)
+        {
+            if (!isAdmin && !(await ValidateUser(model.RequestId, userEmail.Split("@").FirstOrDefault())))
+                throw new YouxelException(_language == Language.En
+                                              ? "You don't have permission to retrive this request comments."
+                                              : "ليس لديك الصلاحيه لتنفيذ هذا الطلب");
             //var email = ClaimData.Email + _configuration["MailDomainName"];
             var email = userEmail;
             var employee = await GetEmployeeData(email);
@@ -187,7 +213,7 @@ namespace SelfService.Services.Services.RequestCommentsService
                 await connection.CloseAsync();
                 if (entity == null)
                     throw new EntityNotFoundException(requestId);
-                if (entity.UserId == userName)
+                if (entity.UserId?.ToLower() == userName?.ToLower())
                     return true;
                 await connection.OpenAsync();
                 var tasks = await connection.QueryAsync<Entities.Entities.Task>(
@@ -196,7 +222,7 @@ namespace SelfService.Services.Services.RequestCommentsService
                 await connection.CloseAsync();
                 if (tasks == null || !tasks.Any())
                     return false;
-                if (tasks.Any(a => a.TaskOnUserId == userName))
+                if (tasks.Any(a => a.TaskOnUserId?.ToLower() == userName?.ToLower()))
                     return true;
                 var activeTasks = tasks.Where(a => !a.IsCompleted && a.BpmTaskId != null).ToList();
                 if (activeTasks == null || !activeTasks.Any())

@@ -785,6 +785,13 @@
             <param name="dto"></param>
             <returns></returns>
         </member>
+        <member name="M:SelfService.Api.Controllers.EMSRotationPlanPreparationController.UpdateRotationPlanFileId(SelfService.Services.Services.EMSRotationPlanPreparationService.Dto.UpdateRotationPlanFileIdDto)">
+            <summary>
+            Update Rotation Plan File Id (calling from rotation engine)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
         <member name="M:SelfService.Api.Controllers.EMSRotationRequestController.GetRotationRequestDetails(System.Guid)">
             <summary>
             Get Rotation REquest Details
@@ -859,6 +866,30 @@
             <summary>
             Constructor
             </summary>
+        </member>
+        <member name="T:SelfService.Api.Controllers.InquiryController">
+            <summary>
+            Self Service Controller
+            </summary>
+        </member>
+        <member name="M:SelfService.Api.Controllers.InquiryController.#ctor(SelfService.Services.Services.IRService.IInquiryService,SelfService.Services.Services.PrintServicesService.ServiceFactory.IServiceFactory,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="selfServices"></param>
+            <param name="printServicesService"></param>
+        </member>
+        <member name="M:SelfService.Api.Controllers.InquiryController.GetInquiryTopic">
+            <summary>
+            Get All Inquiry Topic (Portal JWT)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.InquiryController.GetInquiry(System.String)">
+            <summary>
+            Get All Inquiry Based on Inquiry topic name AR (Portal JWT)
+            </summary>
+            <returns></returns>
         </member>
         <member name="M:SelfService.Api.Controllers.InternalJobController.#ctor(SelfService.Services.Services.JobInternal.IInternalJobService,Microsoft.Extensions.Configuration.IConfiguration)">
             <summary>
@@ -1616,12 +1647,62 @@
             Constructor
             </summary>
         </member>
+        <member name="M:SelfService.Api.Controllers.SeizureController.CheckForSeizureSpecialNumber(System.String,System.String)">
+            <summary>
+            Check For Seizure Special Number
+            </summary>
+            <param name="violationType"></param>
+            <param name="seizureNumber"></param>
+            <returns></returns> 
+        </member>
+        <member name="M:SelfService.Api.Controllers.SeizureController.GetAllSeizureReportsByMonth">
+            <summary>
+            Get All Seizure Monthly Reports 
+            </summary>
+            <returns></returns> 
+        </member>
+        <member name="M:SelfService.Api.Controllers.SeizureController.GetMonthlySeizureApproveDDL">
+            <summary>
+            Get Monthly Seizure Approved DDL
+            </summary>
+            <returns></returns> 
+        </member>
+        <member name="M:SelfService.Api.Controllers.SeizureController.GetApprovedRequestsAsync(System.Int32,System.Int32)">
+            <summary>
+            Get Approved Seizures
+            </summary>
+            <returns></returns> 
+        </member>
+        <member name="M:SelfService.Api.Controllers.SeizureController.UpdateReward(System.Decimal,System.Guid,System.String)">
+            <summary>
+            Update Seizure Reward
+            </summary>
+            <returns></returns> 
+        </member>
+        <member name="M:SelfService.Api.Controllers.SeizureController.ExecuteSeizureAction(SelfService.Services.Services.SeizureService.Dto.Actions,System.Guid)">
+            <summary>
+            execute action to seizure request
+            </summary>
+            <returns></returns> 
+        </member>
+        <member name="M:SelfService.Api.Controllers.SeizureController.CheckEmployeeRole">
+            <summary>
+            Check Employee Role In Seizures Application
+            </summary>
+            <returns></returns> 
+        </member>
+        <member name="M:SelfService.Api.Controllers.SeizureController.GetPagedAsync(Youxel.BaseServices.Models.BaseParam{SelfService.Services.Services.SeizureService.Dto.SiezureFilterDto})">
+            <summary>
+            Get Paged Seizures
+            </summary>
+            <returns></returns> 
+        </member>
         <member name="T:SelfService.Api.Controllers.SelfServicesController">
             <summary>
             Self Service Controller
             </summary>
         </member>
-        <member name="M:SelfService.Api.Controllers.SelfServicesController.#ctor(SelfService.Services.Services.SelfServicesService.ISelfServicesService,SelfService.Services.Services.PrintServicesService.ServiceFactory.IServiceFactory,Microsoft.Extensions.Configuration.IConfiguration)">
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.#ctor(SelfService.Services.Services.SelfServicesService.ISelfServicesService,SelfService.Services.Services.PrintServicesService.ServiceFactory.IServiceFactory,Microsoft.Extensions.Configuration.IConfiguration,SelfService.Services.Services.ServiceFieldsVisibilityManagement.IServiceFieldsVisibilityManagementService)">
             <summary>
             Constructor
             </summary>
@@ -1786,6 +1867,27 @@
             Get Role Members From BPM
             </summary>
             <param name="roleName"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.AddServiceFieldValidation(SelfService.Services.Services.ServiceFieldsVisibilityManagement.ServiceFieldVisibilityManagementDto)">
+            <summary>
+            Request Service Additional Form (Calling Form builder) (Portal JWT) 
+            </summary>
+            <param name="id"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.CheckServiceAvailability(System.Guid)">
+            <summary>
+            Check Services availability
+            </summary>
+            <param name="serviceId"></param>
+            <returns></returns>      
+        </member>
+        <member name="M:SelfService.Api.Controllers.SelfServicesController.GetServiceFieldValidation(System.Guid,System.String)">
+            <summary>
+            Request Service Additional Form (Calling Form builder) (Portal JWT) 
+            </summary>
+            <param name="id"></param>
             <returns></returns>
         </member>
         <member name="M:SelfService.Api.Controllers.SLARequirementsConfigController.#ctor(SelfService.Services.Services.SLARequirementsConfigService.ISLARequirementsConfigService)">
@@ -2015,6 +2117,13 @@
             <returns></returns>
         </member>
         <member name="M:SelfService.Api.Controllers.TasksController.ExecuteMultipleTasks(SelfService.Services.Services.TasksService.Dto.ExecuteMultipleTasksDto)">
+            <summary>
+            Execute Multiple Action on Opened Task like (Approve , Reject ,,etc)  (Basic Auth)
+            </summary>
+            <param name="dto"></param>
+            <returns></returns>
+        </member>
+        <member name="M:SelfService.Api.Controllers.TasksController.ExecuteMultipleTasks(SelfService.Services.Services.TasksService.Dto.ExecuteMultipleTasksWithCommentDto)">
             <summary>
             Execute Multiple Action on Opened Task like (Approve , Reject ,,etc)  (Basic Auth)
             </summary>

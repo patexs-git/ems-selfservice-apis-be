@@ -14,12 +14,7 @@ namespace SelfService.DAL.Repository
             _context = context;
         }
 
-        public async Task<SystemConfigurations> GetSystemConfigurationByKey(string configurationKey)
-        {
-            var entity = await GetAsync(x => x.Key == configurationKey);
-            if (entity != null)
-                return entity;
-            return null;
-        }
+        public async Task<SystemConfigurations> GetSystemConfigurationByKey(string configurationKey) => await GetAsync(x => x.Key == configurationKey);
+          
     }
 }

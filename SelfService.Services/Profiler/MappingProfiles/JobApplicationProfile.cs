@@ -58,10 +58,15 @@ namespace SelfService.Services.Profiler.MappingProfiles
                .ReverseMap();
 
             CreateMap<JobApplication, JobVacancyApplicationsForRecruiterScreeningResponse>()
-                .ForMember(dest => dest.TieBreakScoring, opt => opt.MapFrom(src => src.TieBreakScoring == null ? null : (double?)Math.Round((double)src.TieBreakScoring, 2)))
+                .ForMember(dest => dest.InternalJobScoring, opt => opt.MapFrom(src => src.InternalJobScoring == null ? null : (double?)Math.Round((double)src.InternalJobScoring, 3)))
+                .ForMember(dest => dest.SpecialCaseScoring, opt => opt.MapFrom(src => src.SpecialCaseScoring == null ? null : (double?)Math.Round((double)src.SpecialCaseScoring, 3)))
+                .ForMember(dest => dest.TieBreakScoring, opt => opt.MapFrom(src => src.TieBreakScoring == null ? null : (double?)Math.Round((double)src.TieBreakScoring, 3)))
                 .ReverseMap();
 
             CreateMap<JobApplication, JobVacancyApplicationsForRecruiterSettingInterview>()
+                .ForMember(dest => dest.InternalJobScoring, opt => opt.MapFrom(src => src.InternalJobScoring == null ? null : (double?)Math.Round((double)src.InternalJobScoring, 3)))
+                .ForMember(dest => dest.SpecialCaseScoring, opt => opt.MapFrom(src => src.SpecialCaseScoring == null ? null : (double?)Math.Round((double)src.SpecialCaseScoring, 3)))
+                .ForMember(dest => dest.TieBreakScoring, opt => opt.MapFrom(src => src.TieBreakScoring == null ? null : (double?)Math.Round((double)src.TieBreakScoring, 3)))
                 .ForMember(dest => dest.IsInterviewsDone, opt => opt.MapFrom(src => src.InterviewResult != null))
                 .ForMember(dest => dest.IsAssessmentDone, opt => opt.MapFrom(src => src.AssessmentResult != null))
                 .ReverseMap();
@@ -86,6 +91,11 @@ namespace SelfService.Services.Profiler.MappingProfiles
               .ReverseMap();
 
             CreateMap<JobApplication, GetJobApplicationForHiringManager>()
+                .ForMember(dest => dest.InternalJobScoring, opt => opt.MapFrom(src => src.InternalJobScoring == null ? null : (double?)Math.Round((double)src.InternalJobScoring, 3)))
+                .ForMember(dest => dest.SpecialCaseScoring, opt => opt.MapFrom(src => src.SpecialCaseScoring == null ? null : (double?)Math.Round((double)src.SpecialCaseScoring, 3)))
+                .ForMember(dest => dest.TieBreakScoring, opt => opt.MapFrom(src => src.TieBreakScoring == null ? null : (double?)Math.Round((double)src.TieBreakScoring, 3)))
+                .ForMember(dest => dest.InterviewResult, opt => opt.MapFrom(src => src.InterviewResult == null ? null : (double?)Math.Round((double)src.InterviewResult, 3)))
+                .ForMember(dest => dest.AssessmentResult, opt => opt.MapFrom(src => src.AssessmentResult == null ? null : (double?)Math.Round((double)src.AssessmentResult, 3)))
                 .ReverseMap();
 
             CreateMap<JobApplication, GetJobApplicationInfoDto>()
@@ -98,9 +108,19 @@ namespace SelfService.Services.Profiler.MappingProfiles
                .ReverseMap();
 
             CreateMap<JobApplication, GetFirstJobApplicationDto>()
+                .ForMember(dest => dest.InternalJobScoring, opt => opt.MapFrom(src => src.InternalJobScoring == null ? null : (double?)Math.Round((double)src.InternalJobScoring, 3)))
+                .ForMember(dest => dest.SpecialCaseScoring, opt => opt.MapFrom(src => src.SpecialCaseScoring == null ? null : (double?)Math.Round((double)src.SpecialCaseScoring, 3)))
+                .ForMember(dest => dest.TieBreakScoring, opt => opt.MapFrom(src => src.TieBreakScoring == null ? null : (double?)Math.Round((double)src.TieBreakScoring, 3)))
+                .ForMember(dest => dest.InterviewResult, opt => opt.MapFrom(src => src.InterviewResult == null ? null : (double?)Math.Round((double)src.InterviewResult, 3)))
+                .ForMember(dest => dest.AssessmentResult, opt => opt.MapFrom(src => src.AssessmentResult == null ? null : (double?)Math.Round((double)src.AssessmentResult, 3)))
                .ReverseMap();
 
             CreateMap<JobApplication, GetOtherJobApplicationsDto>()
+                .ForMember(dest => dest.InternalJobScoring, opt => opt.MapFrom(src => src.InternalJobScoring == null ? null : (double?)Math.Round((double)src.InternalJobScoring, 3)))
+                .ForMember(dest => dest.SpecialCaseScoring, opt => opt.MapFrom(src => src.SpecialCaseScoring == null ? null : (double?)Math.Round((double)src.SpecialCaseScoring, 3)))
+                .ForMember(dest => dest.TieBreakScoring, opt => opt.MapFrom(src => src.TieBreakScoring == null ? null : (double?)Math.Round((double)src.TieBreakScoring, 3)))
+                .ForMember(dest => dest.InterviewResult, opt => opt.MapFrom(src => src.InterviewResult == null ? null : (double?)Math.Round((double)src.InterviewResult, 3)))
+                .ForMember(dest => dest.AssessmentResult, opt => opt.MapFrom(src => src.AssessmentResult == null ? null : (double?)Math.Round((double)src.AssessmentResult, 3)))
                .ReverseMap();
 
             CreateMap<JobApplication, GetJobApplicationForExportationDto>()
